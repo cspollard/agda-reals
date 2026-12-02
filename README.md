@@ -1,0 +1,59 @@
+# agda-reals
+
+Constructive real numbers objects in a category, in Agda.
+
+For a regular, extensive category `𝒞` with a parametrised natural numbers object, the
+library states what it means for an object of `𝒞` to be an object of real numbers. It
+proves that such objects are unique up to isomorphism. All of this is phrased in `𝒞`'s
+internal logic, using Kripke–Joyal forcing over generalised elements. The integers,
+rationals and reals are each specified by a universal property; concrete constructions
+are instances of it.
+
+## Status
+
+| Milestone | Content | State |
+|---|---|---|
+| M1 | Bishop reals over stdlib (`Reals.Bishop`) | done |
+| M2 | Internal logic of a regular extensive category (`Categories.Internal`) | done |
+| M3 | Commutative ring and ordered field objects | done |
+| M4 | Natural numbers, integers and rationals objects, with universal properties | done |
+| M5 | Specification of the reals; uniqueness theorems | in progress |
+| M6 | Setoids model of the specification | planned |
+| M7 | Dedekind reals in a topos | planned |
+| M8 | Cauchy reals; comparison `R_C ⇒ R_D` (stretch) | planned |
+
+In M5, the following are proved:
+
+- the three predicates `IsArchimedean`, `IsCauchyComplete` and `IsDedekindComplete`;
+- density of ℚ in an Archimedean field;
+- uniqueness of maps into an Archimedean field;
+- **Dedekind reals are terminal among Archimedean ordered fields**
+  (`Reals.Properties.Dedekind.toDedekind`), so any two are isomorphic.
+
+Two parts are still open:
+
+- Cauchy reals are initial among Archimedean, Cauchy-complete fields (`fromCauchy`);
+- Archimedean + Dedekind complete ⇒ Cauchy complete.
+
+See [PLAN.md](PLAN.md) for the design, the module layout and milestone details, and
+[Performance.md](Performance.md) for typechecking-speed notes.
+
+## Building
+
+Requires Agda 2.7.0.1, `standard-library-2.3` and `agda-categories`.
+
+```bash
+make progress   # check src/Everything.agda; allows modules with open holes
+make check      # every module, one process each, hole-free and --safe
+make html       # browsable HTML in ./html
+```
+
+Typechecking is capped at 2 GB of RAM (`+RTS -M2G`). Each module checks in under a
+minute.
+
+## Conventions
+
+- Universal properties first: `IsIntegers`, `IsRationals`, `DedekindReals`, … are
+  predicates; downstream code takes any object satisfying them.
+- Reuse agda-categories and stdlib; follow their naming and record layout.
+- No instance arguments in our own APIs; no `rewrite`.

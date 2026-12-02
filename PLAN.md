@@ -181,34 +181,45 @@ Bundles and theorems:
 
 ## 4. Module layout
 
+Existing modules; `(planned)` marks files not yet written.
+
 ```
 agda-reals.agda-lib          depend: standard-library-2.3 agda-categories
 src/
-  Reals/Prelude.agda
+  Everything.agda                      -- imports every module (Makefile targets)
   Categories/Internal/                 -- general infrastructure, could be upstreamed
-    Image.agda                         -- image factorisation in a regular category
-    Subobject/Lattice.agda             -- ∧ (pullback), ∨ (image of +), ⊤, ⊥, ∃_f
-    Subobject/Heyting.agda             -- ⇒ and ∀_f in Heyting categories / toposes
-    Logic.agda                         -- formulas over generalised elements, Kripke–Joyal
-    PowerObject.agda                   -- P X = Ω^X in a topos, ∈, comprehension
+    Image.agda                         -- image factorisation, regular epis
+    Subobject/Base.agda                -- Sub, forcing, covers, local character
+    Subobject/Lattice.agda             -- ⊤ ⊥ ∧ ∨ ∃ and pullback, with forcing clauses
+    Subobject/Heyting.agda             -- ⇒ and ∀ in Heyting categories
+    Logic.agda                         -- formulas, Kripke–Joyal, descent along covers
+    Induction.agda                     -- induction on subobjects of a PNNO
     Instance/Setoids.agda              -- sanity check: the logic of Setoids is pointwise
+    PowerObject.agda                   -- (planned, M7) P X = Ω^X, ∈, comprehension
   Categories/Object/                   -- internal algebra
-    CommutativeRing.agda               -- internal commutative ring object (cartesian)
+    Boolean.agda                       -- 𝟚 = 1 + 1, decidable predicates
+    NumberObjects.agda, Numbers.agda   -- PNNO bundle, re-exports
+    NaturalNumbers/Recursion.agda      -- parametrised recursion
+    NaturalNumbers/{Arithmetic,Order,Division}.agda
+    Algebra.agda                       -- ring-object laws via generalised elements
+    CommutativeRing.agda               -- internal commutative ring object
+    Integers.agda, Integers/Universal.agda  -- Z ≅ N + N; initial commutative ring
+    Rationals.agda                     -- Q as the splitting of `reduce` on Z × N⁺; IsRationals
+    Rationals/Ordered.agda             -- any rationals object is an ordered field
     OrderedField.agda                  -- pseudo-order, apartness, Heyting field object
-    NaturalNumbers/Arithmetic.agda     -- +, ·, ≤, decidable <, via PNNO
-    Integers.agda                      -- Z ≅ N + N (distributive/extensive)
-    Rationals.agda                     -- Q as equaliser of "is reduced" on Z × N⁺
+    OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
   Reals/
     Specification.agda                 -- IsArchimedean, IsCauchyComplete, IsDedekindComplete; bundles
-    Properties/Uniqueness.agda         -- up-to-iso
-    Properties/Basic.agda              -- derived lemmas: ≤, |·|, max/min, Archimedean
-    Construction/Dedekind.agda         -- in Topos + NNO
-    Construction/Cauchy.agda           -- (stretch) in a Π-pretopos / exact LCCC + PNNO
+    Properties/Density.agda            -- ℚ dense in an Archimedean field
+    Properties/Dedekind.agda           -- Dedekind reals terminal (toDedekind)
+    Properties/Uniqueness.agda         -- up-to-iso theorems
+    Construction/Dedekind.agda         -- (planned, M7) in Topos + NNO
+    Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
+    Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
+    Rational.agda                      -- ℚ estimates for M1
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
-    Rationals.agda                     -- Q object = setoid on Data.Rational
-    Cauchy.agda                        -- Bishop reals as a Setoid; HeytingField bundle
-    IsReals.agda                       -- the Setoids reals are Cauchy reals
+    Rationals.agda, IsReals.agda       -- (planned, M6) Setoids model of the specification
 ```
 
 ## 5. Milestones
@@ -358,7 +369,8 @@ the uniqueness theorems.
   `IsDedekindComplete`, `IsRationallyApproximable`, `DedekindReals`, `CauchyReals`.
 - `Reals/Properties/Uniqueness.agda`: isomorphisms of ordered fields; Dedekind terminal,
   Cauchy initial, `dedekind-unique`, `cauchy-unique`, Archimedean + Dedekind ⇒ Cauchy.
-*Status:* in progress. Proved: `transport` (Ordered); `positivesInvertible` and
+*Status:* in progress. Remaining holes: `fromCauchy` and `archimedean-dedekind⇒cauchy`
+(Uniqueness.agda). Proved: `transport` (Ordered); `positivesInvertible` and
 `fromℕ-suc-pos` (`Categories/Object/OrderedField/Naturals.agda`, by induction on subobjects
 of N, `Categories/Internal/Induction.agda`); order arithmetic
 (`Categories/Object/OrderedField/Properties.agda`); ℚ Archimedean and ring maps ℚ ⇒ F
@@ -389,10 +401,9 @@ Performance: in a `let`, Agda must not solve `x`, `y` from `⟨ x , y ⟩ ⊩ <�
 not injective, so this can run for minutes). Pass `{x = …} {y = …}`, or destructure in a
 typed helper.
 Each module checks in under 30 s and 2 GB (Density 9 s, 1.5 GB; Dedekind 22 s, 1.7 GB).
-*Note from M3:* `OrderedField⇒` only requires preserving `<`; reflection does not obviously
-follow constructively (no proof either way yet), and isos reflect anyway. For the initiality/terminality
-theorems, prove that the maps involved also reflect `<` (expected from the Archimedean
-property), or add an `OrderEmbedding` predicate, rather than strengthening `OrderedField⇒`.
+*Note from M3:* `OrderedField⇒` only requires preserving `<`. Reflection was not needed
+in general: `toDedekind` only uses it for ring maps out of ℚ (`hom-reflect`, from decidable
+equality of ℚ), and isos reflect anyway.
 
 **M6 – Setoids instance.** Package M1 as an object of `Setoids` and show it is a
 `CauchyReals` (and, with countable choice in the metatheory, Dedekind) via the M2 logic; a sanity check that the specification is
