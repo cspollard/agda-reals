@@ -137,29 +137,47 @@ replace it without touching the axioms.
 
 ### 3.3 The specification
 
-`IsRealsObject 𝒞 R` (route-independent), assuming 𝒞 is regular, distributive and has
-a PNNO `N`:
+Archimedean, Cauchy-complete and Dedekind-complete are three **separate predicates** on an
+ordered field object (M3), not one bundled `IsRealsObject`:
 
-1. **Ring**: `0 1 : ⊤ ⇒ R`, `_+_ _·_ : R × R ⇒ R`, `-_ : R ⇒ R`, commutative ring
-   equations (internal commutative ring object).
-2. **Strict order** `<` (mono into `R × R`): irreflexive, transitive, cotransitive;
-   `x ≤ y :≡ ¬ (y < x)`; apartness `x # y :≡ x < y ∨ y < x` is tight.
-   Compatible with `+` and with `·` by positives (a pseudo-ordered / Heyting field
-   in the sense of Troelstra–van Dalen, matching stdlib's `HeytingField`).
-3. **Field**: every `x # 0` is invertible (on the subobject `R#` of apart-from-zero
-   elements, an inverse map `R# ⇒ R`).
-4. **Archimedean**: the canonical map `N ⇒ R` (from the PNNO) is unbounded:
-   `∀x ∃n. x < n`.
-5. **Complete** – two variants, giving two specifications:
-   - Cauchy-complete: every regular Cauchy sequence `N ⇒ R` (internally, an element
-     of `R^N` satisfying the modulus condition) has a limit;
-   - Dedekind (order-)complete: every located, rounded, inhabited, bounded lower
-     cut has a supremum.
+- Archimedean is independent of both completeness properties. ℝ((ε)) realises every
+  Dedekind cut of ℚ (by √2, but also √2 + ε), so cut completeness without Archimedes does
+  not determine the field; the Levi-Civita field is Cauchy complete but not Archimedean.
+- Cauchy and Dedekind reals coincide only in some toposes (e.g. under countable choice). In
+  general the Dedekind reals are Cauchy complete and contain the Cauchy reals, but in
+  sheaves on a space they are the continuous real functions while the Cauchy reals can be
+  much smaller (Johnstone D4.7; Mac Lane–Moerdijk VI.8).
 
-Theorem targets: any two objects satisfying (1–4)+Dedekind are isomorphic
-(terminality among Archimedean ordered fields); likewise for the Cauchy version
-(initiality among Cauchy-complete Archimedean fields). These are the categorical
-`up-to-iso` results.
+The setting is the M4 one: regular + extensive + PNNO, and a rationals object `ℚ`
+(`IsRationals`, any one), with its order transported from the concrete Q (M4). An ordered
+field F has the positive naturals invertible (n + 1 > 0), so `IsRationals.hom` gives the
+embedding `ℚ ⇒ F`, written q ↦ q̂. Each axiom is the Kripke–Joyal reading at a stage Γ: an
+∃ or ∨ holds on a cover of Γ.
+
+1. **`IsArchimedean F`**: ∀ x ∃ n : N. x < n̂.
+2. **`IsCauchyComplete F`**: every regular Cauchy sequence has a limit. A sequence at stage
+   Γ is `x : Γ × N ⇒ F` with |xₘ − xₙ| ≤ 1/(m+1) + 1/(n+1) (Bishop's regular sequences, as
+   in M1); its limit l satisfies |xₙ − l| ≤ 1/(n+1). Parametrising by Γ avoids exponentials.
+3. **`IsDedekindComplete F`**: every two-sided cut has a value. A cut at stage Γ is a pair
+   of subobjects L, U of Γ × ℚ: inhabited, rounded, disjoint and located; its value x
+   satisfies q ∈ L ⇔ q̂ < x and q ∈ U ⇔ x < q̂. Quantifying over stages instead of using
+   power objects makes this meaningful in a regular category; in a topos it is the internal
+   statement.
+
+Existence in (2) and (3) is local, as the internal ∃ says; values are unique, so they
+descend along the cover to global ones (as `inverse` does in M3).
+
+Bundles and theorems:
+- `DedekindReals` = ordered field + Archimedean + Dedekind complete. It is **terminal among
+  Archimedean ordered fields** (x ↦ its cut), so any two are isomorphic.
+- `CauchyReals` = ordered field + Cauchy complete + **rationally approximable**: every
+  element is (locally) the limit of a regular sequence of rationals. Without that, an
+  Archimedean Cauchy-complete field need not be minimal (the Dedekind reals are one). It is
+  **initial among Archimedean Cauchy-complete ordered fields** (send lim qₙ to lim q̂ₙ), so
+  any two are isomorphic. Archimedes follows from approximability.
+- Archimedean + Dedekind ⇒ Cauchy complete, in general.
+- Whether a Cauchy-reals object exists without countable choice, and the comparison
+  `R_C ⇒ R_D`, are M8 questions, not part of the specification.
 
 ## 4. Module layout
 
@@ -181,7 +199,7 @@ src/
     Integers.agda                      -- Z ≅ N + N (distributive/extensive)
     Rationals.agda                     -- Q as equaliser of "is reduced" on Z × N⁺
   Reals/
-    Specification.agda                 -- IsRealsObject (Cauchy and Dedekind variants)
+    Specification.agda                 -- IsArchimedean, IsCauchyComplete, IsDedekindComplete; bundles
     Properties/Uniqueness.agda         -- up-to-iso
     Properties/Basic.agda              -- derived lemmas: ≤, |·|, max/min, Archimedean
     Construction/Dedekind.agda         -- in Topos + NNO
@@ -190,7 +208,7 @@ src/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
     Rationals.agda                     -- Q object = setoid on Data.Rational
     Cauchy.agda                        -- Bishop reals as a Setoid; HeytingField bundle
-    IsReals.agda                       -- discharges IsRealsObject in Setoids
+    IsReals.agda                       -- the Setoids reals are Cauchy reals
 ```
 
 ## 5. Milestones
@@ -330,25 +348,33 @@ Design decisions:
   isomorphism (`rationals-unique`). Q's own gcd theory is still needed, because it proves that
   a rationals object exists.
 
-**M5 – Specification and uniqueness.** `IsRealsObject` (both completeness variants),
-derived properties, `up-to-iso` theorems.
-The reals take any rationals object `Q` (`IsRationals`) as a parameter, not the concrete one.
-Order, `#`, decidability and the Archimedean property come from the concrete Q along the
-unique iso: transport an `OrderedField` structure along `_≅ᴿ_`, so these facts hold
-for every rationals object. Similarly, the dense embedding of Q in the reals is the unique
-ring map out of `Q` (`IsRationals.hom`), once the reals have positives invertible.
+**M5 – Specification and uniqueness.** The three predicates and two bundles of §3.3, and
+the uniqueness theorems.
+- `Categories/Object/Rationals/Ordered.agda`: any rationals object is an ordered field,
+  with the order transported along the unique ring iso to the concrete Q (`rationals-unique`),
+  so order, `#`, decidability and the Archimedean property hold for every rationals object.
+- `Reals/Specification.agda`: positives invertible in an ordered field (needs induction on
+  subobjects of N), the embedding of ℚ, `IsArchimedean`, `IsCauchyComplete`,
+  `IsDedekindComplete`, `IsRationallyApproximable`, `DedekindReals`, `CauchyReals`.
+- `Reals/Properties/Uniqueness.agda`: isomorphisms of ordered fields; Dedekind terminal,
+  Cauchy initial, `dedekind-unique`, `cauchy-unique`, Archimedean + Dedekind ⇒ Cauchy.
+*Status:* types declared, holes open (types-first review). Holes: the 9 fields of
+`transport` and `transport-<⇔` (Ordered); `positivesInvertible` (Specification);
+`approximable⇒archimedean`, `archimedean-dedekind⇒cauchy`, `toDedekind(-unique)`,
+`fromCauchy(-unique)` (Uniqueness). `id⇒ᴼ`, `_∘⇒ᴼ_`, `dedekind-unique`, `cauchy-unique` and
+the comparison `compare : ℝᶜ ⇒ ℝᴰ` are already proved from these. Each module checks in about 5s, under 0.6 GB.
 *Note from M3:* `OrderedField⇒` only requires preserving `<`; reflection does not obviously
 follow constructively (no proof either way yet), and isos reflect anyway. For the initiality/terminality
 theorems, prove that the maps involved also reflect `<` (expected from the Archimedean
 property), or add an `OrderEmbedding` predicate, rather than strengthening `OrderedField⇒`.
 
-**M6 – Setoids instance.** Package M1 as an object of `Setoids` and discharge
-`IsRealsObject` via the M2 logic; a sanity check that the specification is
+**M6 – Setoids instance.** Package M1 as an object of `Setoids` and show it is a
+`CauchyReals` (and, with countable choice in the metatheory, Dedekind) via the M2 logic; a sanity check that the specification is
 satisfiable.
 
 **M7 – Dedekind reals in a topos.** Given `Topos 𝒞` and an NNO, construct `R_D` as the
 subobject of `PQ × PQ` of two-sided cuts, define operations via the internal logic,
-prove `IsRealsObject` (Dedekind variant).
+prove it is a `DedekindReals`.
 
 **M8 (stretch).** Cauchy reals in a Π-pretopos / exact LCCC with PNNO; comparison map
 `R_C ⇒ R_D` (mono in general, iso under countable choice); continuity of

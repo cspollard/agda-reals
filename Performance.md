@@ -92,6 +92,12 @@ M4 Rationals (17s cold, 1.7 GB). `fromℤ-<⇔` alone never finished (over 150s)
 `<-cross` against the expected type unfolds Z arithmetic. Passing all their implicits
 explicitly brought it to under a second. Same rule as the ℝ rows above.
 
+M5 Specification ran out of heap (over 2 GB in 30s) as soon as `IsCut` mentioned ℚ's `_<_`:
+ℚ's order is `transport (rationals-unique …) C.isOrderedField`, and checking against it
+unfolded the concrete construction of Q. Making `toConcrete` and `isOrderedField` `opaque`
+in `Rationals/Ordered` brought the module to 5s and 0.5 GB. Rule: definitions built from a
+concrete construction and used abstractly downstream go behind `opaque`.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.

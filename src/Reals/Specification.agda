@@ -1,0 +1,202 @@
+{-# OPTIONS --without-K --allow-unsolved-metas #-}  -- WIP: has open holes
+
+------------------------------------------------------------------------
+-- Real numbers objects: the specification (PLAN.md §3.3).
+--
+-- Three separate predicates on an ordered field object F (M3), in a
+-- regular extensive category with a PNNO N and a rationals object ℚ:
+--
+--   IsArchimedean       ∀ x ∃ n : N. x < n
+--   IsCauchyComplete    every regular Cauchy sequence has a limit
+--   IsDedekindComplete  every two-sided cut of ℚ has a value
+--
+-- They are independent (ℝ((ε)) realises every cut of ℚ but is not
+-- Archimedean; the Levi-Civita field is Cauchy complete but not
+-- Archimedean), and Cauchy and Dedekind completeness coincide only in
+-- some toposes (Johnstone, Elephant D4.7; Mac Lane–Moerdijk VI.8).
+--
+-- Each axiom is the Kripke–Joyal reading at a stage Γ (Logic): ∃ and ∨
+-- hold on a cover of Γ, and ∀ ranges over all stages Δ ⇒ Γ. Sequences
+-- and cuts are parametrised by the stage (Γ × N ⇒ F, subobjects of
+-- Γ × ℚ), so no exponentials or power objects are needed; in a topos
+-- this is equivalent to the internal statements.
+--
+-- Bundles:
+--   DedekindReals  Archimedean + Dedekind complete: terminal among
+--                  Archimedean ordered fields.
+--   CauchyReals    Cauchy complete + every element is a limit of
+--                  rationals: initial among Archimedean Cauchy-complete
+--                  ordered fields. (Without approximability the Dedekind
+--                  reals would qualify, and they need not be initial.)
+------------------------------------------------------------------------
+
+open import Categories.Category.Core using (Category)
+open import Categories.Category.Regular using (Regular)
+open import Categories.Category.Extensive using (Extensive)
+open import Categories.Category.Complete.Finitely using (FinitelyComplete)
+open import Categories.Object.NaturalNumbers.Parametrized using (ParametrizedNNO)
+
+module Reals.Specification
+  {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞)
+  (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
+  where
+
+open import Level using (_⊔_)
+open import Data.Product.Base using (Σ-syntax; _×_; proj₁)
+open import Function.Bundles using (_⇔_)
+
+open import Categories.Category.Cartesian 𝒞 using (Cartesian)
+open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
+open import Categories.Object.Initial 𝒞 using (IsInitial)
+
+open import Categories.Internal.Logic regular extensive
+open import Categories.Object.OrderedField regular extensive
+open import Categories.Object.NumberObjects cartesian pnno
+open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N)
+import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
+
+open Category 𝒞
+open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩; _⁂_) renaming (_×_ to _×ᶜ_)
+open Cover using (Γ′; cover)
+open BinaryCover using (e₁; e₂)
+open CommutativeRing⇒ using (arr)
+
+private
+  variable
+    Γ Δ : Obj
+
+------------------------------------------------------------------------
+-- The naturals in an ordered field, and their inverses
+
+-- n + 1 > 0, so it is invertible. Needs induction on subobjects of N.
+positivesInvertible : (F : OrderedField) → PositivesInvertible (OrderedField.commutativeRing F)
+positivesInvertible F = {!!}
+
+module _ (F : OrderedField) where
+  private
+    module F = OrderedField F
+
+  -- n · 1
+  ⌜_⌝ℕ : Γ ⇒ N → Γ ⇒ F.Carrier
+  ⌜ n ⌝ℕ = fromℕᴿ F.commutativeRing ∘ n
+
+  -- 1 / (n + 1)
+  1/[1+_] : Γ ⇒ N → Γ ⇒ F.Carrier
+  1/[1+ n ] = proj₁ (positivesInvertible F) ∘ n
+
+  -- |a − b| ≤ ε, as two inequalities.
+  record Within {Γ} (ε a b : Γ ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where
+    constructor mkWithin
+    field
+      upper : a F.- b F.≤ ε
+      lower : b F.- a F.≤ ε
+
+  ----------------------------------------------------------------------
+  -- Archimedean
+
+  record IsArchimedean : Set (o ⊔ ℓ ⊔ e) where
+    field
+      archimedean : ∀ {Γ} (x : Γ ⇒ F.Carrier) →
+                    Σ[ c ∈ Cover Γ ] Σ[ n ∈ Γ′ c ⇒ N ] x ∘ cover c F.< ⌜ n ⌝ℕ
+
+  ----------------------------------------------------------------------
+  -- Cauchy completeness (Bishop's regular sequences, as in M1)
+
+  -- |xₘ − xₙ| ≤ 1/(m+1) + 1/(n+1), at every stage over Γ.
+  record IsRegular {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where
+    field
+      modulus : ∀ {Δ} (g : Δ ⇒ Γ) (m n : Δ ⇒ N) →
+                Within (1/[1+ m ] F.+ 1/[1+ n ]) (x ∘ ⟨ g , m ⟩) (x ∘ ⟨ g , n ⟩)
+
+  -- |xₙ − l| ≤ 1/(n+1).
+  record IsLimit {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) (l : Γ ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where
+    field
+      converges : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → Within 1/[1+ n ] (x ∘ ⟨ g , n ⟩) (l ∘ g)
+
+  -- Limits exist locally (internal ∃); being unique, they descend.
+  record IsCauchyComplete : Set (o ⊔ ℓ ⊔ e) where
+    field
+      limit : ∀ {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) → IsRegular x →
+              Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ F.Carrier ] IsLimit (x ∘ (cover c ⁂ id)) l
+
+------------------------------------------------------------------------
+-- Predicates that mention a rationals object ℚ
+
+module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
+  private
+    module ℚ = CommutativeRing ℚ
+    module ℚo = IsOrderedField (Ordered.isOrderedField isRationals)
+    Qᶜ = ℚ.Carrier
+
+  ----------------------------------------------------------------------
+  -- Cuts: a pair of subobjects L, U of Γ × ℚ (Bridges–Richman, Elephant D4.7)
+
+  record IsCut {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) : Set (o ⊔ ℓ ⊔ e) where
+    field
+      inhabitedL : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ L
+      inhabitedU : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ U
+      -- q ∈ L ⇔ ∃ r > q. r ∈ L, and dually for U.
+      roundedL   : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
+                   ⟨ g , q ⟩ ⊩ L ⇔
+                   (Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ L))
+      roundedU   : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
+                   ⟨ g , q ⟩ ⊩ U ⇔
+                   (Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U))
+      disjoint   : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → ⟨ g , q ⟩ ⊩ U → IsInitial Δ
+      -- q < r → q ∈ L ∨ r ∈ U
+      located    : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q ℚo.< r →
+                   Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ L × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ U)
+
+  module _ (F : OrderedField) where
+    private
+      module F = OrderedField F
+
+    -- The unique ring map ℚ ⇒ F.
+    embed : CommutativeRing⇒ ℚ F.commutativeRing
+    embed = IsRationals.hom isRationals F.commutativeRing (positivesInvertible F)
+
+    ⌜_⌝ : Γ ⇒ Qᶜ → Γ ⇒ F.Carrier
+    ⌜ q ⌝ = arr embed ∘ q
+
+    --------------------------------------------------------------------
+    -- Dedekind completeness
+
+    -- x is the value of the cut: L = {q | q < x}, U = {q | x < q}.
+    record IsCutValue {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) (x : Γ ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where
+      field
+        lower : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L ⇔ ⌜ q ⌝ F.< x ∘ g
+        upper : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U ⇔ x ∘ g F.< ⌜ q ⌝
+
+    record IsDedekindComplete : Set (o ⊔ ℓ ⊔ e) where
+      field
+        value : ∀ {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) → IsCut L U →
+                Σ[ c ∈ Cover Γ ] Σ[ x ∈ Γ′ c ⇒ F.Carrier ]
+                  IsCutValue ((cover c ⁂ id) ^* L) ((cover c ⁂ id) ^* U) x
+
+    --------------------------------------------------------------------
+    -- Rational approximation: every element is a limit of rationals.
+
+    record IsRationallyApproximable : Set (o ⊔ ℓ ⊔ e) where
+      field
+        approximate : ∀ {Γ} (x : Γ ⇒ F.Carrier) →
+                      Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ×ᶜ N ⇒ Qᶜ ]
+                        (IsRegular F (arr embed ∘ q) × IsLimit F (arr embed ∘ q) (x ∘ cover c))
+
+  ----------------------------------------------------------------------
+  -- The bundles
+
+  record DedekindReals : Set (o ⊔ ℓ ⊔ e) where
+    field
+      orderedField       : OrderedField
+      isArchimedean      : IsArchimedean orderedField
+      isDedekindComplete : IsDedekindComplete orderedField
+
+    open OrderedField orderedField public
+
+  record CauchyReals : Set (o ⊔ ℓ ⊔ e) where
+    field
+      orderedField             : OrderedField
+      isCauchyComplete         : IsCauchyComplete orderedField
+      isRationallyApproximable : IsRationallyApproximable orderedField
+
+    open OrderedField orderedField public
