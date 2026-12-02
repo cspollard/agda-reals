@@ -5,9 +5,10 @@
 -- locally, a rational (Troelstra–van Dalen, Constructivism in
 -- Mathematics 5.2).
 --
--- With t = 1/(y − x) and t + t < m, the scaled gap y(m+1) − x(m+1)
--- exceeds 2, so a difference of naturals n₁ − n₂ fits strictly inside
--- it (found by near-ℕ); then q = (n₁ − n₂)/(m+1).
+-- With t = 1/(y − x) and 4t < m, the scaled gap y(m+1) − x(m+1)
+-- exceeds 4, so a difference of naturals n₁ − n₂ fits inside it with
+-- room 2 above (found by near-ℕ); then q = (n₁ − n₂)/(m+1), and
+-- q + 2/(m+1) < y (`density⁺⁺`).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -25,6 +26,7 @@ open import Level using (_⊔_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 import Algebra.Properties.Ring as RingProperties
+import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 
 open import Categories.Morphism.Reasoning 𝒞 using (pullˡ)
 
@@ -79,26 +81,28 @@ module _ (F : OrderedField) where
     swap-r : ∀ {Δ} (u a c : Δ ⇒ F.Carrier) → (u F.+ a) F.+ c ≈ (u F.+ c) F.+ a
     swap-r {Δ} u a c = H.+-assoc Δ u a c ○ H.+-congˡ Δ (H.+-comm Δ a c) ○ ⟺ (H.+-assoc Δ u c a)
 
-  -- If (y − x) t = 1 and t + t + t < m, then x (m+1) + 3 < y (m+1).
+  -- If (y − x) t = 1 and t + t + t + t < m, then x (m+1) + 4 < y (m+1).
   gap : ∀ {Δ} {x y t : Δ ⇒ F.Carrier} (m : Δ ⇒ N) → x F.< y → (y F.- x) F.· t ≈ F.1# →
-        t F.+ t F.+ t F.< ι ∘ m →
-        x F.· (ι ∘ sucᴺ m) F.+ F.1# F.+ F.1# F.+ F.1# F.< y F.· (ι ∘ sucᴺ m)
+        t F.+ t F.+ t F.+ t F.< ι ∘ m →
+        x F.· (ι ∘ sucᴺ m) F.+ F.1# F.+ F.1# F.+ F.1# F.+ F.1# F.< y F.· (ι ∘ sucᴺ m)
   gap {Δ} {x} {y} {t} m p dt ttt<m =
-    F.<-resp-≈ lhs (sub-add _ _) (F.+-mono-< (x F.· M) three<)
+    F.<-resp-≈ (lhs (x F.· M) F.1#) (sub-add _ _) (F.+-mono-< (x F.· M) three<)
     where
     M = ι ∘ sucᴺ m
     d = y F.- x
     td : t F.· d ≈ F.1#
     td = H.*-comm Δ t d ○ dt
-    ttt<M : t F.+ t F.+ t F.< M
+    ttt<M : t F.+ t F.+ t F.+ t F.< M
     ttt<M = F.<-trans ttt<m (F.<-resp-≈ refl (⟺ (fromℕᴿ-suc {F.commutativeRing} m)) (<+1 _))
-    three< : F.1# F.+ F.1# F.+ F.1# F.< y F.· M F.- x F.· M
+    three< : F.1# F.+ F.1# F.+ F.1# F.+ F.1# F.< y F.· M F.- x F.· M
     three< = F.<-resp-≈
-      (H.distribʳ Δ d (t F.+ t) t ○ H.+-cong Δ (H.distribʳ Δ d t t ○ H.+-cong Δ td td) td)
+      (H.distribʳ Δ d (t F.+ t F.+ t) t
+        ○ H.+-cong Δ (H.distribʳ Δ d (t F.+ t) t ○ H.+-cong Δ (H.distribʳ Δ d t t ○ H.+-cong Δ td td) td) td)
       (H.*-comm Δ M d ○ H.distribʳ Δ M y (F.- x) ○ H.+-congˡ Δ (⟺ (HP.-‿distribˡ-* Δ x M)))
       (OFP.·-monoʳ-< F (OFP.<⇒0<- F p) ttt<M)
-    lhs : (F.1# F.+ F.1# F.+ F.1#) F.+ x F.· M ≈ x F.· M F.+ F.1# F.+ F.1# F.+ F.1#
-    lhs = H.+-comm Δ _ _ ○ ⟺ (H.+-assoc Δ _ _ _) ○ H.+-congʳ Δ (⟺ (H.+-assoc Δ _ _ _))
+    lhs : ∀ (a o : Δ ⇒ F.Carrier) → (o F.+ o F.+ o F.+ o) F.+ a ≈ a F.+ o F.+ o F.+ o F.+ o
+    lhs = solve 2 (λ a o → (o :+ o :+ o :+ o) :+ a := a :+ o :+ o :+ o :+ o) refl
+      where open Solver (CommutativeRingᴬ.commutativeSemiring (F.homRing Δ))
 
   -- Locally, a difference of naturals strictly between X and Y.
   Between : ∀ {Δ} (X Y : Δ ⇒ F.Carrier) → Set (o ⊔ ℓ ⊔ e)
@@ -215,6 +219,17 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
     0<u : ∀ {Δ} (m : Δ ⇒ N) → F.0# F.< u₀ ∘ m
     0<u m = OFP.inv-pos F (fromℕ-suc-pos F m) (Mu m)
 
+  -- ⌜1/(m+1)⌝ is the inverse 1/[1+ m ] of m + 1 chosen by the specification.
+  ⌜invℚ⌝ : ∀ {Δ} (m : Δ ⇒ N) → ⌜_⌝ isRationals F (invℚ m) ≈ 1/[1+_] F m
+  ⌜invℚ⌝ {Δ} m = F.inverse-unique (H.*-congˡ Δ sym-assoc ○ Mu m) Mr
+    where
+    r = proj₁ (positivesInvertible F)
+    Mr : (ι ∘ sucᴺ m) F.· (r ∘ m) ≈ F.1#
+    Mr = H.*-congʳ Δ sym-assoc ○ ⟺ (F.∘-· (ι ∘ s) r m) ○ (proj₂ (positivesInvertible F) ⟩∘⟨refl) ○ F.∘-1 m
+
+  1/[1+]-pos : ∀ {Δ} (m : Δ ⇒ N) → F.0# F.< 1/[1+_] F m
+  1/[1+]-pos m = F.<-resp-≈ refl (assoc ○ ⌜invℚ⌝ m) (0<u m)
+
   -- q < q + 1/(m+1), seen in F.
   up : ∀ {Δ} (q : Δ ⇒ Q.Carrier) (m : Δ ⇒ N) →
        ⌜_⌝ isRationals F q F.< ⌜_⌝ isRationals F (q Q.+ invℚ m)
@@ -224,9 +239,9 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
   private
     divide : ∀ {Δ} {x y : Δ ⇒ F.Carrier} (n₁ n₂ m : Δ ⇒ N) →
              x F.· (ι ∘ sucᴺ m) F.< ι ∘ n₁ F.- ι ∘ n₂ →
-             ι ∘ n₁ F.- ι ∘ n₂ F.+ F.1# F.< y F.· (ι ∘ sucᴺ m) →
+             ι ∘ n₁ F.- ι ∘ n₂ F.+ F.1# F.+ F.1# F.< y F.· (ι ∘ sucᴺ m) →
              x F.< ⌜_⌝ isRationals F (frac n₁ n₂ m) ×
-             ⌜_⌝ isRationals F (frac n₁ n₂ m Q.+ invℚ m) F.< y
+             ⌜_⌝ isRationals F (frac n₁ n₂ m Q.+ invℚ m Q.+ invℚ m) F.< y
     divide {Δ} {x} {y} n₁ n₂ m l r =
         F.<-resp-≈ (cancel x) (⟺ (⌜frac⌝ n₁ n₂ m)) (OFP.·-monoʳ-< F (0<u m) l)
       , F.<-resp-≈ eqR (cancel y) (OFP.·-monoʳ-< F (0<u m) r)
@@ -235,10 +250,13 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
       u = u₀ ∘ m
       cancel : ∀ (w : Δ ⇒ F.Carrier) → (w F.· M) F.· u ≈ w
       cancel w = H.*-assoc Δ w M u ○ H.*-congˡ Δ (Mu m) ○ H.*-identityʳ Δ w
-      eqR : (ι ∘ n₁ F.- ι ∘ n₂ F.+ F.1#) F.· u ≈ ⌜_⌝ isRationals F (frac n₁ n₂ m Q.+ invℚ m)
+      1u : F.1# F.· u ≈ ⌜_⌝ isRationals F (invℚ m)
+      1u = H.*-identityˡ Δ u ○ assoc
+      eqR : (ι ∘ n₁ F.- ι ∘ n₂ F.+ F.1# F.+ F.1#) F.· u ≈
+            ⌜_⌝ isRationals F (frac n₁ n₂ m Q.+ invℚ m Q.+ invℚ m)
       eqR = H.distribʳ Δ u _ F.1#
-          ○ H.+-cong Δ (⟺ (⌜frac⌝ n₁ n₂ m)) (H.*-identityˡ Δ u ○ assoc)
-          ○ ⟺ (arr-+ E _ _)
+          ○ H.+-cong Δ (H.distribʳ Δ u _ F.1# ○ H.+-cong Δ (⟺ (⌜frac⌝ n₁ n₂ m)) 1u) 1u
+          ○ ⟺ (arr-+ E _ _ ○ H.+-congʳ Δ (arr-+ E _ _))
 
   -- Locally, a rational strictly between x and y.
   Dense : ∀ {Γ} (x y : Γ ⇒ F.Carrier) → Set (o ⊔ ℓ ⊔ e)
@@ -251,42 +269,64 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
                      (x ∘ cover c F.< ⌜_⌝ isRationals F q ×
                       ⌜_⌝ isRationals F (q Q.+ invℚ m) F.< y ∘ cover c)
 
-  private
-    reindex⁺ : ∀ {Γ} {x y : Γ ⇒ F.Carrier} (c : Cover Γ) → Dense⁺ (x ∘ cover c) (y ∘ cover c) → Dense⁺ x y
-    reindex⁺ c (d , q , m , l , r) = c ⊙ d , q , m , F.<-resp-≈ assoc refl l , F.<-resp-≈ refl assoc r
+  -- ... with twice the room: q + 2/(m+1) is below y.
+  Dense⁺⁺ : ∀ {Γ} (x y : Γ ⇒ F.Carrier) → Set (o ⊔ ℓ ⊔ e)
+  Dense⁺⁺ {Γ} x y = Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Q.Carrier ] Σ[ m ∈ Γ′ c ⇒ N ]
+                      (x ∘ cover c F.< ⌜_⌝ isRationals F q ×
+                       ⌜_⌝ isRationals F (q Q.+ invℚ m Q.+ invℚ m) F.< y ∘ cover c)
 
-    -- After the scaling: x M + 3 < y M with M = m + 1.
+  private
+    reindex⁺⁺ : ∀ {Γ} {x y : Γ ⇒ F.Carrier} (c : Cover Γ) → Dense⁺⁺ (x ∘ cover c) (y ∘ cover c) → Dense⁺⁺ x y
+    reindex⁺⁺ c (d , q , m , l , r) = c ⊙ d , q , m , F.<-resp-≈ assoc refl l , F.<-resp-≈ refl assoc r
+
+    sub1-∘ : ∀ {Δ Δ′} (w : Δ ⇒ F.Carrier) (h : Δ′ ⇒ Δ) → (w F.- F.1#) ∘ h ≈ w ∘ h F.- F.1#
+    sub1-∘ w h = sub-∘ F w F.1# h ○ H.+-congˡ _ (H.-‿cong _ (F.∘-1 h))
+
+    -- After the scaling: x M + 4 < y M with M = m + 1.
     scaled : IsArchimedean F → ∀ {Δ} (x y : Δ ⇒ F.Carrier) (m : Δ ⇒ N) →
-             x F.· (ι ∘ sucᴺ m) F.+ F.1# F.+ F.1# F.+ F.1# F.< y F.· (ι ∘ sucᴺ m) → Dense⁺ x y
-    scaled arch {Δ} x y m g =
-      let (c , n₁ , n₂ , l , r) = between-ℕ F arch (x F.· M) (y F.· M F.- F.1#)
-                                    (F.<-resp-≈ (add-sub F _ _) refl (F.+-mono-< (F.- F.1#) g))
-          h = cover c
-          r₁ = F.<-resp-≈ refl (sub-add F _ _ ○ M∘ y h)
-                 (F.+-mono-< F.1# (F.<-resp-≈ refl
-                   (sub-∘ F (y F.· M) F.1# h ○ H.+-congˡ _ (H.-‿cong _ (F.∘-1 h))) r))
-          (l′ , r′) = divide n₁ n₂ (m ∘ h) (F.<-resp-≈ (M∘ x h) refl l) r₁
-      in c , frac n₁ n₂ (m ∘ h) , m ∘ h , l′ , r′
+             x F.· (ι ∘ sucᴺ m) F.+ F.1# F.+ F.1# F.+ F.1# F.+ F.1# F.< y F.· (ι ∘ sucᴺ m) → Dense⁺⁺ x y
+    scaled arch {Δ} x y m g = go (between-ℕ F arch (x F.· M) (y F.· M F.- F.1# F.- F.1#) g₂)
       where
       M = ι ∘ sucᴺ m
       M∘ : ∀ {Δ′} (w : Δ ⇒ F.Carrier) (h : Δ′ ⇒ Δ) → (w F.· M) ∘ h ≈ (w ∘ h) F.· (ι ∘ sucᴺ (m ∘ h))
       M∘ {Δ′} w h = F.∘-· w M h ○ H.*-congˡ Δ′ (assoc ○ (refl⟩∘⟨ assoc))
+      g₂ : x F.· M F.+ F.1# F.+ F.1# F.< y F.· M F.- F.1# F.- F.1#
+      g₂ = F.<-resp-≈ (H.+-congʳ Δ (add-sub F _ _) ○ add-sub F _ _) refl
+             (F.+-mono-< (F.- F.1#) (F.+-mono-< (F.- F.1#) g))
+      go : Between F (x F.· M) (y F.· M F.- F.1# F.- F.1#) → Dense⁺⁺ x y
+      go (c , n₁ , n₂ , l , r) = c , frac n₁ n₂ (m ∘ h) , m ∘ h , divide n₁ n₂ (m ∘ h) (F.<-resp-≈ (M∘ x h) refl l) r₂
+        where
+        h = cover c
+        r₂ : ι ∘ n₁ F.- ι ∘ n₂ F.+ F.1# F.+ F.1# F.< (y ∘ h) F.· (ι ∘ sucᴺ (m ∘ h))
+        r₂ = F.<-resp-≈ refl (H.+-congʳ _ (sub-add F _ _) ○ sub-add F _ _ ○ M∘ y h)
+               (F.+-mono-< F.1# (F.+-mono-< F.1#
+                 (F.<-resp-≈ refl (sub1-∘ (y F.· M F.- F.1#) h ○ H.+-congʳ _ (sub1-∘ (y F.· M) h)) r)))
 
-    -- (y − x) t = 1 and t + t + t < m.
+    -- (y − x) t = 1 and t + t + t + t < m.
     unit : IsArchimedean F → ∀ {Δ} {x y t : Δ ⇒ F.Carrier} (m : Δ ⇒ N) → x F.< y →
-           (y F.- x) F.· t ≈ F.1# → t F.+ t F.+ t F.< ι ∘ m → Dense⁺ x y
-    unit arch m p dt ttt<m = scaled arch _ _ m (gap F m p dt ttt<m)
+           (y F.- x) F.· t ≈ F.1# → t F.+ t F.+ t F.+ t F.< ι ∘ m → Dense⁺⁺ x y
+    unit arch m p dt tttt<m = scaled arch _ _ m (gap F m p dt tttt<m)
 
-  density⁺ : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Dense⁺ x y
-  density⁺ arch {Γ} {x} {y} p =
-    let (t , dt) = F.inverse (F.#-inr (OFP.<⇒0<- F p))
-        (c , m , ttt<m) = IsArchimedean.archimedean arch (t F.+ t F.+ t)
+  density⁺⁺ : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Dense⁺⁺ x y
+  density⁺⁺ arch {Γ} {x} {y} p = go (F.inverse (F.#-inr (OFP.<⇒0<- F p)))
+    where
+    go : Σ[ t ∈ Γ ⇒ F.Carrier ] (y F.- x) F.· t ≈ F.1# → Dense⁺⁺ x y
+    go (t , dt) = go₂ (IsArchimedean.archimedean arch (t F.+ t F.+ t F.+ t))
+      where
+      go₂ : Σ[ c ∈ Cover Γ ] Σ[ m ∈ Γ′ c ⇒ N ] (t F.+ t F.+ t F.+ t) ∘ cover c F.< ι ∘ m → Dense⁺⁺ x y
+      go₂ (c , m , tttt<m) = reindex⁺⁺ c (unit arch m (F.<-stable g p) dt′ (F.<-resp-≈ tttt∘ refl tttt<m))
+        where
         g = cover c
         dt′ : (y ∘ g F.- x ∘ g) F.· (t ∘ g) ≈ F.1#
         dt′ = H.*-congʳ _ (⟺ (sub-∘ F y x g)) ○ ⟺ (F.∘-· (y F.- x) t g) ○ (dt ⟩∘⟨refl) ○ F.∘-1 g
-        ttt∘ : (t F.+ t F.+ t) ∘ g ≈ t ∘ g F.+ t ∘ g F.+ t ∘ g
-        ttt∘ = F.∘-+ (t F.+ t) t g ○ H.+-congʳ _ (F.∘-+ t t g)
-    in reindex⁺ c (unit arch m (F.<-stable g p) dt′ (F.<-resp-≈ ttt∘ refl ttt<m))
+        tttt∘ : (t F.+ t F.+ t F.+ t) ∘ g ≈ t ∘ g F.+ t ∘ g F.+ t ∘ g F.+ t ∘ g
+        tttt∘ = F.∘-+ (t F.+ t F.+ t) t g ○ H.+-congʳ _ (F.∘-+ (t F.+ t) t g ○ H.+-congʳ _ (F.∘-+ t t g))
+
+  density⁺ : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Dense⁺ x y
+  density⁺ arch {Γ} {x} {y} p = go (density⁺⁺ arch p)
+    where
+    go : Dense⁺⁺ x y → Dense⁺ x y
+    go (c , q , m , l , r) = c , q , m , l , F.<-trans (up (q Q.+ invℚ m) m) r
 
   density : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Dense x y
   density arch p =

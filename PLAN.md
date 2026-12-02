@@ -211,7 +211,9 @@ src/
   Reals/
     Specification.agda                 -- IsArchimedean, IsCauchyComplete, IsDedekindComplete; bundles
     Properties/Density.agda            -- ℚ dense in an Archimedean field
+    Properties/Images.agda             -- images across Archimedean fields; fromImages
     Properties/Dedekind.agda           -- Dedekind reals terminal (toDedekind)
+    Properties/Cauchy.agda             -- Cauchy reals initial (fromCauchy); Dedekind ⇒ Cauchy
     Properties/Uniqueness.agda         -- up-to-iso theorems
     Construction/Dedekind.agda         -- (planned, M7) in Topos + NNO
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
@@ -369,8 +371,7 @@ the uniqueness theorems.
   `IsDedekindComplete`, `IsRationallyApproximable`, `DedekindReals`, `CauchyReals`.
 - `Reals/Properties/Uniqueness.agda`: isomorphisms of ordered fields; Dedekind terminal,
   Cauchy initial, `dedekind-unique`, `cauchy-unique`, Archimedean + Dedekind ⇒ Cauchy.
-*Status:* in progress. Remaining holes: `fromCauchy` and `archimedean-dedekind⇒cauchy`
-(Uniqueness.agda). Proved: `transport` (Ordered); `positivesInvertible` and
+*Status: done* (no holes; every module under 20 s and 1.7 GB). Proved: `transport` (Ordered); `positivesInvertible` and
 `fromℕ-suc-pos` (`Categories/Object/OrderedField/Naturals.agda`, by induction on subobjects
 of N, `Categories/Internal/Induction.agda`); order arithmetic
 (`Categories/Object/OrderedField/Properties.agda`); ℚ Archimedean and ring maps ℚ ⇒ F
@@ -382,7 +383,7 @@ density in G plus cotransitivity in F), which gives `toDedekind-unique` and
 `fromCauchy-unique`. Initial stages descend along covers (`initial-local`, `initial-glue`,
 and cover composition `_⊙_`, in `Categories/Internal/Logic.agda`). `id⇒ᴼ`, `_∘⇒ᴼ_`,
 `dedekind-unique`, `cauchy-unique` and the comparison `compare : ℝᶜ ⇒ ℝᴰ` follow from
-the remaining holes: `archimedean-dedekind⇒cauchy` and `fromCauchy`.
+`archimedean-dedekind⇒cauchy` and `fromCauchy`.
 *Descent of local values* (`descend`, `cover-epi`, `pullback-cover` in
 `Categories/Internal/Logic.agda`): an element defined on a cover, unique where defined,
 descends along the regular epi (kernel-pair argument).
@@ -400,7 +401,19 @@ use `NaturalCoefficients.Default` on negation-free identities.
 Performance: in a `let`, Agda must not solve `x`, `y` from `⟨ x , y ⟩ ⊩ <ₛ` (`⟨_,_⟩` is
 not injective, so this can run for minutes). Pass `{x = …} {y = …}`, or destructure in a
 typed helper.
-Each module checks in under 30 s and 2 GB (Density 9 s, 1.5 GB; Dedekind 22 s, 1.7 GB).
+*Images* (`Reals/Properties/Images.agda`): the part of `toDedekind` that does not depend
+on cuts. v : Γ ⇒ G is an image of x : Γ ⇒ F when the same rationals lie below and above;
+images are unique, stable, local, respect 0, 1, +, <, and (given locally) ·, and assemble
+into `fromImages : OrderedField⇒ F G`. Dedekind.agda instantiates it with cut values.
+**`fromCauchy` done** (`Reals/Properties/Cauchy.agda`): x ∈ C is locally the limit of a
+regular rational sequence; the same sequence is regular in F (`regular-transfer`) with a
+limit l, and a rational is below x iff below l (`lim-below`/`lim-above`), so l is the image.
+**`dedekind⇒cauchy` done** (same module): a regular x gives the cut
+L = {q | ∃n. q + 1/(n+1) < xₙ}, U = {q | ∃n. xₙ + 1/(n+1) < q}; located by `density⁺⁺`
+(x < y ⇒ locally x < ⌜q⌝, ⌜q + 2/(m+1)⌝ < y) and cotransitivity; its value is the limit
+(`limit-of-value`, both bounds via `≤-intro` and `clash` against the regularity modulus).
+Timings from clean, `+RTS -M2G`: Images 17 s, 1.6 GB (incl. Density); Cauchy 14 s, 1.6 GB;
+Dedekind 13 s, 1.2 GB; Uniqueness 5.5 s, 0.75 GB.
 *Note from M3:* `OrderedField⇒` only requires preserving `<`. Reflection was not needed
 in general: `toDedekind` only uses it for ring maps out of ℚ (`hom-reflect`, from decidable
 equality of ℚ), and isos reflect anyway.

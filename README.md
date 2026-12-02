@@ -17,7 +17,7 @@ are instances of it.
 | M2 | Internal logic of a regular extensive category (`Categories.Internal`) | done |
 | M3 | Commutative ring and ordered field objects | done |
 | M4 | Natural numbers, integers and rationals objects, with universal properties | done |
-| M5 | Specification of the reals; uniqueness theorems | in progress |
+| M5 | Specification of the reals; uniqueness theorems | done |
 | M6 | Setoids model of the specification | planned |
 | M7 | Dedekind reals in a topos | planned |
 | M8 | Cauchy reals; comparison `R_C ⇒ R_D` (stretch) | planned |
@@ -28,12 +28,13 @@ In M5, the following are proved:
 - density of ℚ in an Archimedean field;
 - uniqueness of maps into an Archimedean field;
 - **Dedekind reals are terminal among Archimedean ordered fields**
-  (`Reals.Properties.Dedekind.toDedekind`), so any two are isomorphic.
-
-Two parts are still open:
-
-- Cauchy reals are initial among Archimedean, Cauchy-complete fields (`fromCauchy`);
-- Archimedean + Dedekind complete ⇒ Cauchy complete.
+  (`Reals.Properties.Dedekind.toDedekind`), so any two are isomorphic;
+- **Cauchy reals are initial among Archimedean, Cauchy-complete ordered fields**
+  (`Reals.Properties.Cauchy.fromCauchy`), so any two are isomorphic;
+- **Archimedean + Dedekind complete ⇒ Cauchy complete**
+  (`Reals.Properties.Cauchy.dedekind⇒cauchy`), so the Dedekind reals are Cauchy complete;
+- the comparison map from the Cauchy to the Dedekind reals
+  (`Reals.Properties.Uniqueness.compare`).
 
 See [PLAN.md](PLAN.md) for the design, the module layout and milestone details, and
 [Performance.md](Performance.md) for typechecking-speed notes.

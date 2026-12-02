@@ -46,6 +46,7 @@ open import Function.Bundles using (module Equivalence)
 open import Reals.Properties.Density regular extensive pnno using (Dense⁺; density⁺; up; invℚ)
 open import Reals.Specification regular extensive pnno
 import Reals.Properties.Dedekind regular extensive pnno as Dedekind
+import Reals.Properties.Cauchy regular extensive pnno as Cauchy
 
 open Category 𝒞
 open HomReasoning
@@ -136,7 +137,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
   -- A regular sequence determines a cut; its value is the limit.
   archimedean-dedekind⇒cauchy : ∀ F → IsArchimedean F → IsDedekindComplete isRationals F →
                                 IsCauchyComplete F
-  archimedean-dedekind⇒cauchy F arch ded = {!!}
+  archimedean-dedekind⇒cauchy F arch ded = Cauchy.dedekind⇒cauchy isRationals F arch ded
 
   ----------------------------------------------------------------------
   -- Maps into an Archimedean ordered field are unique
@@ -219,7 +220,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     isArchimedean = approximable⇒archimedean R.orderedField R.isRationallyApproximable
 
     fromCauchy : ∀ F → IsArchimedean F → IsCauchyComplete F → OrderedField⇒ R.orderedField F
-    fromCauchy F arch cc = {!!}
+    fromCauchy F arch cc =
+      Cauchy.fromCauchy isRationals R.orderedField isArchimedean R.isRationallyApproximable F arch cc
 
     fromCauchy-unique : ∀ F → IsArchimedean F → (f g : OrderedField⇒ R.orderedField F) →
                         arr f ≈ arr g

@@ -9,4 +9,6 @@ import Categories.Object.Numbers
 import Reals.Instance.Setoids.NaturalNumbers
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
+import Reals.Properties.Images
+import Reals.Properties.Cauchy
 import Reals.Properties.Uniqueness
