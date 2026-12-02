@@ -363,14 +363,23 @@ the uniqueness theorems.
 of N, `Categories/Internal/Induction.agda`); order arithmetic
 (`Categories/Object/OrderedField/Properties.agda`); ℚ Archimedean and ring maps ℚ ⇒ F
 preserve `<` (`Ordered.archimedean`, `hom-pos`, `hom-<`, via the concrete `pos-fraction`);
-`approximable⇒archimedean`. `id⇒ᴼ`, `_∘⇒ᴼ_`, `dedekind-unique`, `cauchy-unique` and the
-comparison `compare : ℝᶜ ⇒ ℝᴰ` follow from the remaining holes:
-`archimedean-dedekind⇒cauchy`, `toDedekind(-unique)`, `fromCauchy(-unique)`.
-Route for `toDedekind`: density (x < y ⇒ locally x < ⌜q⌝ < y, from the Archimedean
-property, inverses and a finite search over N); the cut of the generic element of F;
-uniqueness of cut values (by density in ℝᴰ and disjointness), so the local value descends
-along the cover; additivity and multiplicativity by comparing cuts (positives first for ·).
-Each module checks in under 20s and 0.6 GB.
+`approximable⇒archimedean`; density of ℚ in an Archimedean F, with room
+(`Reals/Properties/Density.agda`: x < y ⇒ locally x < ⌜q⌝ and ⌜q + 1/(m+1)⌝ < y, via
+`near-ℕ`, a finite search over N); `⇒-unique` (two maps F ⇒ G into an Archimedean G agree:
+density in G plus cotransitivity in F), which gives `toDedekind-unique` and
+`fromCauchy-unique`. Initial stages descend along covers (`initial-local`, `initial-glue`,
+and cover composition `_⊙_`, in `Categories/Internal/Logic.agda`). `id⇒ᴼ`, `_∘⇒ᴼ_`,
+`dedekind-unique`, `cauchy-unique` and the comparison `compare : ℝᶜ ⇒ ℝᴰ` follow from
+the remaining holes: `archimedean-dedekind⇒cauchy`, `toDedekind`, `fromCauchy`. All three
+need *descent of local values*: an element defined on a cover, unique where defined,
+descends along the regular epi (kernel-pair argument).
+Route for `toDedekind`: the cut of the generic element of F; its value in ℝᴰ is unique
+(by `⇒-unique`-style density), so it descends; additivity and multiplicativity by
+comparing cuts (positives first for ·).
+Performance: in a `let`, Agda must not solve `x`, `y` from `⟨ x , y ⟩ ⊩ <ₛ` (`⟨_,_⟩` is
+not injective, so this can run for minutes). Pass `{x = …} {y = …}`, or destructure in a
+typed helper.
+Each module checks in under 20s and 2 GB (Density 9 s, 1.5 GB peak).
 *Note from M3:* `OrderedField⇒` only requires preserving `<`; reflection does not obviously
 follow constructively (no proof either way yet), and isos reflect anyway. For the initiality/terminality
 theorems, prove that the maps involved also reflect `<` (expected from the Archimedean

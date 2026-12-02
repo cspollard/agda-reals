@@ -114,6 +114,9 @@ module _ (f : CommutativeRing⇒ R S) where
   arr-0# : f.arr ∘ R.0# {Γ} ≈ S.0#
   arr-0# = pullˡ f.preserves-0
 
+  arr-neg : ∀ (x : Γ ⇒ R.Carrier) → f.arr ∘ (R.- x) ≈ S.- (f.arr ∘ x)
+  arr-neg x = pullˡ f.preserves-neg ○ assoc
+
   -- Ring maps commute with n ↦ n · 1.
   fromℕᴿ-natural : f.arr ∘ fromℕᴿ R ≈ fromℕᴿ S
   fromℕᴿ-natural = fromℕᴿ-unique {S} (f.arr ∘ fromℕᴿ R)

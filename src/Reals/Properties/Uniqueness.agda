@@ -41,6 +41,9 @@ open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
   using (N) renaming (zero to zeroᴺ; suc to sucᴺ)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
+open import Categories.Object.Initial 𝒞 using (IsInitial)
+open import Function.Bundles using (module Equivalence)
+open import Reals.Properties.Density regular extensive pnno using (Dense⁺; density⁺; up; invℚ)
 open import Reals.Specification regular extensive pnno
 
 open Category 𝒞
@@ -48,6 +51,7 @@ open HomReasoning
 open Equiv using (refl)
 open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩)
 open Cover using (Γ′; cover)
+open BinaryCover using (e₁; e₂)
 open OrderedField⇒ using (arr; ring⇒; preserves-<)
 
 ------------------------------------------------------------------------
@@ -134,6 +138,46 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
   archimedean-dedekind⇒cauchy F arch ded = {!!}
 
   ----------------------------------------------------------------------
+  -- Maps into an Archimedean ordered field are unique
+
+  -- A map of ordered fields fixes the rationals.
+  fix-ℚ : ∀ F G (f : OrderedField⇒ F G) {Δ} (q : Δ ⇒ CommutativeRing.Carrier ℚ) →
+          arr f ∘ ⌜_⌝ isRationals F q ≈ ⌜_⌝ isRationals G q
+  fix-ℚ F G f q = sym-assoc
+                ○ (IsRationals.unique isRationals (ring⇒ f ∘⇒ embed isRationals F) (embed isRationals G) ⟩∘⟨refl)
+
+  module _ (F G : OrderedField) (arch : IsArchimedean G) where
+    private
+      module G = OrderedField G
+
+    -- f h < g h holds only at initial stages: a rational q with room
+    -- above it fits between f h and g h (density in G), and h is
+    -- locally above q or below q + 1/(m+1) (cotransitivity in F).
+    apart : ∀ (f g : OrderedField⇒ F G) {Δ} (h : Δ ⇒ OrderedField.Carrier F) →
+            arr f ∘ h G.< arr g ∘ h → IsInitial Δ
+    apart f g {Δ} h p = go (density⁺ isRationals G arch {x = arr f ∘ h} {y = arr g ∘ h} p)
+      where
+      go : Dense⁺ isRationals G (arr f ∘ h) (arr g ∘ h) → IsInitial Δ
+      go (c , q , m , l , r) = initial-local c (go₂ (OrderedField.<-cotrans F {x = ⌜_⌝ isRationals F q}
+                                      {y = ⌜_⌝ isRationals F (CommutativeRing._+_ ℚ q (invℚ isRationals F m))}
+                                      (up isRationals F q m) (h ∘ cover c)))
+        where
+        go₂ : _ → IsInitial (Γ′ c)
+        go₂ (b , ql , qr) = initial-glue b
+          (G.<-asym (G.<-resp-≈ (sym-assoc ○ (fix-ℚ F G f q ⟩∘⟨refl)) (sym-assoc ○ (sym-assoc ⟩∘⟨refl))
+                                (preserves-< f ql))
+                    (G.<-stable (e₁ b) l))
+          (G.<-asym (G.<-resp-≈ (sym-assoc ○ (sym-assoc ⟩∘⟨refl)) (sym-assoc ○ (fix-ℚ F G g _ ⟩∘⟨refl))
+                                (preserves-< g qr))
+                    (G.<-stable (e₂ b) r))
+
+    ⇒-unique : (f g : OrderedField⇒ F G) → arr f ≈ arr g
+    ⇒-unique f g = G.#-tight λ h p →
+      let (b , l , r) = Equivalence.to G.#⇔ p
+      in initial-glue b (apart f g (h ∘ e₁ b) (G.<-resp-≈ assoc assoc l))
+                        (apart g f (h ∘ e₂ b) (G.<-resp-≈ assoc assoc r))
+
+  ----------------------------------------------------------------------
   -- Dedekind reals: terminal among Archimedean ordered fields
 
   module _ (R : DedekindReals isRationals) where
@@ -143,10 +187,9 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     toDedekind : ∀ F → IsArchimedean F → OrderedField⇒ F R.orderedField
     toDedekind F arch = {!!}
 
-    -- Any two maps agree: both send x to the value of x's cut.
     toDedekind-unique : ∀ F → IsArchimedean F → (f g : OrderedField⇒ F R.orderedField) →
                         arr f ≈ arr g
-    toDedekind-unique F arch f g = {!!}
+    toDedekind-unique F _ = ⇒-unique F R.orderedField R.isArchimedean
 
   dedekind-unique : (R S : DedekindReals isRationals) →
                     DedekindReals.orderedField R ≅ᴼ DedekindReals.orderedField S
@@ -177,11 +220,9 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     fromCauchy : ∀ F → IsArchimedean F → IsCauchyComplete F → OrderedField⇒ R.orderedField F
     fromCauchy F arch cc = {!!}
 
-    -- Any two maps agree on ℚ, hence (approximation, uniqueness of
-    -- limits in an Archimedean F) everywhere.
     fromCauchy-unique : ∀ F → IsArchimedean F → (f g : OrderedField⇒ R.orderedField F) →
                         arr f ≈ arr g
-    fromCauchy-unique F arch f g = {!!}
+    fromCauchy-unique F arch = ⇒-unique R.orderedField F arch
 
   cauchy-unique : (R S : CauchyReals isRationals) →
                   CauchyReals.orderedField R ≅ᴼ CauchyReals.orderedField S

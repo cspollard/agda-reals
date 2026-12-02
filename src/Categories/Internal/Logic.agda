@@ -37,6 +37,8 @@ open import Categories.Category.Complete.Finitely 𝒞 using (FinitelyComplete)
 
 open import Categories.Internal.Subobject.Lattice regular extensive public
 open import Categories.Internal.Subobject.Heyting regular extensive public
+open import Categories.Internal.Image regular using (RegularEpi-∘)
+open import Categories.Morphism.Regular 𝒞 using (RegularEpi)
 
 open Category 𝒞
 open Category.HomReasoning 𝒞
@@ -78,3 +80,45 @@ Eqₛ X = X , record { mor = δ X ; mono = δ-mono }
      π₂ ∘ ⟨ a , b ⟩     ≈⟨ project₂ ⟩
      b                  ∎)
   (λ a≈b → mk⊩ a (⟨⟩∘ ○ ⟨⟩-cong₂ identityˡ (identityˡ ○ a≈b)))
+
+------------------------------------------------------------------------
+-- Covers compose: a cover of a piece of a cover is a cover. This is how
+-- several local steps (each ∃ or ∨) chain into one.
+
+idᶜ : Cover Γ
+idᶜ = record { cover = id ; covers = id-regular }
+  where
+  -- id is the coequaliser of id and id.
+  id-regular : RegularEpi id
+  id-regular = record
+    { h = id ; g = id
+    ; coequalizer = record
+      { equality   = refl
+      ; coequalize = λ {_} {k} _ → k
+      ; universal  = sym identityʳ
+      ; unique     = λ eq → sym identityʳ ○ sym eq
+      }
+    }
+    where open Equiv
+
+infixr 9 _⊙_
+_⊙_ : (c : Cover Γ) → Cover (Cover.Γ′ c) → Cover Γ
+c ⊙ d = record
+  { cover  = Cover.cover c ∘ Cover.cover d
+  ; covers = RegularEpi-∘ (Cover.covers d) (Cover.covers c)
+  }
+
+------------------------------------------------------------------------
+-- Initial stages descend along covers
+
+open import Categories.Object.Initial 𝒞 using (IsInitial)
+open import Function.Bundles using (module Equivalence)
+
+initial-local : (c : Cover Γ) → IsInitial (Cover.Γ′ c) → IsInitial Γ
+initial-local c i = Equivalence.to ⊩-⊥ (⊩-local {a = id} {φ = ⊥ₛ} c (⊩-initial i))
+
+initial-glue : (c : BinaryCover Γ) → IsInitial (BinaryCover.Γ₁ c) → IsInitial (BinaryCover.Γ₂ c) →
+               IsInitial Γ
+initial-glue c i₁ i₂ =
+  Equivalence.to ⊩-⊥ (⊩-local′ {a = id} {φ = ⊥ₛ} (BinaryCover.covers c)
+                 (⊩-[] {a = id} {φ = ⊥ₛ} (⊩-initial i₁) (⊩-initial i₂)))
