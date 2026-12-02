@@ -39,8 +39,10 @@ private
 ------------------------------------------------------------------------
 -- Subobjects
 
+-- The carrier of agda-categories' poset; it is definitionally
+-- Σ[ A ∈ Obj ] (A ↣ X), so the projections below compute.
 Sub : Obj → Set (o ⊔ ℓ ⊔ e)
-Sub X = Σ[ A ∈ Obj ] (A ↣ X)
+Sub X = Poset.Carrier (Subobjects X)
 
 domₛ : Sub X → Obj
 domₛ = proj₁
