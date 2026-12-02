@@ -13,4 +13,5 @@ open import Reals.Bishop.Properties.Order public
 open import Reals.Bishop.Properties.Field public
 open import Reals.Bishop.Properties.Rational public
 open import Reals.Bishop.Properties.Distance public
+open import Reals.Bishop.Properties.Abs public
 open import Reals.Bishop.Completeness public

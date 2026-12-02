@@ -379,3 +379,34 @@ awayFromZero⇒#0 {x} (awayFromZero N bnd) = sign (ℚ.∣p∣≡p∨∣p∣≡-
   (λ x≮≯y → ≤-antisym {x} {y} (≯⇒≤ (λ y<x → x≮≯y (inj₂ y<x)))
                                (≯⇒≤ (λ x<y → x≮≯y (inj₁ x<y))))
   , #-irrefl {x} {y}
+
+------------------------------------------------------------------------
+-- Products of positives are positive: if xₙ ≥ 1/N and yₙ ≥ 1/M from
+-- some index on, then (x y)ₙ ≥ 1/(N M) from the same index on.
+
+opaque
+  unfolding *-seq
+  *-positive : ∀ x y → Positive x → Positive y → Positive (x * y)
+  *-positive x y px py = eventually-pos (x * y) (N ·⁺ M) L bound
+    where
+    ex : Σ ℕ λ N → Above (seq x) N N
+    ex = pos-eventually x px
+    ey : Σ ℕ λ N → Above (seq y) N N
+    ey = pos-eventually y py
+    N M L : ℕ
+    N = proj₁ ex
+    M = proj₁ ey
+    L = N ℕ.⊔ M
+    bound : Above (seq (x * y)) (N ·⁺ M) L
+    bound m L≤m = subst (ℚ._≤ x [ a ] ℚ.* y [ a ]) (sym (Q.1/[1+]-·⁺ N M))
+      (Q.*-mono-≤-nonNeg (Q.1/[1+]-nonNeg N) (Q.1/[1+]-nonNeg M)
+        (proj₂ ex a (ℕ.≤-trans (ℕ.m≤m⊔n N M) L≤a))
+        (proj₂ ey a (ℕ.≤-trans (ℕ.m≤n⊔m N M) L≤a)))
+      where
+      a : ℕ
+      a = *-index x y m
+      L≤a : L ℕ.≤ a
+      L≤a = ℕ.≤-trans L≤m (n≤*-index x y m)
+
+0<-* : ∀ {x y} → 0ℝ < x → 0ℝ < y → 0ℝ < x * y
+0<-* {x} {y} p q = positive⇒0< {x * y} (*-positive x y (0<⇒positive {x} p) (0<⇒positive {y} q))

@@ -18,18 +18,19 @@ open import Level using (Level)
 
 module Categories.Internal.Instance.Setoids (ℓ : Level) where
 
-open import Data.Empty using (⊥)
+open import Data.Empty using (⊥; ⊥-elim)
 import Data.Empty.Polymorphic as P⊥
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ; Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Data.Unit.Polymorphic using (⊤; tt)
 open import Function.Base using (case_of_)
 open import Function.Bundles using (Func; _⟨$⟩_; _⇔_; mk⇔; module Equivalence)
 open import Relation.Binary.Bundles using (Setoid)
+import Relation.Binary.PropositionalEquality as ≡
 
 open import Categories.Category.Core using (Category)
 open import Categories.Category.Instance.Setoids using (Setoids)
-open import Categories.Category.Instance.Properties.Setoids.Exact using (Setoids-Regular)
+open import Categories.Category.Instance.Properties.Setoids.Exact using (Setoids-Regular; Surjective⇒RegularEpi)
 open import Categories.Category.Instance.Properties.Setoids.Extensive using (Setoids-Extensive)
 open import Categories.Morphism.Regular (Setoids ℓ ℓ) using (RegularEpi)
 open import Categories.Object.Initial (Setoids ℓ ℓ) using (IsInitial)
@@ -208,3 +209,51 @@ open HeytingSubobjects-Properties Setoids-Heyting
 ∈-∀ {X} {Y} f {y} {φ} = mk⇔
   (λ (mk∈ (y′ , all) y′≈y) x fx≈y → all x (trans Y fx≈y (sym Y y′≈y)))
   (λ h → mk∈ (y , h) (refl Y))
+
+------------------------------------------------------------------------
+-- Covers and initial stages in Setoids, for building models (M6)
+
+-- A stage is initial iff it has no elements.
+empty⇒initial : (Carrier Γ → ⊥) → IsInitial Γ
+empty⇒initial {Γ} e = record
+  { !        = record { to = λ γ → ⊥-elim (e γ) ; cong = λ {γ} _ → ⊥-elim (e γ) }
+  ; !-unique = λ _ {γ} → ⊥-elim (e γ)
+  }
+
+initial⇒empty : IsInitial Γ → Carrier Γ → ⊥
+initial⇒empty init γ = P⊥.⊥-elim (IsInitial.! init {∅} ⟨$⟩ γ)
+
+-- A surjection is a cover.
+surjCover : ∀ {A} (c : A ⇒ Γ) → (∀ γ → Σ[ a ∈ Carrier A ] Setoid._≈_ Γ (c ⟨$⟩ a) γ) → Cover Γ
+surjCover c s = record { cover = c ; covers = Surjective⇒RegularEpi ℓ c s }
+
+-- The discrete cover: Γ with propositional equality. Maps out of it need
+-- not respect the equality of Γ, so they may choose representatives.
+discrete : Obj → Obj
+discrete Γ = ≡.setoid (Carrier Γ)
+
+discreteCover : (Γ : Obj) → Cover Γ
+discreteCover Γ = surjCover {A = discrete Γ}
+  (record { to = λ γ → γ ; cong = λ { ≡.refl → refl Γ } })
+  (λ γ → γ , refl Γ)
+
+-- The subsetoid of the elements satisfying P (proof-irrelevant equality).
+restrictₛ : (Γ : Obj) → (Carrier Γ → Set ℓ) → Obj
+restrictₛ Γ P = record
+  { Carrier       = Σ (Carrier Γ) P
+  ; _≈_           = λ u v → Setoid._≈_ Γ (proj₁ u) (proj₁ v)
+  ; isEquivalence = record { refl = refl Γ ; sym = sym Γ ; trans = trans Γ }
+  }
+
+restrictι : ∀ {Γ} (P : Carrier Γ → Set ℓ) → restrictₛ Γ P ⇒ Γ
+restrictι P = record { to = proj₁ ; cong = λ e → e }
+
+-- A pointwise case split gives a binary cover by the two pieces.
+splitCover : (P Q : Carrier Γ → Set ℓ) → (∀ γ → P γ ⊎ Q γ) → BinaryCover Γ
+splitCover {Γ} P Q d = record
+  { e₁     = restrictι P
+  ; e₂     = restrictι Q
+  ; covers = Surjective⇒RegularEpi ℓ _ λ γ → case d γ of λ where
+      (inj₁ p) → inj₁ (γ , p) , refl Γ
+      (inj₂ q) → inj₂ (γ , q) , refl Γ
+  }

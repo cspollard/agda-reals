@@ -7,6 +7,7 @@ import Categories.Internal
 import Categories.Object.Algebra
 import Categories.Object.Numbers
 import Reals.Instance.Setoids.NaturalNumbers
+import Reals.Instance.Setoids.OrderedField
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
 import Reals.Properties.Images
