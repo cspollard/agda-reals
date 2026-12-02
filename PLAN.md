@@ -37,6 +37,11 @@ A library that, for any category `𝒞` with "enough structure", provides
 - **Keep typechecking fast: under about one minute per module.** Split modules that take
   longer, or speed them up with irrelevance, `abstract` or `opaque`. Findings and how to
   diagnose slow modules are in `Performance.md`.
+- **Typechecking must never use more than 2 GB of RAM.** Run Agda with
+  `+RTS -M2G -RTS` (the `Makefile` does), so that a blow-up fails with a heap overflow
+  instead of eating the machine. `make check` uses one Agda process per module, since a single
+  process checking the whole library from cold goes over the limit. A module that needs more is treated like a slow one:
+  split it or make the culprit `opaque`.
   - Definitions that unfold into stdlib's gcd-based normalisation of ℚ should be `opaque`,
     with `unfolding` only in the lemmas that need the definition. Examples: `1/[1+_]` and
     `ℕ→ℚ` in `Reals.Rational`.
@@ -260,9 +265,10 @@ Design decisions:
 objects in a distributive category with PNNO and equalisers, avoiding quotients by
 using normal forms (decidable equality of N is internal: equaliser of `eq : N×N ⇒ 1+1`).
 Prove `Q` is a (discrete) ordered field object.
-*Status: declarations written; Recursion, Arithmetic, Boolean, Order and Integers proved*
-(`--safe`, no holes; Rationals and the `Setoids` PNNO have holes; `Categories/Object/Numbers.agda`
-indexes them).
+*Status: done* (`--safe`, no holes; `Categories/Object/Numbers.agda` indexes the modules,
+`Reals/Instance/Setoids/NaturalNumbers.agda` gives the `Setoids` PNNO and instantiates Rationals
+there). Every module checks in under 20s and under 2 GB (Integers and Rationals peak at
+about 1.7 GB).
 - `NaturalNumbers.Recursion` (cartesian + agda-categories' `ParametrizedNNO`): `rec` (step sees the
   parameter), `primrec` (step also sees n), their equations and `rec-unique`; `N-ind` given equalisers.
 - `NaturalNumbers.Arithmetic` (cartesian): `add mul pred monus` by recursion; `homSemiring Γ`
@@ -303,7 +309,10 @@ indexes them).
   inverses to inverses. `integers-unique`, `rationals-unique`: any two are isomorphic as
   ring objects (`_≅ᴿ_`, proved from the fields).
 - Instances: `Integers.Universal.isIntegers` for Z = N + N (`[ fromℕᴿ , neg ∘ fromℕᴿ ∘ s ]`)
-  and `Rationals.isRationals` for the reduced-fraction Q (p/(q+1) ↦ p · r q). These are
+  and `Rationals.isRationals` for the reduced-fraction Q (p/(q+1) ↦ p · r q). For Q, every
+  law goes through one characterisation: `val f = T p · r q` is the unique u with
+  u · T(q+1) = T p. Uniqueness uses `x · (q+1) = p` in Q (`x-den`) and that h ∘ fromℤ is the
+  ring map out of Z. These are
   existence proofs: one object with the property, not *the* integers or rationals.
 - `Reals.Instance.Setoids.NaturalNumbers`: `Setoids-PNNO` for `Setoids-Cartesian` (the cartesian
   structure of `Setoids-Regular`), and `Rationals` instantiated in Setoids as a check.

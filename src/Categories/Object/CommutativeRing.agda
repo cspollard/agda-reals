@@ -395,3 +395,24 @@ f ∘⇒ g = record
   where
   module F = CommutativeRing⇒ f
   module G = CommutativeRing⇒ g
+
+-- A homomorphism from its action on generalised elements.
+module _ {R S : CommutativeRing} where
+  private
+    module R = CommutativeRing R
+    module S = CommutativeRing S
+
+  elementHom : ∀ (f : R.Carrier ⇒ S.Carrier) →
+               (∀ {Γ} (x y : Γ ⇒ R.Carrier) → f ∘ (x R.+ y) ≈ f ∘ x S.+ f ∘ y) →
+               (∀ {Γ} (x y : Γ ⇒ R.Carrier) → f ∘ (x R.· y) ≈ f ∘ x S.· f ∘ y) →
+               f ∘ R.zero ≈ S.zero → f ∘ R.one ≈ S.one → CommutativeRing⇒ R S
+  elementHom f h+ h· h0 h1 = record
+    { arr           = f
+    ; preserves-add = (refl⟩∘⟨ intro-η) ○ h+ π₁ π₂
+    ; preserves-mul = (refl⟩∘⟨ intro-η) ○ h· π₁ π₂
+    ; preserves-0   = h0
+    ; preserves-1   = h1
+    }
+    where
+    intro-η : ∀ {X} {g : R.Carrier × R.Carrier ⇒ X} → g ≈ g ∘ ⟨ π₁ , π₂ ⟩
+    intro-η = ⟺ identityʳ ○ (refl⟩∘⟨ ⟺ ⟨⟩-η)

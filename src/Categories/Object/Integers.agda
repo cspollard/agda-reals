@@ -27,6 +27,8 @@ module Categories.Object.Integers
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
+import Algebra.Bundles as Alg
+import Algebra.Properties.Ring as RingProperties
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
@@ -51,7 +53,7 @@ open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; swap; _⁂_; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; g-η; swap∘⟨⟩)
   renaming (_×_ to _×ᶜ_)
 open Terminal (Cartesian.terminal cartesian) using (⊤; !)
-open Cocartesian (Extensive.cocartesian extensive) using (i₁; i₂; [_,_]; inject₁; inject₂; ∘[]; []-cong₂; +-η) renaming (_+_ to _⊕_)
+open Cocartesian (Extensive.cocartesian extensive) using (i₁; i₂; [_,_]; inject₁; inject₂; ∘[]; []-cong₂; +-η; +-g-η) renaming (_+_ to _⊕_)
 open BinaryCover using (e₁; e₂)
 
 private
@@ -730,9 +732,225 @@ fromℕ-suc-pos : ∀ (n : Γ ⇒ N) → 0# < fromℕ ∘ ℕ.suc n
 fromℕ-suc-pos n = from (pos-diff (ι-diff (ℕ.suc n)))
   (<ᴺ-resp refl (ℕ.+-identityˡ _) (<-+suc ℕ.zero n))
 
+------------------------------------------------------------------------
+-- More order: mixed transitivity, and multiplying by a positive
+
+<-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ Z} → x ≈ x′ → y ≈ y′ → x < y → x′ < y′
+<-resp-≈ p q = ⊩-resp-≈ (⟨⟩-cong₂ p q)
+
+≤-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ Z} → x ≈ x′ → y ≈ y′ → x ≤ y → x′ ≤ y′
+≤-resp-≈ p q = ⊩-resp-≈ (⟨⟩-cong₂ p q)
+
+≤-stable : ∀ {x y : Γ ⇒ Z} (g : Δ ⇒ Γ) → x ≤ y → x ∘ g ≤ y ∘ g
+≤-stable g p = ⊩-resp-≈ ⟨⟩∘ (⊩-stable {φ = ≤ₛ′} g p)
+
+≤-refl : ∀ {x : Γ ⇒ Z} → x ≤ x
+≤-refl = from ≤-repr ℕ.≤-refl
+
+<⇒≤ : ∀ {x y : Γ ⇒ Z} → x < y → x ≤ y
+<⇒≤ p = from ≤-repr (ℕ.<⇒≤ (to <-repr p))
+
+private
+  ≤<ᴺ-+ : ∀ {a b c d : Γ ⇒ N} → a ℕ.≤ b → c ℕ.< d → a ℕ.+ c ℕ.< b ℕ.+ d
+  ≤<ᴺ-+ {b = b} {c} {d} p q = ℕ.≤-<-trans (ℕ.+-mono-≤ c p)
+    (<ᴺ-resp (ℕ.+-comm c b) (ℕ.+-comm d b) (ℕ.+-mono-< b q))
+
+  <≤ᴺ-+ : ∀ {a b c d : Γ ⇒ N} → a ℕ.< b → c ℕ.≤ d → a ℕ.+ c ℕ.< b ℕ.+ d
+  <≤ᴺ-+ {b = b} {c} {d} p q = ℕ.<-≤-trans (ℕ.+-mono-< c p)
+    (≤ᴺ-resp (ℕ.+-comm c b) (ℕ.+-comm d b) (ℕ.+-mono-≤ b q))
+
+≤-<-trans : ∀ {x y z : Γ ⇒ Z} → x ≤ y → y < z → x < z
+≤-<-trans {y = y} p q = from <-repr (<ᴺ-cancelʳ (dpos y ℕ.+ dneg y)
+  (<ᴺ-resp (trans-L _ _ _ _) (trans-R _ _ _ _) (≤<ᴺ-+ (to ≤-repr p) (to <-repr q))))
+
+<-≤-trans : ∀ {x y z : Γ ⇒ Z} → x < y → y ≤ z → x < z
+<-≤-trans {y = y} p q = from <-repr (<ᴺ-cancelʳ (dpos y ℕ.+ dneg y)
+  (<ᴺ-resp (trans-L _ _ _ _) (trans-R _ _ _ _) (<≤ᴺ-+ (to <-repr p) (to ≤-repr q))))
+
+private
+  module ZR (Γ : Obj) = Alg.CommutativeRing (homRing Γ)
+  module ZP (Γ : Obj) = RingProperties (ZR.ring Γ)
+
+  glue⟨⟩ : ∀ {X Y} {x : Γ ⇒ X} {y : Γ ⇒ Y} {φ : Sub (X ×ᶜ Y)} (c : BinaryCover Γ) →
+           ⟨ x ∘ e₁ c , y ∘ e₁ c ⟩ ⊩ φ → ⟨ x ∘ e₂ c , y ∘ e₂ c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
+  glue⟨⟩ {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c)
+    (⊩-[] {φ = φ} (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q))
+
+  pos-stable : ∀ {c : Γ ⇒ Z} (g : Δ ⇒ Γ) → 0# < c → 0# < c ∘ g
+  pos-stable g p = <-resp-≈ (∘-0 g) refl (<-stable g p)
+
+·-mono-< : ∀ {x y c : Γ ⇒ Z} → 0# < c → x < y → x · c < y · c
+·-mono-< {x = x} {y} {c} hc p =
+  <-resp-≈ (+-identityˡ _) (+-assoc _ _ _ ○ +-cong refl (-‿inverseˡ _) ○ +-identityʳ _)
+    (+-mono-< (x · c) (<-resp-≈ refl (distribʳ c y (- x) ○ +-cong refl (⟺ (-‿distribˡ-* x c)))
+      (·-pos (<-resp-≈ (-‿inverseʳ x) refl (+-mono-< (- x) p)) hc)))
+  where
+  open ZR _ using (+-identityˡ; +-identityʳ; +-assoc; +-cong; -‿inverseˡ; -‿inverseʳ; distribʳ)
+  open ZP _ using (-‿distribˡ-*)
+
+·-mono-≤ : ∀ {x y c : Γ ⇒ Z} → 0# < c → x ≤ y → x · c ≤ y · c
+·-mono-≤ {x = x} {y} {c} hc p = go (compare x y)
+  where
+  go : Σ[ k ∈ BinaryCover _ ] (x ∘ e₁ k < y ∘ e₁ k × y ∘ e₂ k ≤ x ∘ e₂ k) → x · c ≤ y · c
+  go (k , l , r) = glue⟨⟩ {φ = ≤ₛ′} k
+    (≤-resp-≈ (⟺ (∘-· _ _ _)) (⟺ (∘-· _ _ _)) (<⇒≤ (·-mono-< (pos-stable (e₁ k) hc) l)))
+    (≤-resp-≈ (⟺ (∘-· _ _ _))
+              (ZR.*-cong _ (≤-antisym (≤-stable (e₂ k) p) r) refl ○ ⟺ (∘-· _ _ _)) ≤-refl)
+
+·-cancel-< : ∀ {x y c : Γ ⇒ Z} → 0# < c → x · c < y · c → x < y
+·-cancel-< {x = x} {y} {c} hc p = go (compare x y)
+  where
+  go : Σ[ k ∈ BinaryCover _ ] (x ∘ e₁ k < y ∘ e₁ k × y ∘ e₂ k ≤ x ∘ e₂ k) → x < y
+  go (k , l , r) = glue⟨⟩ {φ = <ₛ} k l (⊩-initial (<-irrefl (≤-<-trans
+    (·-mono-≤ (pos-stable (e₂ k) hc) r)
+    (<-resp-≈ (∘-· _ _ _) (∘-· _ _ _) (<-stable (e₂ k) p)))))
+
+-- x ≤ y when y < x holds only at initial stages.
+¬<⇒≤ : ∀ {x y : Γ ⇒ Z} → (∀ {Δ} (g : Δ ⇒ Γ) → y ∘ g < x ∘ g → IsInitial Δ) → x ≤ y
+¬<⇒≤ {x = x} {y} h = go (compare y x)
+  where
+  go : Σ[ k ∈ BinaryCover _ ] (y ∘ e₁ k < x ∘ e₁ k × x ∘ e₂ k ≤ y ∘ e₂ k) → x ≤ y
+  go (k , l , r) = glue⟨⟩ {φ = ≤ₛ′} k (⊩-initial (h (e₁ k) l)) r
+
+------------------------------------------------------------------------
 -- Absolute value and sign, for normalising fractions.
 abs : Z ⇒ N
 abs = [ id , s ]
 
 abs-fromℕ : ∀ (n : Γ ⇒ N) → abs ∘ fromℕ ∘ n ≈ n
 abs-fromℕ n = pullˡ inject₁ ○ identityˡ
+
+------------------------------------------------------------------------
+-- The diagonal families, exported: d + n - n = d and n - (d + 1 + n) = -(d + 1).
+
+⊖-diag₁ : ∀ (n d : Γ ⇒ N) → (d ℕ.+ n) ⊖ n ≈ i₁ ∘ d
+⊖-diag₁ = fd-fam₁
+
+⊖-diag₂ : ∀ (n d : Γ ⇒ N) → n ⊖ (ℕ.suc d ℕ.+ n) ≈ i₂ ∘ d
+⊖-diag₂ = fd-fam₂
+
+------------------------------------------------------------------------
+-- Sign and absolute value
+
+-- negsuc n is -(n + 1).
+negsuc-≈ : ∀ (n : Γ ⇒ N) → i₂ ∘ n ≈ - (fromℕ ∘ ℕ.suc n)
+negsuc-≈ n = ⟺ (⊖-diag₂ ℕ.zero n) ○ ⊖-cong refl (ℕ.+-zeroʳ (ℕ.suc n))
+           ○ ⟺ (-‿diff (ℕ.suc n) ℕ.zero) ○ (refl⟩∘⟨ ⟺ (ι-diff (ℕ.suc n)))
+
+-- The sign, +1 or -1 (+1 at zero).
+sgn : Z ⇒ Z
+sgn = [ 1# , - 1# ]
+
+sgn-abs : ∀ (x : Γ ⇒ Z) → (sgn ∘ x) · (fromℕ ∘ abs ∘ x) ≈ x
+sgn-abs x = (refl⟩∘⟨ ⟨⟩-cong₂ refl sym-assoc) ○ ⟺ (pullʳ ⟨⟩∘) ○ (m ⟩∘⟨refl) ○ identityˡ
+  where
+  open Alg.CommutativeRing (homRing N) using (*-identityˡ; ring)
+  open RingProperties ring using (-‿distribˡ-*)
+  c₁ : (mulᶻ ∘ ⟨ sgn , fromℕ ∘ abs ⟩) ∘ i₁ ≈ i₁
+  c₁ = pullʳ ⟨⟩∘ ○ (refl⟩∘⟨ ⟨⟩-cong₂ inject₁ (pullʳ inject₁ ○ identityʳ)) ○ *-identityˡ fromℕ
+  c₂ : (mulᶻ ∘ ⟨ sgn , fromℕ ∘ abs ⟩) ∘ i₂ ≈ i₂
+  c₂ = pullʳ ⟨⟩∘ ○ (refl⟩∘⟨ ⟨⟩-cong₂ inject₂ (pullʳ inject₂))
+     ○ ⟺ (-‿distribˡ-* 1# (fromℕ ∘ s)) ○ (refl⟩∘⟨ *-identityˡ (fromℕ ∘ s))
+     ○ (refl⟩∘⟨ refl⟩∘⟨ ⟺ identityʳ) ○ ⟺ (negsuc-≈ id) ○ identityʳ
+  m : mulᶻ ∘ ⟨ sgn , fromℕ ∘ abs ⟩ ≈ id
+  m = ⟺ +-g-η ○ []-cong₂ c₁ c₂ ○ +-η
+
+abs-⊖ : ∀ (a b : Γ ⇒ N) → abs ∘ (a ⊖ b) ≈ (a ℕ.∸ b) ℕ.+ (b ℕ.∸ a)
+abs-⊖ a b = ℕ.by-diag {A = ⊤}
+  (λ _ a b → abs ∘ (a ⊖ b)) (λ _ a b → (a ℕ.∸ b) ℕ.+ (b ℕ.∸ a))
+  (λ t x y → assoc ○ (refl⟩∘⟨ (assoc ○ (refl⟩∘⟨ (⟨⟩∘ ○ ⟨⟩-cong₂ q₁ q₂)))))
+  (λ t x y → ℕ.∘-+ _ _ _ ○ ℕ.+-cong (ℕ.∘-∸ _ _ _ ○ ℕ.∸-cong q₁ q₂) (ℕ.∘-∸ _ _ _ ○ ℕ.∸-cong q₂ q₁))
+  (λ t n d → (refl⟩∘⟨ ⊖-diag₁ n d) ○ pullˡ inject₁ ○ identityˡ ○ ⟺ (ℕ.+-zeroʳ d)
+           ○ ℕ.+-cong (⟺ (ℕ.+-∸ d n)) (⟺ (ℕ.∸-cong refl (ℕ.+-comm d n) ○ ℕ.∸-+-zero n d)))
+  (λ t n d → (refl⟩∘⟨ ⊖-diag₂ n d) ○ pullˡ inject₂ ○ ⟺ (ℕ.+-identityˡ _)
+           ○ ℕ.+-cong (⟺ (ℕ.∸-cong refl (ℕ.+-comm _ n) ○ ℕ.∸-+-zero n _)) (⟺ (ℕ.+-∸ (ℕ.suc d) n)))
+  ! a b
+  where
+  q₁ : ∀ {Δ} {t : Δ ⇒ ⊤} {x y : Δ ⇒ N} → (π₁ ∘ π₂) ∘ ⟨ t , ⟨ x , y ⟩ ⟩ ≈ x
+  q₁ = pullʳ project₂ ○ project₁
+  q₂ : ∀ {Δ} {t : Δ ⇒ ⊤} {x y : Δ ⇒ N} → (π₂ ∘ π₂) ∘ ⟨ t , ⟨ x , y ⟩ ⟩ ≈ y
+  q₂ = pullʳ project₂ ○ project₂
+
+-- |x · k| = |x| · k for a natural k.
+abs-·ℕ : ∀ (x : Γ ⇒ Z) (k : Γ ⇒ N) → abs ∘ (x · fromℕ ∘ k) ≈ abs ∘ x ℕ.· k
+abs-·ℕ x k = begin
+  abs ∘ (x · fromℕ ∘ k)
+    ≈⟨ refl⟩∘⟨ ((refl⟩∘⟨ ⟨⟩-cong₂ (repr x) (ι-diff k)) ○ ·-diff _ _ _ _ ○ ⊖-cong h₁ h₂) ⟩
+  abs ∘ ((a ℕ.· k) ⊖ (b ℕ.· k))
+    ≈⟨ abs-⊖ _ _ ⟩
+  (a ℕ.· k ℕ.∸ b ℕ.· k) ℕ.+ (b ℕ.· k ℕ.∸ a ℕ.· k)
+    ≈⟨ ℕ.+-cong (ℕ.∸-distribʳ-· a b k) (ℕ.∸-distribʳ-· b a k) ⟨
+  (a ℕ.∸ b) ℕ.· k ℕ.+ (b ℕ.∸ a) ℕ.· k
+    ≈⟨ ℕ.·-distribʳ k _ _ ⟨
+  ((a ℕ.∸ b) ℕ.+ (b ℕ.∸ a)) ℕ.· k
+    ≈⟨ ℕ.·-cong (⟺ (abs-⊖ a b) ○ (refl⟩∘⟨ ⟺ (repr x))) refl ⟩
+  abs ∘ x ℕ.· k ∎
+  where
+  a = dpos x
+  b = dneg x
+  h₁ : a ℕ.· k ℕ.+ b ℕ.· ℕ.zero ≈ a ℕ.· k
+  h₁ = ℕ.+-cong refl (ℕ.·-zeroʳ b) ○ ℕ.+-zeroʳ _
+  h₂ : a ℕ.· ℕ.zero ℕ.+ b ℕ.· k ≈ b ℕ.· k
+  h₂ = ℕ.+-cong (ℕ.·-zeroʳ a) refl ○ ℕ.+-identityˡ _
+
+------------------------------------------------------------------------
+-- Nonzero integers: a positive one is fromℕ (k + 1), a negative one
+-- negsuc k, and either way |x| is a successor.
+
+pos⇒suc : ∀ {x : Γ ⇒ Z} → 0# < x → x ≈ fromℕ ∘ ℕ.suc (dpos x ℕ.∸ ℕ.suc (dneg x))
+pos⇒suc {x = x} p = repr x ○ ⊖-cong (h ○ ℕ.+-comm _ _) refl ○ ⊖-diag₁ (dneg x) _
+  where
+  h : dpos x ≈ dneg x ℕ.+ ℕ.suc (dpos x ℕ.∸ ℕ.suc (dneg x))
+  h = <-split (to (pos-diff (repr x)) p)
+
+neg⇒negsuc : ∀ {x : Γ ⇒ Z} → x < 0# →
+             x ≈ i₂ ∘ (dpos (- x) ℕ.∸ ℕ.suc (dneg (- x)))
+neg⇒negsuc {x = x} p = ⟺ (ZP.-‿involutive _ x) ○ (refl⟩∘⟨ pos⇒suc q) ○ ⟺ (negsuc-≈ _)
+  where
+  q : 0# < - x
+  q = <-resp-≈ (ZR.-‿inverseʳ _ x) (ZR.+-identityˡ _ (- x)) (+-mono-< (- x) p)
+
+pos⇒abs : ∀ {x : Γ ⇒ Z} → 0# < x → abs ∘ x ≈ ℕ.suc (dpos x ℕ.∸ ℕ.suc (dneg x))
+pos⇒abs p = (refl⟩∘⟨ pos⇒suc p) ○ abs-fromℕ _
+
+neg⇒abs : ∀ {x : Γ ⇒ Z} → x < 0# → abs ∘ x ≈ ℕ.suc (dpos (- x) ℕ.∸ ℕ.suc (dneg (- x)))
+neg⇒abs p = (refl⟩∘⟨ neg⇒negsuc p) ○ pullˡ inject₂
+
+-- sgn x · x = |x|.
+sgn-· : ∀ (x : Γ ⇒ Z) → (sgn ∘ x) · x ≈ fromℕ ∘ abs ∘ x
+sgn-· x = (refl⟩∘⟨ ⟨⟩-cong₂ refl (⟺ identityˡ)) ○ ⟺ (pullʳ ⟨⟩∘) ○ (m ⟩∘⟨refl) ○ assoc
+  where
+  open Alg.CommutativeRing (homRing N) using (*-identityˡ; ring)
+  open RingProperties ring using (-‿distribˡ-*; -‿involutive)
+  c₁ : (mulᶻ ∘ ⟨ sgn , id ⟩) ∘ i₁ ≈ (fromℕ ∘ abs) ∘ i₁
+  c₁ = pullʳ ⟨⟩∘ ○ (refl⟩∘⟨ ⟨⟩-cong₂ inject₁ identityˡ) ○ *-identityˡ fromℕ
+     ○ ⟺ (pullʳ inject₁ ○ identityʳ)
+  c₂ : (mulᶻ ∘ ⟨ sgn , id ⟩) ∘ i₂ ≈ (fromℕ ∘ abs) ∘ i₂
+  c₂ = pullʳ ⟨⟩∘ ○ (refl⟩∘⟨ ⟨⟩-cong₂ inject₂ identityˡ)
+     ○ ⟺ (-‿distribˡ-* 1# i₂) ○ (refl⟩∘⟨ *-identityˡ i₂)
+     ○ (refl⟩∘⟨ (⟺ identityʳ ○ negsuc-≈ id)) ○ -‿involutive (fromℕ ∘ ℕ.suc id)
+     ○ (refl⟩∘⟨ identityʳ) ○ ⟺ (pullʳ inject₂)
+  m : mulᶻ ∘ ⟨ sgn , id ⟩ ≈ fromℕ ∘ abs
+  m = ⟺ +-g-η ○ []-cong₂ c₁ c₂ ○ +-g-η
+
+------------------------------------------------------------------------
+-- Archimedean: x < (dpos x + 1) · (k + 1) for every natural k.
+
+private
+  arch-lem : ∀ {Γ} (a k b : Γ ⇒ N) →
+             a ℕ.+ ((a ℕ.· k ℕ.+ k) ℕ.+ b) ≈ ((a ℕ.· k ℕ.+ a) ℕ.+ k) ℕ.+ b
+  arch-lem {Γ} = solve 3 (λ a k b →
+    a :+ ((a :* k :+ k) :+ b) := ((a :* k :+ a) :+ k) :+ b) refl
+    where open NS Γ
+
+<-scaled : ∀ (x : Γ ⇒ Z) (k : Γ ⇒ N) → x < fromℕ ∘ ℕ.suc (dpos x) · fromℕ ∘ ℕ.suc k
+<-scaled x k = <-resp-≈ refl (fromℕ-· _ _)
+  (from (<-diff (repr x) (ι-diff _)) (<ᴺ-resp (⟺ (ℕ.+-zeroʳ a)) eq (<-+suc a m)))
+  where
+  a = dpos x
+  b = dneg x
+  m = (a ℕ.· k ℕ.+ k) ℕ.+ b
+  eq : a ℕ.+ ℕ.suc m ≈ ℕ.suc a ℕ.· ℕ.suc k ℕ.+ b
+  eq = ℕ.+-sucʳ a m ○ (refl⟩∘⟨ arch-lem a k b)
+     ○ ⟺ (ℕ.+-cong (ℕ.·-sucˡ a (ℕ.suc k) ○ ℕ.+-cong (ℕ.·-sucʳ a k) refl ○ ℕ.+-sucʳ _ k) refl
+          ○ ℕ.+-sucˡ _ b)

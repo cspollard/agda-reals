@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K --allow-unsolved-metas #-}  -- WIP: has open holes
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
 -- Number objects (M4): recursion and arithmetic on a PNNO, booleans and
@@ -12,6 +12,7 @@ import Categories.Object.NaturalNumbers.Recursion
 import Categories.Object.NaturalNumbers.Arithmetic
 import Categories.Object.Boolean
 import Categories.Object.NaturalNumbers.Order
+import Categories.Object.NaturalNumbers.Division
 import Categories.Object.NumberObjects
 import Categories.Object.Integers
 import Categories.Object.Integers.Universal

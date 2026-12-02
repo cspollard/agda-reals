@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Typecheck every module reachable from src/Everything.agda, one Agda
+process per module, in dependency order.
+
+A single Agda process checking the whole library from cold keeps memory
+from every module it has checked and goes over the 2 GB limit (PLAN.md §1a),
+even though each module stays well under it on its own. With one process
+per module, each process only loads the interfaces of its dependencies.
+
+Usage: check-each.py AGDA [AGDA_ARGS...]   (e.g. agda +RTS -M2G -RTS --safe)
+"""
+import re, subprocess, sys, time
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parent.parent / "src"
+IMPORT = re.compile(r"^\s*(?:open\s+)?import\s+([^\s;()]+)", re.M)
+
+def path_of(mod):
+    p = SRC / (mod.replace(".", "/") + ".agda")
+    return p if p.exists() else None
+
+order, seen = [], set()
+def visit(p):
+    if p in seen:
+        return
+    seen.add(p)
+    text = re.sub(r"--.*", "", p.read_text())
+    for m in IMPORT.findall(text):
+        q = path_of(m)
+        if q:
+            visit(q)
+    order.append(p)
+
+visit(SRC / "Everything.agda")
+cmd = sys.argv[1:]
+for p in order:
+    t = time.time()
+    r = subprocess.run(cmd + [str(p)], capture_output=True, text=True)
+    rel = p.relative_to(SRC)
+    if r.returncode != 0:
+        sys.stdout.write(r.stdout + r.stderr)
+        print(f"FAILED: {rel}")
+        sys.exit(r.returncode)
+    print(f"{time.time() - t:6.1f}s  {rel}", flush=True)

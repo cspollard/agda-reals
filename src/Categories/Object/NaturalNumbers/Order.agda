@@ -511,6 +511,18 @@ n<s = from <⇔suc≤ ≤-refl
 +-mono-< z p = from <⇔∸≈zero
   (∸-cong (⟺ (+-sucˡ _ z)) refl ○ +-∸-+ _ _ z ○ to <⇔∸≈zero p)
 
+suc-mono-≤ : ∀ {x y : Γ ⇒ N} → x ≤ y → suc x ≤ suc y
+suc-mono-≤ p = ⊩-resp-≈ (⟨⟩-cong₂ one-r one-r) (+-mono-≤ (suc zero) p)
+  where
+  one-r : ∀ {x : Γ ⇒ N} → x + suc zero ≈ suc x
+  one-r {x = x} = +-sucʳ x zero ○ (refl⟩∘⟨ +-zeroʳ x)
+
+≤-<-trans : ∀ {x y z : Γ ⇒ N} → x ≤ y → y < z → x < z
+≤-<-trans p q = from <⇔suc≤ (≤-trans (suc-mono-≤ p) (to <⇔suc≤ q))
+
+<-≤-trans : ∀ {x y z : Γ ⇒ N} → x < y → y ≤ z → x < z
+<-≤-trans p q = from <⇔suc≤ (≤-trans (to <⇔suc≤ p) q)
+
 ·-mono-≤ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → x ≤ y → x · z ≤ y · z
 ·-mono-≤ {x = x} {y} z p =
   ≤-+ (·-cong (⟺ (to ≤-correct p)) refl ○ ·-distribʳ z x (y ∸ x))

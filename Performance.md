@@ -3,7 +3,18 @@
 These are lessons learned while building the library, so they don't need to be found again.
 PLAN.md §1a states the rules; this file records the evidence and how to diagnose problems.
 
-Budget: **each module should check in under about one minute.**
+Budget: **each module should check in under about one minute, and typechecking must never
+use more than 2 GB of RAM.** Always run Agda as `agda +RTS -M2G -RTS …` (the `Makefile`
+passes it through `AGDA_RTS`). Agda then stops with `Heap exhausted` instead of growing
+without bound; treat that exactly like a timeout and bisect (below). To see actual peak
+use, add `-s` to the RTS flags (`+RTS -M2G -s -RTS`) and read "maximum residency" /
+"total memory in use".
+
+The limit holds per module but not for one process checking the whole library: a cold
+`agda src/Everything.agda` holds onto memory from every module it has checked and ran out of
+heap at Integers. So `make check` runs `scripts/check-each.py`, which checks one module per
+Agda process in dependency order (cold: about 3 minutes, every module under 20s).
+`make progress` still uses one process, so run it warm, or check modules one at a time.
 
 ## Diagnosing
 
@@ -75,6 +86,11 @@ M4 Integers (11s cold, with its `CommutativeRing` dependency). Six `solve` calls
 variables, over `homSemiring Γ` (the solver module is opened per lemma at that `Γ`), cost
 little. Ring laws are first proved at generalised elements and converted once by
 `fromElementLaws`, so no point-free reasoning is repeated per law.
+
+M4 Rationals (17s cold, 1.7 GB). `fromℤ-<⇔` alone never finished (over 150s): Z's `_<_` and
+`_<F_` are plain definitions, so solving the implicits of `ℤ.<-resp-≈`, `<F-resp-~` and
+`<-cross` against the expected type unfolds Z arithmetic. Passing all their implicits
+explicitly brought it to under a second. Same rule as the ℝ rows above.
 
 ## Rules of thumb
 
