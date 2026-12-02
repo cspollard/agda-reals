@@ -58,6 +58,15 @@ M3 (`Object.CommutativeRing` 0.9s, `Object.OrderedField` 7s cold) needed nothing
 rules above (explicit subobject implicits, `{a = …}` on `⊩-^*` / `⊩-∨`, `≤` as a record)
 were enough.
 
+M4 Recursion (3s) and Arithmetic (3s) also needed nothing new. Element-level laws are proved
+through one principle (`by-rec`) whose hypotheses are short `○` chains, and implicit `f`/`g`
+of `rec-zero`/`rec-suc` are passed explicitly (`rec` unfolds, so it is not injective).
+
+M4 Boolean and Order (7s cold). `compare` was first written with `with split (x <? y)` and
+took 10.5s alone; matching in a local `go` whose argument type is written out brings it to
+under 0.1s. The `with` abstracts the scrutinee out of a goal full of composites. Passing the
+implicit `x`/`y` of `≤⇔∸≈zero` etc. explicitly made no difference on its own.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.
@@ -65,6 +74,8 @@ were enough.
   `*-seq`), so that terms built with that operation compare by their arguments.
 - Don't abbreviate ℝ terms, or sequences of reals, with `where` bindings in statements.
   Use `let`, a λ, or write the term out.
+- Prefer a local function with a written-out argument type over `with` when the goal is a
+  large categorical term.
 - When filling a stdlib structure field, if passing the lemma whole is slow, rebuild the
   value (a tuple, or a λ) so that the components' types are compared instead.
 - If a whole module stalls, put holes in the suspect fields: when that is fast, the

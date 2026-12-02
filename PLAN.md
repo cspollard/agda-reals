@@ -260,6 +260,42 @@ Design decisions:
 objects in a distributive category with PNNO and equalisers, avoiding quotients by
 using normal forms (decidable equality of N is internal: equaliser of `eq : N×N ⇒ 1+1`).
 Prove `Q` is a (discrete) ordered field object.
+*Status: declarations written; Recursion, Arithmetic, Boolean and Order proved* (`--safe`, no
+holes; Integers, Rationals and the `Setoids` PNNO have holes; `Categories/Object/Numbers.agda`
+indexes them).
+- `NaturalNumbers.Recursion` (cartesian + agda-categories' `ParametrizedNNO`): `rec` (step sees the
+  parameter), `primrec` (step also sees n), their equations and `rec-unique`; `N-ind` given equalisers.
+- `NaturalNumbers.Arithmetic` (cartesian): `add mul pred monus` by recursion; `homSemiring Γ`
+  (stdlib `CommutativeSemiring`), naturality, cancellation. Every law is proved by `by-rec`:
+  two element-level functions satisfying the same recursion equations are equal (Goodstein's
+  uniqueness rule; Román 1989), so no equalisers are needed.
+- `Boolean` (regular + extensive): `𝟚 = ⊤ + ⊤`, `if_then_else_` through the distributivity iso
+  (`Extensive×Cartesian⇒Distributive` upstream), `split` (every b is locally true or false),
+  `true≢false`, `trueₛ`/`falseₛ` and `complemented`
+- `NaturalNumbers.Order`: tests `isZero le? lt? eq?` into 𝟚; `≤`, `<` as their predicates;
+  `≟-correct` (decidable equality), `compare`, order and monotonicity laws. Two proof
+  principles: `by-cases` (zero / successor) and `by-diag` (diagonal induction, with a
+  parameter): an equation in (x , y) holds if it holds at (d + n , n) and (n , suc d + n).
+  `by-diag` rests on a section σ of φ : (N × N) + (N × N) ⇒ N × N, defined by one recursion
+  that walks along the diagonal, with φ ∘ σ = id by `N-ind`. The double-induction laws
+  (`max-sym`, so `∸-+-sym`; `∸-distribʳ-·`; `x <? y` false ⇒ y ≤ x) follow; the order laws
+  then go through `x ≤ y ⇔ x ∸ y ≈ zero` with no further induction.
+- `Integers`: `Z = N + N`; `toDiff : Z ⇒ N × N` and the normaliser `fromDiff` with
+  `fromDiff ∘ toDiff = id` and `fromDiff-≈` (same normal form iff a + d = c + b); ring operations
+  through differences, `ℤ : CommutativeRing`; decidable order; `fromℕ` a semiring map.
+- `Rationals`: fractions `Frac = Z × N` (p / (q + 1)); `divmod` and Euclid's `gcd` by bounded
+  recursion; `reduce`; `Q` = equaliser of `reduce` and `id`, with `norm : Frac ⇒ Q`,
+  `norm ∘ ι = id`, `norm-≈` (cross-multiplication); `ℚ : OrderedField`; discreteness
+  (`≟-split`, `compare`), global inverses (`invQ`), `fromℤ` a ring map, Archimedean.
+- `Reals.Instance.Setoids.NaturalNumbers`: `Setoids-PNNO` for `Setoids-Cartesian` (the cartesian
+  structure of `Setoids-Regular`), and `Rationals` instantiated in Setoids as a check.
+Design decisions:
+- The ambient structure is the M3 one (regular + extensive) plus a PNNO over the cartesian
+  structure of `Regular.finitely-complete`; only Recursion and Arithmetic are merely cartesian.
+- Normal forms instead of quotients: Z via `fromDiff`/`toDiff`, Q as the splitting of the
+  idempotent `reduce` (equaliser with `id`). This is equivalent to the "is reduced" test of the
+  original plan, and gives `norm` directly from the equaliser's universal property.
+- Decidable predicates are maps into 𝟚 and relations are their pullbacks of `trueₛ`.
 
 **M5 – Specification and uniqueness.** `IsRealsObject` (both completeness variants),
 derived properties, `up-to-iso` theorems.

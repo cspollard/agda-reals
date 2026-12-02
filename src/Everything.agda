@@ -5,3 +5,5 @@ module Everything where
 import Reals.Bishop
 import Categories.Internal
 import Categories.Object.Algebra
+import Categories.Object.Numbers
+import Reals.Instance.Setoids.NaturalNumbers
