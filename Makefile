@@ -18,5 +18,11 @@ check:
 progress:
 	$(AGDA) $(AGDA_RTS) src/Everything.agda
 
+html:
+	$(AGDA) --html --html-dir ./html $(AGDA_RTS) src/Everything.agda
+
+htmlserve: html
+        python -m http.server 8888 --directory ./html
+
 clean:
 	find . -name '_build' -type d -prune -exec rm -rf {} +
