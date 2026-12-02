@@ -260,8 +260,8 @@ Design decisions:
 objects in a distributive category with PNNO and equalisers, avoiding quotients by
 using normal forms (decidable equality of N is internal: equaliser of `eq : N×N ⇒ 1+1`).
 Prove `Q` is a (discrete) ordered field object.
-*Status: declarations written; Recursion, Arithmetic, Boolean and Order proved* (`--safe`, no
-holes; Integers, Rationals and the `Setoids` PNNO have holes; `Categories/Object/Numbers.agda`
+*Status: declarations written; Recursion, Arithmetic, Boolean, Order and Integers proved*
+(`--safe`, no holes; Rationals and the `Setoids` PNNO have holes; `Categories/Object/Numbers.agda`
 indexes them).
 - `NaturalNumbers.Recursion` (cartesian + agda-categories' `ParametrizedNNO`): `rec` (step sees the
   parameter), `primrec` (step also sees n), their equations and `rec-unique`; `N-ind` given equalisers.
@@ -283,6 +283,14 @@ indexes them).
 - `Integers`: `Z = N + N`; `toDiff : Z ⇒ N × N` and the normaliser `fromDiff` with
   `fromDiff ∘ toDiff = id` and `fromDiff-≈` (same normal form iff a + d = c + b); ring operations
   through differences, `ℤ : CommutativeRing`; decidable order; `fromℕ` a semiring map.
+  Proved through `a ⊖ b = fromDiff ∘ ⟨ a , b ⟩`: by `by-diag`, `(d + n) ⊖ n = i₁ d` and
+  `n ⊖ (suc d + n) = i₂ d` determine everything. Every element is `dpos x ⊖ dneg x`, so the
+  ring laws are semiring identities (stdlib's `NaturalCoefficients` solver) under `⊖`, and
+  they are supplied at generalised elements through `ElementLaws`/`fromElementLaws` (added to
+  `CommutativeRing`: the laws at the generic elements give the point-free ones). Order:
+  `pos? ∘ (a ⊖ b) = b <? a`, so `x < y ⇔ a + d < c + b` for any representatives (`<-diff`).
+  `≟-split` gives `x # y` on the second piece (`#ₛ` as in `OrderedField`): the earlier `⊎`
+  version is not provable internally.
 - `Rationals`: fractions `Frac = Z × N` (p / (q + 1)); `divmod` and Euclid's `gcd` by bounded
   recursion; `reduce`; `Q` = equaliser of `reduce` and `id`, with `norm : Frac ⇒ Q`,
   `norm ∘ ι = id`, `norm-≈` (cross-multiplication); `ℚ : OrderedField`; discreteness

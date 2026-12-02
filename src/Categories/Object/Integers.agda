@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K --allow-unsolved-metas #-}  -- WIP: has open holes
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
 -- The integers object Z = N + N in a regular extensive category with a
@@ -25,12 +25,13 @@ module Categories.Object.Integers
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Data.Sum.Base using (_⊎_)
-open import Function.Bundles using (_⇔_)
+open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
+open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ; cancelˡ)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 
@@ -43,10 +44,14 @@ open ℕ using (cartesian; N; z; s; 𝟚; true; false; if_then_else_; not; true�
 open import Categories.Object.CommutativeRing cartesian
 
 open Category 𝒞
+open HomReasoning
+open Equiv using (refl)
+open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; swap; _⁂_) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; π₁; π₂; swap; _⁂_; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; g-η; swap∘⟨⟩)
+  renaming (_×_ to _×ᶜ_)
 open Terminal (Cartesian.terminal cartesian) using (⊤; !)
-open Cocartesian (Extensive.cocartesian extensive) using (i₁; i₂; [_,_]) renaming (_+_ to _⊕_)
+open Cocartesian (Extensive.cocartesian extensive) using (i₁; i₂; [_,_]; inject₁; inject₂; ∘[]; []-cong₂; +-η) renaming (_+_ to _⊕_)
 open BinaryCover using (e₁; e₂)
 
 private
@@ -79,18 +84,137 @@ dpos dneg : Γ ⇒ Z → Γ ⇒ N
 dpos x = π₁ ∘ toDiff ∘ x
 dneg x = π₂ ∘ toDiff ∘ x
 
+------------------------------------------------------------------------
+-- Normal forms
+
+infix 6 _⊖_
+
+-- The normal form of a - b, at generalised elements.
+_⊖_ : (a b : Γ ⇒ N) → Γ ⇒ Z
+a ⊖ b = fromDiff ∘ ⟨ a , b ⟩
+
+private
+  module NS (Γ : Obj) = Solver (ℕ.homSemiring Γ)
+
+  ⊖-cong : ∀ {a a′ b b′ : Γ ⇒ N} → a ≈ a′ → b ≈ b′ → a ⊖ b ≈ a′ ⊖ b′
+  ⊖-cong p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
+
+  ∘-⊖ : ∀ (a b : Γ ⇒ N) (g : Δ ⇒ Γ) → (a ⊖ b) ∘ g ≈ (a ∘ g) ⊖ (b ∘ g)
+  ∘-⊖ a b g = pullʳ ⟨⟩∘
+
+  ⊖-eval : ∀ (a b : Γ ⇒ N) →
+           a ⊖ b ≈ if b ℕ.≤? a then i₁ ∘ (a ℕ.∸ b) else (i₂ ∘ ℕ.pred ∘ (b ℕ.∸ a))
+  ⊖-eval a b = ℕ.∘-if _ _ _ _
+    ○ ℕ.if-cong (pullʳ ⟨⟩∘ ○ (refl⟩∘⟨ ⟨⟩-cong₂ project₂ project₁))
+                (pullʳ (ℕ.∘-∸ _ _ _ ○ ℕ.∸-cong project₁ project₂))
+                (pullʳ (pullʳ (ℕ.∘-∸ _ _ _ ○ ℕ.∸-cong project₂ project₁)))
+
+  -- The two diagonal families: d + n - n = d and n - (d + 1 + n) = -(d + 1).
+  fd-fam₁ : ∀ (n d : Γ ⇒ N) → (d ℕ.+ n) ⊖ n ≈ i₁ ∘ d
+  fd-fam₁ n d = ⊖-eval _ _
+    ○ ℕ.if-cong (ℕ.≤?-unfold ○ (refl⟩∘⟨ ℕ.∸-+ˡ-zero n d) ○ ℕ.isZero-zero) refl refl
+    ○ ℕ.if-true _ _
+    ○ (refl⟩∘⟨ ℕ.+-∸ d n)
+
+  fd-fam₂ : ∀ (n d : Γ ⇒ N) → n ⊖ (ℕ.suc d ℕ.+ n) ≈ i₂ ∘ d
+  fd-fam₂ n d = ⊖-eval _ _
+    ○ ℕ.if-cong (ℕ.≤?-unfold ○ (refl⟩∘⟨ ℕ.+-∸ (ℕ.suc d) n) ○ ℕ.isZero-suc d) refl refl
+    ○ ℕ.if-false _ _
+    ○ (refl⟩∘⟨ ((refl⟩∘⟨ ℕ.+-∸ (ℕ.suc d) n) ○ ℕ.pred-suc d))
+
+  dpos-cong : ∀ {x y : Γ ⇒ Z} → x ≈ y → dpos x ≈ dpos y
+  dpos-cong p = refl⟩∘⟨ refl⟩∘⟨ p
+
+  dneg-cong : ∀ {x y : Γ ⇒ Z} → x ≈ y → dneg x ≈ dneg y
+  dneg-cong p = refl⟩∘⟨ refl⟩∘⟨ p
+
+  dpos-i₁ : ∀ (d : Γ ⇒ N) → dpos (i₁ ∘ d) ≈ d
+  dpos-i₁ d = (refl⟩∘⟨ pullˡ inject₁) ○ pullˡ project₁ ○ identityˡ
+
+  dneg-i₁ : ∀ (d : Γ ⇒ N) → dneg (i₁ ∘ d) ≈ ℕ.zero
+  dneg-i₁ d = (refl⟩∘⟨ pullˡ inject₁) ○ pullˡ project₂ ○ ℕ.∘-zero d
+
+  dpos-i₂ : ∀ (d : Γ ⇒ N) → dpos (i₂ ∘ d) ≈ ℕ.zero
+  dpos-i₂ d = (refl⟩∘⟨ pullˡ inject₂) ○ pullˡ project₁ ○ ℕ.∘-zero d
+
+  dneg-i₂ : ∀ (d : Γ ⇒ N) → dneg (i₂ ∘ d) ≈ ℕ.suc d
+  dneg-i₂ d = (refl⟩∘⟨ pullˡ inject₂) ○ pullˡ project₂
+
 fromDiff∘toDiff : fromDiff ∘ toDiff ≈ id
-fromDiff∘toDiff = {!!}
+fromDiff∘toDiff = ∘[] ○ []-cong₂ l r ○ +-η
+  where
+  l : id ⊖ ℕ.zero ≈ i₁
+  l = ⊖-cong (⟺ (ℕ.+-zeroʳ id)) refl ○ fd-fam₁ ℕ.zero id ○ identityʳ
+  r : ℕ.zero ⊖ s ≈ i₂
+  r = ⊖-cong refl (⟺ (ℕ.+-zeroʳ (ℕ.suc id) ○ identityʳ)) ○ fd-fam₂ ℕ.zero id ○ identityʳ
+
+private
+  u v : N ×ᶜ N ⇒ N
+  u = ℕ.add ∘ ⟨ π₁ ∘ toDiff ∘ fromDiff , π₂ ⟩
+  v = ℕ.add ∘ ⟨ π₁ , π₂ ∘ toDiff ∘ fromDiff ⟩
+
+  u-elt : ∀ (a b : Γ ⇒ N) → u ∘ ⟨ a , b ⟩ ≈ dpos (a ⊖ b) ℕ.+ b
+  u-elt a b = pullʳ ⟨⟩∘ ○ ℕ.+-cong (assoc ○ (refl⟩∘⟨ assoc)) project₂
+
+  v-elt : ∀ (a b : Γ ⇒ N) → v ∘ ⟨ a , b ⟩ ≈ a ℕ.+ dneg (a ⊖ b)
+  v-elt a b = pullʳ ⟨⟩∘ ○ ℕ.+-cong project₁ (assoc ○ (refl⟩∘⟨ assoc))
+
+  uv : u ≈ v
+  uv = ℕ.by-diag₀
+    (λ n d → u-elt _ _ ○ ℕ.+-cong (dpos-cong (fd-fam₁ n d) ○ dpos-i₁ d) refl
+           ○ ⟺ (v-elt _ _ ○ ℕ.+-cong refl (dneg-cong (fd-fam₁ n d) ○ dneg-i₁ d) ○ ℕ.+-zeroʳ _))
+    (λ n d → u-elt _ _ ○ ℕ.+-cong (dpos-cong (fd-fam₂ n d) ○ dpos-i₂ d) refl ○ ℕ.+-identityˡ _
+           ○ ℕ.+-comm _ _
+           ○ ⟺ (v-elt _ _ ○ ℕ.+-cong refl (dneg-cong (fd-fam₂ n d) ○ dneg-i₂ d)))
+
+-- The representative of the normal form is an equal difference.
+toDiff∘fromDiff : ∀ (a b : Γ ⇒ N) →
+                  dpos (a ⊖ b) ℕ.+ b ≈ a ℕ.+ dneg (a ⊖ b)
+toDiff∘fromDiff a b = ⟺ (u-elt a b) ○ (uv ⟩∘⟨refl) ○ v-elt a b
+
+private
+  -- Shifting both sides does not change the normal form.
+  shift : ∀ (a b k : Γ ⇒ N) → (a ℕ.+ k) ⊖ (b ℕ.+ k) ≈ a ⊖ b
+  shift a b k = ℕ.by-diag {A = N} (λ k x y → (x ℕ.+ k) ⊖ (y ℕ.+ k)) (λ _ x y → x ⊖ y)
+    (λ _ _ _ → ∘-⊖ _ _ _ ○ ⊖-cong (ℕ.∘-+ _ _ _ ○ ℕ.+-cong q₁ project₁)
+                                  (ℕ.∘-+ _ _ _ ○ ℕ.+-cong q₂ project₁))
+    (λ _ _ _ → ∘-⊖ _ _ _ ○ ⊖-cong q₁ q₂)
+    (λ k n d → ⊖-cong (ℕ.+-assoc d n k) refl ○ fd-fam₁ (n ℕ.+ k) d ○ ⟺ (fd-fam₁ n d))
+    (λ k n d → ⊖-cong refl (ℕ.+-assoc (ℕ.suc d) n k) ○ fd-fam₂ (n ℕ.+ k) d ○ ⟺ (fd-fam₂ n d))
+    k a b
+    where
+    q₁ : ∀ {Δ A} {k : Δ ⇒ A} {x y : Δ ⇒ N} → (π₁ ∘ π₂) ∘ ⟨ k , ⟨ x , y ⟩ ⟩ ≈ x
+    q₁ = pullʳ project₂ ○ project₁
+    q₂ : ∀ {Δ A} {k : Δ ⇒ A} {x y : Δ ⇒ N} → (π₂ ∘ π₂) ∘ ⟨ k , ⟨ x , y ⟩ ⟩ ≈ y
+    q₂ = pullʳ project₂ ○ project₂
+
+  swap-mid : ∀ {Γ} (x y z : Γ ⇒ N) → (x ℕ.+ y) ℕ.+ z ≈ (x ℕ.+ z) ℕ.+ y
+  swap-mid {Γ} = solve 3 (λ x y z → (x :+ y) :+ z := (x :+ z) :+ y) refl
+    where open NS Γ
+
+  inter : ∀ {Γ} (x y z w : Γ ⇒ N) → (x ℕ.+ y) ℕ.+ (z ℕ.+ w) ≈ (x ℕ.+ z) ℕ.+ (y ℕ.+ w)
+  inter {Γ} = solve 4 (λ x y z w → (x :+ y) :+ (z :+ w) := (x :+ z) :+ (y :+ w)) refl
+    where open NS Γ
+
+⊖-≈ : ∀ {a b c d : Γ ⇒ N} → a ℕ.+ d ≈ c ℕ.+ b → a ⊖ b ≈ c ⊖ d
+⊖-≈ {a = a} {b} {c} {d} h = ⟺ (shift a b d) ○ ⊖-cong h (ℕ.+-comm b d) ○ shift c d b
+
+⊖-≈⁻ : ∀ {a b c d : Γ ⇒ N} → a ⊖ b ≈ c ⊖ d → a ℕ.+ d ≈ c ℕ.+ b
+⊖-≈⁻ {a = a} {b} {c} {d} h = ℕ.+-cancelʳ q
+  ( swap-mid a d q
+  ○ ⟺ (ℕ.+-cong (toDiff∘fromDiff a b) refl)
+  ○ swap-mid p b d
+  ○ ℕ.+-cong (ℕ.+-cong (dpos-cong h) refl ○ toDiff∘fromDiff c d
+              ○ ℕ.+-cong refl (dneg-cong (⟺ h))) refl
+  ○ swap-mid c q b )
+  where
+  p = dpos (a ⊖ b)
+  q = dneg (a ⊖ b)
 
 -- The normal form identifies exactly the equal differences.
 fromDiff-≈ : ∀ {a b c d : Γ ⇒ N} →
              fromDiff ∘ ⟨ a , b ⟩ ≈ fromDiff ∘ ⟨ c , d ⟩ ⇔ a ℕ.+ d ≈ c ℕ.+ b
-fromDiff-≈ = {!!}
-
--- The representative of the normal form is an equal difference.
-toDiff∘fromDiff : ∀ (a b : Γ ⇒ N) →
-                  dpos (fromDiff ∘ ⟨ a , b ⟩) ℕ.+ b ≈ a ℕ.+ dneg (fromDiff ∘ ⟨ a , b ⟩)
-toDiff∘fromDiff = {!!}
+fromDiff-≈ = mk⇔ ⊖-≈⁻ ⊖-≈
 
 ------------------------------------------------------------------------
 -- The ring operations, point-free
@@ -107,23 +231,175 @@ zeroᶻ oneᶻ : ⊤ ⇒ Z
 zeroᶻ = i₁ ∘ z
 oneᶻ  = i₁ ∘ s ∘ z
 
+private
+  infixl 7 _·′_
+  infixl 6 _+′_
+
+  _+′_ _·′_ : (x y : Γ ⇒ Z) → Γ ⇒ Z
+  x +′ y = addᶻ ∘ ⟨ x , y ⟩
+  x ·′ y = mulᶻ ∘ ⟨ x , y ⟩
+
+  -′_ : Γ ⇒ Z → Γ ⇒ Z
+  -′ x = negᶻ ∘ x
+
+  ∙-cong : ∀ {op : Z ×ᶜ Z ⇒ Z} {x x′ y y′ : Γ ⇒ Z} →
+           x ≈ x′ → y ≈ y′ → op ∘ ⟨ x , y ⟩ ≈ op ∘ ⟨ x′ , y′ ⟩
+  ∙-cong p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
+
+  at₁ : ∀ {A B} {g : A ⇒ B} {h : Z ⇒ A} {x y : Γ ⇒ Z} → (g ∘ h ∘ π₁) ∘ ⟨ x , y ⟩ ≈ g ∘ h ∘ x
+  at₁ = assoc ○ (refl⟩∘⟨ pullʳ project₁)
+
+  at₂ : ∀ {A B} {g : A ⇒ B} {h : Z ⇒ A} {x y : Γ ⇒ Z} → (g ∘ h ∘ π₂) ∘ ⟨ x , y ⟩ ≈ g ∘ h ∘ y
+  at₂ = assoc ○ (refl⟩∘⟨ pullʳ project₂)
+
+  -- Every element is the normal form of its representative.
+  repr : ∀ (x : Γ ⇒ Z) → x ≈ dpos x ⊖ dneg x
+  repr x = ⟺ ((refl⟩∘⟨ g-η) ○ cancelˡ fromDiff∘toDiff)
+
+  add-elt : ∀ (x y : Γ ⇒ Z) → x +′ y ≈ (dpos x ℕ.+ dpos y) ⊖ (dneg x ℕ.+ dneg y)
+  add-elt x y = ∘-⊖ _ _ _ ○ ⊖-cong (ℕ.∘-+ _ _ _ ○ ℕ.+-cong at₁ at₂)
+                                   (ℕ.∘-+ _ _ _ ○ ℕ.+-cong at₁ at₂)
+
+  mul-elt : ∀ (x y : Γ ⇒ Z) →
+            x ·′ y ≈ (dpos x ℕ.· dpos y ℕ.+ dneg x ℕ.· dneg y)
+                   ⊖ (dpos x ℕ.· dneg y ℕ.+ dneg x ℕ.· dpos y)
+  mul-elt x y = ∘-⊖ _ _ _ ○ ⊖-cong (ℕ.∘-+ _ _ _ ○ ℕ.+-cong (ℕ.∘-· _ _ _ ○ ℕ.·-cong at₁ at₂)
+                                                          (ℕ.∘-· _ _ _ ○ ℕ.·-cong at₁ at₂))
+                                   (ℕ.∘-+ _ _ _ ○ ℕ.+-cong (ℕ.∘-· _ _ _ ○ ℕ.·-cong at₁ at₂)
+                                                          (ℕ.∘-· _ _ _ ○ ℕ.·-cong at₁ at₂))
+
+  neg-elt : ∀ (x : Γ ⇒ Z) → -′ x ≈ dneg x ⊖ dpos x
+  neg-elt x = assoc ○ (refl⟩∘⟨ (assoc ○ ⟨⟩∘))
+
+  -- Semiring identities used below.
+  respˡ-L : ∀ {Γ} (a b a′ b′ c d : Γ ⇒ N) →
+    (a ℕ.· c ℕ.+ b ℕ.· d) ℕ.+ (a′ ℕ.· d ℕ.+ b′ ℕ.· c) ≈ (a ℕ.+ b′) ℕ.· c ℕ.+ (b ℕ.+ a′) ℕ.· d
+  respˡ-L {Γ} = solve 6 (λ a b a′ b′ c d →
+    (a :* c :+ b :* d) :+ (a′ :* d :+ b′ :* c) := (a :+ b′) :* c :+ (b :+ a′) :* d) refl
+    where open NS Γ
+
+  respˡ-R : ∀ {Γ} (a b a′ b′ c d : Γ ⇒ N) →
+    (a′ ℕ.+ b) ℕ.· c ℕ.+ (b′ ℕ.+ a) ℕ.· d ≈ (a′ ℕ.· c ℕ.+ b′ ℕ.· d) ℕ.+ (a ℕ.· d ℕ.+ b ℕ.· c)
+  respˡ-R {Γ} = solve 6 (λ a b a′ b′ c d →
+    (a′ :+ b) :* c :+ (b′ :+ a) :* d := (a′ :* c :+ b′ :* d) :+ (a :* d :+ b :* c)) refl
+    where open NS Γ
+
+  respʳ-L : ∀ {Γ} (a b c d c′ d′ : Γ ⇒ N) →
+    (a ℕ.· c ℕ.+ b ℕ.· d) ℕ.+ (a ℕ.· d′ ℕ.+ b ℕ.· c′) ≈ a ℕ.· (c ℕ.+ d′) ℕ.+ b ℕ.· (d ℕ.+ c′)
+  respʳ-L {Γ} = solve 6 (λ a b c d c′ d′ →
+    (a :* c :+ b :* d) :+ (a :* d′ :+ b :* c′) := a :* (c :+ d′) :+ b :* (d :+ c′)) refl
+    where open NS Γ
+
+  respʳ-R : ∀ {Γ} (a b c d c′ d′ : Γ ⇒ N) →
+    a ℕ.· (c′ ℕ.+ d) ℕ.+ b ℕ.· (d′ ℕ.+ c) ≈ (a ℕ.· c′ ℕ.+ b ℕ.· d′) ℕ.+ (a ℕ.· d ℕ.+ b ℕ.· c)
+  respʳ-R {Γ} = solve 6 (λ a b c d c′ d′ →
+    a :* (c′ :+ d) :+ b :* (d′ :+ c) := (a :* c′ :+ b :* d′) :+ (a :* d :+ b :* c)) refl
+    where open NS Γ
+
+  ·-assoc-lem : ∀ {Γ} (a b c d e f : Γ ⇒ N) →
+    (a ℕ.· c ℕ.+ b ℕ.· d) ℕ.· e ℕ.+ (a ℕ.· d ℕ.+ b ℕ.· c) ℕ.· f
+      ≈ a ℕ.· (c ℕ.· e ℕ.+ d ℕ.· f) ℕ.+ b ℕ.· (c ℕ.· f ℕ.+ d ℕ.· e)
+  ·-assoc-lem {Γ} = solve 6 (λ a b c d e f →
+    (a :* c :+ b :* d) :* e :+ (a :* d :+ b :* c) :* f
+      := a :* (c :* e :+ d :* f) :+ b :* (c :* f :+ d :* e)) refl
+    where open NS Γ
+
+  distrib-lem : ∀ {Γ} (a b c d e f : Γ ⇒ N) →
+    a ℕ.· (b ℕ.+ c) ℕ.+ d ℕ.· (e ℕ.+ f) ≈ (a ℕ.· b ℕ.+ d ℕ.· e) ℕ.+ (a ℕ.· c ℕ.+ d ℕ.· f)
+  distrib-lem {Γ} = solve 6 (λ a b c d e f →
+    a :* (b :+ c) :+ d :* (e :+ f) := (a :* b :+ d :* e) :+ (a :* c :+ d :* f)) refl
+    where open NS Γ
+
+  -- Multiplication of differences respects equality of differences.
+  ·-respˡ : ∀ {a b a′ b′ : Γ ⇒ N} (c d : Γ ⇒ N) → a ℕ.+ b′ ≈ a′ ℕ.+ b →
+            (a ℕ.· c ℕ.+ b ℕ.· d) ⊖ (a ℕ.· d ℕ.+ b ℕ.· c)
+              ≈ (a′ ℕ.· c ℕ.+ b′ ℕ.· d) ⊖ (a′ ℕ.· d ℕ.+ b′ ℕ.· c)
+  ·-respˡ {a = a} {b} {a′} {b′} c d h = ⊖-≈
+    ( respˡ-L a b a′ b′ c d
+    ○ ℕ.+-cong (ℕ.·-cong h refl) (ℕ.·-cong (ℕ.+-comm b a′ ○ ⟺ h ○ ℕ.+-comm a b′) refl)
+    ○ respˡ-R a b a′ b′ c d )
+
+  ·-respʳ : ∀ (a b : Γ ⇒ N) {c d c′ d′ : Γ ⇒ N} → c ℕ.+ d′ ≈ c′ ℕ.+ d →
+            (a ℕ.· c ℕ.+ b ℕ.· d) ⊖ (a ℕ.· d ℕ.+ b ℕ.· c)
+              ≈ (a ℕ.· c′ ℕ.+ b ℕ.· d′) ⊖ (a ℕ.· d′ ℕ.+ b ℕ.· c′)
+  ·-respʳ a b {c} {d} {c′} {d′} h = ⊖-≈
+    ( respʳ-L a b c d c′ d′
+    ○ ℕ.+-cong (ℕ.·-cong refl h) (ℕ.·-cong refl (ℕ.+-comm d c′ ○ ⟺ h ○ ℕ.+-comm c d′))
+    ○ respʳ-R a b c d c′ d′ )
+
+  +-diff′ : ∀ (a b c d : Γ ⇒ N) → (a ⊖ b) +′ (c ⊖ d) ≈ (a ℕ.+ c) ⊖ (b ℕ.+ d)
+  +-diff′ a b c d = add-elt _ _ ○ ⊖-≈
+    ( inter _ _ b d
+    ○ ℕ.+-cong (toDiff∘fromDiff a b) (toDiff∘fromDiff c d)
+    ○ inter a _ c _ )
+
+  ·-diff′ : ∀ (a b c d : Γ ⇒ N) →
+            (a ⊖ b) ·′ (c ⊖ d) ≈ (a ℕ.· c ℕ.+ b ℕ.· d) ⊖ (a ℕ.· d ℕ.+ b ℕ.· c)
+  ·-diff′ a b c d = mul-elt _ _
+    ○ ·-respˡ _ _ (toDiff∘fromDiff a b)
+    ○ ·-respʳ a b (toDiff∘fromDiff c d)
+
+  -‿diff′ : ∀ (a b : Γ ⇒ N) → -′ (a ⊖ b) ≈ b ⊖ a
+  -‿diff′ a b = neg-elt _ ○ ⊖-≈
+    (ℕ.+-comm _ a ○ ⟺ (toDiff∘fromDiff a b) ○ ℕ.+-comm _ b)
+
+  0-diff : zeroᶻ ∘ ! ≈ ℕ.zero {Γ} ⊖ ℕ.zero
+  0-diff = assoc ○ ⟺ (fd-fam₁ ℕ.zero ℕ.zero) ○ ⊖-cong (ℕ.+-zeroʳ _) refl
+
+  1-diff : oneᶻ ∘ ! ≈ ℕ.one {Γ} ⊖ ℕ.zero
+  1-diff = assoc ○ (refl⟩∘⟨ assoc) ○ ⟺ (fd-fam₁ ℕ.zero ℕ.one) ○ ⊖-cong (ℕ.+-zeroʳ _) refl
+
+  laws : ElementLaws addᶻ mulᶻ zeroᶻ oneᶻ negᶻ
+  laws = record
+    { +-assoc = λ x y z →
+        ∙-cong (∙-cong (repr x) (repr y) ○ +-diff′ _ _ _ _) (repr z) ○ +-diff′ _ _ _ _
+        ○ ⊖-cong (ℕ.+-assoc _ _ _) (ℕ.+-assoc _ _ _)
+        ○ ⟺ (∙-cong (repr x) (∙-cong (repr y) (repr z) ○ +-diff′ _ _ _ _) ○ +-diff′ _ _ _ _)
+    ; +-identityˡ = λ x →
+        ∙-cong 0-diff (repr x) ○ +-diff′ _ _ _ _
+        ○ ⊖-cong (ℕ.+-identityˡ _) (ℕ.+-identityˡ _) ○ ⟺ (repr x)
+    ; +-identityʳ = λ x →
+        ∙-cong (repr x) 0-diff ○ +-diff′ _ _ _ _
+        ○ ⊖-cong (ℕ.+-zeroʳ _) (ℕ.+-zeroʳ _) ○ ⟺ (repr x)
+    ; -‿inverseˡ = λ x →
+        ∙-cong (neg-elt x) (repr x) ○ +-diff′ _ _ _ _
+        ○ ⊖-≈ (ℕ.+-zeroʳ _ ○ ℕ.+-comm _ _ ○ ⟺ (ℕ.+-identityˡ _)) ○ ⟺ 0-diff
+    ; -‿inverseʳ = λ x →
+        ∙-cong (repr x) (neg-elt x) ○ +-diff′ _ _ _ _
+        ○ ⊖-≈ (ℕ.+-zeroʳ _ ○ ℕ.+-comm _ _ ○ ⟺ (ℕ.+-identityˡ _)) ○ ⟺ 0-diff
+    ; ·-assoc = λ x y z →
+        ∙-cong (∙-cong (repr x) (repr y) ○ ·-diff′ _ _ _ _) (repr z) ○ ·-diff′ _ _ _ _
+        ○ ⊖-cong (·-assoc-lem _ _ _ _ _ _) (·-assoc-lem _ _ _ _ _ _)
+        ○ ⟺ (∙-cong (repr x) (∙-cong (repr y) (repr z) ○ ·-diff′ _ _ _ _) ○ ·-diff′ _ _ _ _)
+    ; ·-identityˡ = λ x →
+        ∙-cong 1-diff (repr x) ○ ·-diff′ _ _ _ _
+        ○ ⊖-cong (ℕ.+-cong (ℕ.·-identityˡ _) (ℕ.·-zeroˡ _) ○ ℕ.+-zeroʳ _)
+                 (ℕ.+-cong (ℕ.·-identityˡ _) (ℕ.·-zeroˡ _) ○ ℕ.+-zeroʳ _)
+        ○ ⟺ (repr x)
+    ; ·-identityʳ = λ x →
+        ∙-cong (repr x) 1-diff ○ ·-diff′ _ _ _ _
+        ○ ⊖-cong (ℕ.+-cong (ℕ.·-identityʳ _) (ℕ.·-zeroʳ _) ○ ℕ.+-zeroʳ _)
+                 (ℕ.+-cong (ℕ.·-zeroʳ _) (ℕ.·-identityʳ _) ○ ℕ.+-identityˡ _)
+        ○ ⟺ (repr x)
+    ; +-comm = λ x y →
+        ∙-cong (repr x) (repr y) ○ +-diff′ _ _ _ _
+        ○ ⊖-cong (ℕ.+-comm _ _) (ℕ.+-comm _ _)
+        ○ ⟺ (∙-cong (repr y) (repr x) ○ +-diff′ _ _ _ _)
+    ; ·-comm = λ x y →
+        ∙-cong (repr x) (repr y) ○ ·-diff′ _ _ _ _
+        ○ ⊖-cong (ℕ.+-cong (ℕ.·-comm _ _) (ℕ.·-comm _ _))
+                 (ℕ.+-comm _ _ ○ ℕ.+-cong (ℕ.·-comm _ _) (ℕ.·-comm _ _))
+        ○ ⟺ (∙-cong (repr y) (repr x) ○ ·-diff′ _ _ _ _)
+    ; distribˡ = λ x y z →
+        ∙-cong (repr x) (∙-cong (repr y) (repr z) ○ +-diff′ _ _ _ _) ○ ·-diff′ _ _ _ _
+        ○ ⊖-cong (distrib-lem _ _ _ _ _ _) (distrib-lem _ _ _ _ _ _)
+        ○ ⟺ (∙-cong (∙-cong (repr x) (repr y) ○ ·-diff′ _ _ _ _)
+                    (∙-cong (repr x) (repr z) ○ ·-diff′ _ _ _ _)
+             ○ +-diff′ _ _ _ _)
+    }
+
 isCommutativeRing : IsCommutativeRing Z
-isCommutativeRing = record
-  { +-isGroup = record
-    { isMonoid = record
-      { μ = addᶻ ; η = zeroᶻ
-      ; assoc = {!!} ; identityˡ = {!!} ; identityʳ = {!!}
-      }
-    ; ι = negᶻ ; inverseˡ = {!!} ; inverseʳ = {!!}
-    }
-  ; ·-isMonoid = record
-    { μ = mulᶻ ; η = oneᶻ
-    ; assoc = {!!} ; identityˡ = {!!} ; identityʳ = {!!}
-    }
-  ; +-comm   = {!!}
-  ; ·-comm   = {!!}
-  ; distribˡ = {!!}
-  }
+isCommutativeRing = fromElementLaws addᶻ mulᶻ zeroᶻ oneᶻ negᶻ laws
 
 ℤ : CommutativeRing
 ℤ = record { Carrier = Z ; isCommutativeRing = isCommutativeRing }
@@ -136,33 +412,41 @@ open CommutativeRing ℤ public
 
 +-diff : ∀ (a b c d : Γ ⇒ N) →
          fromDiff ∘ ⟨ a , b ⟩ + fromDiff ∘ ⟨ c , d ⟩ ≈ fromDiff ∘ ⟨ a ℕ.+ c , b ℕ.+ d ⟩
-+-diff = {!!}
++-diff = +-diff′
 
 ·-diff : ∀ (a b c d : Γ ⇒ N) →
          fromDiff ∘ ⟨ a , b ⟩ · fromDiff ∘ ⟨ c , d ⟩ ≈
          fromDiff ∘ ⟨ a ℕ.· c ℕ.+ b ℕ.· d , a ℕ.· d ℕ.+ b ℕ.· c ⟩
-·-diff = {!!}
+·-diff = ·-diff′
 
 -‿diff : ∀ (a b : Γ ⇒ N) → - (fromDiff ∘ ⟨ a , b ⟩) ≈ fromDiff ∘ ⟨ b , a ⟩
--‿diff = {!!}
+-‿diff = -‿diff′
 
 ------------------------------------------------------------------------
 -- N inside Z
 
+private
+  ι-diff : ∀ (m : Γ ⇒ N) → fromℕ ∘ m ≈ m ⊖ ℕ.zero
+  ι-diff m = ⟺ (fd-fam₁ ℕ.zero m) ○ ⊖-cong (ℕ.+-zeroʳ m) refl
+
 fromℕ-+ : ∀ (m n : Γ ⇒ N) → fromℕ ∘ (m ℕ.+ n) ≈ fromℕ ∘ m + fromℕ ∘ n
-fromℕ-+ = {!!}
+fromℕ-+ m n = ι-diff _ ○ ⊖-cong refl (⟺ (ℕ.+-zeroʳ ℕ.zero))
+            ○ ⟺ (∙-cong (ι-diff m) (ι-diff n) ○ +-diff′ _ _ _ _)
 
 fromℕ-· : ∀ (m n : Γ ⇒ N) → fromℕ ∘ (m ℕ.· n) ≈ fromℕ ∘ m · fromℕ ∘ n
-fromℕ-· = {!!}
+fromℕ-· m n = ι-diff _
+            ○ ⊖-cong (⟺ (ℕ.+-cong refl (ℕ.·-zeroˡ ℕ.zero) ○ ℕ.+-zeroʳ _))
+                     (⟺ (ℕ.+-cong (ℕ.·-zeroʳ m) (ℕ.·-zeroˡ n) ○ ℕ.+-zeroʳ _))
+            ○ ⟺ (∙-cong (ι-diff m) (ι-diff n) ○ ·-diff′ _ _ _ _)
 
 fromℕ-0 : fromℕ ∘ ℕ.zero ≈ 0# {Γ}
-fromℕ-0 = {!!}
+fromℕ-0 = sym-assoc
 
 fromℕ-1 : fromℕ ∘ ℕ.one ≈ 1# {Γ}
-fromℕ-1 = {!!}
+fromℕ-1 = ⟺ (assoc ○ (refl⟩∘⟨ assoc))
 
 fromℕ-injective : ∀ {m n : Γ ⇒ N} → fromℕ ∘ m ≈ fromℕ ∘ n → m ≈ n
-fromℕ-injective = {!!}
+fromℕ-injective {m = m} {n} h = ⟺ (dpos-i₁ m) ○ dpos-cong h ○ dpos-i₁ n
 
 ------------------------------------------------------------------------
 -- Order: x < y iff y - x is positive, i.e. of the form fromℕ (n + 1).
@@ -181,49 +465,274 @@ _<_ _≤_ : (x y : Γ ⇒ Z) → Set _
 x < y = ⟨ x , y ⟩ ⊩ <ₛ
 x ≤ y = ⟨ x , y ⟩ ⊩ ≤ₛ′
 
+infix 4 _#_
+
+#ₛ : Sub (Z ×ᶜ Z)
+#ₛ = <ₛ ∨ₛ (swap ^* <ₛ)
+
+-- Apartness: locally x < y or y < x.
+_#_ : (x y : Γ ⇒ Z) → Set _
+x # y = ⟨ x , y ⟩ ⊩ #ₛ
+
+------------------------------------------------------------------------
+-- The tests on normal forms
+
+pos?-diff : ∀ (a b : Γ ⇒ N) → pos? ∘ (a ⊖ b) ≈ b ℕ.<? a
+pos?-diff a b = sym-assoc ○ (uv′ ⟩∘⟨refl) ○ pullʳ swap∘⟨⟩
+  where
+  -- n < d + n iff d is not zero
+  key : ∀ {Γ} (n d : Γ ⇒ N) →
+        if ℕ.isZero ∘ d then false else true ≈ ℕ.isZero ∘ (ℕ.suc n ℕ.∸ (d ℕ.+ n))
+  key = ℕ.by-cases {A = N}
+    (λ _ m → if ℕ.isZero ∘ m then false else true)
+    (λ a m → ℕ.isZero ∘ (ℕ.suc a ℕ.∸ (m ℕ.+ a)))
+    (λ _ _ → ℕ.∘-if _ _ _ _ ○ ℕ.if-cong (pullʳ project₂) (ℕ.∘-false _) (ℕ.∘-true _))
+    (λ _ _ → pullʳ (ℕ.∘-∸ _ _ _ ○ ℕ.∸-cong (pullʳ project₁) (ℕ.∘-+ _ _ _ ○ ℕ.+-cong project₂ project₁)))
+    (λ a → ℕ.if-cong ℕ.isZero-zero refl refl ○ ℕ.if-true _ _
+         ○ ⟺ ((refl⟩∘⟨ (ℕ.∸-cong (⟺ (ℕ.+-sucˡ ℕ.zero a ○ (refl⟩∘⟨ ℕ.+-identityˡ a)))
+                                  (ℕ.+-identityˡ a)
+                        ○ ℕ.+-∸ (ℕ.suc ℕ.zero) a))
+              ○ ℕ.isZero-suc ℕ.zero))
+    (λ a m → ℕ.if-cong (ℕ.isZero-suc m) refl refl ○ ℕ.if-false _ _
+           ○ ⟺ ((refl⟩∘⟨ (ℕ.∸-cong refl (ℕ.+-sucˡ m a) ○ ℕ.suc-∸ a (m ℕ.+ a) ○ ℕ.∸-+ˡ-zero a m))
+                ○ ℕ.isZero-zero))
+
+  uv′ : pos? ∘ fromDiff ≈ ℕ.lt? ∘ swap
+  uv′ = ℕ.by-diag₀
+    (λ n d → assoc ○ (refl⟩∘⟨ fd-fam₁ n d) ○ pullˡ inject₁ ○ ℕ.∘-if _ _ _ _
+           ○ ℕ.if-cong refl (ℕ.∘-false d) (ℕ.∘-true d) ○ key n d
+           ○ ⟺ (pullʳ swap∘⟨⟩ ○ ℕ.<?-unfold))
+    (λ n d → assoc ○ (refl⟩∘⟨ fd-fam₂ n d) ○ pullˡ inject₂ ○ ℕ.∘-false d
+           ○ ⟺ (pullʳ swap∘⟨⟩ ○ ℕ.<?-unfold
+                ○ (refl⟩∘⟨ (ℕ.∸-cong (⟺ (ℕ.+-sucˡ (ℕ.suc d) n)) refl ○ ℕ.+-∸ (ℕ.suc (ℕ.suc d)) n))
+                ○ ℕ.isZero-suc (ℕ.suc d)))
+
+nonneg?-diff : ∀ (a b : Γ ⇒ N) → nonneg? ∘ (a ⊖ b) ≈ b ℕ.≤? a
+nonneg?-diff a b = sym-assoc ○ (uv′ ⟩∘⟨refl) ○ pullʳ swap∘⟨⟩
+  where
+  uv′ : nonneg? ∘ fromDiff ≈ ℕ.le? ∘ swap
+  uv′ = ℕ.by-diag₀
+    (λ n d → assoc ○ (refl⟩∘⟨ fd-fam₁ n d) ○ pullˡ inject₁ ○ ℕ.∘-true d
+           ○ ⟺ (pullʳ swap∘⟨⟩ ○ ℕ.≤?-unfold ○ (refl⟩∘⟨ ℕ.∸-+ˡ-zero n d) ○ ℕ.isZero-zero))
+    (λ n d → assoc ○ (refl⟩∘⟨ fd-fam₂ n d) ○ pullˡ inject₂ ○ ℕ.∘-false d
+           ○ ⟺ (pullʳ swap∘⟨⟩ ○ ℕ.≤?-unfold ○ (refl⟩∘⟨ ℕ.+-∸ (ℕ.suc d) n) ○ ℕ.isZero-suc d))
+
+private
+  <ᴺ-resp : ∀ {x x′ y y′ : Γ ⇒ N} → x ≈ x′ → y ≈ y′ → x ℕ.< y → x′ ℕ.< y′
+  <ᴺ-resp p q = ⊩-resp-≈ (⟨⟩-cong₂ p q)
+
+  ≤ᴺ-resp : ∀ {x x′ y y′ : Γ ⇒ N} → x ≈ x′ → y ≈ y′ → x ℕ.≤ y → x′ ℕ.≤ y′
+  ≤ᴺ-resp p q = ⊩-resp-≈ (⟨⟩-cong₂ p q)
+
+  <ᴺ-cancelʳ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → x ℕ.+ z ℕ.< y ℕ.+ z → x ℕ.< y
+  <ᴺ-cancelʳ {x = x} {y} z h = from ℕ.<⇔∸≈zero
+    (⟺ (ℕ.+-∸-+ (ℕ.suc x) y z) ○ ℕ.∸-cong (ℕ.+-sucˡ x z) refl ○ to ℕ.<⇔∸≈zero h)
+
+  <ᴺ-+ : ∀ {a b c d : Γ ⇒ N} → a ℕ.< b → c ℕ.< d → a ℕ.+ c ℕ.< b ℕ.+ d
+  <ᴺ-+ {a = a} {b} {c} {d} p q = ℕ.<-trans (ℕ.+-mono-< c p)
+    (<ᴺ-resp (ℕ.+-comm c b) (ℕ.+-comm d b) (ℕ.+-mono-< b q))
+
+  -- x < x + (m + 1)
+  <-+suc : ∀ (x m : Γ ⇒ N) → x ℕ.< x ℕ.+ ℕ.suc m
+  <-+suc x m = from ℕ.<⇔suc≤ (from ℕ.≤-correct
+    ( ℕ.+-cong refl ( ℕ.∸-cong (ℕ.+-sucʳ x m) refl ○ ℕ.suc-∸ (x ℕ.+ m) x
+                    ○ ℕ.∸-cong (ℕ.+-comm x m) refl ○ ℕ.+-∸ m x)
+    ○ ℕ.+-sucˡ x m ○ ⟺ (ℕ.+-sucʳ x m)))
+
+  -- b < a gives a = b + (k + 1)
+  <-split : ∀ {a b : Γ ⇒ N} → b ℕ.< a → a ≈ b ℕ.+ ℕ.suc (a ℕ.∸ ℕ.suc b)
+  <-split {a = a} {b} h = ⟺ (to ℕ.≤-correct (to ℕ.<⇔suc≤ h))
+                        ○ ℕ.+-sucˡ b _ ○ ⟺ (ℕ.+-sucʳ b _)
+
+  test∘ : ∀ (t : Z ⇒ 𝟚) {x y : Γ ⇒ Z} {a b c d : Γ ⇒ N} → x ≈ a ⊖ b → y ≈ c ⊖ d →
+          (t ∘ addᶻ ∘ ⟨ π₂ , negᶻ ∘ π₁ ⟩) ∘ ⟨ x , y ⟩ ≈ t ∘ ((c ℕ.+ b) ⊖ (d ℕ.+ a))
+  test∘ t hx hy = pullʳ (pullʳ ⟨⟩∘)
+    ○ (refl⟩∘⟨ (∙-cong (project₂ ○ hy) (pullʳ project₁ ○ (refl⟩∘⟨ hx) ○ -‿diff′ _ _)
+                ○ +-diff′ _ _ _ _))
+
+-- The order on normal forms.
+<-diff : ∀ {x y : Γ ⇒ Z} {a b c d : Γ ⇒ N} → x ≈ a ⊖ b → y ≈ c ⊖ d →
+         x < y ⇔ a ℕ.+ d ℕ.< c ℕ.+ b
+<-diff {x = x} {y} {a} {b} {c} {d} hx hy = mk⇔
+  (λ p → <ᴺ-resp (ℕ.+-comm d a) refl
+           (from ℕ.<?-correct (⟺ eq ○ to ℕ.⊩-true (to (⊩-^* {a = ⟨ x , y ⟩} T {trueₛ}) p))))
+  (λ q → from (⊩-^* {a = ⟨ x , y ⟩} T {trueₛ})
+           (from ℕ.⊩-true (eq ○ to ℕ.<?-correct (<ᴺ-resp (ℕ.+-comm a d) refl q))))
+  where
+  T = pos? ∘ addᶻ ∘ ⟨ π₂ , negᶻ ∘ π₁ ⟩
+  eq : T ∘ ⟨ x , y ⟩ ≈ (d ℕ.+ a) ℕ.<? (c ℕ.+ b)
+  eq = test∘ pos? hx hy ○ pos?-diff _ _
+
+≤-diff : ∀ {x y : Γ ⇒ Z} {a b c d : Γ ⇒ N} → x ≈ a ⊖ b → y ≈ c ⊖ d →
+         x ≤ y ⇔ a ℕ.+ d ℕ.≤ c ℕ.+ b
+≤-diff {x = x} {y} {a} {b} {c} {d} hx hy = mk⇔
+  (λ p → ≤ᴺ-resp (ℕ.+-comm d a) refl
+           (from ℕ.≤?-correct (⟺ eq ○ to ℕ.⊩-true (to (⊩-^* {a = ⟨ x , y ⟩} T {trueₛ}) p))))
+  (λ q → from (⊩-^* {a = ⟨ x , y ⟩} T {trueₛ})
+           (from ℕ.⊩-true (eq ○ to ℕ.≤?-correct (≤ᴺ-resp (ℕ.+-comm a d) refl q))))
+  where
+  T = nonneg? ∘ addᶻ ∘ ⟨ π₂ , negᶻ ∘ π₁ ⟩
+  eq : T ∘ ⟨ x , y ⟩ ≈ (d ℕ.+ a) ℕ.≤? (c ℕ.+ b)
+  eq = test∘ nonneg? hx hy ○ nonneg?-diff _ _
+
+private
+  rep∘ : ∀ (x : Γ ⇒ Z) (g : Δ ⇒ Γ) → x ∘ g ≈ (dpos x ∘ g) ⊖ (dneg x ∘ g)
+  rep∘ x g = (repr x ⟩∘⟨refl) ○ ∘-⊖ _ _ _
+
+  <-repr : ∀ {x y : Γ ⇒ Z} → x < y ⇔ dpos x ℕ.+ dneg y ℕ.< dpos y ℕ.+ dneg x
+  <-repr {x = x} {y} = <-diff (repr x) (repr y)
+
+  ≤-repr : ∀ {x y : Γ ⇒ Z} → x ≤ y ⇔ dpos x ℕ.+ dneg y ℕ.≤ dpos y ℕ.+ dneg x
+  ≤-repr {x = x} {y} = ≤-diff (repr x) (repr y)
+
+  -- x < y at a stage g, from the representatives at the original stage.
+  <-at : ∀ {x y : Γ ⇒ Z} (g : Δ ⇒ Γ) →
+         (dpos x ℕ.+ dneg y) ∘ g ℕ.< (dpos y ℕ.+ dneg x) ∘ g → x ∘ g < y ∘ g
+  <-at {x = x} {y} g h =
+    from (<-diff (rep∘ x g) (rep∘ y g)) (<ᴺ-resp (ℕ.∘-+ _ _ _) (ℕ.∘-+ _ _ _) h)
+
+  ≤-at : ∀ {x y : Γ ⇒ Z} (g : Δ ⇒ Γ) →
+         (dpos x ℕ.+ dneg y) ∘ g ℕ.≤ (dpos y ℕ.+ dneg x) ∘ g → x ∘ g ≤ y ∘ g
+  ≤-at {x = x} {y} g h =
+    from (≤-diff (rep∘ x g) (rep∘ y g)) (≤ᴺ-resp (ℕ.∘-+ _ _ _) (ℕ.∘-+ _ _ _) h)
+
+  pos-diff : ∀ {x : Γ ⇒ Z} {a b : Γ ⇒ N} → x ≈ a ⊖ b → 0# < x ⇔ b ℕ.< a
+  pos-diff h = mk⇔
+    (λ p → <ᴺ-resp (ℕ.+-identityˡ _) (ℕ.+-zeroʳ _) (to (<-diff 0-diff h) p))
+    (λ q → from (<-diff 0-diff h) (<ᴺ-resp (⟺ (ℕ.+-identityˡ _)) (⟺ (ℕ.+-zeroʳ _)) q))
+
+  trans-L : ∀ {Γ} (a b c d : Γ ⇒ N) → (a ℕ.+ b) ℕ.+ (c ℕ.+ d) ≈ (a ℕ.+ d) ℕ.+ (c ℕ.+ b)
+  trans-L {Γ} = solve 4 (λ a b c d → (a :+ b) :+ (c :+ d) := (a :+ d) :+ (c :+ b)) refl
+    where open NS Γ
+
+  trans-R : ∀ {Γ} (b c e f : Γ ⇒ N) → (c ℕ.+ e) ℕ.+ (f ℕ.+ b) ≈ (f ℕ.+ e) ℕ.+ (c ℕ.+ b)
+  trans-R {Γ} = solve 4 (λ b c e f → (c :+ e) :+ (f :+ b) := (f :+ e) :+ (c :+ b)) refl
+    where open NS Γ
+
+  pos-lem : ∀ {Γ} (n m k l : Γ ⇒ N) →
+    (n ℕ.+ k) ℕ.· (m ℕ.+ l) ℕ.+ n ℕ.· m ≈ ((n ℕ.+ k) ℕ.· m ℕ.+ n ℕ.· (m ℕ.+ l)) ℕ.+ k ℕ.· l
+  pos-lem {Γ} = solve 4 (λ n m k l →
+    (n :+ k) :* (m :+ l) :+ n :* m := ((n :+ k) :* m :+ n :* (m :+ l)) :+ k :* l) refl
+    where open NS Γ
+
+  cancel-lem : ∀ {Γ} (a b c d n k : Γ ⇒ N) →
+    (a ℕ.· (n ℕ.+ k) ℕ.+ b ℕ.· n) ℕ.+ (c ℕ.· n ℕ.+ d ℕ.· (n ℕ.+ k))
+      ≈ (a ℕ.+ d) ℕ.· k ℕ.+ ((a ℕ.· n ℕ.+ b ℕ.· n) ℕ.+ (c ℕ.· n ℕ.+ d ℕ.· n))
+  cancel-lem {Γ} = solve 6 (λ a b c d n k →
+    (a :* (n :+ k) :+ b :* n) :+ (c :* n :+ d :* (n :+ k))
+      := (a :+ d) :* k :+ ((a :* n :+ b :* n) :+ (c :* n :+ d :* n))) refl
+    where open NS Γ
+
+  #-intro : ∀ {x y : Γ ⇒ Z} (c : BinaryCover Γ) →
+            x ∘ e₁ c < y ∘ e₁ c → y ∘ e₂ c < x ∘ e₂ c → x # y
+  #-intro {x = x} {y} c l r = from (⊩-∨ {a = ⟨ x , y ⟩} {<ₛ} {swap ^* <ₛ})
+    ( c , ⊩-resp-≈ (⟺ ⟨⟩∘) l
+        , from (⊩-^* {a = ⟨ x , y ⟩ ∘ e₂ c} swap {<ₛ})
+               (⊩-resp-≈ (⟺ ((refl⟩∘⟨ ⟨⟩∘) ○ swap∘⟨⟩)) r) )
+
+  -- Distinct representatives give apart integers.
+  #-from-≢ : ∀ (x y : Γ ⇒ Z) →
+             (dpos x ℕ.+ dneg y) ℕ.≟ (dpos y ℕ.+ dneg x) ≈ false → x # y
+  #-from-≢ x y ne = go (ℕ.compare D E)
+    where
+    D = dpos x ℕ.+ dneg y
+    E = dpos y ℕ.+ dneg x
+    go : Σ[ c ∈ BinaryCover _ ] (D ∘ e₁ c ℕ.< E ∘ e₁ c × E ∘ e₂ c ℕ.≤ D ∘ e₂ c) → x # y
+    go (c , l , r) = #-intro c (<-at (e₁ c) l)
+      (<-at (e₂ c) (ℕ.≤∧≢⇒< r (⟺ (pullʳ ⟨⟩∘) ○ (ne ⟩∘⟨refl) ○ ℕ.∘-false _)))
+
 <-stable : ∀ {x y : Γ ⇒ Z} (g : Δ ⇒ Γ) → x < y → x ∘ g < y ∘ g
-<-stable = {!!}
+<-stable g p = ⊩-resp-≈ ⟨⟩∘ (⊩-stable {φ = <ₛ} g p)
 
 <-irrefl : ∀ {x : Γ ⇒ Z} → x < x → IsInitial Γ
-<-irrefl = {!!}
+<-irrefl p = ℕ.<-irrefl (to <-repr p)
 
 <-asym : ∀ {x y : Γ ⇒ Z} → x < y → y < x → IsInitial Γ
-<-asym = {!!}
+<-asym p q = ℕ.<-irrefl (ℕ.<-trans (to <-repr p) (to <-repr q))
 
 <-trans : ∀ {x y z : Γ ⇒ Z} → x < y → y < z → x < z
-<-trans = {!!}
+<-trans {x = x} {y} {z} p q = from <-repr (<ᴺ-cancelʳ (dpos y ℕ.+ dneg y)
+  (<ᴺ-resp (trans-L _ _ _ _) (trans-R _ _ _ _) (<ᴺ-+ (to <-repr p) (to <-repr q))))
 
 ≤-antisym : ∀ {x y : Γ ⇒ Z} → x ≤ y → y ≤ x → x ≈ y
-≤-antisym = {!!}
+≤-antisym {x = x} {y} p q =
+  repr x ○ ⊖-≈ (ℕ.≤-antisym (to ≤-repr p) (to ≤-repr q)) ○ ⟺ (repr y)
 
 -- Decidability: the stage splits into x < y and y ≤ x.
 compare : ∀ (x y : Γ ⇒ Z) →
           Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c < y ∘ e₁ c × y ∘ e₂ c ≤ x ∘ e₂ c)
-compare = {!!}
+compare x y = go (ℕ.compare (dpos x ℕ.+ dneg y) (dpos y ℕ.+ dneg x))
+  where
+  go : Σ[ c ∈ BinaryCover _ ] ((dpos x ℕ.+ dneg y) ∘ e₁ c ℕ.< (dpos y ℕ.+ dneg x) ∘ e₁ c
+                             × (dpos y ℕ.+ dneg x) ∘ e₂ c ℕ.≤ (dpos x ℕ.+ dneg y) ∘ e₂ c) →
+       Σ[ c ∈ BinaryCover _ ] (x ∘ e₁ c < y ∘ e₁ c × y ∘ e₂ c ≤ x ∘ e₂ c)
+  go (c , l , r) = c , <-at (e₁ c) l , ≤-at (e₂ c) r
 
+-- Equality is decidable: the stage splits into x = y and x # y.
 ≟-split : ∀ (x y : Γ ⇒ Z) →
-          Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c ≈ y ∘ e₁ c × (x ∘ e₂ c < y ∘ e₂ c ⊎ y ∘ e₂ c < x ∘ e₂ c))
-≟-split = {!!}
+          Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c ≈ y ∘ e₁ c × x ∘ e₂ c # y ∘ e₂ c)
+≟-split x y = go (ℕ.≟-split D E)
+  where
+  D = dpos x ℕ.+ dneg y
+  E = dpos y ℕ.+ dneg x
+  d∘ : ∀ {Δ} {f : N ×ᶜ N ⇒ N} {w : Γ ⇒ Z} {g : Δ ⇒ Γ} → (f ∘ toDiff ∘ w) ∘ g ≈ f ∘ toDiff ∘ w ∘ g
+  d∘ = assoc ○ (refl⟩∘⟨ assoc)
+  go : Σ[ c ∈ BinaryCover _ ] (D ∘ e₁ c ≈ E ∘ e₁ c × (D ∘ e₂ c ℕ.≟ E ∘ e₂ c ≈ false)) →
+       Σ[ c ∈ BinaryCover _ ] (x ∘ e₁ c ≈ y ∘ e₁ c × x ∘ e₂ c # y ∘ e₂ c)
+  go (c , eq , ne) =
+    c , (rep∘ x (e₁ c) ○ ⊖-≈ (⟺ (ℕ.∘-+ _ _ _) ○ eq ○ ℕ.∘-+ _ _ _) ○ ⟺ (rep∘ y (e₁ c)))
+      , #-from-≢ (x ∘ e₂ c) (y ∘ e₂ c)
+          ((refl⟩∘⟨ ⟨⟩-cong₂ (⟺ (ℕ.∘-+ _ _ _ ○ ℕ.+-cong d∘ d∘))
+                             (⟺ (ℕ.∘-+ _ _ _ ○ ℕ.+-cong d∘ d∘))) ○ ne)
 
 0<1 : 0# {⊤} < 1#
-0<1 = {!!}
+0<1 = from (<-diff 0-diff 1-diff)
+  (<ᴺ-resp (⟺ (ℕ.+-zeroʳ _)) (⟺ (ℕ.+-zeroʳ _)) ℕ.n<s)
 
 +-mono-< : ∀ {x y : Γ ⇒ Z} (z : Γ ⇒ Z) → x < y → x + z < y + z
-+-mono-< = {!!}
++-mono-< {x = x} {y} z p =
+  from (<-diff (∙-cong (repr x) (repr z) ○ +-diff′ _ _ _ _)
+               (∙-cong (repr y) (repr z) ○ +-diff′ _ _ _ _))
+    (<ᴺ-resp (inter _ _ _ _) (inter _ _ _ _)
+      (ℕ.+-mono-< (dpos z ℕ.+ dneg z) (to <-repr p)))
 
 ·-pos : ∀ {x y : Γ ⇒ Z} → 0# < x → 0# < y → 0# < x · y
-·-pos = {!!}
+·-pos {x = x} {y} p q =
+  from (pos-diff (∙-cong (repr x) (repr y) ○ ·-diff′ _ _ _ _))
+    (<ᴺ-resp (⟺ small) (⟺ big) (<ᴺ-resp refl (ℕ.+-cong refl (⟺ kl)) (<-+suc _ _)))
+  where
+  hx = <-split (to (pos-diff (repr x)) p)
+  hy = <-split (to (pos-diff (repr y)) q)
+  k = dpos x ℕ.∸ ℕ.suc (dneg x)
+  l = dpos y ℕ.∸ ℕ.suc (dneg y)
+  small = ℕ.+-cong (ℕ.·-cong hx refl) (ℕ.·-cong refl hy)
+  big = ℕ.+-cong (ℕ.·-cong hx hy) refl ○ pos-lem _ _ _ _
+  kl : ℕ.suc k ℕ.· ℕ.suc l ≈ ℕ.suc (ℕ.suc k ℕ.· l ℕ.+ k)
+  kl = ℕ.·-sucʳ _ _ ○ ℕ.+-sucʳ _ _
 
 -- Cancellation of a positive factor (needed for fractions).
 ·-cancel-pos : ∀ {x y c : Γ ⇒ Z} → 0# < c → x · c ≈ y · c → x ≈ y
-·-cancel-pos = {!!}
+·-cancel-pos {x = x} {y} {c} p h =
+  repr x ○ ⊖-≈ (ℕ.·-cancelʳ k (ℕ.+-cancelʳ _
+    ( ⟺ (cancel-lem _ _ _ _ _ _)
+    ○ ⟺ (ℕ.+-cong (ℕ.+-cong (ℕ.·-cong refl hc) refl) (ℕ.+-cong refl (ℕ.·-cong refl hc)))
+    ○ ⊖-≈⁻ (⟺ (∙-cong (repr x) (repr c) ○ ·-diff′ _ _ _ _) ○ h
+             ○ ∙-cong (repr y) (repr c) ○ ·-diff′ _ _ _ _)
+    ○ ℕ.+-cong (ℕ.+-cong (ℕ.·-cong refl hc) refl) (ℕ.+-cong refl (ℕ.·-cong refl hc))
+    ○ cancel-lem _ _ _ _ _ _
+    ○ ℕ.+-cong refl (ℕ.+-comm _ _))))
+  ○ ⟺ (repr y)
+  where
+  hc = <-split (to (pos-diff (repr c)) p)
+  k = dpos c ℕ.∸ ℕ.suc (dneg c)
 
 fromℕ-suc-pos : ∀ (n : Γ ⇒ N) → 0# < fromℕ ∘ ℕ.suc n
-fromℕ-suc-pos = {!!}
+fromℕ-suc-pos n = from (pos-diff (ι-diff (ℕ.suc n)))
+  (<ᴺ-resp refl (ℕ.+-identityˡ _) (<-+suc ℕ.zero n))
 
 -- Absolute value and sign, for normalising fractions.
 abs : Z ⇒ N
 abs = [ id , s ]
 
 abs-fromℕ : ∀ (n : Γ ⇒ N) → abs ∘ fromℕ ∘ n ≈ n
-abs-fromℕ = {!!}
+abs-fromℕ n = pullˡ inject₁ ○ identityˡ

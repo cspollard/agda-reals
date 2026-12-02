@@ -67,6 +67,11 @@ took 10.5s alone; matching in a local `go` whose argument type is written out br
 under 0.1s. The `with` abstracts the scrutinee out of a goal full of composites. Passing the
 implicit `x`/`y` of `≤⇔∸≈zero` etc. explicitly made no difference on its own.
 
+M4 Integers (11s cold, with its `CommutativeRing` dependency). Six `solve` calls with up to six
+variables, over `homSemiring Γ` (the solver module is opened per lemma at that `Γ`), cost
+little. Ring laws are first proved at generalised elements and converted once by
+`fromElementLaws`, so no point-free reasoning is repeated per law.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.

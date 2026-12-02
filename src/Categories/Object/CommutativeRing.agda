@@ -37,7 +37,7 @@ open HomReasoning
 open Equiv using (refl)
 open BinaryProducts (Cartesian.products cartesian)
   using (_×_; ⟨_,_⟩; π₁; π₂; _⁂_; swap; project₁; project₂; ⟨⟩-cong₂; ⟨⟩∘;
-         ⁂∘⟨⟩; ⁂∘⁂; swap∘⟨⟩; assocˡ∘⟨⟩)
+         ⁂∘⟨⟩; ⁂∘⁂; swap∘⟨⟩; assocˡ∘⟨⟩; g-η)
   renaming (η to ⟨⟩-η)
 open Terminal (Cartesian.terminal cartesian) using (⊤; !; !-unique)
 
@@ -242,6 +242,86 @@ record IsCommutativeRing (R : Obj) : Set (ℓ ⊔ e) where
       }
     ; -‿homo = λ x → ∘-- x g
     }
+
+------------------------------------------------------------------------
+-- Building a ring object from its laws at generalised elements (the
+-- converse of the Yoneda reading above): it is enough to check them at
+-- the generic elements, i.e. the projections.
+
+module _ {R : Obj} (add mul : R × R ⇒ R) (zero one : ⊤ ⇒ R) (neg : R ⇒ R) where
+  private
+    infixl 7 _·_
+    infixl 6 _+_
+    _+_ _·_ : (x y : Γ ⇒ R) → Γ ⇒ R
+    x + y = add ∘ ⟨ x , y ⟩
+    x · y = mul ∘ ⟨ x , y ⟩
+
+  record ElementLaws : Set (o ⊔ ℓ ⊔ e) where
+    field
+      +-assoc     : ∀ {Γ} (x y z : Γ ⇒ R) → (x + y) + z ≈ x + (y + z)
+      +-identityˡ : ∀ {Γ} (x : Γ ⇒ R) → zero ∘ ! + x ≈ x
+      +-identityʳ : ∀ {Γ} (x : Γ ⇒ R) → x + zero ∘ ! ≈ x
+      -‿inverseˡ  : ∀ {Γ} (x : Γ ⇒ R) → neg ∘ x + x ≈ zero ∘ !
+      -‿inverseʳ  : ∀ {Γ} (x : Γ ⇒ R) → x + neg ∘ x ≈ zero ∘ !
+      ·-assoc     : ∀ {Γ} (x y z : Γ ⇒ R) → (x · y) · z ≈ x · (y · z)
+      ·-identityˡ : ∀ {Γ} (x : Γ ⇒ R) → one ∘ ! · x ≈ x
+      ·-identityʳ : ∀ {Γ} (x : Γ ⇒ R) → x · one ∘ ! ≈ x
+      +-comm      : ∀ {Γ} (x y : Γ ⇒ R) → x + y ≈ y + x
+      ·-comm      : ∀ {Γ} (x y : Γ ⇒ R) → x · y ≈ y · x
+      distribˡ    : ∀ {Γ} (x y z : Γ ⇒ R) → x · (y + z) ≈ x · y + x · z
+
+  fromElementLaws : ElementLaws → IsCommutativeRing R
+  fromElementLaws laws = record
+    { +-isGroup = record
+      { isMonoid = monoid add zero L.+-assoc L.+-identityˡ L.+-identityʳ
+      ; ι = neg
+      ; inverseˡ = ⟺ (L.-‿inverseˡ id) ○ (refl⟩∘⟨ ⟨⟩-cong₂ identityʳ refl)
+      ; inverseʳ = ⟺ (L.-‿inverseʳ id) ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl identityʳ)
+      }
+    ; ·-isMonoid = monoid mul one L.·-assoc L.·-identityˡ L.·-identityʳ
+    ; +-comm = L.+-comm π₂ π₁ ○ elimʳ ⟨⟩-η
+    ; ·-comm = L.·-comm π₂ π₁ ○ elimʳ ⟨⟩-η
+    ; distribˡ = begin
+        mul ∘ (id ⁂ add)
+          ≈⟨ refl⟩∘⟨ ⟨⟩-cong₂ identityˡ (refl⟩∘⟨ ⟺ g-η) ⟩
+        π₁ · (π₁ ∘ π₂ + π₂ ∘ π₂)
+          ≈⟨ L.distribˡ π₁ (π₁ ∘ π₂) (π₂ ∘ π₂) ⟩
+        π₁ · π₁ ∘ π₂ + π₁ · π₂ ∘ π₂
+          ≈˘⟨ refl⟩∘⟨ ⟨⟩-cong₂ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl) (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl) ⟩
+        add ∘ ⟨ mul ∘ (id ⁂ π₁) , mul ∘ (id ⁂ π₂) ⟩ ∎
+    }
+    where
+    module L = ElementLaws laws
+
+    -- the generic element of (R × R) × R
+    gen : ⟨ ⟨ π₁ ∘ π₁ , π₂ ∘ π₁ ⟩ , π₂ ⟩ ≈ id {(R × R) × R}
+    gen = ⟨⟩-cong₂ g-η refl ○ ⟨⟩-η
+
+    monoid : ∀ (μ : R × R ⇒ R) (η : ⊤ ⇒ R) →
+      (∀ {Γ} (x y z : Γ ⇒ R) → μ ∘ ⟨ μ ∘ ⟨ x , y ⟩ , z ⟩ ≈ μ ∘ ⟨ x , μ ∘ ⟨ y , z ⟩ ⟩) →
+      (∀ {Γ} (x : Γ ⇒ R) → μ ∘ ⟨ η ∘ ! , x ⟩ ≈ x) →
+      (∀ {Γ} (x : Γ ⇒ R) → μ ∘ ⟨ x , η ∘ ! ⟩ ≈ x) →
+      IsMonoid R
+    monoid μ η as idˡ idʳ = record
+      { μ = μ
+      ; η = η
+      ; assoc = begin
+          μ ∘ (μ ⁂ id)                                   ≈⟨ introʳ gen ⟩
+          (μ ∘ (μ ⁂ id)) ∘ ⟨ ⟨ x , y ⟩ , z ⟩              ≈⟨ pullʳ ⁂∘⟨⟩ ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl identityˡ) ⟩
+          μ ∘ ⟨ μ ∘ ⟨ x , y ⟩ , z ⟩                       ≈⟨ as x y z ⟩
+          μ ∘ ⟨ x , μ ∘ ⟨ y , z ⟩ ⟩                       ≈˘⟨ refl⟩∘⟨ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ identityˡ refl) ⟩
+          μ ∘ (id ⁂ μ) ∘ ⟨ x , ⟨ y , z ⟩ ⟩                ≈˘⟨ refl⟩∘⟨ refl⟩∘⟨ assocˡ∘⟨⟩ ⟩
+          μ ∘ (id ⁂ μ) ∘ _ ∘ ⟨ ⟨ x , y ⟩ , z ⟩            ≈⟨ refl⟩∘⟨ sym-assoc ⟩
+          μ ∘ ((id ⁂ μ) ∘ _) ∘ ⟨ ⟨ x , y ⟩ , z ⟩          ≈⟨ sym-assoc ○ elimʳ gen ⟩
+          μ ∘ (id ⁂ μ) ∘ _                               ∎
+      ; identityˡ = ⟺ (idˡ π₂) ○ (refl⟩∘⟨ ⟨⟩-cong₂ (refl⟩∘⟨ !-unique π₁) (⟺ identityˡ))
+      ; identityʳ = ⟺ (idʳ π₁) ○ (refl⟩∘⟨ ⟨⟩-cong₂ (⟺ identityˡ) (refl⟩∘⟨ !-unique π₂))
+      }
+      where
+      x y z : (R × R) × R ⇒ R
+      x = π₁ ∘ π₁
+      y = π₂ ∘ π₁
+      z = π₂
 
 record CommutativeRing : Set (o ⊔ ℓ ⊔ e) where
   field

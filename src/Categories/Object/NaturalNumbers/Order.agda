@@ -285,6 +285,19 @@ by-diag F G natF natG h₁ h₂ a x y =
        (λ b n d → natF b _ _ ○ h₂ b n d ○ ⟺ (natG b _ _)) ⟩∘⟨refl)
   ○ natG a x y
 
+-- Without a parameter, for maps out of N × N.
+by-diag₀ : ∀ {u v : N ×ᶜ N ⇒ X} →
+  (∀ {Δ} (n d : Δ ⇒ N) → u ∘ ⟨ d + n , n ⟩ ≈ v ∘ ⟨ d + n , n ⟩) →
+  (∀ {Δ} (n d : Δ ⇒ N) → u ∘ ⟨ n , suc d + n ⟩ ≈ v ∘ ⟨ n , suc d + n ⟩) →
+  u ≈ v
+by-diag₀ {u = u} {v} h₁ h₂ =
+  introʳ (project₂ {h = !} {i = id}) ○ pullˡ uv ○ assoc ○ elimʳ project₂
+  where
+  uv : u ∘ π₂ ≈ v ∘ π₂
+  uv = by-diagᵐ {A = ⊤} {u = u ∘ π₂} {v = v ∘ π₂}
+    (λ a n d → pullʳ project₂ ○ h₁ n d ○ ⟺ (pullʳ project₂))
+    (λ a n d → pullʳ project₂ ○ h₂ n d ○ ⟺ (pullʳ project₂))
+
 ------------------------------------------------------------------------
 -- Arithmetic lemmas
 
@@ -372,15 +385,14 @@ isZero-correct {n = n} = mk⇔
     (λ _ m → ⟺ (if-cong (isZero-suc m) refl refl ○ if-false _ _))
     ! n
 
-private
-  le-elt : ∀ {x y : Γ ⇒ N} → x ≤? y ≈ isZero ∘ (x ∸ y)
-  le-elt = assoc
+≤?-unfold : ∀ {x y : Γ ⇒ N} → x ≤? y ≈ isZero ∘ (x ∸ y)
+≤?-unfold = assoc
 
-  lt-elt : ∀ {x y : Γ ⇒ N} → x <? y ≈ isZero ∘ (suc x ∸ y)
-  lt-elt = assoc ○ (refl⟩∘⟨ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)) ○ assoc
+<?-unfold : ∀ {x y : Γ ⇒ N} → x <? y ≈ isZero ∘ (suc x ∸ y)
+<?-unfold = assoc ○ (refl⟩∘⟨ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)) ○ assoc
 
-  eq-elt : ∀ {x y : Γ ⇒ N} → x ≟ y ≈ isZero ∘ ((x ∸ y) + (y ∸ x))
-  eq-elt = assoc ○ (refl⟩∘⟨ (∘-op ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl (pullʳ swap∘⟨⟩))))
+≟-unfold : ∀ {x y : Γ ⇒ N} → x ≟ y ≈ isZero ∘ ((x ∸ y) + (y ∸ x))
+≟-unfold = assoc ○ (refl⟩∘⟨ (∘-op ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl (pullʳ swap∘⟨⟩))))
 
 ≤?-correct : ∀ {x y : Γ ⇒ N} → x ≤ y ⇔ x ≤? y ≈ true
 ≤?-correct {x = x} {y} = ⇔-trans (⊩-^* {a = ⟨ x , y ⟩} le? {trueₛ}) ⊩-true
@@ -389,10 +401,10 @@ private
 <?-correct {x = x} {y} = ⇔-trans (⊩-^* {a = ⟨ x , y ⟩} lt? {trueₛ}) ⊩-true
 
 ≤⇔∸≈zero : ∀ {x y : Γ ⇒ N} → x ≤ y ⇔ x ∸ y ≈ zero
-≤⇔∸≈zero = ⇔-trans ≤?-correct (⇔-trans (≈-true le-elt) isZero-correct)
+≤⇔∸≈zero = ⇔-trans ≤?-correct (⇔-trans (≈-true ≤?-unfold) isZero-correct)
 
 <⇔∸≈zero : ∀ {x y : Γ ⇒ N} → x < y ⇔ suc x ∸ y ≈ zero
-<⇔∸≈zero = ⇔-trans <?-correct (⇔-trans (≈-true lt-elt) isZero-correct)
+<⇔∸≈zero = ⇔-trans <?-correct (⇔-trans (≈-true <?-unfold) isZero-correct)
 
 private
   antisym : ∀ {x y : Γ ⇒ N} → x ∸ y ≈ zero → y ∸ x ≈ zero → x ≈ y
@@ -404,7 +416,7 @@ private
   ≤-+ {x = x} {k = k} p = from ≤⇔∸≈zero (∸-cong refl p ○ ∸-+-zero x k)
 
 ≟-correct : ∀ {x y : Γ ⇒ N} → x ≟ y ≈ true ⇔ x ≈ y
-≟-correct {x = x} {y} = ⇔-trans (≈-true eq-elt) (⇔-trans isZero-correct (mk⇔
+≟-correct {x = x} {y} = ⇔-trans (≈-true ≟-unfold) (⇔-trans isZero-correct (mk⇔
   (λ p → antisym (+≈zeroˡ p) (+≈zeroʳ p))
   (λ p → +-cong (∸-cong p refl ○ ∸-self y) (∸-cong refl p ○ ∸-self y) ○ +-zeroʳ zero)))
 
@@ -428,11 +440,11 @@ private
   ≮⇒≥ x y = by-diag {A = ⊤} (λ _ x y → if x <? y then zero else (y ∸ x)) (λ _ _ _ → zero)
     (λ a x y → ∘-if _ _ _ _ ○ if-cong (∘-op ○ (refl⟩∘⟨ ⟨⟩-cong₂ p₁ p₂)) (∘-zero _) (∘-∸ _ _ _ ○ ∸-cong p₂ p₁))
     (λ _ _ _ → ∘-zero _)
-    (λ _ n d → if-cong (lt-elt ○ (refl⟩∘⟨ (∸-cong (⟺ (+-sucˡ d n)) refl ○ +-∸ (suc d) n))
+    (λ _ n d → if-cong (<?-unfold ○ (refl⟩∘⟨ (∸-cong (⟺ (+-sucˡ d n)) refl ○ +-∸ (suc d) n))
                         ○ isZero-suc d)
                        refl (∸-+ˡ-zero n d)
              ○ if-false _ _)
-    (λ _ n d → if-cong (lt-elt ○ (refl⟩∘⟨ (∸-cong refl (+-sucˡ d n) ○ suc-∸ n (d + n)
+    (λ _ n d → if-cong (<?-unfold ○ (refl⟩∘⟨ (∸-cong refl (+-sucˡ d n) ○ suc-∸ n (d + n)
                                            ○ ∸-+ˡ-zero n d))
                         ○ isZero-zero)
                        refl refl
@@ -528,3 +540,29 @@ n<s = from <⇔suc≤ ≤-refl
 
 ∸≈zero : ∀ {x y : Γ ⇒ N} → x ≤ y → x ∸ y ≈ zero
 ∸≈zero = to ≤⇔∸≈zero
+
+-- y ≤ x and x ≠ y give y < x.
+≤∧≢⇒< : ∀ {x y : Γ ⇒ N} → y ≤ x → x ≟ y ≈ false → y < x
+≤∧≢⇒< {x = x} {y} p q = from <⇔∸≈zero (begin
+  suc y ∸ x                ≈˘⟨ ∸-cong refl k-def ⟩
+  suc y ∸ (y + k)          ≈˘⟨ ∸-+-comm (suc y) y k ⟩
+  (suc y ∸ y) ∸ k          ≈⟨ ∸-cong suc-∸-self refl ⟩
+  suc zero ∸ k             ≈˘⟨ if-cong isZero-k refl refl ○ if-false _ _ ⟩
+  if isZero ∘ k then zero else (suc zero ∸ k) ≈⟨ cases k ⟩
+  zero                     ∎)
+  where
+  k = x ∸ y
+  k-def : y + k ≈ x
+  k-def = to ≤-correct p
+  suc-∸-self : suc y ∸ y ≈ suc zero
+  suc-∸-self = ∸-cong (⟺ (+-sucˡ zero y ○ (refl⟩∘⟨ +-identityˡ y))) refl ○ +-∸ (suc zero) y
+  isZero-k : isZero ∘ k ≈ false
+  isZero-k = (refl⟩∘⟨ ⟺ (+-cong refl (∸≈zero p) ○ +-zeroʳ k)) ○ ⟺ ≟-unfold ○ q
+  cases : ∀ (k : Γ ⇒ N) → if isZero ∘ k then zero else (suc zero ∸ k) ≈ zero
+  cases k = by-cases {A = ⊤} (λ _ k → if isZero ∘ k then zero else (suc zero ∸ k)) (λ _ _ → zero)
+    (λ _ _ → ∘-if _ _ _ _ ○ if-cong (pullʳ project₂) (∘-zero _)
+                                    (∘-∸ _ _ _ ○ ∸-cong (∘-suc _ _ ○ (refl⟩∘⟨ ∘-zero _)) project₂))
+    (λ _ _ → ∘-zero _)
+    (λ _ → if-cong isZero-zero refl refl ○ if-true _ _)
+    (λ _ m → if-cong (isZero-suc m) refl refl ○ if-false _ _ ○ suc-∸ zero m ○ zero-∸ m)
+    ! k
