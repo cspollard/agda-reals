@@ -1,6 +1,7 @@
 # Agda build output
 _build/
 *.agdai
+html/
 
 # Editor and OS files
 .DS_Store
