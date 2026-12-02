@@ -25,13 +25,14 @@ module Categories.Object.Rationals.Ordered
   (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   where
 
-open import Data.Product.Base using (Σ-syntax; _,_)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ; cancelˡ)
+open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
@@ -230,3 +231,36 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       where
       r-q+q : (r Q.- q) Q.+ q ≈ r
       r-q+q = QH.+-assoc Γ r (Q.- q) q ○ QH.+-congˡ Γ (QH.-‿inverseˡ Γ q) ○ QH.+-identityʳ Γ r
+
+    -- Ring maps out of ℚ reflect the order: equality in ℚ is decidable,
+    -- and on the equal and reversed parts the hypothesis is absurd.
+    hom-reflect : ∀ (h : CommutativeRing⇒ ℚ F.commutativeRing) {q r : Γ ⇒ Q.Carrier} →
+                  arr h ∘ q F.< arr h ∘ r → q Q.< r
+    hom-reflect {Γ} h {q} {r} p = go (C.≟-split (f ∘ q) (f ∘ r))
+      where
+      pe : ∀ {Δ} (e : Δ ⇒ Γ) → arr h ∘ (q ∘ e) F.< arr h ∘ (r ∘ e)
+      pe e = F.<-resp-≈ assoc assoc (F.<-stable e p)
+
+      cancel : ∀ {Δ} {a b : Δ ⇒ Q.Carrier} → f ∘ a ≈ f ∘ b → a ≈ b
+      cancel e = ⟺ gf ○ (refl⟩∘⟨ e) ○ gf
+        where
+        gf : ∀ {x : _ ⇒ Q.Carrier} → g ∘ f ∘ x ≈ x
+        gf = cancelˡ (_≅ᴿ_.isoˡ toConcrete)
+
+      equal : ∀ {Δ} (e : Δ ⇒ Γ) → q ∘ e ≈ r ∘ e → IsInitial Δ
+      equal e qr = F.<-asym (pe e) (F.<-resp-≈ (refl⟩∘⟨ qr) (refl⟩∘⟨ ⟺ qr) (pe e))
+
+      apart : ∀ {Δ} (e : Δ ⇒ Γ) →
+              Σ[ b ∈ BinaryCover Δ ] (((f ∘ q) ∘ e) ∘ e₁ b CQ.< ((f ∘ r) ∘ e) ∘ e₁ b
+                                     × ((f ∘ r) ∘ e) ∘ e₂ b CQ.< ((f ∘ q) ∘ e) ∘ e₂ b) →
+              (q ∘ e) Q.< (r ∘ e)
+      apart e (b , l , u) = glue⟨⟩ {φ = Q.<ₛ} b
+        (Q.<-resp-≈ sym-assoc sym-assoc (from <⇔ᶜ (CQ.<-resp-≈ (assoc ○ assoc) (assoc ○ assoc) l)))
+        (⊩-initial (F.<-asym (pe (e ∘ e₂ b))
+          (hom-< h (from <⇔ᶜ (CQ.<-resp-≈ (assoc ○ assoc) (assoc ○ assoc) u)))))
+
+      go : Σ[ c ∈ BinaryCover Γ ] ((f ∘ q) ∘ e₁ c ≈ (f ∘ r) ∘ e₁ c × (f ∘ q) ∘ e₂ c CQ.# (f ∘ r) ∘ e₂ c) →
+           q Q.< r
+      go (c , eq , ap) = glue⟨⟩ {φ = Q.<ₛ} c
+        (⊩-initial (equal (e₁ c) (cancel (sym-assoc ○ eq ○ assoc))))
+        (apart (e₂ c) (to CQ.#⇔ ap))

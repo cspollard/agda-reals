@@ -370,16 +370,25 @@ density in G plus cotransitivity in F), which gives `toDedekind-unique` and
 `fromCauchy-unique`. Initial stages descend along covers (`initial-local`, `initial-glue`,
 and cover composition `_⊙_`, in `Categories/Internal/Logic.agda`). `id⇒ᴼ`, `_∘⇒ᴼ_`,
 `dedekind-unique`, `cauchy-unique` and the comparison `compare : ℝᶜ ⇒ ℝᴰ` follow from
-the remaining holes: `archimedean-dedekind⇒cauchy`, `toDedekind`, `fromCauchy`. All three
-need *descent of local values*: an element defined on a cover, unique where defined,
+the remaining holes: `archimedean-dedekind⇒cauchy` and `fromCauchy`.
+*Descent of local values* (`descend`, `cover-epi`, `pullback-cover` in
+`Categories/Internal/Logic.agda`): an element defined on a cover, unique where defined,
 descends along the regular epi (kernel-pair argument).
-Route for `toDedekind`: the cut of the generic element of F; its value in ℝᴰ is unique
-(by `⇒-unique`-style density), so it descends; additivity and multiplicativity by
-comparing cuts (positives first for ·).
+**`toDedekind` done** (`Reals/Properties/Dedekind.agda`, 22 s, 1.7 GB): x ∈ F has the cut
+L = {q | ⌜q⌝ < x}, U = {q | x < ⌜q⌝}; its value is unique (`image-unique`) so it descends
+from local covers (`image`). `+` and `<` by comparing cuts; `·` first for positive factors
+(approximate by positive rationals: `prod-below`/`prod-above`), then in general by shifting
+x, y by positive rationals (Archimedean) and cancelling with a semiring identity
+(`shift-ident`, NaturalCoefficients ring solver). Constants transfer via order reflection
+of ℚ ⇒ F (`hom-reflect`, `Rationals/Ordered.agda`, from decidable equality of ℚ).
+Agda pitfalls: record projections in a parameterised module take its parameters
+implicitly (`IsCutValue.lower cv`, not `IsCutValue.lower isRationals RF cv`); the
+`Algebra.Solver.Ring` with a `nothing` coefficient oracle does not normalise to `refl`,
+use `NaturalCoefficients.Default` on negation-free identities.
 Performance: in a `let`, Agda must not solve `x`, `y` from `⟨ x , y ⟩ ⊩ <ₛ` (`⟨_,_⟩` is
 not injective, so this can run for minutes). Pass `{x = …} {y = …}`, or destructure in a
 typed helper.
-Each module checks in under 20s and 2 GB (Density 9 s, 1.5 GB peak).
+Each module checks in under 30 s and 2 GB (Density 9 s, 1.5 GB; Dedekind 22 s, 1.7 GB).
 *Note from M3:* `OrderedField⇒` only requires preserving `<`; reflection does not obviously
 follow constructively (no proof either way yet), and isos reflect anyway. For the initiality/terminality
 theorems, prove that the maps involved also reflect `<` (expected from the Archimedean

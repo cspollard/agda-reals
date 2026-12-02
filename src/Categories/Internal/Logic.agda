@@ -28,7 +28,7 @@ open import Categories.Category.Extensive using (Extensive)
 module Categories.Internal.Logic
   {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞) where
 
-open import Data.Product.Base using (_,_)
+open import Data.Product.Base using (_,_; Σ-syntax)
 open import Function.Bundles using (_⇔_; mk⇔)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -122,3 +122,42 @@ initial-glue : (c : BinaryCover Γ) → IsInitial (BinaryCover.Γ₁ c) → IsIn
 initial-glue c i₁ i₂ =
   Equivalence.to ⊩-⊥ (⊩-local′ {a = id} {φ = ⊥ₛ} (BinaryCover.covers c)
                  (⊩-[] {a = id} {φ = ⊥ₛ} (⊩-initial i₁) (⊩-initial i₂)))
+
+------------------------------------------------------------------------
+-- Descent: an element on a cover that agrees with itself wherever two
+-- stages of the cover lie over the same stage of Γ comes from Γ.
+
+open import Categories.Diagram.Coequalizer 𝒞 using (IsCoequalizer)
+
+module _ {X} (c : Cover Γ) where
+  private
+    module c = Cover c
+    module R = RegularEpi c.covers
+    module Q = IsCoequalizer R.coequalizer
+
+  descend : (x : c.Γ′ ⇒ X) →
+            (∀ {D} (h g : D ⇒ c.Γ′) → c.cover ∘ h ≈ c.cover ∘ g → x ∘ h ≈ x ∘ g) →
+            Σ[ y ∈ Γ ⇒ X ] y ∘ c.cover ≈ x
+  descend x agree = Q.coequalize (agree R.h R.g Q.equality) , ⟺ Q.universal
+
+  -- Covers are epi.
+  cover-epi : ∀ {y z : Γ ⇒ X} → y ∘ c.cover ≈ z ∘ c.cover → y ≈ z
+  cover-epi {y} {z} eq = Q.unique {eq = eq′} (⟺ eq) ○ ⟺ (Q.unique {eq = eq′} Equiv.refl)
+    where
+    eq′ : (z ∘ c.cover) ∘ R.h ≈ (z ∘ c.cover) ∘ R.g
+    eq′ = assoc ○ (refl⟩∘⟨ Q.equality) ○ sym-assoc
+
+------------------------------------------------------------------------
+-- Covers pull back along any map.
+
+open import Categories.Diagram.Pullback 𝒞 using (Pullback)
+
+pullback-cover : ∀ {Δ} (c : Cover Γ) (g : Δ ⇒ Γ) →
+                 Σ[ d ∈ Cover Δ ] Σ[ k ∈ Cover.Γ′ d ⇒ Cover.Γ′ c ] g ∘ Cover.cover d ≈ Cover.cover c ∘ k
+pullback-cover c g =
+    record { cover  = P.p₂
+           ; covers = Regular.pullback-of-regularepi-is-regularepi regular (Cover.cover c) (Cover.covers c) pb }
+  , P.p₁ , ⟺ P.commute
+  where
+  pb = FinitelyComplete.pullback (Regular.finitely-complete regular) (Cover.cover c) g
+  module P = Pullback pb

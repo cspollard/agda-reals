@@ -45,6 +45,7 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Function.Bundles using (module Equivalence)
 open import Reals.Properties.Density regular extensive pnno using (Dense⁺; density⁺; up; invℚ)
 open import Reals.Specification regular extensive pnno
+import Reals.Properties.Dedekind regular extensive pnno as Dedekind
 
 open Category 𝒞
 open HomReasoning
@@ -185,7 +186,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       module R = DedekindReals R
 
     toDedekind : ∀ F → IsArchimedean F → OrderedField⇒ F R.orderedField
-    toDedekind F arch = {!!}
+    toDedekind = Dedekind.toDedekind isRationals R
 
     toDedekind-unique : ∀ F → IsArchimedean F → (f g : OrderedField⇒ F R.orderedField) →
                         arr f ≈ arr g
