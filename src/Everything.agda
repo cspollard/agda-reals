@@ -3,3 +3,4 @@
 module Everything where
 
 import Reals.Bishop
+import Categories.Internal

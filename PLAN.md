@@ -168,6 +168,7 @@ src/
     Subobject/Heyting.agda             -- ⇒ and ∀_f in Heyting categories / toposes
     Logic.agda                         -- formulas over generalised elements, Kripke–Joyal
     PowerObject.agda                   -- P X = Ω^X in a topos, ∈, comprehension
+    Instance/Setoids.agda              -- sanity check: the logic of Setoids is pointwise
   Categories/Object/                   -- internal algebra
     CommutativeRing.agda               -- internal commutative ring object (cartesian)
     OrderedField.agda                  -- pseudo-order, apartness, Heyting field object
@@ -208,6 +209,23 @@ The whole `--safe` build checks in about 10s from clean.
 `Regular` categories; Kripke–Joyal satisfaction for ∧, ∨, ∃, = ; ⇒ and ∀ for
 Heyting/topos cases. Test everything against `Setoids` (which is `Exact`, hence
 regular).
+*Status: declarations written* (`src/Categories/Internal/…`; proofs are holes).
+Design decisions:
+- Ambient structure is agda-categories' `Regular 𝒞` plus `Extensive 𝒞`. Extensivity
+  makes unions (images of coproducts) stable under pullback, so the category is
+  coherent (Elephant A1.4) without a new `Coherent` record. Setoids and toposes are
+  both regular and extensive (`Setoids-Regular`, `Setoids-Extensive` upstream).
+- Subobjects are agda-categories' `Subobjects` poset (`Sub X = Σ[ A ∈ Obj ] (A ↣ X)`,
+  `_≤ₛ_`, `_≅ₛ_`); the lattice laws are stdlib's `IsBoundedLattice`,
+  `IsDistributiveLattice` and `IsHeytingAlgebra` (from `Relation.Binary.Lattice`).
+- Operations carry a subscript ₛ (`⊤ₛ ⊥ₛ _∧ₛ_ _∨ₛ_ _⇨ₛ_ ∃ₛ ∀ₛ`) and reindexing is
+  `f ^* S`, to avoid clashing with the objects `⊤`, `⊥` and with `_⇒_`.
+- `HeytingSubobjects` has only `∀ₛ` and `f^* ⊣ ∀_f` as fields; `_⇨ₛ_` is derived
+  (Elephant A1.4.13). That toposes are Heyting is left to M7.
+- Forcing `a ⊩ φ` (a : Γ ⇒ X factors through φ) is a record, so it unifies by its
+  indices. The Kripke–Joyal clauses are `_⇔_` statements; `∨` and `∃` use covers
+  of the stage (`BinaryCover`, `Cover`, both regular-epi based).
+- `PowerObject.agda` moves to M7, where it is first needed.
 
 **M3 – Internal algebra.** Internal commutative ring object (re-using
 `Object.Monoid` over the cartesian monoidal structure for `+` and `·`), internal
