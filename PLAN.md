@@ -241,6 +241,20 @@ Design decisions:
 **M3 – Internal algebra.** Internal commutative ring object (re-using
 `Object.Monoid` over the cartesian monoidal structure for `+` and `·`), internal
 pseudo-ordered field object, morphisms between them.
+*Status: done* (`src/Categories/Object/{CommutativeRing,OrderedField}.agda`). Both check
+under `--safe`, cold: CommutativeRing 0.9s, OrderedField 7s.
+Design decisions:
+- `IsCommutativeRing` reuses agda-categories' `IsGroup` (for +) and `IsMonoid` (for ·) over
+  the cartesian monoidal structure, plus point-free `+-comm`, `·-comm`, `distribˡ`.
+  Generalised-element operations (`x + y = add ∘ ⟨ x , y ⟩`, …) give a stdlib
+  `CommutativeRing` on each hom-setoid, natural in the stage (`homRing`, `∘-+`, …).
+- `IsOrderedField` lives over `Regular` + `Extensive` and uses the M2 logic: the order is a
+  subobject `<ₛ`; the axioms are the Kripke–Joyal readings of asymmetry, cotransitivity,
+  tightness, `0 < 1`, compatibility with `+` and with `·` by positives, and `x # 0 ↔ ∃ y. x·y = 1`
+  (HoTT book 11.2.7, Troelstra–van Dalen ch. 5). `∨`/`∃` are cover-based; `¬` at a stage
+  means "only at initial stages above it"; `≤` is that negation of `>`, as a record.
+- Transitivity and irreflexivity are derived; global inverses are derived from local ones
+  by descent along the cover (`inverse`).
 
 **M4 – Number objects.** NNO/PNNO for `Setoids`; arithmetic on a PNNO; `Z` and `Q`
 objects in a distributive category with PNNO and equalisers, avoiding quotients by
@@ -249,6 +263,10 @@ Prove `Q` is a (discrete) ordered field object.
 
 **M5 – Specification and uniqueness.** `IsRealsObject` (both completeness variants),
 derived properties, `up-to-iso` theorems.
+*Note from M3:* `OrderedField⇒` only requires preserving `<`; reflection does not obviously
+follow constructively (no proof either way yet), and isos reflect anyway. For the initiality/terminality
+theorems, prove that the maps involved also reflect `<` (expected from the Archimedean
+property), or add an `OrderEmbedding` predicate, rather than strengthening `OrderedField⇒`.
 
 **M6 – Setoids instance.** Package M1 as an object of `Setoids` and discharge
 `IsRealsObject` via the M2 logic; a sanity check that the specification is

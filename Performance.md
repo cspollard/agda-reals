@@ -54,6 +54,10 @@ long time. Almost every fix below keeps Agda from unfolding ℚ arithmetic.
 | Lambdas passed to `mk⇔` whose type has an implicit Π (`∀ {Δ} (g : Δ ⇒ Γ) → …`) | "implicit function type vs explicit" errors: `mk⇔`'s argument types are not yet known | Bind the implicit by hand: `λ a⊩ {_} g …`, `h {_} g …`. |
 | Setoids: `x ∈ φ` as a Σ, `pt x : ⋆ ⇒ X`, binders `{φ}` with no type | `Carrier ?X =?= Carrier X` never solves `?X`: unsolved metas everywhere | Make `_∈_` a record; give `pt` its setoid explicitly; annotate `{φ ψ : Sub X}`. |
 
+M3 (`Object.CommutativeRing` 0.9s, `Object.OrderedField` 7s cold) needed nothing new: the
+rules above (explicit subobject implicits, `{a = …}` on `⊩-^*` / `⊩-∨`, `≤` as a record)
+were enough.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.
