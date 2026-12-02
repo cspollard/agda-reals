@@ -37,7 +37,8 @@ In M5, the following are proved:
   (`Reals.Properties.Uniqueness.compare`).
 
 See [PLAN.md](PLAN.md) for the design, the module layout and milestone details, and
-[Performance.md](Performance.md) for typechecking-speed notes.
+[Performance.md](Performance.md) for typechecking-speed notes, and
+[Logic.md](Logic.md) for how the internal logic (forcing, covers, connectives) works.
 
 ## Building
 
