@@ -310,3 +310,45 @@ fraction = {!!}
 -- Archimedean: every rational is below some natural number.
 archimedean : ∀ (x : Γ ⇒ Q) → Σ[ n ∈ Γ ⇒ N ] x < fromℤ ∘ fromℕ ∘ n
 archimedean = {!!}
+
+------------------------------------------------------------------------
+-- Q is a rationals object: the initial ring object in which every
+-- n + 1 is invertible. The map into R sends p/(q+1) ↦ p · (q+1)⁻¹.
+
+open import Categories.Object.NumberObjects cartesian pnno
+import Categories.Object.Integers.Universal
+module ℤᵁ = Categories.Object.Integers.Universal regular extensive pnno
+
+-- 1/(n+1)
+recip : N ⇒ Q
+recip = norm ∘ ⟨ ℤ.1# , id ⟩
+
+positivesInvertible : PositivesInvertible ℚ-ring
+positivesInvertible = recip , {!!}
+
+module _ (R : CommutativeRing) ((r , r-inv) : PositivesInvertible R) where
+  open CommutativeRing R using () renaming (mul to mulᴿ)
+
+  toRing : Q ⇒ CommutativeRing.Carrier R
+  toRing = mulᴿ ∘ ⟨ ℤᵁ.toRing R ∘ π₁ ∘ ι , r ∘ π₂ ∘ ι ⟩
+
+  toRing⇒ : CommutativeRing⇒ ℚ-ring R
+  toRing⇒ = record
+    { arr           = toRing
+    ; preserves-add = {!!}
+    ; preserves-mul = {!!}
+    ; preserves-0   = {!!}
+    ; preserves-1   = {!!}
+    }
+
+-- Any ring map f out of Q is determined: f (p/(q+1)) · f (q+1) = f p,
+-- and f (q+1) is invertible in R, being the image of an invertible.
+toRing-unique : ∀ {R} (f g : CommutativeRing⇒ ℚ-ring R) → CommutativeRing⇒.arr f ≈ CommutativeRing⇒.arr g
+toRing-unique = {!!}
+
+isRationals : IsRationals ℚ-ring
+isRationals = record
+  { invertible = positivesInvertible
+  ; hom        = toRing⇒
+  ; unique     = toRing-unique
+  }

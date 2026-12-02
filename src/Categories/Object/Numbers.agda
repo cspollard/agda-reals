@@ -12,5 +12,7 @@ import Categories.Object.NaturalNumbers.Recursion
 import Categories.Object.NaturalNumbers.Arithmetic
 import Categories.Object.Boolean
 import Categories.Object.NaturalNumbers.Order
+import Categories.Object.NumberObjects
 import Categories.Object.Integers
+import Categories.Object.Integers.Universal
 import Categories.Object.Rationals

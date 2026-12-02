@@ -19,6 +19,10 @@ Budget: **each module should check in under about one minute.**
   lock contention between parallel `agda` processes; it was always a slow declaration.
 - Time each module by itself (`agda src/…/X.agda`). `make progress` only shows which
   module it is on.
+- Agda 2.7 writes `.agdai` interfaces for WIP modules with unsolved holes, and the batch CLI
+  prints nothing about the holes. A few-second, silent run can mean the module was loaded
+  from cache, and then the MCP `load_and_goals` may also report no holes. To see real timings
+  and holes, delete the module's `.agdai` under `_build/` first.
 
 ## Root cause behind almost everything: ℚ normalisation
 

@@ -295,6 +295,16 @@ indexes them).
   recursion; `reduce`; `Q` = equaliser of `reduce` and `id`, with `norm : Frac ⇒ Q`,
   `norm ∘ ι = id`, `norm-≈` (cross-multiplication); `ℚ : OrderedField`; discreteness
   (`≟-split`, `compare`), global inverses (`invQ`), `fromℤ` a ring map, Archimedean.
+- `NumberObjects` (cartesian + PNNO): the integers and the rationals *defined* by universal
+  properties among commutative ring objects. `fromℕᴿ R : N ⇒ R` is n ↦ n · 1 (by `rec`).
+  `IsIntegers ℤ`: ℤ is initial (`hom`, `unique`). `PositivesInvertible R`: a family
+  `r : N ⇒ R` with (n + 1) · r n = 1. `IsRationals ℚ`: ℚ has positives invertible and is
+  initial among ring objects that do; `unique` is stated for every R, since ring maps send
+  inverses to inverses. `integers-unique`, `rationals-unique`: any two are isomorphic as
+  ring objects (`_≅ᴿ_`, proved from the fields).
+- Instances: `Integers.Universal.isIntegers` for Z = N + N (`[ fromℕᴿ , neg ∘ fromℕᴿ ∘ s ]`)
+  and `Rationals.isRationals` for the reduced-fraction Q (p/(q+1) ↦ p · r q). These are
+  existence proofs: one object with the property, not *the* integers or rationals.
 - `Reals.Instance.Setoids.NaturalNumbers`: `Setoids-PNNO` for `Setoids-Cartesian` (the cartesian
   structure of `Setoids-Regular`), and `Rationals` instantiated in Setoids as a check.
 Design decisions:
@@ -304,9 +314,20 @@ Design decisions:
   idempotent `reduce` (equaliser with `id`). This is equivalent to the "is reduced" test of the
   original plan, and gives `norm` directly from the equaliser's universal property.
 - Decidable predicates are maps into 𝟚 and relations are their pullbacks of `trueₛ`.
+- Concepts are stated extrinsically by universal properties (`IsIntegers`, `IsRationals`);
+  the normal-form constructions are instances. Downstream code should take *any* integers /
+  rationals object, not the concrete Z / Q. The order is not part of the universal property:
+  it is defined on the concrete Q and carried to any rationals object along the unique ring
+  isomorphism (`rationals-unique`). Q's own gcd theory is still needed, because it proves that
+  a rationals object exists.
 
 **M5 – Specification and uniqueness.** `IsRealsObject` (both completeness variants),
 derived properties, `up-to-iso` theorems.
+The reals take any rationals object `Q` (`IsRationals`) as a parameter, not the concrete one.
+Order, `#`, decidability and the Archimedean property come from the concrete Q along the
+unique iso: transport an `OrderedField` structure along `_≅ᴿ_`, so these facts hold
+for every rationals object. Similarly, the dense embedding of Q in the reals is the unique
+ring map out of `Q` (`IsRationals.hom`), once the reals have positives invertible.
 *Note from M3:* `OrderedField⇒` only requires preserving `<`; reflection does not obviously
 follow constructively (no proof either way yet), and isos reflect anyway. For the initiality/terminality
 theorems, prove that the maps involved also reflect `<` (expected from the Archimedean
