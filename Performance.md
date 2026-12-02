@@ -1,0 +1,69 @@
+# Typechecking performance notes
+
+These are lessons learned while building the library, so they don't need to be found again.
+PLAN.md §1a states the rules; this file records the evidence and how to diagnose problems.
+
+Budget: **each module should check in under about one minute.**
+
+## Diagnosing
+
+- Use `agda --profile=definitions File.agda` for per-definition timings. It prints only
+  when checking finishes, so it is useless if a definition never finishes.
+- If checking never finishes, **bisect by truncation**:
+  1. Copy the first *n* lines of the module into a scratch module (rename the `module` line).
+  2. Time it with `timeout`.
+  3. Halve the range until you find the declaration that stalls.
+  4. Then test variants of that one declaration in isolation.
+  Cheap, and it found both of the big problems below.
+- Low CPU use (around 20–35%) during a "hang" is normal for Agda here. It is not a sign of
+  lock contention between parallel `agda` processes; it was always a slow declaration.
+- Time each module by itself (`agda src/…/X.agda`). `make progress` only shows which
+  module it is on.
+
+## Root cause behind almost everything: ℚ normalisation
+
+stdlib's `ℚ` keeps numerator and denominator in lowest terms. So every `_+_`, `_*_`,
+`_/_`, `1/_` and so on computes a gcd. Whenever Agda unfolds ℚ arithmetic on open terms,
+for conversion checking, unification or the positivity checker, it can grind for a very
+long time. Almost every fix below keeps Agda from unfolding ℚ arithmetic.
+
+## Findings
+
+| Problem | Symptom | Fix |
+| --- | --- | --- |
+| Reflection ring solver (`Tactic.RingSolver`) on ℚ | Stuck on gcd normalisation | Use `Data.Rational.Solver` (`solve n (λ … → lhs := rhs) refl …`). |
+| Concrete fractions such as `+ 1 / suc i`, and `ℕ→ℚ` | Every lemma mentioning them unfolds gcd code; Base took over 300s | Make them `opaque`. Only the few lemmas in `Reals.Rational` that need the definition say `unfolding`. Everything else uses those lemmas. |
+| Untyped `where` binding (`a = #0⇒awayFromZero x#0` in `inv`) | 66s of inference for one definition | Give the binding a type signature: `a : AwayFromZero x`. Base went from 78s to 6s. |
+| Implicit arguments under non-injective ℚ operations (`∣_∣`, `_+_`, `_-_`) | Slow or unsolved metas | Pass the implicits explicitly, and give `subst` motives explicitly. |
+| `_<_` on ℝ as a plain definition `Positive (y - x)` | Unifying `x < y` with metas unfolds `_-_` on ℝ, then ℚ arithmetic. `IsStrictPartialOrder`'s `trans` field alone ran for minutes; `Properties.Order` (all holes) never finished | Make the relation a **record**. Record type constructors are injective, so `x < y =?= _i < _j` solves the metas directly. |
+| A `record`/`data` whose field type mentions our own ℝ operations (even just `Positive (- y)`, or via a helper definition) | **Declaring** the type took minutes. The positivity/occurrence checker walks into `-_`, `_+_` and their regularity proofs. Irrelevant fields and `no-eta-equality` don't help | State fields on the **sequence terms** (`y [ 1 ·⁺ n ] ℚ.- x [ 1 ·⁺ n ]`). Hiding the operation behind `opaque` also works. |
+| `_≃_` as a plain definition `∀ n → …` | `≃-isEquivalence` left metas unsolved: `x ≃ x` does not determine `x` | Make it a record (`mk≃`), like `_<_`/`_≤_`. |
+| Congruence lemmas over ℝ operations with inferred implicits (`+-cong (*-comm x y) (*-comm x z)` in `*-distribʳ-+`) | 40s+ for one line. Agda solves `_x + _u =?= x * y + x * z` by unfolding ℝ's `_+_` and then ℚ arithmetic, before it looks at the arguments | Pass the implicits explicitly (`+-cong {x * y} {y * x} {x * z} {z * x} …`): 40s → <1s. This is the ℝ-level version of the ℚ rule above. |
+| `where`-bound abbreviation of an ℝ term (`y = inv x x#0`, then `x * y` in the statement) | Never finished. `y` is not syntactically `inv x x#0`, so comparing `x * y` with `x * inv x x#0` unfolds `_*_` and then ℚ arithmetic | Write the term out, or use `let` (it is substituted, so the terms stay syntactically equal). |
+| ℝ terms that are equal only by unfolding, under `_*_` (stdlib's `x - y` in `IsHeytingCommutativeRing`'s fields vs ours) | Field's bundle never finished, though `x - y ≡ x -ˢᵗᵈ y` by `refl` checks instantly. `z * a =?= z * b` puts both sides in whnf and compares the sequences, where `ℚ._*_` unfolds | Make `*-seq`/`*-regular` **opaque** in Base, so `z * a =?= z * b` stops at `*-seq z a =?= *-seq z b` and compares `a =?= b`. Proofs about products sit in `opaque unfolding *-seq` blocks. Each half alone was not enough (see next row). |
+| Passing a lemma whole into a stdlib record field whose type is the "same" up to module copies (`#⇒invertible : … Invertible 1ℝ _*_ (x - y)`) | Still never finished after the opaque fix. The field's `Invertible` and `_-_` come from other module applications, and the whole-type comparison is slow. `subst` with an *inferred* endpoint is just as bad: it solves the meta under `_*_` | Rebuild the value so Agda compares component types (`let (z , l , r) = lemma p in z , l , r`): 5s. Where a `subst` is needed, give the equation as a named lemma, not inline `refl` with a meta endpoint. |
+| `where`-bound subsequence `ys j = xs (M j)` in Completeness | Never finished (5 min timeout). Lemmas about `xs (M j)` were used where `ys j` was expected, under `∣ _ - _ ∣` | Write the subsequence as a λ, `λ j → xs (M j)`; it β-reduces to the same term. 300s+ → 4.5s. Same rule as the `inv` alias row. |
+
+## Rules of thumb
+
+- Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.
+- Keep the sequence of an ℝ operation that does real ℚ work behind `opaque` (as with
+  `*-seq`), so that terms built with that operation compare by their arguments.
+- Don't abbreviate ℝ terms, or sequences of reals, with `where` bindings in statements.
+  Use `let`, a λ, or write the term out.
+- When filling a stdlib structure field, if passing the lemma whole is slow, rebuild the
+  value (a tuple, or a λ) so that the components' types are compared instead.
+- If a whole module stalls, put holes in the suspect fields: when that is fast, the
+  stall is in the conversion of the filled terms.
+- Give every `where`/`let` binding a type.
+- Make relations that will be unified against metas records (or `data`), not definitions.
+- Keep our own ℝ operations out of `record`/`data` field types.
+- When calling a lemma whose implicits sit under ℝ or ℚ operations (`_+_`, `_*_`, `-_`,
+  `∣_∣`), pass those implicits explicitly. Unsolved metas can also hide behind a timeout:
+  once the slow part is fixed, check again for "unsolved metas".
+- Express estimates for ring laws as `c * 1/[1+ n ]` and let `≃-by-bound` do the
+  archimedean step. Each law is then one `≤-Reasoning` chain with a couple of `solve`
+  calls, and the whole of Ring checks in under a second.
+- Avoid `rewrite`. `with` is fine but can be slow. Prefer `subst`/`cong` with explicit
+  motives, or equational reasoning.
+- If a module goes over the budget, split it, or use irrelevance, `abstract` or `opaque`.

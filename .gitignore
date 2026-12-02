@@ -1,0 +1,15 @@
+# Agda build output
+_build/
+*.agdai
+
+# Editor and OS files
+.DS_Store
+*~
+\#*\#
+.#*
+*.swp
+.vscode/
+.idea/
+
+# Local Claude Code settings
+.claude/settings.local.json

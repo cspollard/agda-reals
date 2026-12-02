@@ -1,0 +1,258 @@
+# agda-reals: constructive real numbers objects in a category
+
+Plan, 2026-12-02. Targets Agda 2.7.0.1, `standard-library-2.3`, `agda-categories` 0.3.0
+(the versions registered in `~/.agda/libraries`).
+
+## 1. Goal
+
+A library that, for any category `𝒞` with "enough structure", provides
+
+1. a **specification** of what it means for an object `R` of `𝒞` to be an object of
+   (constructive) real numbers, phrased internally to `𝒞`;
+2. a proof that such an object is **unique up to isomorphism** (the analogue of
+   `NNO.up-to-iso` in `Categories.Object.NaturalNumbers`);
+3. **constructions** of such an object from the structure `𝒞` has;
+4. a concrete **model in `Setoids`**, which doubles as a usable setoid-level
+   real-number library on top of `Data.Rational`.
+
+## 1a. Guiding principles
+
+- **Follow the literature.** Definitions, axioms and constructions should match an
+  established reference (see §7) wherever one exists, and each module should cite the
+  source it follows (e.g. Johnstone's *Elephant* D4.7 for Dedekind reals objects,
+  Bishop–Bridges for regular-sequence reals). Deviations need to be deliberate and noted
+  in the module header.
+- **Reuse agda-categories (and stdlib) first.** Before defining a notion, check whether
+  agda-categories or stdlib already has it, and use it directly. Follow their naming,
+  record layout (`IsX`/`X` pairs, `up-to-iso`, `universal`/`commute`/`unique` fields)
+  and module conventions so that general infrastructure (e.g. `Categories.Internal.*`)
+  could be upstreamed unchanged.
+- **No instance arguments in our own APIs** unless there is a very strong reason and the
+  user has explicitly signed off on that particular use. Supplying an instance argument
+  at a call site of a stdlib function that demands one (e.g. `_/_`, `1/_` need
+  `NonZero`) is unavoidable and allowed; declaring `{{…}}` parameters, `instance`
+  blocks or instance record fields of our own is not.
+- **Avoid `rewrite`.** Use `subst`/`cong` or equational reasoning instead. `with` is fine,
+  but it can be slow to typecheck, so use it sparingly.
+- **Keep typechecking fast: under about one minute per module.** Split modules that take
+  longer, or speed them up with irrelevance, `abstract` or `opaque`. Findings and how to
+  diagnose slow modules are in `Performance.md`.
+  - Definitions that unfold into stdlib's gcd-based normalisation of ℚ should be `opaque`,
+    with `unfolding` only in the lemmas that need the definition. Examples: `1/[1+_]` and
+    `ℕ→ℚ` in `Reals.Rational`.
+  - Give `where`/`let` bindings type signatures. In `inv`, one untyped binding cost 66s
+    of inference.
+  - Pass implicit arguments explicitly when they sit under non-injective operations
+    (`∣_∣`, `_+_`, `_-_` on ℚ), and give `subst` motives explicitly.
+  - Make relations that get unified against metas records rather than plain definitions.
+    Record types are injective; definitions unfold into ℚ arithmetic. Examples: `_<_`, `_≤_`
+    on ℝ.
+  - Do not mention our own ℝ operations (`_-_`, `-_`, …) in the field types of a `data`
+    or `record`. The positivity checker then walks into their regularity proofs, which
+    takes minutes. State the fields on the sequence terms instead.
+
+## 2. What already exists
+
+### agda-standard-library 2.3
+
+| Module | Use |
+|---|---|
+| `Data.Rational`, `.Properties`, `.Solver` | External ℚ: field operations, `_≤_`/`_<_`, `⊓`/`⊔`, `∣_∣`, `floor`/`ceiling`, `<-dense`, `<-denseLinearOrder`, ring solver. Basis of the `Setoids` model and of the specification's "rationals" tests. |
+| `Data.Rational.Unnormalised` | Unnormalised `ℚᵘ` with its own properties/solver. Often easier for proofs; maps to/from ℚ. |
+| `Algebra.Apartness.{Structures,Bundles}` | `HeytingCommutativeRing`, `HeytingField`: the right external target structure for the `Setoids` reals (equality + apartness `#`, invertibility of apart-from-zero elements). |
+| `Relation.Binary.Properties.ApartnessRelation`, `Relation.Binary.Reasoning.Base.Apartness` | Apartness relations and reasoning. |
+| `Relation.Binary` (`DenseLinearOrder`, strict orders) | Ordering structures. |
+| `Function.Metric.Rational` | ℚ-valued metric spaces: the natural home for "Cauchy completion of a metric space" in the setoid model. |
+
+Missing from stdlib: any real numbers, Cauchy sequences, completeness, Archimedean
+property as a named notion, constructive ordered field ("pseudo-order") structures.
+
+### agda-categories 0.3.0
+
+| Module | Use |
+|---|---|
+| `Categories.Object.NaturalNumbers` (`IsNNO`, `NNO`, `up-to-iso`) | ℕ object; template for our specification/uniqueness style. |
+| `Categories.Object.NaturalNumbers.Parametrized` (`ParametrizedNNO`, `PNNO⇒NNO`), `.Properties.F-Algebras` | Parametrised recursion `A × N ⇒ X`: what we need to define `+`, `·`, `gcd`, sequences, etc. internally. In a CCC an NNO is automatically parametrised (check `Properties.Parametrized`). |
+| `Categories.Category.Cartesian`, `CartesianClosed`, `.Locally` | Products, exponentials `Q^N` (sequences), LCCC (∀ along maps). |
+| `Categories.Category.Distributive`, `Extensive` | Coproducts that behave like disjoint sums: ℤ ≅ N + N, decidable predicates as `⊤ + ⊤`-valued maps. |
+| `Categories.Category.Complete.Finitely`, `Diagram.Equalizer`, `Diagram.Pullback` | Subobjects cut out by equations (e.g. reduced fractions, regular sequences). |
+| `Categories.Category.Regular`, `Exact`, `Object.InternalRelation` (`Relation`, `Equivalence`) | Images/covers (∃, ∨) and quotients by internal equivalence relations. |
+| `Categories.Category.Topos`, `Diagram.SubobjectClassifier` | Ω and (via CCC) power objects: required for Dedekind cuts. `Topos` has **no NNO field** – we pair it with one. |
+| `Categories.Object.Subobject` | Subobject posets. |
+| `Categories.Object.Monoid`, `Object.Group` | Internal monoids/groups (on a monoidal category; use the cartesian monoidal structure). There is **no internal ring/field/ordered object**. |
+| `Categories.Category.Instance.Setoids` + `Properties.Setoids.{CCC,LCCC,Exact,Extensive,Choice,Complete,Cocomplete}` | Setoids is an exact, extensive LCCC. There is **no NNO instance** for Setoids, and no topos instance (Ω would need a universe bump). |
+
+Missing from agda-categories, which we must build: image factorisations as a usable
+API, the subobject lattice operations (∧, ∨, ⇒, ∃, ∀) on a regular/Heyting category,
+any internal language or Kripke–Joyal semantics, internal rings and ordered
+structures, ℤ/ℚ objects.
+
+### Technical constraint
+
+agda-categories is compiled with `--without-K --safe`; stdlib with
+`--cubical-compatible`. A `--cubical-compatible` module cannot import a
+`--without-K` one, so **this library uses `{-# OPTIONS --without-K --safe #-}`**
+throughout (plus `--lossy-unification` locally where agda-categories needs it).
+
+## 3. Mathematical design
+
+### 3.1 Which "reals" and which "category that supports them"
+
+Constructively the Cauchy and Dedekind reals differ, and they need different
+ambient structure:
+
+| Route | Construction | Needs from 𝒞 |
+|---|---|---|
+| A. Specification only | `R` plus operations/relations satisfying axioms | finite products (+ regular structure to state ∨/∃ axioms) |
+| B. Cauchy reals (Bishop regular sequences) | subobject of `Q^N` of regular sequences, quotient by equivalence | CCC + PNNO + finite limits + quotients (exact) + ∀ over N (LCCC, or a Π-pretopos) |
+| C. Dedekind reals | pairs of subobjects `(L, U)` of `Q`, i.e. a subobject of `PQ × PQ` | elementary topos + NNO |
+
+Recommendation: do **A first, then C for toposes, and B concretely in `Setoids`**
+(where Cauchy and Dedekind reals coincide only under countable choice, which
+Setoids has – `Properties.Setoids.Choice`). Route B in general (Π-pretopos) is
+a later stretch goal.
+
+### 3.2 How axioms are stated internally
+
+Rather than build a full internal type theory, use **generalised elements**
+(Kripke–Joyal over a regular category):
+
+- An internal relation on `R` is a mono `m : S ↣ R × R` (or a map to Ω in a topos).
+- "`x < y` at stage `Γ`" for `x y : Γ ⇒ R` means `⟨x , y⟩` factors through `m`.
+- `φ ∨ ψ` at stage `Γ` holds iff there is a jointly-epic (regular) cover
+  `Γ₁ + Γ₂ ↠ Γ` (or cover by the image of the union) on whose pieces `φ` resp. `ψ`
+  holds; `∃` likewise with a single regular-epi cover.
+- Equations hold as equalities of morphisms (`_≈_` in `𝒞`).
+
+This makes axioms such as cotransitivity (`a < b → a < c ∨ c < b`) and
+Archimedeanity (`∃ n. x < n`) statable in a regular category with coproducts, and
+it is exactly what the `Setoids` and topos instances can verify. It is packaged as
+a small `Internal.Logic` layer so that later an internal-language front-end could
+replace it without touching the axioms.
+
+### 3.3 The specification
+
+`IsRealsObject 𝒞 R` (route-independent), assuming 𝒞 is regular, distributive and has
+a PNNO `N`:
+
+1. **Ring**: `0 1 : ⊤ ⇒ R`, `_+_ _·_ : R × R ⇒ R`, `-_ : R ⇒ R`, commutative ring
+   equations (internal commutative ring object).
+2. **Strict order** `<` (mono into `R × R`): irreflexive, transitive, cotransitive;
+   `x ≤ y :≡ ¬ (y < x)`; apartness `x # y :≡ x < y ∨ y < x` is tight.
+   Compatible with `+` and with `·` by positives (a pseudo-ordered / Heyting field
+   in the sense of Troelstra–van Dalen, matching stdlib's `HeytingField`).
+3. **Field**: every `x # 0` is invertible (on the subobject `R#` of apart-from-zero
+   elements, an inverse map `R# ⇒ R`).
+4. **Archimedean**: the canonical map `N ⇒ R` (from the PNNO) is unbounded:
+   `∀x ∃n. x < n`.
+5. **Complete** – two variants, giving two specifications:
+   - Cauchy-complete: every regular Cauchy sequence `N ⇒ R` (internally, an element
+     of `R^N` satisfying the modulus condition) has a limit;
+   - Dedekind (order-)complete: every located, rounded, inhabited, bounded lower
+     cut has a supremum.
+
+Theorem targets: any two objects satisfying (1–4)+Dedekind are isomorphic
+(terminality among Archimedean ordered fields); likewise for the Cauchy version
+(initiality among Cauchy-complete Archimedean fields). These are the categorical
+`up-to-iso` results.
+
+## 4. Module layout
+
+```
+agda-reals.agda-lib          depend: standard-library-2.3 agda-categories
+src/
+  Reals/Prelude.agda
+  Categories/Internal/                 -- general infrastructure, could be upstreamed
+    Image.agda                         -- image factorisation in a regular category
+    Subobject/Lattice.agda             -- ∧ (pullback), ∨ (image of +), ⊤, ⊥, ∃_f
+    Subobject/Heyting.agda             -- ⇒ and ∀_f in Heyting categories / toposes
+    Logic.agda                         -- formulas over generalised elements, Kripke–Joyal
+    PowerObject.agda                   -- P X = Ω^X in a topos, ∈, comprehension
+  Categories/Object/                   -- internal algebra
+    CommutativeRing.agda               -- internal commutative ring object (cartesian)
+    OrderedField.agda                  -- pseudo-order, apartness, Heyting field object
+    NaturalNumbers/Arithmetic.agda     -- +, ·, ≤, decidable <, via PNNO
+    Integers.agda                      -- Z ≅ N + N (distributive/extensive)
+    Rationals.agda                     -- Q as equaliser of "is reduced" on Z × N⁺
+  Reals/
+    Specification.agda                 -- IsRealsObject (Cauchy and Dedekind variants)
+    Properties/Uniqueness.agda         -- up-to-iso
+    Properties/Basic.agda              -- derived lemmas: ≤, |·|, max/min, Archimedean
+    Construction/Dedekind.agda         -- in Topos + NNO
+    Construction/Cauchy.agda           -- (stretch) in a Π-pretopos / exact LCCC + PNNO
+  Reals/Instance/Setoids/
+    NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
+    Rationals.agda                     -- Q object = setoid on Data.Rational
+    Cauchy.agda                        -- Bishop reals as a Setoid; HeytingField bundle
+    IsReals.agda                       -- discharges IsRealsObject in Setoids
+```
+
+## 5. Milestones
+
+Each milestone ends with everything type-checking under `--without-K --safe`
+and no holes.
+
+**M0 – Scaffolding.** `.agda-lib`, `Everything.agda`, Makefile target
+`agda src/Everything.agda`, CI-less local check. A `Reals.Prelude` that re-exports
+the commonly used agda-categories reasoning modules.
+
+**M1 – Setoid reals (external).** Using only stdlib: Bishop reals as regular
+sequences `ℕ → ℚ` with `|xₘ − xₙ| ≤ 1/m + 1/n`; equality, `<`, `#`, ring ops,
+inverse of apart elements; `HeytingField` bundle; Archimedean; Cauchy completeness.
+Delivers a usable library on its own and validates the axiom list concretely.
+Lean on `Data.Rational.Unnormalised` + its solver for arithmetic proofs.
+*Status: done* (`src/Reals/Bishop/…`, plus ℚ estimates in `src/Reals/Rational.agda`).
+The whole `--safe` build checks in about 10s from clean.
+
+**M2 – Internal logic layer.** Image factorisation and subobject lattice for
+`Regular` categories; Kripke–Joyal satisfaction for ∧, ∨, ∃, = ; ⇒ and ∀ for
+Heyting/topos cases. Test everything against `Setoids` (which is `Exact`, hence
+regular).
+
+**M3 – Internal algebra.** Internal commutative ring object (re-using
+`Object.Monoid` over the cartesian monoidal structure for `+` and `·`), internal
+pseudo-ordered field object, morphisms between them.
+
+**M4 – Number objects.** NNO/PNNO for `Setoids`; arithmetic on a PNNO; `Z` and `Q`
+objects in a distributive category with PNNO and equalisers, avoiding quotients by
+using normal forms (decidable equality of N is internal: equaliser of `eq : N×N ⇒ 1+1`).
+Prove `Q` is a (discrete) ordered field object.
+
+**M5 – Specification and uniqueness.** `IsRealsObject` (both completeness variants),
+derived properties, `up-to-iso` theorems.
+
+**M6 – Setoids instance.** Package M1 as an object of `Setoids` and discharge
+`IsRealsObject` via the M2 logic; a sanity check that the specification is
+satisfiable.
+
+**M7 – Dedekind reals in a topos.** Given `Topos 𝒞` and an NNO, construct `R_D` as the
+subobject of `PQ × PQ` of two-sided cuts, define operations via the internal logic,
+prove `IsRealsObject` (Dedekind variant).
+
+**M8 (stretch).** Cauchy reals in a Π-pretopos / exact LCCC with PNNO; comparison map
+`R_C ⇒ R_D` (mono in general, iso under countable choice); continuity of
+operations; locales/formal-topology reals for the point-free setting.
+
+## 6. Risks and open questions
+
+- **Internal logic effort.** M2 is the bulk of the categorical work, since agda-categories
+  has no internal language. Keeping formulas shallow (Kripke–Joyal over generalised
+  elements) keeps it tractable; a deep-embedded internal type theory is out of scope.
+- **Universe levels.** `Setoids o ℓ` is not a topos without raising levels, so the
+  Dedekind construction is not instantiated in `Setoids`; a topos instance (e.g.
+  presheaves) would be needed to exercise M7 concretely.
+- **Performance.** agda-categories proofs are slow to check; keep modules small and
+  use `--lossy-unification` only where required.
+- **Choice of minimal ambient structure** for the specification (regular + distributive
+  + PNNO is proposed); a weaker setting (arithmetic universe) would need ∀ restated.
+- **Upstreaming.** `Categories.Internal.*`, ring objects, the Setoids NNO are natural
+  contributions back to agda-categories; the M1 reals to stdlib.
+
+## 7. References
+
+- E. Bishop & D. Bridges, *Constructive Analysis* (regular-sequence reals).
+- A. S. Troelstra & D. van Dalen, *Constructivism in Mathematics* vol. 1, ch. 5.
+- P. T. Johnstone, *Sketches of an Elephant*, D4.7 (reals objects in a topos) and D1
+  (internal logic).
+- S. Mac Lane & I. Moerdijk, *Sheaves in Geometry and Logic*, VI.8.
+- The HoTT Book, ch. 11; Lean `mathlib`/Coq `CoRN` for proof engineering patterns.
