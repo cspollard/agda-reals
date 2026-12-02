@@ -1,7 +1,7 @@
 # agda-reals: constructive real numbers objects in a category
 
 Plan, 2026-12-02. Targets Agda 2.7.0.1, `standard-library-2.3`, `agda-categories` 0.3.0
-(the versions registered in `~/.agda/libraries`).
+(the library versions the project is developed against).
 
 ## 1. Goal
 
