@@ -1,8 +1,9 @@
 AGDA ?= agda
 # Typechecking must never use more than 2 GB of RAM (PLAN.md §1a).
 AGDA_RTS ?= +RTS -M2G -RTS
+AGDA_FILES := $(shell find src -name '*.agda')
 
-.PHONY: check progress clean
+.PHONY: check progress clean html htmlserve
 
 # Full check: every module must be hole-free and pass --safe.
 # A module still marked WIP (OPTIONS --allow-unsolved-metas) fails here with
@@ -18,11 +19,14 @@ check:
 progress:
 	$(AGDA) $(AGDA_RTS) src/Everything.agda
 
-html:
+# Rebuild when any source changes; Everything.html is rewritten on every run
+# (the html/ directory's own mtime does not track overwritten pages).
+html: html/Everything.html
+html/Everything.html: $(AGDA_FILES)
 	$(AGDA) --html --html-dir ./html $(AGDA_RTS) src/Everything.agda
 
 htmlserve: html
-        python -m http.server 8888 --directory ./html
+	python -m http.server 8888 --directory ./html
 
 clean:
 	find . -name '_build' -type d -prune -exec rm -rf {} +
