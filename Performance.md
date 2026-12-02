@@ -44,6 +44,16 @@ long time. Almost every fix below keeps Agda from unfolding ℚ arithmetic.
 | Passing a lemma whole into a stdlib record field whose type is the "same" up to module copies (`#⇒invertible : … Invertible 1ℝ _*_ (x - y)`) | Still never finished after the opaque fix. The field's `Invertible` and `_-_` come from other module applications, and the whole-type comparison is slow. `subst` with an *inferred* endpoint is just as bad: it solves the meta under `_*_` | Rebuild the value so Agda compares component types (`let (z , l , r) = lemma p in z , l , r`): 5s. Where a `subst` is needed, give the equation as a named lemma, not inline `refl` with a meta endpoint. |
 | `where`-bound subsequence `ys j = xs (M j)` in Completeness | Never finished (5 min timeout). Lemmas about `xs (M j)` were used where `ys j` was expected, under `∣ _ - _ ∣` | Write the subsequence as a λ, `λ j → xs (M j)`; it β-reduces to the same term. 300s+ → 4.5s. Same rule as the `inv` alias row. |
 
+### Categorical layer (M2)
+
+| Problem | Symptom | Fix |
+| --- | --- | --- |
+| agda-categories' `pullback` (products + equaliser) and our `image` left transparent | Conversion checks unfolded the constructions; Lattice stalled for over 300s | Make them `opaque`; use only their universal properties. Don't bind `where pb = pullback …`: refer to the opaque term. |
+| Subobject implicits (`{φ ψ}`) left to unification | `_≤ₛ_`, `_≅ₛ_`, `_∨ₛ_`, `⊥ₛ`, `Sub X` unfold, so they are not injective: unsolved metas, or slow solving | Pass the subobjects explicitly: `⊩⇒≤ {φ = …} {ψ}`, `⊩-∨₁ {φ = …}`, `⊥ₛ {Y}`, `≤ₛ-refl {x = …}`. |
+| The element `{a}` of `⊩-^*` / `⊩-⊥` left to unification inside `⊩-ext … λ {_} {a} → mk⇔ …` | `^*-⇨` 96s, `^*-⊥` 19s, `^*-∧` 3s | Pass `{a = a}` (bind it with `λ {_} {a} →` in front of `mk⇔`): `^*-⇨` 0.5s, Lattice 32s → 9s. |
+| Lambdas passed to `mk⇔` whose type has an implicit Π (`∀ {Δ} (g : Δ ⇒ Γ) → …`) | "implicit function type vs explicit" errors: `mk⇔`'s argument types are not yet known | Bind the implicit by hand: `λ a⊩ {_} g …`, `h {_} g …`. |
+| Setoids: `x ∈ φ` as a Σ, `pt x : ⋆ ⇒ X`, binders `{φ}` with no type | `Carrier ?X =?= Carrier X` never solves `?X`: unsolved metas everywhere | Make `_∈_` a record; give `pt` its setoid explicitly; annotate `{φ ψ : Sub X}`. |
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.
@@ -67,3 +77,5 @@ long time. Almost every fix below keeps Agda from unfolding ℚ arithmetic.
 - Avoid `rewrite`. `with` is fine but can be slow. Prefer `subst`/`cong` with explicit
   motives, or equational reasoning.
 - If a module goes over the budget, split it, or use irrelevance, `abstract` or `opaque`.
+- Categorical layer: keep limit/image constructions `opaque`, and pass subobjects and
+  generalised elements explicitly to forcing lemmas.

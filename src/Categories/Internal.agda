@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K --allow-unsolved-metas #-}  -- WIP: has open holes
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
 -- Internal logic of regular extensive (coherent) and Heyting
@@ -9,6 +9,7 @@
 module Categories.Internal where
 
 import Categories.Internal.Image
+import Categories.Internal.Subobject.Base
 import Categories.Internal.Subobject.Lattice
 import Categories.Internal.Subobject.Heyting
 import Categories.Internal.Logic

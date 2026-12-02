@@ -209,7 +209,16 @@ The whole `--safe` build checks in about 10s from clean.
 `Regular` categories; Kripke–Joyal satisfaction for ∧, ∨, ∃, = ; ⇒ and ∀ for
 Heyting/topos cases. Test everything against `Setoids` (which is `Exact`, hence
 regular).
-*Status: declarations written* (`src/Categories/Internal/…`; proofs are holes).
+*Status: done* (`src/Categories/Internal/…`). Each module checks in under 10s;
+the whole `--safe` build in about 11s once M1 is built.
+- `Image`: image factorisation (coequaliser of the kernel pair), and regular epis
+  (extremal ⇒ regular, closure under ∘, right cancellation, diagonal fill-in).
+- `Subobject.Base`: `Sub`, forcing, covers, local character.
+- `Subobject.Lattice`: ⊤ ⊥ ∧ ∨ ∃ and `^*` with their forcing clauses; bounded
+  distributive lattice, ∃ ⊣ ^*, Frobenius, Beck–Chevalley, stability of ⊤ ∧ ⊥ ∨.
+- `Subobject.Heyting`: forcing for ∀ and ⇨; Heyting algebra, stability of ⇨, ∀-BC.
+- `Logic`: re-exports the clauses, and adds equality (the diagonal) with `⊩-Eq`.
+- `Instance.Setoids`: Setoids is Heyting; every operation is the pointwise one.
 Design decisions:
 - Ambient structure is agda-categories' `Regular 𝒞` plus `Extensive 𝒞`. Extensivity
   makes unions (images of coproducts) stable under pullback, so the category is
@@ -225,6 +234,8 @@ Design decisions:
 - Forcing `a ⊩ φ` (a : Γ ⇒ X factors through φ) is a record, so it unifies by its
   indices. The Kripke–Joyal clauses are `_⇔_` statements; `∨` and `∃` use covers
   of the stage (`BinaryCover`, `Cover`, both regular-epi based).
+- Proof method: each connective gets its forcing clause first, then every law is
+  proved pointwise, using `φ ≤ₛ ψ ⇔ ιₛ φ ⊩ ψ` and `⊩-ext` (same forcing ⇒ `≅ₛ`).
 - `PowerObject.agda` moves to M7, where it is first needed.
 
 **M3 – Internal algebra.** Internal commutative ring object (re-using
