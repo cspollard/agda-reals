@@ -358,11 +358,19 @@ the uniqueness theorems.
   `IsDedekindComplete`, `IsRationallyApproximable`, `DedekindReals`, `CauchyReals`.
 - `Reals/Properties/Uniqueness.agda`: isomorphisms of ordered fields; Dedekind terminal,
   Cauchy initial, `dedekind-unique`, `cauchy-unique`, Archimedean + Dedekind ⇒ Cauchy.
-*Status:* types declared, holes open (types-first review). Holes: the 9 fields of
-`transport` and `transport-<⇔` (Ordered); `positivesInvertible` (Specification);
-`approximable⇒archimedean`, `archimedean-dedekind⇒cauchy`, `toDedekind(-unique)`,
-`fromCauchy(-unique)` (Uniqueness). `id⇒ᴼ`, `_∘⇒ᴼ_`, `dedekind-unique`, `cauchy-unique` and
-the comparison `compare : ℝᶜ ⇒ ℝᴰ` are already proved from these. Each module checks in about 5s, under 0.6 GB.
+*Status:* in progress. Proved: `transport` (Ordered); `positivesInvertible` and
+`fromℕ-suc-pos` (`Categories/Object/OrderedField/Naturals.agda`, by induction on subobjects
+of N, `Categories/Internal/Induction.agda`); order arithmetic
+(`Categories/Object/OrderedField/Properties.agda`); ℚ Archimedean and ring maps ℚ ⇒ F
+preserve `<` (`Ordered.archimedean`, `hom-pos`, `hom-<`, via the concrete `pos-fraction`);
+`approximable⇒archimedean`. `id⇒ᴼ`, `_∘⇒ᴼ_`, `dedekind-unique`, `cauchy-unique` and the
+comparison `compare : ℝᶜ ⇒ ℝᴰ` follow from the remaining holes:
+`archimedean-dedekind⇒cauchy`, `toDedekind(-unique)`, `fromCauchy(-unique)`.
+Route for `toDedekind`: density (x < y ⇒ locally x < ⌜q⌝ < y, from the Archimedean
+property, inverses and a finite search over N); the cut of the generic element of F;
+uniqueness of cut values (by density in ℝᴰ and disjointness), so the local value descends
+along the cover; additivity and multiplicativity by comparing cuts (positives first for ·).
+Each module checks in under 20s and 0.6 GB.
 *Note from M3:* `OrderedField⇒` only requires preserving `<`; reflection does not obviously
 follow constructively (no proof either way yet), and isos reflect anyway. For the initiality/terminality
 theorems, prove that the maps involved also reflect `<` (expected from the Archimedean

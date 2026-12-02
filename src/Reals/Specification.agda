@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K --allow-unsolved-metas #-}  -- WIP: has open holes
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
 -- Real numbers objects: the specification (PLAN.md §3.3).
@@ -42,21 +42,32 @@ module Reals.Specification
   where
 
 open import Level using (_⊔_)
-open import Data.Product.Base using (Σ-syntax; _×_; proj₁)
-open import Function.Bundles using (_⇔_)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Function.Bundles using (_⇔_; module Equivalence)
+open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
+open import Categories.Object.Terminal 𝒞 using (module Terminal)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 open import Categories.Object.NumberObjects cartesian pnno
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N)
+open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
+  using (N; s) renaming (zero to zeroᴺ; suc to sucᴺ)
+open import Categories.Object.OrderedField.Naturals regular extensive pnno public
+  using (fromℕ-suc-pos; positivesInvertible)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
 open Category 𝒞
-open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩; _⁂_) renaming (_×_ to _×ᶜ_)
+open HomReasoning
+open Equiv using (refl)
+open Equivalence using (to; from)
+open BinaryProducts (Cartesian.products cartesian)
+  using (⟨_,_⟩; _⁂_; π₂; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open Terminal (Cartesian.terminal cartesian) using (⊤; !)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 open CommutativeRing⇒ using (arr)
@@ -67,10 +78,6 @@ private
 
 ------------------------------------------------------------------------
 -- The naturals in an ordered field, and their inverses
-
--- n + 1 > 0, so it is invertible. Needs induction on subobjects of N.
-positivesInvertible : (F : OrderedField) → PositivesInvertible (OrderedField.commutativeRing F)
-positivesInvertible F = {!!}
 
 module _ (F : OrderedField) where
   private
@@ -83,6 +90,24 @@ module _ (F : OrderedField) where
   -- 1 / (n + 1)
   1/[1+_] : Γ ⇒ N → Γ ⇒ F.Carrier
   1/[1+ n ] = proj₁ (positivesInvertible F) ∘ n
+
+  -- 1 / (0 + 1) = 1
+  1/[1+0] : 1/[1+ zeroᴺ ] ≈ F.1# {Γ}
+  1/[1+0] {Γ} = begin
+    ε                                    ≈⟨ H.*-identityˡ ε ⟨
+    F.1# F.· ε                           ≈⟨ H.*-congʳ one ⟨
+    (ι ∘ s) ∘ zeroᴺ F.· ε                ≈⟨ F.∘-· (ι ∘ s) r zeroᴺ ⟨
+    ((ι ∘ s) F.· r) ∘ zeroᴺ              ≈⟨ proj₂ (positivesInvertible F) ⟩∘⟨refl ⟩
+    F.1# ∘ zeroᴺ                         ≈⟨ F.∘-1 zeroᴺ ⟩
+    F.1#                                 ∎
+    where
+    module H = CommutativeRingᴬ (F.homRing Γ)
+    ι = fromℕᴿ F.commutativeRing
+    r = proj₁ (positivesInvertible F)
+    ε = r ∘ zeroᴺ {Γ}
+    one : (ι ∘ s) ∘ zeroᴺ ≈ F.1#
+    one = assoc ○ fromℕᴿ-suc {F.commutativeRing} zeroᴺ
+        ○ H.+-congʳ (fromℕᴿ-zero {F.commutativeRing}) ○ H.+-identityˡ F.1#
 
   -- |a − b| ≤ ε, as two inequalities.
   record Within {Γ} (ε a b : Γ ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where

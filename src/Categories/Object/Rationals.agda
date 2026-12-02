@@ -949,6 +949,32 @@ positivesInvertible = recip
   fromℕᴿ-Q : fromℕᴿ ℚ-ring ∘ s ≈ fromℤ ∘ fromℕ ∘ s
   fromℕᴿ-Q = (⟺ (fromℕᴿ-natural fromℤ⇒) ⟩∘⟨refl) ○ ((refl⟩∘⟨ ℤᵁ.fromℕᴿ-ℤ) ⟩∘⟨refl) ○ assoc
 
+-- n · 1 in Q is the integer n.
+fromℕᴿ-Q : ∀ (n : Γ ⇒ N) → fromℕᴿ ℚ-ring ∘ n ≈ fromℤ ∘ fromℕ ∘ n
+fromℕᴿ-Q n = (⟺ (fromℕᴿ-natural fromℤ⇒) ⟩∘⟨refl) ○ ((refl⟩∘⟨ ℤᵁ.fromℕᴿ-ℤ) ⟩∘⟨refl) ○ assoc
+
+-- A positive rational is a quotient of positive naturals: y · (b+1) = a+1.
+pos-fraction : ∀ {y : Γ ⇒ Q} → 0# < y →
+               Σ[ a ∈ Γ ⇒ N ] Σ[ b ∈ Γ ⇒ N ]
+                 y · (fromℕᴿ ℚ-ring ∘ ℕ.suc b) ≈ fromℕᴿ ℚ-ring ∘ ℕ.suc a
+pos-fraction {Γ = Γ} {y} 0<y = a , b , eq
+  where
+  module QO = OrderedField ℚ
+  n′ = num (ι ∘ y)
+  a b : Γ ⇒ N
+  a = ℤ.dpos n′ ℕ.∸ ℕ.suc (ℤ.dneg n′)
+  b = π₂ ∘ ι ∘ y
+
+  0<D : 0# < fromℤ ∘ den (ι ∘ y)
+  0<D = QO.<-resp-≈ (arr-0# fromℤ⇒) refl (from fromℤ-<⇔ (ℤ.fromℕ-suc-pos b))
+
+  0<n : ℤ.0# ℤ.< n′
+  0<n = to fromℤ-<⇔ (QO.<-resp-≈ (⟺ (arr-0# fromℤ⇒)) (x-den y) (QO.·-pos 0<y 0<D))
+
+  eq : y · (fromℕᴿ ℚ-ring ∘ ℕ.suc b) ≈ fromℕᴿ ℚ-ring ∘ ℕ.suc a
+  eq = QA.*-cong _ refl (fromℕᴿ-Q (ℕ.suc b)) ○ x-den y
+     ○ (refl⟩∘⟨ ℤ.pos⇒suc 0<n) ○ ⟺ (fromℕᴿ-Q (ℕ.suc a))
+
 module _ (R : CommutativeRing) ((r , r-inv) : PositivesInvertible R) where
   open CommutativeRing R using ()
     renaming (Carrier to Cᴿ; mul to mulᴿ; zero to zeroᴿ; one to oneᴿ; _+_ to _+ᴿ_; _·_ to _·ᴿ_;

@@ -97,6 +97,9 @@ M5 Specification ran out of heap (over 2 GB in 30s) as soon as `IsCut` mentioned
 unfolded the concrete construction of Q. Making `toConcrete` and `isOrderedField` `opaque`
 in `Rationals/Ordered` brought the module to 5s and 0.5 GB. Rule: definitions built from a
 concrete construction and used abstractly downstream go behind `opaque`.
+The same happened with `positivesInvertible F = F.inverse …`: with any body, later uses
+unfolded the coequaliser construction inside `inverse` and ran out of heap. An `opaque`
+block (and explicit implicits) fixed it; use `proj₂` for the equation.
 
 ## Rules of thumb
 
