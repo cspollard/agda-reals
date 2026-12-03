@@ -272,9 +272,36 @@ Two Agda snags, each with a local workaround:
 - `_≈ᵉ_` is defined by projections, not by pattern matching on pairs, so that it reduces
   on environments still containing metavariables.
 
+- **Named variables, without instance arguments.** `∃ᶠ[ x ∶ X ] φ`, `∀ᶠ[ x ∶ X ] φ`
+  and `Λᶠ[ x ∶ X ] φ` take the body as an Agda function of the bound variable.
+  - The variable is numbered from the outside of the context (a de Bruijn level), so it
+    keeps its number under further binders. It is one term, `Var n = ∀ {Δ} → Tmᶠ Δ …`,
+    valid in every larger context.
+  - At each use, unification finds Δ from the expected type, and the variable's type
+    computes to the bound one. Nothing has to search for a weakening, so no instances are
+    needed.
+  - A named formula elaborates to the de Bruijn one definitionally: `q` under `Λᶠ[ c ]`
+    and `∀ᶠ[ q ]` is `v₀`. So named and numbered pieces mix freely in proofs.
+  - `var n` names a fixed level directly; the Cut proofs use this for their open pieces.
+  - The limit is that it needs a concrete context. Over an abstract Ξ, `len Ξ` is stuck,
+    so generic helpers (`_∈L_`) take terms instead.
+
+  Dedekind cuts now read:
+  ```agda
+  Cutᶠ = Λᶠ[ c ∶ PP ]
+       (∃ᶠ[ q ∶ Qᶜ ] q ∈L c)
+    ∧ᶠ (∃ᶠ[ r ∶ Qᶜ ] r ∈U c)
+    ∧ᶠ (∀ᶠ[ q ∶ Qᶜ ] (q ∈L c ⇔ᶠ (∃ᶠ[ r ∶ Qᶜ ] q ‵< r ∧ᶠ r ∈L c)))
+    ∧ᶠ (∀ᶠ[ r ∶ Qᶜ ] (r ∈U c ⇔ᶠ (∃ᶠ[ q ∶ Qᶜ ] q ‵< r ∧ᶠ q ∈U c)))
+    ∧ᶠ (∀ᶠ[ q ∶ Qᶜ ] ¬ᶠ (q ∈L c ∧ᶠ q ∈U c))
+    ∧ᶠ (∀ᶠ[ q ∶ Qᶜ ] ∀ᶠ[ r ∶ Qᶜ ] (q ‵< r ⇒ᶠ q ∈L c ∨ᶠ r ∈U c))
+  ```
+  Checking the module takes the same time as the de Bruijn version (4.0 s against 3.97 s
+  with dependencies cached). A quantifier's body extends as far right as it can, so each
+  conjunct needs its own parentheses.
+
 ### Possible further improvements (not done)
 
-- **Named variables** for formulas, if instance arguments are acceptable.
 - **The ordered-field atoms** (`_‵<_`, `‵ε`, `‵⌜_⌝`) in OrderedField and Specification,
   rather than locally in Cauchy.
 - **Named contexts** instead of `π₁ ∘ π₁` chains.

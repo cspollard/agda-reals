@@ -48,7 +48,7 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 open Logic regular extensive
 open Formula regular extensive
   using ( Ctx; ∙; _▹_; Formula; Fmᴴ; Tmᶠ; Env; _∈ᶠ_; _∧ᶠ_; _∨ᶠ_; _⇒ᶠ_; ¬ᶠ_; ⊥ᶠ; ∃ᶠ; ∀ᶠ
-        ; v₀; v₁; v₂; ⟦_⟧ᶠ; _⊨_; _∘ᵉ_; _≈ᵉ_; ≈ᵉ-sym; sound; ⊨-resp; ⊨-⇒-now; ⊨-∀-now)
+        ; Var; var; _⇔ᶠ_; ∃ⁿ; ∀ⁿ; Λⁿ; ⟦_⟧ᶠ; _⊨_; _∘ᵉ_; _≈ᵉ_; ≈ᵉ-sym; sound; ⊨-resp; ⊨-⇒-now; ⊨-∀-now)
 open HeytingSubobjects heyting
 open HeytingSubobjects-Properties heyting
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
@@ -139,28 +139,44 @@ module _ {fr} {Ξ : Ctx} where
   _‵<_ : Tmᶠ Ξ Qᶜ → Tmᶠ Ξ Qᶜ → Formula fr Ξ
   q ‵< r = ‵⟨ q , r ⟩ ∈ᶠ ℚo.<ₛ
 
-private
-  Fm₁ : Set _
-  Fm₁ = Fmᴴ heyting (∙ ▹ PP ▹ Qᶜ)
-
-  -- In context (c , q): q ∈ L, q ∈ U, ∃ r > q. r ∈ L, ∃ r < q. r ∈ U.
-  Lᶠ Uᶠ ExLᶠ ExUᶠ : Fm₁
-  Lᶠ   = v₀ ∈L v₁
-  Uᶠ   = v₀ ∈U v₁
-  ExLᶠ = ∃ᶠ Qᶜ (v₁ ‵< v₀ ∧ᶠ v₀ ∈L v₂)
-  ExUᶠ = ∃ᶠ Qᶜ (v₀ ‵< v₁ ∧ᶠ v₀ ∈U v₂)
-
-  -- In context (c , q , r): q ∈ L ∨ r ∈ U.
-  LUᶠ : Fmᴴ heyting (∙ ▹ PP ▹ Qᶜ ▹ Qᶜ)
-  LUᶠ = v₁ ∈L v₂ ∨ᶠ v₀ ∈U v₂
-
+-- The cut conditions on c = (L, U), with named variables. They elaborate
+-- to de Bruijn syntax; the proofs below name the pieces that way.
 Cutᶠ : Fmᴴ heyting (∙ ▹ PP)
-Cutᶠ = ∃ᶠ Qᶜ Lᶠ
-    ∧ᶠ ∃ᶠ Qᶜ Uᶠ
-    ∧ᶠ ∀ᶠ Qᶜ ((Lᶠ ⇒ᶠ ExLᶠ) ∧ᶠ (ExLᶠ ⇒ᶠ Lᶠ))
-    ∧ᶠ ∀ᶠ Qᶜ ((Uᶠ ⇒ᶠ ExUᶠ) ∧ᶠ (ExUᶠ ⇒ᶠ Uᶠ))
-    ∧ᶠ ∀ᶠ Qᶜ (¬ᶠ (Lᶠ ∧ᶠ Uᶠ))
-    ∧ᶠ ∀ᶠ Qᶜ (∀ᶠ Qᶜ (v₁ ‵< v₀ ⇒ᶠ LUᶠ))
+Cutᶠ = Λᶠ[ c ∶ PP ]
+     (∃ᶠ[ q ∶ Qᶜ ] q ∈L c)
+  ∧ᶠ (∃ᶠ[ r ∶ Qᶜ ] r ∈U c)
+  ∧ᶠ (∀ᶠ[ q ∶ Qᶜ ] (q ∈L c ⇔ᶠ (∃ᶠ[ r ∶ Qᶜ ] q ‵< r ∧ᶠ r ∈L c)))
+  ∧ᶠ (∀ᶠ[ r ∶ Qᶜ ] (r ∈U c ⇔ᶠ (∃ᶠ[ q ∶ Qᶜ ] q ‵< r ∧ᶠ q ∈U c)))
+  ∧ᶠ (∀ᶠ[ q ∶ Qᶜ ] ¬ᶠ (q ∈L c ∧ᶠ q ∈U c))
+  ∧ᶠ (∀ᶠ[ q ∶ Qᶜ ] ∀ᶠ[ r ∶ Qᶜ ] (q ‵< r ⇒ᶠ q ∈L c ∨ᶠ r ∈U c))
+
+-- The pieces of Cutᶠ the proofs below work with, over the context
+-- (c , q) or (c , q , r); var n is the variable at level n.
+private
+  module Pieces where
+    c : Var 0
+    c = var 0
+    q : Var 1
+    q = var 1
+    r : Var 2
+    r = var 2
+
+    Fm₁ : Set _
+    Fm₁ = Fmᴴ heyting (∙ ▹ PP ▹ Qᶜ)
+
+    -- q ∈ L, q ∈ U, ∃ r > q. r ∈ L, ∃ r < q. r ∈ U.
+    Lᶠ Uᶠ ExLᶠ ExUᶠ : Fm₁
+    Lᶠ   = q ∈L c
+    Uᶠ   = q ∈U c
+    ExLᶠ = ∃ᶠ[ r ∶ Qᶜ ] q ‵< r ∧ᶠ r ∈L c
+    ExUᶠ = ∃ᶠ[ r ∶ Qᶜ ] r ‵< q ∧ᶠ r ∈U c
+
+    -- q < r, q ∈ L ∨ r ∈ U, and q < r ⇒ q ∈ L ∨ r ∈ U.
+    Ltᶠ LUᶠ LocAtᶠ : Fmᴴ heyting (∙ ▹ PP ▹ Qᶜ ▹ Qᶜ)
+    Ltᶠ    = q ‵< r
+    LUᶠ    = q ∈L c ∨ᶠ r ∈U c
+    LocAtᶠ = Ltᶠ ⇒ᶠ LUᶠ
+  open Pieces using (Fm₁; Lᶠ; Uᶠ; ExLᶠ; ExUᶠ; Ltᶠ; LUᶠ; LocAtᶠ)
 
 Cutₛ : Sub PP
 Cutₛ = ⟦ Cutᶠ ⟧ᶠ
@@ -251,12 +267,12 @@ private
     Located : Set _
     Located = ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q ℚo.< r → LocAt g q r
 
-    loc : (tt , c) ⊨ ∀ᶠ Qᶜ (∀ᶠ Qᶜ (v₁ ‵< v₀ ⇒ᶠ LUᶠ)) ⇔ Located
+    loc : (tt , c) ⊨ ∀ᶠ Qᶜ (∀ᶠ Qᶜ LocAtᶠ) ⇔ Located
     loc = mk⇔ fwd bwd
       where
-      fwd : (tt , c) ⊨ ∀ᶠ Qᶜ (∀ᶠ Qᶜ (v₁ ‵< v₀ ⇒ᶠ LUᶠ)) → Located
-      fwd h g {q} {r} lt = to (lu g q r) (⊨-⇒-now (v₁ ‵< v₀) LUᶠ (⊨-∀-now (v₁ ‵< v₀ ⇒ᶠ LUᶠ) (h g q) r) lt)
-      bwd : Located → (tt , c) ⊨ ∀ᶠ Qᶜ (∀ᶠ Qᶜ (v₁ ‵< v₀ ⇒ᶠ LUᶠ))
+      fwd : (tt , c) ⊨ ∀ᶠ Qᶜ (∀ᶠ Qᶜ LocAtᶠ) → Located
+      fwd h g {q} {r} lt = to (lu g q r) (⊨-⇒-now Ltᶠ LUᶠ (⊨-∀-now LocAtᶠ (h g q) r) lt)
+      bwd : Located → (tt , c) ⊨ ∀ᶠ Qᶜ (∀ᶠ Qᶜ LocAtᶠ)
       bwd lc g q k r j lt = ⊨-resp LUᶠ (((tt , (sym-assoc ○ sym-assoc)) , refl) , refl)
                               (from (lu _ _ _) (lc (g ∘ (k ∘ j)) lt))
 

@@ -46,6 +46,7 @@ module Categories.Internal.Formula
 open import Level using (Level; _⊔_) renaming (zero to 0ℓ)
 open import Data.Unit.Polymorphic.Base using (tt) renaming (⊤ to 𝟙)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Nat.Base using (ℕ; zero; suc; _∸_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -103,6 +104,46 @@ v₁ = ‵ there here
 
 v₂ : ∀ {Z} → Tmᶠ (Γ ▹ X ▹ Y ▹ Z) X
 v₂ = ‵ there (there here)
+
+------------------------------------------------------------------------
+-- Variables by level, for named binders
+--
+-- A variable counted from the outside of the context (a de Bruijn
+-- level) keeps its number as binders are added inside it, so the
+-- variable bound at level n is one term at every larger context Δ,
+-- with Δ found by unification from where it is used: var n {Δ} is the
+-- variable at index len Δ ∸ suc n. On a concrete context this computes
+-- to the usual ‵ there (… here), of the bound type. (Out of range, the
+-- type is ⊤ and the term a constant; no well-scoped use reaches that.)
+
+len : Ctx → ℕ
+len ∙       = zero
+len (Γ ▹ X) = suc (len Γ)
+
+private
+  -- The type at, and the variable at, an index from the inside.
+  tyAt : Ctx → ℕ → Obj
+  tyAt ∙       _       = ⊤ᶜ
+  tyAt (Γ ▹ X) zero    = X
+  tyAt (Γ ▹ X) (suc i) = tyAt Γ i
+
+  wkᵗ : Tmᶠ Γ X → Tmᶠ (Γ ▹ Y) X
+  wkᵗ (‵ x)        = ‵ there x
+  wkᵗ (‵! c)       = ‵! c
+  wkᵗ (f ⊚ t)      = f ⊚ wkᵗ t
+  wkᵗ ‵⟨ s , t ⟩   = ‵⟨ wkᵗ s , wkᵗ t ⟩
+
+  vAt : ∀ Γ i → Tmᶠ Γ (tyAt Γ i)
+  vAt ∙       _       = ‵! id
+  vAt (Γ ▹ X) zero    = ‵ here
+  vAt (Γ ▹ X) (suc i) = wkᵗ (vAt Γ i)
+
+-- The variable at level n, in whatever context it is used.
+Var : ℕ → Set (o ⊔ ℓ)
+Var n = ∀ {Δ} → Tmᶠ Δ (tyAt Δ (len Δ ∸ suc n))
+
+var : ∀ n → Var n
+var n {Δ} = vAt Δ (len Δ ∸ suc n)
 
 ⟦_⟧ᶜ : Ctx → Obj
 ⟦ ∙ ⟧ᶜ         = ⊤ᶜ
@@ -243,6 +284,28 @@ Fmᴴ H = Formula (heyting H)
 infix 3.8 ¬ᶠ_
 ¬ᶠ_ : ∀ {H} → Fmᴴ H Γ → Fmᴴ H Γ
 ¬ᶠ φ = φ ⇒ᶠ ⊥ᶠ
+
+infix 3.7 _⇔ᶠ_
+_⇔ᶠ_ : ∀ {H} → Fmᴴ H Γ → Fmᴴ H Γ → Fmᴴ H Γ
+φ ⇔ᶠ ψ = (φ ⇒ᶠ ψ) ∧ᶠ (ψ ⇒ᶠ φ)
+
+-- Named binders: the body is an Agda function of the bound variable,
+-- so formulas are written with names, Λᶠ[ c ∶ PP ] ∀ᶠ[ q ∶ ℚ ] q ∈L c,
+-- and elaborate to the de Bruijn syntax above (definitionally: v₀, v₁ …).
+-- Λᶠ names the innermost variable of the context itself.
+∃ⁿ : (X : Obj) → (Var (len Γ) → Formula fr (Γ ▹ X)) → Formula fr Γ
+∃ⁿ {Γ = Γ} X φ = ∃ᶠ X (φ (var (len Γ)))
+
+∀ⁿ : ∀ {H} (X : Obj) → (Var (len Γ) → Fmᴴ H (Γ ▹ X)) → Fmᴴ H Γ
+∀ⁿ {Γ = Γ} X φ = ∀ᶠ X (φ (var (len Γ)))
+
+Λⁿ : (X : Obj) → (Var (len Γ) → Formula fr (Γ ▹ X)) → Formula fr (Γ ▹ X)
+Λⁿ {Γ = Γ} X φ = φ (var (len Γ))
+
+infix 3 ∃ⁿ ∀ⁿ Λⁿ
+syntax ∃ⁿ X (λ x → φ) = ∃ᶠ[ x ∶ X ] φ
+syntax ∀ⁿ X (λ x → φ) = ∀ᶠ[ x ∶ X ] φ
+syntax Λⁿ X (λ x → φ) = Λᶠ[ x ∶ X ] φ
 
 private
   module HP = HeytingSubobjects-Properties
