@@ -226,7 +226,12 @@ src/
     Construction/Dedekind/Negation.agda -- M7: -ᴰ_, negᴰ; 0 < 1
     Properties/SumLaws.agda            -- identity, inverse, associativity of cut sums
     Construction/Dedekind/Group.agda   -- M7: additive group laws of ℝᴰ; + preserves <
-    Construction/Dedekind/…            -- (planned, M7) multiplication, field, completeness
+    Properties/Product.agda            -- the product formula (boxes and their four corners)
+    Properties/ProductCut.agda         -- the product is inhabited, rounded, disjoint
+    Properties/ProductLocated.agda     -- ... and located (IsCut-·)
+    Properties/ProductShift.agda       -- the product along maps, congruence, commutativity
+    Construction/Dedekind/Multiplication.agda -- M7: _·ᴰ_, mulᴰ; naturality, congruence, commutativity
+    Construction/Dedekind/…            -- (planned, M7) ring laws, field, completeness
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
@@ -468,9 +473,15 @@ Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s,
 Dedekind/Negation 19 s. The additive group laws (`Properties/SumLaws`, 6 s;
 `Construction/Dedekind/Group`, 11 s): 0 + x ≈ x, x + (−x) ≈ 0, associativity, and
 x < y ⇒ x + z < y + z. `Reals.RingSolver` (3 s) is a complete solver for any commutative
-ring, with ℤ coefficients.
-*Remaining:* multiplication (by cases on signs, or
-via max/min of the four products) and its laws; inverses of apart elements; the field
+ring, with ℤ coefficients. Multiplication: the product cut (`Properties/Product`) has
+L = {q | some box a < x < b, c < y < d has q below all four corners ac, ad, bc, bd}, U
+dually, which avoids min/max and case splits on signs. Inhabited, rounded and disjoint
+(`ProductCut`, via a common point inside two intervals) and located (`ProductLocated`: a
+box of width ε around x and y moves ac by less than δ, using the stage-generic small-box
+lemmas of `Categories.Object.OrderedField.Bounds`); `_·ᴰ_` (`Construction/Dedekind/
+Multiplication`) natural, congruent, commutative, with `mulᴰ`. Timings: Bounds 12 s,
+Product 7 s, ProductCut 10 s, ProductLocated 8 s, ProductShift 5 s, Multiplication 33 s.
+*Remaining:* the multiplicative laws (associativity, distributivity, 1 · x); inverses of apart elements; the field
 axioms (·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
 and U); Dedekind completeness (a cut of cuts is a cut: union of lowers); the
 `DedekindReals isRationals` bundle. Deriving the assumptions from `Topos`.

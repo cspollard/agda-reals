@@ -69,6 +69,8 @@ long time. Almost every fix below keeps Agda from unfolding ℚ arithmetic.
 | Subobject implicits (`{φ ψ}`) left to unification | `_≤ₛ_`, `_≅ₛ_`, `_∨ₛ_`, `⊥ₛ`, `Sub X` unfold, so they are not injective: unsolved metas, or slow solving | Pass the subobjects explicitly: `⊩⇒≤ {φ = …} {ψ}`, `⊩-∨₁ {φ = …}`, `⊥ₛ {Y}`, `≤ₛ-refl {x = …}`. |
 | The element `{a}` of `⊩-^*` / `⊩-⊥` left to unification inside `⊩-ext … λ {_} {a} → mk⇔ …` | `^*-⇨` 96s, `^*-⊥` 19s, `^*-∧` 3s | Pass `{a = a}` (bind it with `λ {_} {a} →` in front of `mk⇔`): `^*-⇨` 0.5s, Lattice 32s → 9s. |
 | Lambdas passed to `mk⇔` whose type has an implicit Π (`∀ {Δ} (g : Δ ⇒ Γ) → …`) | "implicit function type vs explicit" errors: `mk⇔`'s argument types are not yet known | Bind the implicit by hand: `λ a⊩ {_} g …`, `h {_} g …`. |
+| A `where`-bound definition with no type signature inside an `opaque` block (`C = cover c` in Product's `Mul-elim`) | Out of heap at 2 GB after 6+ min; with a smaller heap, "Missing type signature for opaque definition" and unsolved metas. Opaque definitions are never inferred from their uses | Give every local definition in an opaque block a type signature (and pass `{a = w}` to `∧-out`): 400 s → 7 s. |
+| `with` on a cotransitivity split inside the small-box lemmas (Bounds) | Out of heap at 2 GB | Match in a `go` helper whose argument type is written out, as for `compare`; Bounds 12 s. |
 | Setoids: `x ∈ φ` as a Σ, `pt x : ⋆ ⇒ X`, binders `{φ}` with no type | `Carrier ?X =?= Carrier X` never solves `?X`: unsolved metas everywhere | Make `_∈_` a record; give `pt` its setoid explicitly; annotate `{φ ψ : Sub X}`. |
 
 M3 (`Object.CommutativeRing` 0.9s, `Object.OrderedField` 7s cold) needed nothing new: the
