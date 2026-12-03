@@ -15,6 +15,8 @@ import Reals.Instance.Setoids.OrderedField
 import Reals.Instance.Setoids.Cauchy
 import Reals.Properties.Cuts
 import Reals.Properties.Locate
+import Reals.Properties.Sum
+import Reals.Construction.Dedekind.Addition
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
 import Reals.Properties.Images

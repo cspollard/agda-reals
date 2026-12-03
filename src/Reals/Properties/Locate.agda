@@ -334,24 +334,14 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   ----------------------------------------------------------------------
   -- Without given inhabitants: L and U are inhabited locally.
 
-  private
-    at-stage : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} →
-               (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ φ) →
-               ∀ {D} (g : D ⇒ Γ) → Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ g ∘ cover d , q ⟩ ⊩ φ
-    at-stage {φ} (c , q , m) {D} g = go (pullback-cover c g)
-      where
-      go : Σ[ d ∈ Cover D ] Σ[ k ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ k →
-           Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ g ∘ cover d , q ⟩ ⊩ φ
-      go (d , k , eq) = d , q ∘ k , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ eq) refl) (Cuts.⊩-later {φ = φ} k m)
-
   locate : ∀ {D} (g : D ⇒ Γ) {δ′ : D ⇒ Qᶜ} → ℚ.0# ℚo.< δ′ → ⟨ g , δ′ ⟩ ⊩ Gapₛ L U
-  locate {D} g {δ′} 0<δ = goL (at-stage IC.inhabitedL g)
+  locate {D} g {δ′} 0<δ = goL (Cuts.inhabited-at IC.inhabitedL g)
     where
     pos : ∀ {E} (h : E ⇒ D) → ℚ.0# ℚo.< δ′ ∘ h
     pos h = ℚo.<-resp-≈ (ℚ.∘-0 h) refl (ℚo.<-stable h 0<δ)
     goL : Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ g ∘ cover d , q ⟩ ⊩ L → ⟨ g , δ′ ⟩ ⊩ Gapₛ L U
     goL (d₁ , a , l) = ⊩-local {a = ⟨ g , δ′ ⟩} {φ = Gapₛ L U} d₁
-      (⊩-resp-≈ {φ = Gapₛ L U} (⟺ ⟨⟩∘) (goU (at-stage IC.inhabitedU (g ∘ cover d₁))))
+      (⊩-resp-≈ {φ = Gapₛ L U} (⟺ ⟨⟩∘) (goU (Cuts.inhabited-at IC.inhabitedU (g ∘ cover d₁))))
       where
       goU : Σ[ d ∈ Cover (Γ′ d₁) ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ (g ∘ cover d₁) ∘ cover d , q ⟩ ⊩ U →
             ⟨ g ∘ cover d₁ , δ′ ∘ cover d₁ ⟩ ⊩ Gapₛ L U

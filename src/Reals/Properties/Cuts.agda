@@ -27,6 +27,8 @@ open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
+open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
+open import Categories.Internal.Image regular using (RegularEpi-∘; RegularEpi-resp-≈)
 
 open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
@@ -39,6 +41,7 @@ open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open Cocartesian (Extensive.cocartesian extensive) using (∘[])
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 
@@ -60,6 +63,25 @@ glue⟨⟩ : ∀ {X Y} {x : Γ ⇒ X} {y : Γ ⇒ Y} {φ : Sub (X ×ᶜ Y)} (c :
          ⟨ x ∘ e₁ c , y ∘ e₁ c ⟩ ⊩ φ → ⟨ x ∘ e₂ c , y ∘ e₂ c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
 glue⟨⟩ {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c)
   (⊩-[] {φ = φ} (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q))
+
+-- A binary cover of the piece of a cover is a binary cover.
+infixr 9 _⊙ᵇ_
+_⊙ᵇ_ : (c : Cover Γ) → BinaryCover (Γ′ c) → BinaryCover Γ
+c ⊙ᵇ b = record
+  { e₁     = cover c ∘ e₁ b
+  ; e₂     = cover c ∘ e₂ b
+  ; covers = RegularEpi-resp-≈ ∘[] (RegularEpi-∘ (BinaryCover.covers b) (Cover.covers c))
+  }
+
+-- A locally inhabited formula is locally inhabited at every stage.
+inhabited-at : ∀ {X} {φ : Sub (Γ ×ᶜ X)} →
+               (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ X ] ⟨ cover c , q ⟩ ⊩ φ) →
+               ∀ {D} (g : D ⇒ Γ) → Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ X ] ⟨ g ∘ cover d , q ⟩ ⊩ φ
+inhabited-at {X = X} {φ} (c , q , m) {D} g = go (pullback-cover c g)
+  where
+  go : Σ[ d ∈ Cover D ] Σ[ k ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ k →
+       Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ X ] ⟨ g ∘ cover d , q ⟩ ⊩ φ
+  go (d , k , eq) = d , q ∘ k , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ eq) refl) (⊩-later {φ = φ} k m)
 
 module _ {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   private
