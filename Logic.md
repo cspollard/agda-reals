@@ -180,11 +180,28 @@ Where it hurts:
   with `absurdᴿ`, `refute-later`, `refute-Locally` and `refute-local`. `⊩-¬` (in Logic)
   proves `a ⊩ ¬ₛ φ ⇔ Refute (λ k → a ∘ k ⊩ φ)`, as in Shulman's *Stack semantics* §7.
 
+- **Terms as syntax** (pain point 1). `Categories.Internal.Term` has a type `Tm Δ X` of
+  terms over a stage (generalised elements `‵ m`, constants `‵! c`, morphism application
+  `f ⊚ t`, pairs `‵⟨ s , t ⟩`), with interpretation `⟦_⟧`, restriction `t [ k ]`, and one
+  substitution lemma `⟦⟧-∘ : ⟦ t ⟧ ∘ k ≈ ⟦ t [ k ] ⟧` (and `[]-∘`). CommutativeRing has the
+  ring formers `_‵+_ _‵·_ _‵-_ ‵-_ ‵0 ‵1`, which interpret definitionally as `_+_` and so
+  on; OrderedField re-exports Term and adds `<-restrict s t k : ⟦ s ⟧ < ⟦ t ⟧ →
+  ⟦ s [ k ] ⟧ < ⟦ t [ k ] ⟧`. A leaf restricts to `m ⊚ ‵ k`, so composites come out
+  right-nested (`g ∘ k ∘ j`), matching covers and `Locally`; the `⟨⟩-cong₂ assoc …`
+  re-association steps disappear.
+
 Pilot: Cauchy.agda's cut proofs (`L-elim`, `U-elim`, `rL→`, `rL←`, `rU→`, `rU←`,
 `disj`) use `Locally` now. The ad hoc `Lw`/`Uw` Σ types became stage families
 `LAt`/`UAt`, and the manual `c ⊙ d` and nested `⊩-glue` calls are gone. The module is 11
 lines shorter and typechecks in the same time and memory (14.7 s, 1.6 GB cold). The
 `Dense*` types and the axioms keep their Σ form; `unpackᴸ`/`_▸_` convert.
+
+Term pilot: Cauchy.agda's bespoke restriction lemmas `rx`, `r+`, `r-`, `rq+` are gone;
+each restriction is one `⟦⟧-∘` or `F.<-restrict` on the term written out (`x ⊚ ‵⟨ g ⊚ ‵ k ,
+‵ n ⟩ F.‵+ ‵ε (‵ n)`). Uses of `assoc` drop from 66 to 48, `⟨⟩-cong₂` from 23 to 15, and
+two `⊩-resp-≈ (⟨⟩-cong₂ assoc assoc)` wrappers go. The module is 8 lines shorter, same
+time and memory (15.2 s, 1.55 GB cold). Call sites are not much shorter: the term must
+be written out, since `⟨_,_⟩` is not injective and Agda cannot recover it from a goal.
 
 ### Possible further improvements (not done)
 
@@ -204,6 +221,7 @@ lines shorter and typechecks in the same time and memory (14.7 s, 1.6 GB cold). 
 | `Categories/Internal/Subobject/Heyting.agda` | `∀ₛ`, `⇨ₛ`, `¬ₛ` (given right adjoints) |
 | `Categories/Internal/Cover.agda` | `idᶜ`, `_⊙_`, `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend`, `cover-epi` |
 | `Categories/Internal/Local.agda` | gluing (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`); `Stable`; `Locally`; `Descends`; `Refute` |
+| `Categories/Internal/Term.agda` | terms over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
 | `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬` |
 | `Categories/Internal/Induction.agda` | induction on subobjects of N |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |

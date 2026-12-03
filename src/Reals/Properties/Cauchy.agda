@@ -23,7 +23,7 @@ module Reals.Properties.Cauchy
   (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   where
 
-open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
@@ -295,22 +295,13 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       ⌜_⌝F : ∀ {Δ} → Δ ⇒ Qᶜ → Δ ⇒ F.Carrier
       ⌜ q ⌝F = emb F q
 
-      -- Restricting along k.
-      rx : ∀ {Γ D D′} (x : Γ ×ᶜ N ⇒ F.Carrier) (a : D ⇒ Γ) (n : D ⇒ N) (k : D′ ⇒ D) →
-           (x ∘ ⟨ a , n ⟩) ∘ k ≈ x ∘ ⟨ a ∘ k , n ∘ k ⟩
-      rx x a n k = assoc ○ (refl⟩∘⟨ ⟨⟩∘)
+      -- ε and ⌜_⌝F as term formers (Categories.Internal.Term): restricting
+      -- a term built from them, x ⊚ ‵⟨ _ , _ ⟩ and F.‵+ is one ⟦⟧-∘.
+      ‵ε : ∀ {Δ} → Tm Δ N → Tm Δ F.Carrier
+      ‵ε n = proj₁ (positivesInvertible F) ⊚ n
 
-      r+ : ∀ {Γ D D′} (x : Γ ×ᶜ N ⇒ F.Carrier) (a : D ⇒ Γ) (n : D ⇒ N) (k : D′ ⇒ D) →
-           (x ∘ ⟨ a , n ⟩ F.+ ε n) ∘ k ≈ x ∘ ⟨ a ∘ k , n ∘ k ⟩ F.+ ε (n ∘ k)
-      r+ x a n k = F.∘-+ _ _ k ○ FH.+-cong _ (rx x a n k) assoc
-
-      r- : ∀ {Γ D D′} (x : Γ ×ᶜ N ⇒ F.Carrier) (a : D ⇒ Γ) (n : D ⇒ N) (k : D′ ⇒ D) →
-           (x ∘ ⟨ a , n ⟩ F.- ε n) ∘ k ≈ x ∘ ⟨ a ∘ k , n ∘ k ⟩ F.- ε (n ∘ k)
-      r- x a n k = sub-∘ F _ _ k ○ FH.+-cong _ (rx x a n k) (FH.-‿cong _ assoc)
-
-      rq+ : ∀ {D D′} (q : D ⇒ Qᶜ) (n : D ⇒ N) (k : D′ ⇒ D) →
-            (⌜ q ⌝F F.+ ε n) ∘ k ≈ ⌜ q ∘ k ⌝F F.+ ε (n ∘ k)
-      rq+ q n k = F.∘-+ _ _ k ○ FH.+-cong _ assoc assoc
+      ‵⌜_⌝ : ∀ {Δ} → Tm Δ Qᶜ → Tm Δ F.Carrier
+      ‵⌜ q ⌝ = arr E ⊚ q
 
     -- The cut of a sequence.
     module Seq {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) where
@@ -422,7 +413,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
           go : Dense isRationals F ((x₀ F.- ε zeroᴺ) F.- ε zeroᴺ) (x₀ F.- ε zeroᴺ) →
                Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ L
           go (c , q , _ , u) = c , q , L-intro (cover c) q (zeroᴺ ∘ cover c)
-            (shiftL F (F.<-resp-≈ refl (r- x id zeroᴺ (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) u))
+            (shiftL F (F.<-resp-≈ refl (⟦⟧-∘ (x ⊚ ‵⟨ ‵ id , ‵ zeroᴺ ⟩ F.‵- ‵ε (‵ zeroᴺ)) (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) u))
 
         inhU : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ U
         inhU = go (density isRationals F arch (<-add F (x₀ F.+ ε zeroᴺ) (1/[1+]-pos isRationals F zeroᴺ)))
@@ -430,7 +421,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
           go : Dense isRationals F (x₀ F.+ ε zeroᴺ) ((x₀ F.+ ε zeroᴺ) F.+ ε zeroᴺ) →
                Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ U
           go (c , q , l , _) = c , q , U-intro (cover c) q (zeroᴺ ∘ cover c)
-            (F.<-resp-≈ (r+ x id zeroᴺ (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) refl l)
+            (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ ‵ id , ‵ zeroᴺ ⟩ F.‵+ ‵ε (‵ zeroᴺ)) (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) refl l)
 
         -- At stage k: a rational r beyond q with ⟨ g , r ⟩ in L (resp. U).
         RL RU : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) {D} → D ⇒ Δ → Set _
@@ -448,7 +439,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             fin k n j (r , l , u) = r
               , Ordered.hom-reflect isRationals F E (F.<-resp-≈ (assoc ○ (refl⟩∘⟨ assoc)) refl l)
               , L-intro (g ∘ k ∘ j) r (n ∘ j)
-                  (shiftL F (F.<-resp-≈ refl (r- x (g ∘ k) n j ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) u))
+                  (shiftL F (F.<-resp-≈ refl (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ k , ‵ n ⟩ F.‵- ‵ε (‵ n)) j) u))
 
         rL← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Σ[ c ∈ Cover Δ ] RL g q (cover c) → ⟨ g , q ⟩ ⊩ L
         rL← {Δ} g q (c , w) = runᴸ (⊩⟨⟩-descends {φ = L} {x = g} {y = q}) ((c ▸ w) >>=ᴸ step)
@@ -471,7 +462,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             fin k n j (r , l , u) = r
               , Ordered.hom-reflect isRationals F E (F.<-resp-≈ refl (assoc ○ (refl⟩∘⟨ assoc)) u)
               , U-intro (g ∘ k ∘ j) r (n ∘ j)
-                  (F.<-resp-≈ (r+ x (g ∘ k) n j ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) refl l)
+                  (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ k , ‵ n ⟩ F.‵+ ‵ε (‵ n)) j) refl l)
 
         rU← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Σ[ c ∈ Cover Δ ] RU g q (cover c) → ⟨ g , q ⟩ ⊩ U
         rU← {Δ} g q (c , w) = runᴸ (⊩⟨⟩-descends {φ = U} {x = g} {y = q}) ((c ▸ w) >>=ᴸ step)
@@ -491,7 +482,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             where
             fin : ∀ {D′} (j : D′ ⇒ _) → UAt (g ∘ k) (q ∘ k) j → IsInitial D′
             fin j (m , wu) = clash F
-              (F.<-resp-≈ (rq+ (q ∘ k) n j) (rx x (g ∘ k) n j) (F.<-stable j wl))
+              (F.<-restrict (‵⌜ ‵ (q ∘ k) ⌝ F.‵+ ‵ε (‵ n)) (x ⊚ ‵⟨ ‵ (g ∘ k) , ‵ n ⟩) j wl)
               wu
               (Within.upper (modulus ((g ∘ k) ∘ j) (n ∘ j) m))
 
@@ -536,32 +527,33 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
               E₂ : BinaryCover.Γ₂ bc ⇒ Γ′ c
               E₂ = e₂ bc
 
-              lw : ⌜ (q ∘ C) ∘ E₁ ⌝F F.+ ε (m ∘ E₁) F.< x ∘ ⟨ (g ∘ C) ∘ E₁ , m ∘ E₁ ⟩
-              lw = F.<-resp-≈ (rq+ (q ∘ C) m E₁) (rx x (g ∘ C) m E₁) l₁
+              lw : ⌜ q ∘ C ∘ E₁ ⌝F F.+ ε (m ∘ E₁) F.< x ∘ ⟨ g ∘ C ∘ E₁ , m ∘ E₁ ⟩
+              lw = F.<-resp-≈ (⟦⟧-∘ (‵⌜ q ⊚ ‵ C ⌝ F.‵+ ‵ε (‵ m)) E₁) (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₁) l₁
 
               left : C ∘ E₁ ⊩ φ
               left = ⊩-∨₁ {a = C ∘ E₁} {φ₁} {φ₂} (into {ψ = L} q (C ∘ E₁)
-                       (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc assoc) (L-intro ((g ∘ C) ∘ E₁) ((q ∘ C) ∘ E₁) (m ∘ E₁) lw)))
+                       (L-intro (g ∘ C ∘ E₁) (q ∘ C ∘ E₁) (m ∘ E₁) lw))
 
               s′ : BinaryCover.Γ₂ bc ⇒ F.Carrier
               s′ = ⌜ s ∘ E₂ ⌝F F.+ ε (m ∘ E₂)
-              step₁ : x ∘ ⟨ (g ∘ C) ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< s′ F.+ ε (m ∘ E₂)
-              step₁ = F.+-mono-< (ε (m ∘ E₂)) (F.<-resp-≈ (rx x (g ∘ C) m E₂) (rq+ s m E₂) r₁)
+              step₁ : x ∘ ⟨ g ∘ C ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< s′ F.+ ε (m ∘ E₂)
+              step₁ = F.+-mono-< (ε (m ∘ E₂))
+                        (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₂) (⟦⟧-∘ (‵⌜ ‵ s ⌝ F.‵+ ‵ε (‵ m)) E₂) r₁)
               sii : ⌜ s ℚ.+ i ℚ.+ i ⌝F ≈ ⌜ s ⌝F F.+ ε m F.+ ε m
               sii = arr-+ E (s ℚ.+ i) i
                   ○ FH.+-cong (Γ′ c) (arr-+ E s i ○ FH.+-congˡ (Γ′ c) (⌜invℚ⌝ isRationals F m)) (⌜invℚ⌝ isRationals F m)
               eqL : ⌜ s ℚ.+ i ℚ.+ i ⌝F ∘ E₂ ≈ s′ F.+ ε (m ∘ E₂)
-              eqL = (sii ⟩∘⟨refl) ○ F.∘-+ (⌜ s ⌝F F.+ ε m) (ε m) E₂ ○ FH.+-cong _ (rq+ s m E₂) assoc
-              eqR : (⌜ r ⌝F ∘ C) ∘ E₂ ≈ ⌜ (r ∘ C) ∘ E₂ ⌝F
-              eqR = assoc ○ assoc ○ (refl⟩∘⟨ sym-assoc)
-              step₂ : s′ F.+ ε (m ∘ E₂) F.< ⌜ (r ∘ C) ∘ E₂ ⌝F
+              eqL = (sii ⟩∘⟨refl) ○ ⟦⟧-∘ (‵⌜ ‵ s ⌝ F.‵+ ‵ε (‵ m) F.‵+ ‵ε (‵ m)) E₂
+              eqR : (⌜ r ⌝F ∘ C) ∘ E₂ ≈ ⌜ r ∘ C ∘ E₂ ⌝F
+              eqR = assoc ○ assoc
+              step₂ : s′ F.+ ε (m ∘ E₂) F.< ⌜ r ∘ C ∘ E₂ ⌝F
               step₂ = F.<-resp-≈ eqL eqR (F.<-stable E₂ u)
-              uw : x ∘ ⟨ (g ∘ C) ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< ⌜ (r ∘ C) ∘ E₂ ⌝F
+              uw : x ∘ ⟨ g ∘ C ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< ⌜ r ∘ C ∘ E₂ ⌝F
               uw = F.<-trans step₁ step₂
 
               right : C ∘ E₂ ⊩ φ
               right = ⊩-∨₂ {a = C ∘ E₂} {φ₁} {φ₂} (into {ψ = U} r (C ∘ E₂)
-                        (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ assoc assoc) (U-intro ((g ∘ C) ∘ E₂) ((r ∘ C) ∘ E₂) (m ∘ E₂) uw)))
+                        (U-intro (g ∘ C ∘ E₂) (r ∘ C ∘ E₂) (m ∘ E₂) uw))
 
       -- The value of the cut is the limit.
       limit-of-value : ∀ (c : Cover Γ) (v : Γ′ c ⇒ F.Carrier) →
@@ -594,7 +586,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
           go : Dense isRationals F (v ∘ g) (x ∘ ⟨ C ∘ g , n ⟩ F.- ε n) → _
           go (d , p , l , u) = initial-local d (F.<-asym (F.<-resp-≈ assoc refl l)
             (I (g ∘ cover d) p (n ∘ cover d)
-              (shiftL F (F.<-resp-≈ refl (r- x (C ∘ g) n (cover d) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) u))))
+              (shiftL F (F.<-resp-≈ refl (⟦⟧-∘ (x ⊚ ‵⟨ C ⊚ ‵ g , ‵ n ⟩ F.‵- ‵ε (‵ n)) (cover d)) u))))
 
         -- xₙ + 1/(n+1) < v fails.
         down : ∀ {D} (g : D ⇒ Γ′ c) (n : D ⇒ N) → x ∘ ⟨ C ∘ g , n ⟩ F.+ ε n F.< v ∘ g → IsInitial D
@@ -605,20 +597,20 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             where
             G = C ∘ (g ∘ cover d)
             l′ : x ∘ ⟨ G , n ∘ cover d ⟩ F.+ ε (n ∘ cover d) F.< ⌜ p ⌝F
-            l′ = F.<-resp-≈ (r+ x (C ∘ g) n (cover d) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) refl l
+            l′ = F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ C ⊚ ‵ g , ‵ n ⟩ F.‵+ ‵ε (‵ n)) (cover d)) refl l
             go₂ : Locally (LAt G p) → IsInitial (Γ′ d)
             go₂ (e ▸ (m , we)) = initial-local e (clash F we
-              (F.<-resp-≈ (r+ x G (n ∘ cover d) (cover e)) assoc (F.<-stable (cover e) l′))
+              (F.<-restrict (x ⊚ ‵⟨ ‵ G , ‵ (n ∘ cover d) ⟩ F.‵+ ‵ε (‵ (n ∘ cover d))) ‵⌜ ‵ p ⌝ (cover e) l′)
               (Within.upper (modulus (G ∘ cover e) m ((n ∘ cover d) ∘ cover e))))
 
         upper : ∀ {D} (g : D ⇒ Γ′ c) (n : D ⇒ N) → x̃ ∘ ⟨ g , n ⟩ F.- v ∘ g F.≤ ε n
         upper g n = ≤-resp-≈ F (FH.+-congʳ _ (⟺ (xt g n))) refl (≤-intro F λ h w →
           up (g ∘ h) (n ∘ h) (F.<-resp-≈ (FH.+-cong _ assoc assoc)
-                                         (rx x (C ∘ g) n h ○ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) w))
+                                         (⟦⟧-∘ (x ⊚ ‵⟨ C ⊚ ‵ g , ‵ n ⟩) h) w))
 
         lower : ∀ {D} (g : D ⇒ Γ′ c) (n : D ⇒ N) → v ∘ g F.- x̃ ∘ ⟨ g , n ⟩ F.≤ ε n
         lower g n = ≤-resp-≈ F (FH.+-congˡ _ (FH.-‿cong _ (⟺ (xt g n)))) refl (≤-intro F λ h w →
-          down (g ∘ h) (n ∘ h) (F.<-resp-≈ (FH.+-cong _ (rx x (C ∘ g) n h ○ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) assoc)
+          down (g ∘ h) (n ∘ h) (F.<-resp-≈ (FH.+-cong _ (⟦⟧-∘ (x ⊚ ‵⟨ C ⊚ ‵ g , ‵ n ⟩) h) assoc)
                                            assoc w))
 
     dedekind⇒cauchy : IsDedekindComplete isRationals F → IsCauchyComplete F
