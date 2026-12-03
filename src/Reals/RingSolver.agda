@@ -12,6 +12,7 @@
 --
 -- Usage: open Reals.RingSolver R; then
 --   solve 3 (λ x y z → (x :+ y) :* z := x :* z :+ y :* z) refl
+-- Constants are `con (+ n)`; con (+ 1) is 1# and con (+ 2) is 1# + 1#.
 ------------------------------------------------------------------------
 
 open import Algebra.Bundles using (CommutativeRing)
@@ -121,17 +122,37 @@ private
     σ-cong Sign.+ p = p
     σ-cong Sign.- p = -‿cong p
 
+  -- The interpretation used by the solver: 1 is 1# and 2 is 1# + 1#
+  -- on the nose, so constants in solved identities read naturally.
+  c1 : ℕ → Carrier
+  c1 zero          = 0#
+  c1 (suc zero)    = 1#
+  c1 (suc (suc n)) = c1 (suc n) + 1#
+
+  c1-× : ∀ n → c1 n ≈ n1 n
+  c1-× zero          = refl
+  c1-× (suc zero)    = sym (+-identityʳ 1#)
+  c1-× (suc (suc n)) = trans (+-congʳ (c1-× (suc n))) (+-comm _ 1#)
+
+  ⟦_⟧′ : ℤ → Carrier
+  ⟦ + n ⟧′      = c1 n
+  ⟦ -[1+ n ] ⟧′ = - c1 (suc n)
+
+  conv : ∀ i → ⟦ i ⟧′ ≈ ⟦ i ⟧
+  conv (+ n)      = c1-× n
+  conv -[1+ n ]   = -‿cong (c1-× (suc n))
+
   morphism : ℤ.+-*-rawRing -Raw-AlmostCommutative⟶ fromCommutativeRing CR
   morphism = record
-    { ⟦_⟧    = ⟦_⟧
-    ; +-homo = +-homo
-    ; *-homo = *-homo
-    ; -‿homo = -‿homo
+    { ⟦_⟧    = ⟦_⟧′
+    ; +-homo = λ i j → trans (conv (i ℤ.+ j)) (trans (+-homo i j) (sym (+-cong (conv i) (conv j))))
+    ; *-homo = λ i j → trans (conv (i ℤ.* j)) (trans (*-homo i j) (sym (*-cong (conv i) (conv j))))
+    ; -‿homo = λ i → trans (conv (ℤ.- i)) (trans (-‿homo i) (sym (-‿cong (conv i))))
     ; 0-homo = refl
-    ; 1-homo = +-identityʳ 1#
+    ; 1-homo = refl
     }
 
-  dec : ∀ i j → Maybe (⟦ i ⟧ ≈ ⟦ j ⟧)
+  dec : ∀ i j → Maybe (⟦ i ⟧′ ≈ ⟦ j ⟧′)
   dec i j with i ℤP.≟ j
   ... | yes ≡.refl = just refl
   ... | no _       = nothing
