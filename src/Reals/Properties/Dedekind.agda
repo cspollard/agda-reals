@@ -119,7 +119,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
       where
       go : Dense⁺ isRationals F ⌜ q ⌝F (x ∘ g) →
            Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x))
-      go (c , q′ , m , l , r) =
+      go (c ▸ (q′ , m , l , r)) =
         c ▸ (q ∘ cover c ℚ.+ inv m , ℚ-up (q ∘ cover c) m
           , from (⊩-Lₓ (g ∘ cover c) _)
               (F.<-resp-≈ (⟺ (arr-+ E _ _)) assoc
@@ -137,7 +137,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
       where
       go : Dense⁺ isRationals F (x ∘ g) ⌜ q ⌝F →
            Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x))
-      go (c , q′ , m , l , r) =
+      go (c ▸ (q′ , m , l , r)) =
         c ▸ (r₀ , Qo.<-resp-≈ refl sub-add (ℚ-up r₀ m)
           , from (⊩-Uₓ (g ∘ cover c) _)
               (F.<-resp-≈ assoc (⟺ ⌜r₀⌝)

@@ -163,7 +163,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     apart f g {Δ} h p = go (density⁺ isRationals G arch {x = arr f ∘ h} {y = arr g ∘ h} p)
       where
       go : Dense⁺ isRationals G (arr f ∘ h) (arr g ∘ h) → IsInitial Δ
-      go (c , q , m , l , r) = initial-local c (go₂ (OrderedField.<-cotrans F {x = ⌜_⌝ isRationals F q}
+      go (c ▸ (q , m , l , r)) = initial-local c (go₂ (OrderedField.<-cotrans F {x = ⌜_⌝ isRationals F q}
                                       {y = ⌜_⌝ isRationals F (CommutativeRing._+_ ℚ q (invℚ isRationals F m))}
                                       (up isRationals F q m) (h ∘ cover c)))
         where

@@ -39,7 +39,7 @@ open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) 
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno
-  using (Dense; density; Btw; densityᴸ; Dense⁺⁺; density⁺⁺; invℚ; ⌜invℚ⌝; 1/[1+]-pos; add-sub; sub-add; sub-∘)
+  using (Dense; density; Btw; Dense⁺⁺; density⁺⁺; invℚ; ⌜invℚ⌝; 1/[1+]-pos; add-sub; sub-add; sub-∘)
 open import Reals.Properties.Images regular extensive pnno using (<-local; module Sum; module Map)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
@@ -195,7 +195,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       go (density⁺⁺ isRationals G archG {x = emb G p} {y = x ∘ g} p<x)
       where
       go : Dense⁺⁺ isRationals G (emb G p) (x ∘ g) → emb H p H.< l ∘ g
-      go (c , s , m , l₁ , r₁) =
+      go (c ▸ (s , m , l₁ , r₁)) =
         <-local H c (H.<-resp-≈ sym-assoc sym-assoc (H.<-trans p<s s<l))
         where
         h = g ∘ cover c
@@ -219,7 +219,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       go (density⁺⁺ isRationals G archG {x = x ∘ g} {y = emb G p} x<p)
       where
       go : Dense⁺⁺ isRationals G (x ∘ g) (emb G p) → l ∘ g H.< emb H p
-      go (c , s , m , l₁ , r₁) =
+      go (c ▸ (s , m , l₁ , r₁)) =
         <-local H c (H.<-resp-≈ sym-assoc sym-assoc (H.<-trans l<s s<p))
         where
         h = g ∘ cover c
@@ -366,7 +366,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
           where
           go : Dense isRationals F ((x₀ F.- ε zeroᴺ) F.- ε zeroᴺ) (x₀ F.- ε zeroᴺ) →
                Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ L)
-          go (c , q , _ , u) = c ▸ (q , L-intro (cover c) q (zeroᴺ ∘ cover c)
+          go (c ▸ (q , _ , u)) = c ▸ (q , L-intro (cover c) q (zeroᴺ ∘ cover c)
             (shiftL F (F.<-resp-≈ refl (⟦⟧-∘ (x ⊚ ‵⟨ ‵ id , ‵ zeroᴺ ⟩ F.‵- ‵ε (‵ zeroᴺ)) (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) u)))
 
         inhU : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ U)
@@ -374,7 +374,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
           where
           go : Dense isRationals F (x₀ F.+ ε zeroᴺ) ((x₀ F.+ ε zeroᴺ) F.+ ε zeroᴺ) →
                Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ U)
-          go (c , q , l , _) = c ▸ (q , U-intro (cover c) q (zeroᴺ ∘ cover c)
+          go (c ▸ (q , l , _)) = c ▸ (q , U-intro (cover c) q (zeroᴺ ∘ cover c)
             (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ ‵ id , ‵ zeroᴺ ⟩ F.‵+ ‵ε (‵ zeroᴺ)) (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) refl l))
 
         -- At stage k: a rational r beyond q with ⟨ g , r ⟩ in L (resp. U).
@@ -386,7 +386,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         rL→ {Δ} g q p = L-elim g q p >>=ᴸ step
           where
           step : ∀ {D} (k : D ⇒ Δ) → LAt g q k → Locally (λ j → RL g q (k ∘ j))
-          step k (n , w) = mapᴸ (fin k n) (densityᴸ isRationals F arch (shiftR F w))
+          step k (n , w) = mapᴸ (fin k n) (density isRationals F arch (shiftR F w))
             where
             fin : ∀ {D} (k : D ⇒ Δ) (n : D ⇒ N) {D′} (j : D′ ⇒ D) →
                   Btw isRationals F ⌜ q ∘ k ⌝F (x ∘ ⟨ g ∘ k , n ⟩ F.- ε n) j → RL g q (k ∘ j)
@@ -409,7 +409,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         rU→ {Δ} g q p = U-elim g q p >>=ᴸ step
           where
           step : ∀ {D} (k : D ⇒ Δ) → UAt g q k → Locally (λ j → RU g q (k ∘ j))
-          step k (n , w) = mapᴸ (fin k n) (densityᴸ isRationals F arch w)
+          step k (n , w) = mapᴸ (fin k n) (density isRationals F arch w)
             where
             fin : ∀ {D} (k : D ⇒ Δ) (n : D ⇒ N) {D′} (j : D′ ⇒ D) →
                   Btw isRationals F (x ∘ ⟨ g ∘ k , n ⟩ F.+ ε n) ⌜ q ∘ k ⌝F j → RU g q (k ∘ j)
@@ -459,7 +459,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
           out (c , l , u) = c , outof {ψ = L} q (e₁ c) l , outof {ψ = U} r (e₂ c) u
 
           go : Dense⁺⁺ isRationals F ⌜ q ⌝F ⌜ r ⌝F → id ⊩ φ
-          go (c , s , m , l , u) =
+          go (c ▸ (s , m , l , u)) =
             ⊩-local {a = id} {φ = φ} c (⊩-resp-≈ {φ = φ} (⟺ identityˡ) (go₂ (F.<-cotrans {x = a} {y = b} a<b z)))
             where
             C = cover c
@@ -536,7 +536,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         up g n w = go (density isRationals F arch (shiftR F w))
           where
           go : Dense isRationals F (v ∘ g) (x ∘ ⟨ C ∘ g , n ⟩ F.- ε n) → _
-          go (d , p , l , u) = initial-local d (F.<-asym (F.<-resp-≈ assoc refl l)
+          go (d ▸ (p , l , u)) = initial-local d (F.<-asym (F.<-resp-≈ assoc refl l)
             (I (g ∘ cover d) p (n ∘ cover d)
               (shiftL F (F.<-resp-≈ refl (⟦⟧-∘ (x ⊚ ‵⟨ C ⊚ ‵ g , ‵ n ⟩ F.‵- ‵ε (‵ n)) (cover d)) u))))
 
@@ -545,7 +545,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         down {D} g n w = go (density isRationals F arch w)
           where
           go : Dense isRationals F (x ∘ ⟨ C ∘ g , n ⟩ F.+ ε n) (v ∘ g) → IsInitial D
-          go (d , p , l , u) = initial-local d (go₂ (Ew (g ∘ cover d) p (F.<-resp-≈ refl assoc u)))
+          go (d ▸ (p , l , u)) = initial-local d (go₂ (Ew (g ∘ cover d) p (F.<-resp-≈ refl assoc u)))
             where
             G = C ∘ (g ∘ cover d)
             l′ : x ∘ ⟨ G , n ∘ cover d ⟩ F.+ ε (n ∘ cover d) F.< ⌜ p ⌝F

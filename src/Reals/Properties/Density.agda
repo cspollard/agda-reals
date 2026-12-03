@@ -258,26 +258,29 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
           ○ H.+-cong Δ (H.distribʳ Δ u _ F.1# ○ H.+-cong Δ (⟺ (⌜frac⌝ n₁ n₂ m)) 1u) 1u
           ○ ⟺ (arr-+ E _ _ ○ H.+-congʳ Δ (arr-+ E _ _))
 
+  -- At stage k, a rational strictly between x ∘ k and y ∘ k.
+  Btw : ∀ {Γ} (x y : Γ ⇒ F.Carrier) {Δ} → Δ ⇒ Γ → Set (ℓ ⊔ e)
+  Btw x y {Δ} k = Σ[ q ∈ Δ ⇒ Q.Carrier ] (x ∘ k F.< ⌜_⌝ isRationals F q × ⌜_⌝ isRationals F q F.< y ∘ k)
+
   -- Locally, a rational strictly between x and y.
   Dense : ∀ {Γ} (x y : Γ ⇒ F.Carrier) → Set (o ⊔ ℓ ⊔ e)
-  Dense {Γ} x y = Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Q.Carrier ]
-                    (x ∘ cover c F.< ⌜_⌝ isRationals F q × ⌜_⌝ isRationals F q F.< y ∘ cover c)
+  Dense x y = Locally (Btw x y)
 
   -- ... with room: q + 1/(m+1) is below y too.
   Dense⁺ : ∀ {Γ} (x y : Γ ⇒ F.Carrier) → Set (o ⊔ ℓ ⊔ e)
-  Dense⁺ {Γ} x y = Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Q.Carrier ] Σ[ m ∈ Γ′ c ⇒ N ]
-                     (x ∘ cover c F.< ⌜_⌝ isRationals F q ×
-                      ⌜_⌝ isRationals F (q Q.+ invℚ m) F.< y ∘ cover c)
+  Dense⁺ x y = Locally (λ k → Σ[ q ∈ _ ⇒ Q.Carrier ] Σ[ m ∈ _ ⇒ N ]
+                 (x ∘ k F.< ⌜_⌝ isRationals F q ×
+                  ⌜_⌝ isRationals F (q Q.+ invℚ m) F.< y ∘ k))
 
   -- ... with twice the room: q + 2/(m+1) is below y.
   Dense⁺⁺ : ∀ {Γ} (x y : Γ ⇒ F.Carrier) → Set (o ⊔ ℓ ⊔ e)
-  Dense⁺⁺ {Γ} x y = Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Q.Carrier ] Σ[ m ∈ Γ′ c ⇒ N ]
-                      (x ∘ cover c F.< ⌜_⌝ isRationals F q ×
-                       ⌜_⌝ isRationals F (q Q.+ invℚ m Q.+ invℚ m) F.< y ∘ cover c)
+  Dense⁺⁺ x y = Locally (λ k → Σ[ q ∈ _ ⇒ Q.Carrier ] Σ[ m ∈ _ ⇒ N ]
+                  (x ∘ k F.< ⌜_⌝ isRationals F q ×
+                   ⌜_⌝ isRationals F (q Q.+ invℚ m Q.+ invℚ m) F.< y ∘ k))
 
   private
     reindex⁺⁺ : ∀ {Γ} {x y : Γ ⇒ F.Carrier} (c : Cover Γ) → Dense⁺⁺ (x ∘ cover c) (y ∘ cover c) → Dense⁺⁺ x y
-    reindex⁺⁺ c (d , q , m , l , r) = c ⊙ d , q , m , F.<-resp-≈ assoc refl l , F.<-resp-≈ refl assoc r
+    reindex⁺⁺ c (d ▸ (q , m , l , r)) = c ⊙ d ▸ (q , m , F.<-resp-≈ assoc refl l , F.<-resp-≈ refl assoc r)
 
     sub1-∘ : ∀ {Δ Δ′} (w : Δ ⇒ F.Carrier) (h : Δ′ ⇒ Δ) → (w F.- F.1#) ∘ h ≈ w ∘ h F.- F.1#
     sub1-∘ w h = sub-∘ F w F.1# h ○ H.+-congˡ _ (H.-‿cong _ (F.∘-1 h))
@@ -294,7 +297,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
       g₂ = F.<-resp-≈ (H.+-congʳ Δ (add-sub F _ _) ○ add-sub F _ _) refl
              (F.+-mono-< (F.- F.1#) (F.+-mono-< (F.- F.1#) g))
       go : Between F (x F.· M) (y F.· M F.- F.1# F.- F.1#) → Dense⁺⁺ x y
-      go (c , n₁ , n₂ , l , r) = c , frac n₁ n₂ (m ∘ h) , m ∘ h , divide n₁ n₂ (m ∘ h) (F.<-resp-≈ (M∘ x h) refl l) r₂
+      go (c , n₁ , n₂ , l , r) = c ▸ (frac n₁ n₂ (m ∘ h) , m ∘ h , divide n₁ n₂ (m ∘ h) (F.<-resp-≈ (M∘ x h) refl l) r₂)
         where
         h = cover c
         r₂ : ι ∘ n₁ F.- ι ∘ n₂ F.+ F.1# F.+ F.1# F.< (y ∘ h) F.· (ι ∘ sucᴺ (m ∘ h))
@@ -326,17 +329,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
   density⁺ arch {Γ} {x} {y} p = go (density⁺⁺ arch p)
     where
     go : Dense⁺⁺ x y → Dense⁺ x y
-    go (c , q , m , l , r) = c , q , m , l , F.<-trans (up (q Q.+ invℚ m) m) r
+    go (c ▸ (q , m , l , r)) = c ▸ (q , m , l , F.<-trans (up (q Q.+ invℚ m) m) r)
 
   density : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Dense x y
-  density arch p =
-    let (c , q , m , l , r) = density⁺ arch p
-    in c , q , l , F.<-trans (up q m) r
-
-  -- The same, through the Locally modality: at stage k, a rational
-  -- strictly between x ∘ k and y ∘ k.
-  Btw : ∀ {Γ} (x y : Γ ⇒ F.Carrier) {Δ} → Δ ⇒ Γ → Set (ℓ ⊔ e)
-  Btw x y {Δ} k = Σ[ q ∈ Δ ⇒ Q.Carrier ] (x ∘ k F.< ⌜_⌝ isRationals F q × ⌜_⌝ isRationals F q F.< y ∘ k)
-
-  densityᴸ : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Locally (Btw x y)
-  densityᴸ arch p = let (c , r) = density arch p in c ▸ r
+  density arch p = mapᴸ (λ _ (q , m , l , r) → q , l , F.<-trans (up q m) r) (density⁺ arch p)

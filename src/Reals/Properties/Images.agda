@@ -141,7 +141,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       where
       go : Dense isRationals H (emb H q H.- Y) X →
            Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (emb H r H.< X ∘ k × emb H (q ∘ k ℚ.- r) H.< Y ∘ k))
-      go (c , r , l , m) = c ▸ (r , m ,
+      go (c ▸ (r , l , m)) = c ▸ (r , m ,
         H.<-resp-≈ (E1 H _ _ _ ○ ⟺ (e-sub H (q ∘ cover c) r)) (E2 H _ _)
           (H.+-mono-< (Y ∘ cover c H.- emb H r)
             (H.<-resp-≈ (∘-sub H (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) refl l)))
@@ -154,7 +154,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       where
       go : Dense isRationals H X (emb H q H.- Y) →
            Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (X ∘ k H.< emb H r × Y ∘ k H.< emb H (q ∘ k ℚ.- r)))
-      go (c , r , l , m) = c ▸ (r , l ,
+      go (c ▸ (r , l , m)) = c ▸ (r , l ,
         H.<-resp-≈ (E2 H _ _) (E1 H _ _ _ ○ ⟺ (e-sub H (q ∘ cover c) r))
           (H.+-mono-< (Y ∘ cover c H.- emb H r)
             (H.<-resp-≈ refl (∘-sub H (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) m)))
@@ -257,7 +257,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             (OFP.·-monoʳ-< H (pos-∘ H h 0<y) t<r))
 
         go₂ : Dense isRationals H H.0# x → a K.< b
-        go₂ (c₁ , r₂ , l₂ , m₂) =
+        go₂ (c₁ ▸ (r₂ , l₂ , m₂)) =
           <-local K c₁ (go₃ (H.<-cotrans {x = H.0# ∘ cover c₁} {y = emb H r₂} l₂ (t ∘ cover c₁)))
           where
           C = cover c₁
@@ -280,7 +280,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             0<t₁ = H.<-resp-≈ (zero-∘ (e₁ bc)) assoc l
 
             go₄ : Dense isRationals H (t ∘ (C ∘ e₁ bc)) (x ∘ (C ∘ e₁ bc)) → a ∘ (C ∘ e₁ bc) K.< b ∘ (C ∘ e₁ bc)
-            go₄ (c₃ , r , l′ , m′) = <-local K c₃ (K.<-resp-≈ sym-assoc sym-assoc
+            go₄ (c₃ ▸ (r , l′ , m′)) = <-local K c₃ (K.<-resp-≈ sym-assoc sym-assoc
               (fin ((C ∘ e₁ bc) ∘ cover c₃) r
                 (H.<-trans (H.<-resp-≈ (H.∘-0 _) refl (H.<-stable (cover c₃) 0<t₁)) l′)
                 (H.<-resp-≈ assoc refl l′) (H.<-resp-≈ refl assoc m′)))
@@ -308,7 +308,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         ty = HH.*-assoc Γ _ y′ y ○ HH.*-congˡ Γ (HH.*-comm Γ y′ y ○ yy′) ○ HH.*-identityʳ Γ _
 
         go₂ : Dense isRationals H x t → a K.< b
-        go₂ (c , r , l , m) = <-local K c (k (cover c) r l
+        go₂ (c ▸ (r , l , m)) = <-local K c (k (cover c) r l
           (H.<-resp-≈ refl (⟺ (H.∘-· t y (cover c)) ○ (ty ⟩∘⟨refl) ○ assoc)
             (OFP.·-monoʳ-< H (pos-∘ H (cover c) 0<y) m)))
 
@@ -492,7 +492,7 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
     gap {v} {w} i j {Δ} h p = go (density isRationals RF archR {x = v ∘ h} {y = w ∘ h} p)
       where
       go : Dense isRationals RF (v ∘ h) (w ∘ h) → IsInitial Δ
-      go (c , q , l , r) = initial-local c (F.<-asym
+      go (c ▸ (q , l , r)) = initial-local c (F.<-asym
         (from (above i (h ∘ cover c) q) (R.<-resp-≈ assoc refl l))
         (from (below j (h ∘ cover c) q) (R.<-resp-≈ refl assoc r)))
 
@@ -525,7 +525,7 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
   image-< {Γ} {x} {y} {v} {w} i j p = go (density isRationals F arch {x = x} {y = y} p)
     where
     go : Dense isRationals F x y → v R.< w
-    go (c , q , l , r) = <-local RF c (R.<-trans (to (above i (cover c) q) l) (to (below j (cover c) q) r))
+    go (c ▸ (q , l , r)) = <-local RF c (R.<-trans (to (above i (cover c) q) l) (to (below j (cover c) q) r))
 
   image-const : ∀ {Γ} (a : Γ ⇒ Qᶜ) → IsImage ⌜ a ⌝F ⌜ a ⌝R
   image-const a = record
