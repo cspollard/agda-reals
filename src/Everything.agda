@@ -40,6 +40,8 @@ import Reals.Construction.Dedekind.CommRing
 import Reals.Construction.Dedekind.Positive
 import Reals.Construction.Dedekind.Apart
 import Reals.Construction.Dedekind.Inverse
+import Reals.Construction.Dedekind.Field
+import Reals.Construction.Dedekind.Reals
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
 import Reals.Properties.Images
