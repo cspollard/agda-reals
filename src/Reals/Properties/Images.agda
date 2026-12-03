@@ -134,34 +134,30 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       module HH (Δ : Obj) = CommutativeRingᴬ (H.homRing Δ)
 
     split-below : ∀ {Δ} (q : Δ ⇒ Qᶜ) {X Y : Δ ⇒ H.Carrier} → emb H q H.< X H.+ Y →
-                  Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-                    (emb H r H.< X ∘ cover c × emb H (q ∘ cover c ℚ.- r) H.< Y ∘ cover c)
+                  Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (emb H r H.< X ∘ k × emb H (q ∘ k ℚ.- r) H.< Y ∘ k))
     split-below {Δ} q {X} {Y} p =
       go (density isRationals H archH {x = emb H q H.- Y} {y = X}
             (H.<-resp-≈ refl (add-sub H X Y) (H.+-mono-< (H.- Y) p)))
       where
       go : Dense isRationals H (emb H q H.- Y) X →
-           Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-             (emb H r H.< X ∘ cover c × emb H (q ∘ cover c ℚ.- r) H.< Y ∘ cover c)
-      go (c , r , l , m) = c , r , m ,
+           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (emb H r H.< X ∘ k × emb H (q ∘ k ℚ.- r) H.< Y ∘ k))
+      go (c , r , l , m) = c ▸ (r , m ,
         H.<-resp-≈ (E1 H _ _ _ ○ ⟺ (e-sub H (q ∘ cover c) r)) (E2 H _ _)
           (H.+-mono-< (Y ∘ cover c H.- emb H r)
-            (H.<-resp-≈ (∘-sub H (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) refl l))
+            (H.<-resp-≈ (∘-sub H (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) refl l)))
 
     split-above : ∀ {Δ} (q : Δ ⇒ Qᶜ) {X Y : Δ ⇒ H.Carrier} → X H.+ Y H.< emb H q →
-                  Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-                    (X ∘ cover c H.< emb H r × Y ∘ cover c H.< emb H (q ∘ cover c ℚ.- r))
+                  Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (X ∘ k H.< emb H r × Y ∘ k H.< emb H (q ∘ k ℚ.- r)))
     split-above {Δ} q {X} {Y} p =
       go (density isRationals H archH {x = X} {y = emb H q H.- Y}
             (H.<-resp-≈ (add-sub H X Y) refl (H.+-mono-< (H.- Y) p)))
       where
       go : Dense isRationals H X (emb H q H.- Y) →
-           Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-             (X ∘ cover c H.< emb H r × Y ∘ cover c H.< emb H (q ∘ cover c ℚ.- r))
-      go (c , r , l , m) = c , r , l ,
+           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (X ∘ k H.< emb H r × Y ∘ k H.< emb H (q ∘ k ℚ.- r)))
+      go (c , r , l , m) = c ▸ (r , l ,
         H.<-resp-≈ (E2 H _ _) (E1 H _ _ _ ○ ⟺ (e-sub H (q ∘ cover c) r))
           (H.+-mono-< (Y ∘ cover c H.- emb H r)
-            (H.<-resp-≈ refl (∘-sub H (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) m))
+            (H.<-resp-≈ refl (∘-sub H (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) m)))
 
   -- Sums of images: rationals below (above) a sum transfer along maps
   -- that transfer them below (above) each summand.
@@ -177,10 +173,9 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     sum-below {Γ} {x} {y} {v} {w} ti tj {Δ} g q p =
       go (split-below H archH q {X = x ∘ g} {Y = y ∘ g} (H.<-resp-≈ refl (H.∘-+ x y g) p))
       where
-      go : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-             (emb H r H.< (x ∘ g) ∘ cover c × emb H (q ∘ cover c ℚ.- r) H.< (y ∘ g) ∘ cover c) →
+      go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (emb H r H.< (x ∘ g) ∘ k × emb H (q ∘ k ℚ.- r) H.< (y ∘ g) ∘ k)) →
            emb K q K.< (v K.+ w) ∘ g
-      go (c , r , l , m) = <-local K c (K.<-resp-≈ sym-assoc (⟺ (K.∘-+ v w (g ∘ cover c)) ○ sym-assoc)
+      go (c ▸ (r , l , m)) = <-local K c (K.<-resp-≈ sym-assoc (⟺ (K.∘-+ v w (g ∘ cover c)) ○ sym-assoc)
         (join-below K (q ∘ cover c) r (ti (g ∘ cover c) r (H.<-resp-≈ refl assoc l))
                                       (tj (g ∘ cover c) _ (H.<-resp-≈ refl assoc m))))
 
@@ -191,10 +186,9 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     sum-above {Γ} {x} {y} {v} {w} ti tj {Δ} g q p =
       go (split-above H archH q {X = x ∘ g} {Y = y ∘ g} (H.<-resp-≈ (H.∘-+ x y g) refl p))
       where
-      go : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-             ((x ∘ g) ∘ cover c H.< emb H r × (y ∘ g) ∘ cover c H.< emb H (q ∘ cover c ℚ.- r)) →
+      go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] ((x ∘ g) ∘ k H.< emb H r × (y ∘ g) ∘ k H.< emb H (q ∘ k ℚ.- r))) →
            (v K.+ w) ∘ g K.< emb K q
-      go (c , r , l , m) = <-local K c (K.<-resp-≈ (⟺ (K.∘-+ v w (g ∘ cover c)) ○ sym-assoc) sym-assoc
+      go (c ▸ (r , l , m)) = <-local K c (K.<-resp-≈ (⟺ (K.∘-+ v w (g ∘ cover c)) ○ sym-assoc) sym-assoc
         (join-above K (q ∘ cover c) r (ti (g ∘ cover c) r (H.<-resp-≈ assoc refl l))
                                       (tj (g ∘ cover c) _ (H.<-resp-≈ assoc refl m))))
 
@@ -638,13 +632,13 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
     image-· : ∀ {Γ} {x y : Γ ⇒ F.Carrier} {v w} → IsImage x v → IsImage y w → IsImage (x F.· y) (v R.· w)
     -- Locally, a positive rational shifts x to a positive element.
     shift : ∀ {Γ} (x : Γ ⇒ F.Carrier) →
-            Σ[ c ∈ Cover Γ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ] (F.0# F.< ⌜ a ⌝F × F.0# F.< x ∘ cover c F.+ ⌜ a ⌝F)
+            Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (F.0# F.< ⌜ a ⌝F × F.0# F.< x ∘ k F.+ ⌜ a ⌝F))
     shift {Γ} x = go (IsArchimedean.archimedean arch (F.- x))
       where
       go : Locally (λ k → Σ[ n ∈ _ ⇒ N ] (F.- x) ∘ k F.< ι ∘ n) →
-           Σ[ c ∈ Cover Γ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ] (F.0# F.< ⌜ a ⌝F × F.0# F.< x ∘ cover c F.+ ⌜ a ⌝F)
-      go (c ▸ (n , p)) = c , ιQ ∘ sucᴺ n , F.<-resp-≈ refl (⟺ (nat (sucᴺ n))) (fromℕ-suc-pos F n) ,
-        F.<-resp-≈ refl eq (OFP.<⇒0<- F (F.<-trans (F.<-resp-≈ (F.∘-- x (cover c)) refl p) n<sn))
+           Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (F.0# F.< ⌜ a ⌝F × F.0# F.< x ∘ k F.+ ⌜ a ⌝F))
+      go (c ▸ (n , p)) = c ▸ (ιQ ∘ sucᴺ n , F.<-resp-≈ refl (⟺ (nat (sucᴺ n))) (fromℕ-suc-pos F n) ,
+        F.<-resp-≈ refl eq (OFP.<⇒0<- F (F.<-trans (F.<-resp-≈ (F.∘-- x (cover c)) refl p) n<sn)))
         where
         Δ = Γ′ c
         n<sn : ι ∘ n F.< ⌜ ιQ ∘ sucᴺ n ⌝F
@@ -655,13 +649,13 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
           where module HP (Δ : Obj) = RingProperties (CommutativeRingᴬ.ring (F.homRing Δ))
     image-· {Γ} {x} {y} {v} {w} i j = goX (shift x)
       where
-      goX : Σ[ c ∈ Cover Γ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ] (F.0# F.< ⌜ a ⌝F × F.0# F.< x ∘ cover c F.+ ⌜ a ⌝F) →
+      goX : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (F.0# F.< ⌜ a ⌝F × F.0# F.< x ∘ k F.+ ⌜ a ⌝F)) →
             IsImage (x F.· y) (v R.· w)
-      goX (c , a , 0<A , 0<XA) = goY (shift (y ∘ cover c))
+      goX (c ▸ (a , 0<A , 0<XA)) = goY (shift (y ∘ cover c))
         where
-        goY : Σ[ d ∈ Cover (Γ′ c) ] Σ[ b ∈ Γ′ d ⇒ Qᶜ ] (F.0# F.< ⌜ b ⌝F × F.0# F.< (y ∘ cover c) ∘ cover d F.+ ⌜ b ⌝F) →
+        goY : Locally (λ k → Σ[ b ∈ _ ⇒ Qᶜ ] (F.0# F.< ⌜ b ⌝F × F.0# F.< (y ∘ cover c) ∘ k F.+ ⌜ b ⌝F)) →
               IsImage (x F.· y) (v R.· w)
-        goY (d , b , 0<B , 0<YB) = image-local (c ⊙ d)
+        goY (d ▸ (b , 0<B , 0<YB)) = image-local (c ⊙ d)
           (image-resp (⟺ (F.∘-· x y (cover c ∘ cover d))) (⟺ (R.∘-· v w (cover c ∘ cover d)))
             (image-·-at (image-stable (cover c ∘ cover d) i) (image-stable (cover c ∘ cover d) j) (a ∘ cover d) b
               (F.<-resp-≈ refl assoc (pos-∘ isRationals F (cover d) 0<A)) 0<B

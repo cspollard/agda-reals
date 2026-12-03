@@ -70,15 +70,14 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
            IsInitial D
   common {D} h {a} {b} {a′} {b′} la ub la′ ub′ κ = go₁ (to (roundedL ic h a) la)
     where
-    go₁ : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (a ∘ cover c ℚo.< r × ⟨ h ∘ cover c , r ⟩ ⊩ L) → IsInitial D
-    go₁ (c₁ , r , a<r , lr) =
+    go₁ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (a ∘ k ℚo.< r × ⟨ h ∘ k , r ⟩ ⊩ L)) → IsInitial D
+    go₁ (c₁ ▸ (r , a<r , lr)) =
       initial-local c₁ (go₂ (to (roundedL ic (h ∘ C₁) (a′ ∘ C₁)) (⊩-later {φ = L} C₁ la′)))
       where
       C₁ : Γ′ c₁ ⇒ D
       C₁ = cover c₁
-      go₂ : Σ[ c ∈ Cover (Γ′ c₁) ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-              ((a′ ∘ C₁) ∘ cover c ℚo.< r × ⟨ (h ∘ C₁) ∘ cover c , r ⟩ ⊩ L) → IsInitial (Γ′ c₁)
-      go₂ (c₂ , r′ , a′<r′ , lr′) =
+      go₂ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] ((a′ ∘ C₁) ∘ k ℚo.< r × ⟨ (h ∘ C₁) ∘ k , r ⟩ ⊩ L)) → IsInitial (Γ′ c₁)
+      go₂ (c₂ ▸ (r′ , a′<r′ , lr′)) =
         initial-local c₂ (go₃ (ℚo.<-cotrans (ℚo.<-stable C₂ a<r) ((a′ ∘ C₁) ∘ C₂)))
         where
         C₂ : Γ′ c₂ ⇒ Γ′ c₁
@@ -158,23 +157,23 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
   box-at : ∀ {D} (g : D ⇒ Γ) → Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
   box-at {D} g = go₁ (Cuts.inhabited-at (inhabitedL ic₁) g)
     where
-    go₁ : Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ g ∘ cover d , q ⟩ ⊩ L₁ → Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-    go₁ (d₁ , a , a∈) = go₂ (Cuts.inhabited-at (inhabitedU ic₁) (g ∘ C₁))
+    go₁ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ g ∘ k , q ⟩ ⊩ L₁) → Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
+    go₁ (d₁ ▸ (a , a∈)) = go₂ (Cuts.inhabited-at (inhabitedU ic₁) (g ∘ C₁))
       where
       C₁ = cover d₁
-      go₂ : Σ[ d ∈ Cover (Γ′ d₁) ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ (g ∘ C₁) ∘ cover d , q ⟩ ⊩ U₁ →
+      go₂ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ (g ∘ C₁) ∘ k , q ⟩ ⊩ U₁) →
             Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-      go₂ (d₂ , b , b∈) = go₃ (Cuts.inhabited-at (inhabitedL ic₂) ((g ∘ C₁) ∘ C₂))
+      go₂ (d₂ ▸ (b , b∈)) = go₃ (Cuts.inhabited-at (inhabitedL ic₂) ((g ∘ C₁) ∘ C₂))
         where
         C₂ = cover d₂
-        go₃ : Σ[ d ∈ Cover (Γ′ d₂) ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ ((g ∘ C₁) ∘ C₂) ∘ cover d , q ⟩ ⊩ L₂ →
+        go₃ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ ((g ∘ C₁) ∘ C₂) ∘ k , q ⟩ ⊩ L₂) →
               Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-        go₃ (d₃ , c , c∈) = go₄ (Cuts.inhabited-at (inhabitedU ic₂) (((g ∘ C₁) ∘ C₂) ∘ C₃))
+        go₃ (d₃ ▸ (c , c∈)) = go₄ (Cuts.inhabited-at (inhabitedU ic₂) (((g ∘ C₁) ∘ C₂) ∘ C₃))
           where
           C₃ = cover d₃
-          go₄ : Σ[ d ∈ Cover (Γ′ d₃) ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ (((g ∘ C₁) ∘ C₂) ∘ C₃) ∘ cover d , q ⟩ ⊩ U₂ →
+          go₄ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ (((g ∘ C₁) ∘ C₂) ∘ C₃) ∘ k , q ⟩ ⊩ U₂) →
                 Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-          go₄ (d₄ , dd , d∈) =
+          go₄ (d₄ ▸ (dd , d∈)) =
               d₁ ⊙ (d₂ ⊙ (d₃ ⊙ d₄))
             , Box-resp (assoc ○ assoc ○ assoc)
                 (box (((a ∘ C₂) ∘ C₃) ∘ C₄) ((b ∘ C₃) ∘ C₄) (c ∘ C₄) dd
@@ -211,29 +210,29 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
               Σ[ q ∈ D ⇒ Qᶜ ] ((p₁ ℚo.< q × p₂ ℚo.< q) × (p₃ ℚo.< q × p₄ ℚo.< q))
         go′ (q , mq , nq) = q , (ℚo.<-trans m₁ mq , ℚo.<-trans m₂ mq) , (ℚo.<-trans n₃ nq , ℚo.<-trans n₄ nq)
 
-  inhabited-× : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂
+  inhabited-× : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
   inhabited-× = go (box-at id)
     where
     go : Σ[ c ∈ Cover Γ ] Bx (id ∘ cover c) →
-         Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂
+         Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
     go (c , B@(box a b cc d _ _ _ _)) = go′ (lb₄ (a ℚ.· cc) (a ℚ.· d) (b ℚ.· cc) (b ℚ.· d))
       where
       go′ : Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ((q ℚo.< a ℚ.· cc × q ℚo.< a ℚ.· d) × (q ℚo.< b ℚ.· cc × q ℚo.< b ℚ.· d)) →
-            Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂
-      go′ (q , cs) = c , q , ⊩-resp-≈ {φ = MulLₛ L₁ U₁ L₂ U₂} (⟨⟩-cong₂ identityˡ refl)
-                               (Lo.Mul-intro (id ∘ cover c) q B cs)
+            Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
+      go′ (q , cs) = c ▸ (q , ⊩-resp-≈ {φ = MulLₛ L₁ U₁ L₂ U₂} (⟨⟩-cong₂ identityˡ refl)
+                               (Lo.Mul-intro (id ∘ cover c) q B cs))
 
-  inhabited-×U : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂
+  inhabited-×U : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
   inhabited-×U = go (box-at id)
     where
     go : Σ[ c ∈ Cover Γ ] Bx (id ∘ cover c) →
-         Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂
+         Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
     go (c , B@(box a b cc d _ _ _ _)) = go′ (ub₄ (a ℚ.· cc) (a ℚ.· d) (b ℚ.· cc) (b ℚ.· d))
       where
       go′ : Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ((a ℚ.· cc ℚo.< q × a ℚ.· d ℚo.< q) × (b ℚ.· cc ℚo.< q × b ℚ.· d ℚo.< q)) →
-            Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂
-      go′ (q , cs) = c , q , ⊩-resp-≈ {φ = MulUₛ L₁ U₁ L₂ U₂} (⟨⟩-cong₂ identityˡ refl)
-                               (Up.Mul-intro (id ∘ cover c) q B cs)
+            Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
+      go′ (q , cs) = c ▸ (q , ⊩-resp-≈ {φ = MulUₛ L₁ U₁ L₂ U₂} (⟨⟩-cong₂ identityˡ refl)
+                               (Up.Mul-intro (id ∘ cover c) q B cs))
 
   -- Rounded
   private
@@ -243,19 +242,19 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
 
   roundedL-× : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) →
                ⟨ g , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂ ⇔
-               (Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂))
+               Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂))
   roundedL-× {D} g q = mk⇔ (λ m → there (Lo.Mul-elim g q m)) back
     where
     there : Σ[ c ∈ Cover D ] Σ[ B ∈ Bx (g ∘ cover c) ] Below (q ∘ cover c) B →
-            Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
+            Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂))
     there (c , B , ((p₁ , p₂) , (p₃ , p₄))) = go (below₄ p₁ p₂ p₃ p₄)
       where
       go : Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × Below r B) →
-           Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
-      go (r , qr , cs) = c , r , qr , Lo.Mul-intro (g ∘ cover c) r B cs
-    back : (Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)) →
+           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂))
+      go (r , qr , cs) = c ▸ (r , qr , Lo.Mul-intro (g ∘ cover c) r B cs)
+    back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)) →
            ⟨ g , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂
-    back (c , r , qr , m) = go (Lo.Mul-elim (g ∘ cover c) r m)
+    back (c ▸ (r , qr , m)) = go (Lo.Mul-elim (g ∘ cover c) r m)
       where
       go : Σ[ c′ ∈ Cover (Γ′ c) ] Σ[ B ∈ Bx ((g ∘ cover c) ∘ cover c′) ] Below (r ∘ cover c′) B →
            ⟨ g , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂
@@ -270,19 +269,19 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
 
   roundedU-× : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) →
                ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂ ⇔
-               (Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
+               Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
   roundedU-× {D} g q = mk⇔ (λ m → there (Up.Mul-elim g q m)) back
     where
     there : Σ[ c ∈ Cover D ] Σ[ B ∈ Bx (g ∘ cover c) ] Above (q ∘ cover c) B →
-            Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
+            Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
     there (c , B , ((p₁ , p₂) , (p₃ , p₄))) = go (above₄ p₁ p₂ p₃ p₄)
       where
       go : Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (Above r B × r ℚo.< q ∘ cover c) →
-           Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
-      go (r , cs , rq) = c , r , rq , Up.Mul-intro (g ∘ cover c) r B cs
-    back : (Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)) →
+           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
+      go (r , cs , rq) = c ▸ (r , rq , Up.Mul-intro (g ∘ cover c) r B cs)
+    back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)) →
            ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂
-    back (c , r , rq , m) = go (Up.Mul-elim (g ∘ cover c) r m)
+    back (c ▸ (r , rq , m)) = go (Up.Mul-elim (g ∘ cover c) r m)
       where
       go : Σ[ c′ ∈ Cover (Γ′ c) ] Σ[ B ∈ Bx ((g ∘ cover c) ∘ cover c′) ] Above (r ∘ cover c′) B →
            ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂

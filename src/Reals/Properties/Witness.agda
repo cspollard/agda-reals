@@ -80,9 +80,8 @@ module _ {Γ} (φ : Sub (Γ ×ᶜ Qᶜ)) (ρ : Sub (Qᶜ ×ᶜ Qᶜ)) where
       , ⊩-resp-≈ {φ = ρ} (⟨⟩-cong₂ (⟺ identityʳ) refl) m))
 
     Wit-elim : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Witₛ →
-               Σ[ c ∈ Cover Δ ] Σ[ u ∈ Γ′ c ⇒ Qᶜ ]
-                 (⟨ g ∘ cover c , u ⟩ ⊩ φ × ⟨ q ∘ cover c , u ⟩ ⊩ ρ)
-    Wit-elim g q h = let (c ▸ (u , l , m)) = to (sound Witᶠ ((tt , g) , q)) h in c , u , l , m
+               Locally (λ k → Σ[ u ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , u ⟩ ⊩ φ × ⟨ q ∘ k , u ⟩ ⊩ ρ))
+    Wit-elim g q h = let (c ▸ (u , l , m)) = to (sound Witᶠ ((tt , g) , q)) h in c ▸ (u , l , m)
 
 ------------------------------------------------------------------------
 -- Roundedness of Witₛ φ ρ, for a relation R on the first argument of
@@ -98,28 +97,27 @@ module _ {Γ} {φ : Sub (Γ ×ᶜ Qᶜ)} {ρ : Sub (Qᶜ ×ᶜ Qᶜ)}
   where
   private
     Rnd : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Set (o ⊔ ℓ ⊔ e)
-    Rnd {Δ} g q = Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (R (q ∘ cover c) r × ⟨ g ∘ cover c , r ⟩ ⊩ Witₛ φ ρ)
+    Rnd {Δ} g q = Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (R (q ∘ k) r × ⟨ g ∘ k , r ⟩ ⊩ Witₛ φ ρ))
 
     up : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Witₛ φ ρ → Rnd g q
     up {Δ} g q m = go (Wit-elim φ ρ g q m)
       where
-      go : Σ[ c ∈ Cover Δ ] Σ[ u ∈ Γ′ c ⇒ Qᶜ ] (⟨ g ∘ cover c , u ⟩ ⊩ φ × ⟨ q ∘ cover c , u ⟩ ⊩ ρ) →
+      go : Locally (λ k → Σ[ u ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , u ⟩ ⊩ φ × ⟨ q ∘ k , u ⟩ ⊩ ρ)) →
            Rnd g q
-      go (c , u , u∈ , ρu) = go′ (shrink (g ∘ cover c) u∈ ρu)
+      go (c ▸ (u , u∈ , ρu)) = go′ (shrink (g ∘ cover c) u∈ ρu)
         where
         go′ : Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (R (q ∘ cover c) r × ⟨ r , u ⟩ ⊩ ρ) → Rnd g q
-        go′ (r , qr , ρr) = c , r , qr , Wit-intro φ ρ (g ∘ cover c) r u u∈ ρr
+        go′ (r , qr , ρr) = c ▸ (r , qr , Wit-intro φ ρ (g ∘ cover c) r u u∈ ρr)
 
     down : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Rnd g q → ⟨ g , q ⟩ ⊩ Witₛ φ ρ
-    down {Δ} g q (c , r , qr , m) =
+    down {Δ} g q (c ▸ (r , qr , m)) =
       ⊩-local {a = ⟨ g , q ⟩} {φ = Witₛ φ ρ} c
         (⊩-resp-≈ {φ = Witₛ φ ρ} (⟺ ⟨⟩∘) (go (Wit-elim φ ρ (g ∘ C) r m)))
       where
       C = cover c
-      go : Σ[ d ∈ Cover (Γ′ c) ] Σ[ u ∈ Γ′ d ⇒ Qᶜ ]
-             (⟨ (g ∘ C) ∘ cover d , u ⟩ ⊩ φ × ⟨ r ∘ cover d , u ⟩ ⊩ ρ) →
+      go : Locally (λ k → Σ[ u ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ C) ∘ k , u ⟩ ⊩ φ × ⟨ r ∘ k , u ⟩ ⊩ ρ)) →
            ⟨ g ∘ C , q ∘ C ⟩ ⊩ Witₛ φ ρ
-      go (d , u , u∈ , ρu) =
+      go (d ▸ (u , u∈ , ρu)) =
         ⊩-local {a = ⟨ g ∘ C , q ∘ C ⟩} {φ = Witₛ φ ρ} d
           (⊩-resp-≈ {φ = Witₛ φ ρ} (⟺ ⟨⟩∘)
             (Wit-intro φ ρ ((g ∘ C) ∘ D) ((q ∘ C) ∘ D) u u∈

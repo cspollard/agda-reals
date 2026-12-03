@@ -185,16 +185,16 @@ private
     inU = ⊩-upper c
 
     exL : ∀ (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ε g q ⊨ ExLᶠ ⇔
-          (Σ[ d ∈ Cover Δ ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ] (q ∘ cover d ℚo.< r × ⟨ g ∘ cover d , r ⟩ ⊩ lower c))
+          Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ lower c))
     exL g q = mk⇔
-      (λ (d ▸ (r , lt , m)) → d , r , lt , from (inL (g ∘ cover d) r) (∋-resp (refl⟩∘⟨ assoc) refl m))
-      (λ (d , r , lt , m) → d ▸ (r , lt , ∋-resp (refl⟩∘⟨ sym-assoc) refl (to (inL (g ∘ cover d) r) m)))
+      (λ (d ▸ (r , lt , m)) → d ▸ (r , lt , from (inL (g ∘ cover d) r) (∋-resp (refl⟩∘⟨ assoc) refl m)))
+      (λ (d ▸ (r , lt , m)) → d ▸ (r , lt , ∋-resp (refl⟩∘⟨ sym-assoc) refl (to (inL (g ∘ cover d) r) m)))
 
     exU : ∀ (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ε g q ⊨ ExUᶠ ⇔
-          (Σ[ d ∈ Cover Δ ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ] (r ℚo.< q ∘ cover d × ⟨ g ∘ cover d , r ⟩ ⊩ upper c))
+          Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ upper c))
     exU g q = mk⇔
-      (λ (d ▸ (r , lt , m)) → d , r , lt , from (inU (g ∘ cover d) r) (∋-resp (refl⟩∘⟨ assoc) refl m))
-      (λ (d , r , lt , m) → d ▸ (r , lt , ∋-resp (refl⟩∘⟨ sym-assoc) refl (to (inU (g ∘ cover d) r) m)))
+      (λ (d ▸ (r , lt , m)) → d ▸ (r , lt , from (inU (g ∘ cover d) r) (∋-resp (refl⟩∘⟨ assoc) refl m)))
+      (λ (d ▸ (r , lt , m)) → d ▸ (r , lt , ∋-resp (refl⟩∘⟨ sym-assoc) refl (to (inU (g ∘ cover d) r) m)))
 
     -- A ⇔ at every stage is an internal ⇔.
     iff : ∀ (φ ψ : Fm₁) {a b} {A : ∀ {Δ} → Δ ⇒ Γ → Δ ⇒ Qᶜ → Set a} {B : ∀ {Δ} → Δ ⇒ Γ → Δ ⇒ Qᶜ → Set b} →
@@ -210,11 +210,11 @@ private
       bwd h g q = (λ j x → ⊨-resp ψ (≈ᵉ-sym (re g j q)) (from (eψ _ _) (to (h (g ∘ j) (q ∘ j)) (to (eφ _ _) (⊨-resp φ (re g j q) x)))))
                 , (λ j x → ⊨-resp φ (≈ᵉ-sym (re g j q)) (from (eφ _ _) (from (h (g ∘ j) (q ∘ j)) (to (eψ _ _) (⊨-resp ψ (re g j q) x)))))
 
-    inhL : (tt , c) ⊨ ∃ᶠ Qᶜ Lᶠ ⇔ (Σ[ d ∈ Cover Γ ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ cover d , q ⟩ ⊩ lower c)
-    inhL = mk⇔ (λ (d ▸ (q , m)) → d , q , from (inL _ _) m) (λ (d , q , m) → d ▸ (q , to (inL _ _) m))
+    inhL : (tt , c) ⊨ ∃ᶠ Qᶜ Lᶠ ⇔ Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ lower c)
+    inhL = mk⇔ (λ (d ▸ (q , m)) → d ▸ (q , from (inL _ _) m)) (λ (d ▸ (q , m)) → d ▸ (q , to (inL _ _) m))
 
-    inhU : (tt , c) ⊨ ∃ᶠ Qᶜ Uᶠ ⇔ (Σ[ d ∈ Cover Γ ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ cover d , q ⟩ ⊩ upper c)
-    inhU = mk⇔ (λ (d ▸ (q , m)) → d , q , from (inU _ _) m) (λ (d , q , m) → d ▸ (q , to (inU _ _) m))
+    inhU : (tt , c) ⊨ ∃ᶠ Qᶜ Uᶠ ⇔ Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ upper c)
+    inhU = mk⇔ (λ (d ▸ (q , m)) → d ▸ (q , from (inU _ _) m)) (λ (d ▸ (q , m)) → d ▸ (q , to (inU _ _) m))
 
     rndL : (tt , c) ⊨ ∀ᶠ Qᶜ ((Lᶠ ⇒ᶠ ExLᶠ) ∧ᶠ (ExLᶠ ⇒ᶠ Lᶠ)) ⇔ _
     rndL = iff Lᶠ ExLᶠ (λ g q → ⇔-sym (inL g q)) exL

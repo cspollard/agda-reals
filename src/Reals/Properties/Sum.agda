@@ -114,9 +114,8 @@ module _ {Γ} (φ ψ : Sub (Γ ×ᶜ Qᶜ)) where
       , ⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ (⟺ identityʳ) (QH.+-congʳ Δ (⟺ identityʳ))) m))
 
     Sum-elim : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Sumₛ →
-               Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-                 (⟨ g ∘ cover c , r ⟩ ⊩ φ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ ψ)
-    Sum-elim g q h = let (c ▸ (r , l , m)) = to (sound Sumᶠ ((tt , g) , q)) h in c , r , l , m
+               Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ × ⟨ g ∘ k , q ∘ k ℚ.- r ⟩ ⊩ ψ))
+    Sum-elim g q h = let (c ▸ (r , l , m)) = to (sound Sumᶠ ((tt , g) , q)) h in c ▸ (r , l , m)
 
   Sum-intro′ : ∀ {Δ} (g : Δ ⇒ Γ) {q r s : Δ ⇒ Qᶜ} →
                ⟨ g , r ⟩ ⊩ φ → ⟨ g , s ⟩ ⊩ ψ → r ℚ.+ s ≈ q → ⟨ g , q ⟩ ⊩ Sumₛ
@@ -133,43 +132,40 @@ module _ {Γ} {φ ψ : Sub (Γ ×ᶜ Qᶜ)}
   (R-+ : ∀ {D} (z : D ⇒ Qᶜ) {x y : D ⇒ Qᶜ} → R x y → R (z ℚ.+ x) (z ℚ.+ y))
   (R-stable : ∀ {D E} {x y : D ⇒ Qᶜ} (h : E ⇒ D) → R x y → R (x ∘ h) (y ∘ h))
   (rounded : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ ψ →
-             Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (R (q ∘ cover c) r × ⟨ g ∘ cover c , r ⟩ ⊩ ψ))
+             Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (R (q ∘ k) r × ⟨ g ∘ k , r ⟩ ⊩ ψ)))
   (closed : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → ⟨ g , r ⟩ ⊩ ψ → R q r → ⟨ g , q ⟩ ⊩ ψ)
   where
   private
     Rnd : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Set (o ⊔ ℓ ⊔ e)
-    Rnd {Δ} g q = Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (R (q ∘ cover c) r × ⟨ g ∘ cover c , r ⟩ ⊩ Sumₛ φ ψ)
+    Rnd {Δ} g q = Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (R (q ∘ k) r × ⟨ g ∘ k , r ⟩ ⊩ Sumₛ φ ψ))
 
     up : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Sumₛ φ ψ → Rnd g q
     up {Δ} g q m = go₁ (Sum-elim φ ψ g q m)
       where
-      go₁ : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-              (⟨ g ∘ cover c , r ⟩ ⊩ φ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ ψ) → Rnd g q
-      go₁ (c , r , l₁ , l₂) = go₂ (rounded (g ∘ cover c) (q ∘ cover c ℚ.- r) l₂)
+      go₁ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ × ⟨ g ∘ k , q ∘ k ℚ.- r ⟩ ⊩ ψ)) → Rnd g q
+      go₁ (c ▸ (r , l₁ , l₂)) = go₂ (rounded (g ∘ cover c) (q ∘ cover c ℚ.- r) l₂)
         where
         C = cover c
-        go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ t ∈ Γ′ d ⇒ Qᶜ ]
-                (R ((q ∘ C ℚ.- r) ∘ cover d) t × ⟨ (g ∘ C) ∘ cover d , t ⟩ ⊩ ψ) → Rnd g q
-        go₂ (d , t , lt , l₂′) =
-            c ⊙ d , r ∘ D ℚ.+ t
+        go₂ : Locally (λ k → Σ[ t ∈ _ ⇒ Qᶜ ] (R ((q ∘ C ℚ.- r) ∘ k) t × ⟨ (g ∘ C) ∘ k , t ⟩ ⊩ ψ)) → Rnd g q
+        go₂ (d ▸ (t , lt , l₂′)) =
+            c ⊙ d ▸ (r ∘ D ℚ.+ t
           , R-resp eq refl (R-+ (r ∘ D) lt)
           , ⊩-resp-≈ {φ = Sumₛ φ ψ} (⟨⟩-cong₂ assoc refl)
-              (Sum-intro′ φ ψ ((g ∘ C) ∘ D) (⊩-later {φ = φ} D l₁) l₂′ refl)
+              (Sum-intro′ φ ψ ((g ∘ C) ∘ D) (⊩-later {φ = φ} D l₁) l₂′ refl))
           where
           D = cover d
           eq : r ∘ D ℚ.+ (q ∘ C ℚ.- r) ∘ D ≈ q ∘ (C ∘ D)
           eq = QH.+-congˡ _ (∘-− (q ∘ C) r D) ○ shift (r ∘ D) ((q ∘ C) ∘ D) ○ assoc
 
     down : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Rnd g q → ⟨ g , q ⟩ ⊩ Sumₛ φ ψ
-    down {Δ} g q (c , q′ , lt , m) =
+    down {Δ} g q (c ▸ (q′ , lt , m)) =
       ⊩-local {a = ⟨ g , q ⟩} {φ = Sumₛ φ ψ} c
         (⊩-resp-≈ {φ = Sumₛ φ ψ} (⟺ ⟨⟩∘) (go (Sum-elim φ ψ (g ∘ C) q′ m)))
       where
       C = cover c
-      go : Σ[ d ∈ Cover (Γ′ c) ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ]
-             (⟨ (g ∘ C) ∘ cover d , r ⟩ ⊩ φ × ⟨ (g ∘ C) ∘ cover d , q′ ∘ cover d ℚ.- r ⟩ ⊩ ψ) →
+      go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ C) ∘ k , r ⟩ ⊩ φ × ⟨ (g ∘ C) ∘ k , q′ ∘ k ℚ.- r ⟩ ⊩ ψ)) →
            ⟨ g ∘ C , q ∘ C ⟩ ⊩ Sumₛ φ ψ
-      go (d , r , l₁ , l₂) =
+      go (d ▸ (r , l₁ , l₂)) =
         ⊩-local {a = ⟨ g ∘ C , q ∘ C ⟩} {φ = Sumₛ φ ψ} d
           (⊩-resp-≈ {φ = Sumₛ φ ψ} (⟺ ⟨⟩∘)
             (Sum-intro φ ψ ((g ∘ C) ∘ D) ((q ∘ C) ∘ D) r l₁ (closed ((g ∘ C) ∘ D) l₂ lt′)))
@@ -186,16 +182,16 @@ module _ {Γ} {φ ψ : Sub (Γ ×ᶜ Qᶜ)}
 -- Inhabitedness
 
 Sum-inhabited : ∀ {Γ} {φ ψ : Sub (Γ ×ᶜ Qᶜ)} →
-                (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ φ) →
-                (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ ψ) →
-                Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Sumₛ φ ψ
-Sum-inhabited {φ = φ} {ψ} (c , r , m₁) h₂ = go (Cuts.inhabited-at h₂ (cover c))
+                Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ φ) →
+                Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ ψ) →
+                Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Sumₛ φ ψ)
+Sum-inhabited {φ = φ} {ψ} (c ▸ (r , m₁)) h₂ = go (Cuts.inhabited-at h₂ (cover c))
   where
-  go : Σ[ d ∈ Cover (Γ′ c) ] Σ[ s ∈ Γ′ d ⇒ Qᶜ ] ⟨ cover c ∘ cover d , s ⟩ ⊩ ψ →
-       Σ[ c′ ∈ Cover _ ] Σ[ q ∈ Γ′ c′ ⇒ Qᶜ ] ⟨ cover c′ , q ⟩ ⊩ Sumₛ φ ψ
-  go (d , s , m₂) =
-    c ⊙ d , r ∘ cover d ℚ.+ s ,
-    Sum-intro′ φ ψ (cover c ∘ cover d) (⊩-later {φ = φ} (cover d) m₁) m₂ refl
+  go : Locally (λ k → Σ[ s ∈ _ ⇒ Qᶜ ] ⟨ cover c ∘ k , s ⟩ ⊩ ψ) →
+       Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Sumₛ φ ψ)
+  go (d ▸ (s , m₂)) =
+    c ⊙ d ▸ (r ∘ cover d ℚ.+ s ,
+    Sum-intro′ φ ψ (cover c ∘ cover d) (⊩-later {φ = φ} (cover d) m₁) m₂ refl)
 
 ------------------------------------------------------------------------
 -- The sum of two cuts is a cut.
@@ -214,16 +210,14 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
     disjoint₊ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L₊ → ⟨ g , q ⟩ ⊩ U₊ → IsInitial Δ
     disjoint₊ {Δ} g q l u = go₁ (Sum-elim L₁ L₂ g q l)
       where
-      go₁ : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-              (⟨ g ∘ cover c , r ⟩ ⊩ L₁ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ L₂) → IsInitial Δ
-      go₁ (c , r , l₁ , l₂) =
+      go₁ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ L₁ × ⟨ g ∘ k , q ∘ k ℚ.- r ⟩ ⊩ L₂)) → IsInitial Δ
+      go₁ (c ▸ (r , l₁ , l₂)) =
         initial-local c (go₂ (Sum-elim U₁ U₂ (g ∘ C) (q ∘ C) (⊩-later {φ = U₊} C u)))
         where
         C = cover c
-        go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ r′ ∈ Γ′ d ⇒ Qᶜ ]
-                (⟨ (g ∘ C) ∘ cover d , r′ ⟩ ⊩ U₁ × ⟨ (g ∘ C) ∘ cover d , (q ∘ C) ∘ cover d ℚ.- r′ ⟩ ⊩ U₂) →
+        go₂ : Locally (λ k → Σ[ r′ ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ C) ∘ k , r′ ⟩ ⊩ U₁ × ⟨ (g ∘ C) ∘ k , (q ∘ C) ∘ k ℚ.- r′ ⟩ ⊩ U₂)) →
               IsInitial (Γ′ c)
-        go₂ (d , r′ , u₁ , u₂) = initial-local d (ℚo.<-irrefl (ℚo.<-resp-≈ eq₁ eq₂ (+-mono₂ lt₁ lt₂)))
+        go₂ (d ▸ (r′ , u₁ , u₂)) = initial-local d (ℚo.<-irrefl (ℚo.<-resp-≈ eq₁ eq₂ (+-mono₂ lt₁ lt₂)))
           where
           D = cover d
           lt₁ : r ∘ D ℚo.< r′
@@ -244,9 +238,8 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
       go₁ : Σ[ ε ∈ Δ ⇒ Qᶜ ] (ℚ.0# ℚo.< ε × ε ℚo.< r ℚ.- q) → Res
       go₁ (ε , 0<ε , ε<) = go₂ (Gap-elim L₁ U₁ g ε (locate ic₁ g 0<ε))
         where
-        go₂ : Σ[ c ∈ Cover Δ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
-                (⟨ g ∘ cover c , a ⟩ ⊩ L₁ × ⟨ g ∘ cover c , a ℚ.+ ε ∘ cover c ⟩ ⊩ U₁) → Res
-        go₂ (c , a , l₁ , u₁) = go₃ (IC₂.located (g ∘ C) lt)
+        go₂ : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ L₁ × ⟨ g ∘ k , a ℚ.+ ε ∘ k ⟩ ⊩ U₁)) → Res
+        go₂ (c ▸ (a , l₁ , u₁)) = go₃ (IC₂.located (g ∘ C) lt)
           where
           C = cover c
           x y ε′ : Γ′ c ⇒ Qᶜ
@@ -307,10 +300,9 @@ module _ {Γ Δ} (h : Δ ⇒ Γ) {φ ψ : Sub (Γ ×ᶜ Qᶜ)} {φ′ ψ′ : Su
     fwd : ∀ {D} (g : D ⇒ Δ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ φ′ ψ′ → ⟨ h ∘ g , s ⟩ ⊩ Sumₛ φ ψ
     fwd {D} g s m = go (Sum-elim φ′ ψ′ g s m)
       where
-      go : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-             (⟨ g ∘ cover c , r ⟩ ⊩ φ′ × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ ψ′) →
+      go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ′ × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ ψ′)) →
            ⟨ h ∘ g , s ⟩ ⊩ Sumₛ φ ψ
-      go (c , r , l , k) = ⊩-local {a = ⟨ h ∘ g , s ⟩} {φ = Sumₛ φ ψ} c
+      go (c ▸ (r , l , k)) = ⊩-local {a = ⟨ h ∘ g , s ⟩} {φ = Sumₛ φ ψ} c
         (⊩-resp-≈ {φ = Sumₛ φ ψ} (⟨⟩-cong₂ sym-assoc refl ○ ⟺ ⟨⟩∘)
           (Sum-intro φ ψ (h ∘ (g ∘ cover c)) (s ∘ cover c) r
             (to (eφ (g ∘ cover c) r) l) (to (eψ (g ∘ cover c) (s ∘ cover c ℚ.- r)) k)))
@@ -318,10 +310,9 @@ module _ {Γ Δ} (h : Δ ⇒ Γ) {φ ψ : Sub (Γ ×ᶜ Qᶜ)} {φ′ ψ′ : Su
     bwd : ∀ {D} (g : D ⇒ Δ) (s : D ⇒ Qᶜ) → ⟨ h ∘ g , s ⟩ ⊩ Sumₛ φ ψ → ⟨ g , s ⟩ ⊩ Sumₛ φ′ ψ′
     bwd {D} g s m = go (Sum-elim φ ψ (h ∘ g) s m)
       where
-      go : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-             (⟨ (h ∘ g) ∘ cover c , r ⟩ ⊩ φ × ⟨ (h ∘ g) ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ ψ) →
+      go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ (h ∘ g) ∘ k , r ⟩ ⊩ φ × ⟨ (h ∘ g) ∘ k , s ∘ k ℚ.- r ⟩ ⊩ ψ)) →
            ⟨ g , s ⟩ ⊩ Sumₛ φ′ ψ′
-      go (c , r , l , k) = ⊩-local {a = ⟨ g , s ⟩} {φ = Sumₛ φ′ ψ′} c
+      go (c ▸ (r , l , k)) = ⊩-local {a = ⟨ g , s ⟩} {φ = Sumₛ φ′ ψ′} c
         (⊩-resp-≈ {φ = Sumₛ φ′ ψ′} (⟺ ⟨⟩∘)
           (Sum-intro φ′ ψ′ (g ∘ cover c) (s ∘ cover c) r
             (from (eφ (g ∘ cover c) r) (⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ assoc refl) l))
@@ -334,10 +325,9 @@ Sum-comm : ∀ {Γ} (φ ψ : Sub (Γ ×ᶜ Qᶜ)) {Δ} (g : Δ ⇒ Γ) (q : Δ �
            ⟨ g , q ⟩ ⊩ Sumₛ φ ψ → ⟨ g , q ⟩ ⊩ Sumₛ ψ φ
 Sum-comm φ ψ {Δ} g q m = go (Sum-elim φ ψ g q m)
   where
-  go : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-         (⟨ g ∘ cover c , r ⟩ ⊩ φ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ ψ) →
+  go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ × ⟨ g ∘ k , q ∘ k ℚ.- r ⟩ ⊩ ψ)) →
        ⟨ g , q ⟩ ⊩ Sumₛ ψ φ
-  go (c , r , l , k) = ⊩-local {a = ⟨ g , q ⟩} {φ = Sumₛ ψ φ} c
+  go (c ▸ (r , l , k)) = ⊩-local {a = ⟨ g , q ⟩} {φ = Sumₛ ψ φ} c
     (⊩-resp-≈ {φ = Sumₛ ψ φ} (⟺ ⟨⟩∘)
       (Sum-intro′ ψ φ (g ∘ cover c) k l (cancelʳ (q ∘ cover c) r)))
 

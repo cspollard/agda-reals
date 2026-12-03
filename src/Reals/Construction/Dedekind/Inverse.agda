@@ -105,18 +105,17 @@ module _ {x : Γ ⇒ ℝᴰ} (px : 0ᴰ < x) where
     pos-U : ∀ {Δ} (g : Δ ⇒ Γ) {u : Δ ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Up x → ℚ.0# ℚo.< u
     pos-U {Δ} g {u} u∈ = go (between-at g px)
       where
-      go : Σ[ c ∈ Cover Δ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ]
-             (⟨ g ∘ cover c , q ⟩ ⊩ Up 0ᴰ × ⟨ g ∘ cover c , q ⟩ ⊩ Lo x) → ℚ.0# ℚo.< u
-      go (c , q , q₀ , q∈) = <ℚ-local c (ℚo.<-resp-≈ (⟺ (ℚ.∘-0 (cover c))) refl
+      go : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , q ⟩ ⊩ Up 0ᴰ × ⟨ g ∘ k , q ⟩ ⊩ Lo x)) → ℚ.0# ℚo.< u
+      go (c ▸ (q , q₀ , q∈)) = <ℚ-local c (ℚo.<-resp-≈ (⟺ (ℚ.∘-0 (cover c))) refl
         (ℚo.<-trans (pos (g ∘ cover c) q q₀)
           (Cuts.L<U (isCut x) (g ∘ cover c) q∈ (⊩-later {φ = Up x} (cover c) u∈))))
 
-    pos-L : Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ Qᶜ ] (⟨ cover c , l ⟩ ⊩ Lo x × ℚ.0# ℚo.< l)
+    pos-L : Locally (λ k → Σ[ l ∈ _ ⇒ Qᶜ ] (⟨ k , l ⟩ ⊩ Lo x × ℚ.0# ℚo.< l))
     pos-L = go (to ⊩-< px)
       where
-      go : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] (⟨ cover c , q ⟩ ⊩ Up 0ᴰ × ⟨ cover c , q ⟩ ⊩ Lo x) →
-           Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ Qᶜ ] (⟨ cover c , l ⟩ ⊩ Lo x × ℚ.0# ℚo.< l)
-      go (c , q , q₀ , q∈) = c , q , q∈ , pos (cover c) q q₀
+      go : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ k , q ⟩ ⊩ Up 0ᴰ × ⟨ k , q ⟩ ⊩ Lo x)) →
+           Locally (λ k → Σ[ l ∈ _ ⇒ Qᶜ ] (⟨ k , l ⟩ ⊩ Lo x × ℚ.0# ℚo.< l))
+      go (c ▸ (q , q₀ , q∈)) = c ▸ (q , q∈ , pos (cover c) q q₀)
 
     L⁻ U⁻ : Sub (Γ ×ᶜ Qᶜ)
     L⁻ = Lᵢ (isCut x) pos-U pos-L
@@ -144,9 +143,8 @@ module _ {x : Γ ⇒ ℝᴰ} (px : 0ᴰ < x) where
         initial-local c (go₂ (Wit-elim (Up x) ρ⁻L (g ∘ C) c′ (to (lower-make L⁻ U⁻ ic⁻ (g ∘ C) c′) c∈)))
         where
         C = cover c
-        go₂ : Σ[ k ∈ Cover (Γ′ c) ] Σ[ u ∈ Γ′ k ⇒ Qᶜ ]
-                (⟨ (g ∘ C) ∘ cover k , u ⟩ ⊩ Up x × ⟨ c′ ∘ cover k , u ⟩ ⊩ ρ⁻L) → IsInitial (Γ′ c)
-        go₂ (k , u , u∈ , ρu) = initial-local k (ℚo.<-irrefl
+        go₂ : Locally (λ k → Σ[ u ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ C) ∘ k , u ⟩ ⊩ Up x × ⟨ c′ ∘ k , u ⟩ ⊩ ρ⁻L)) → IsInitial (Γ′ c)
+        go₂ (k ▸ (u , u∈ , ρu)) = initial-local k (ℚo.<-irrefl
             (ℚo.<-trans 1<s″ (ℚo.<-trans s<ac (ℚo.<-trans ac<uc
               (ℚo.<-resp-≈ (QH.*-comm _ c″ u) refl (to (⊩-ρ⁻L c″ u) ρu))))))
           where
@@ -185,9 +183,8 @@ module _ {x : Γ ⇒ ℝᴰ} (px : 0ᴰ < x) where
         initial-local c (go₂ (Wit-elim (Lo x) ρ⁻U (g ∘ C) d (to (upper-make L⁻ U⁻ ic⁻ (g ∘ C) d) d∈)))
         where
         C = cover c
-        go₂ : Σ[ k ∈ Cover (Γ′ c) ] Σ[ l ∈ Γ′ k ⇒ Qᶜ ]
-                (⟨ (g ∘ C) ∘ cover k , l ⟩ ⊩ Lo x × ⟨ d ∘ cover k , l ⟩ ⊩ ρ⁻U) → IsInitial (Γ′ c)
-        go₂ (k , l , l∈ , ρl) = go₃ (to (⊩-ρ⁻U (d ∘ cover k) l) ρl)
+        go₂ : Locally (λ k → Σ[ l ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ C) ∘ k , l ⟩ ⊩ Lo x × ⟨ d ∘ k , l ⟩ ⊩ ρ⁻U)) → IsInitial (Γ′ c)
+        go₂ (k ▸ (l , l∈ , ρl)) = go₃ (to (⊩-ρ⁻U (d ∘ cover k) l) ρl)
           where
           K = cover k
           h = (g ∘ C) ∘ K
@@ -226,7 +223,7 @@ neg-posᴰ : ∀ {x : Γ ⇒ ℝᴰ} → x < 0ᴰ → 0ᴰ < -ᴰ x
 neg-posᴰ {Γ} {x} p = go (to ⊩-< p)
   where
   go : Between x 0ᴰ → 0ᴰ < -ᴰ x
-  go (c , q , q∈ , q₀) = <-local c (between 0ᴰ (-ᴰ x) (cover c) (ℚ.- q)
+  go (c ▸ (q , q∈ , q₀)) = <-local c (between 0ᴰ (-ᴰ x) (cover c) (ℚ.- q)
       (from (upper-⌜⌝ ℚ.0# (cover c) (ℚ.- q))
         (ℚo.<-resp-≈ (⟺ (ℚ.∘-0 (cover c))) refl (OFP.neg-pos Qf q<0)))
       (from (lower-neg x (cover c) (ℚ.- q))

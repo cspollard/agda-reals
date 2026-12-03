@@ -100,49 +100,49 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
     ; located    = loc
     }
     where
-    inhL : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Lₓ x
+    inhL : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Lₓ x)
     inhL =
       let (c ▸ (n , p)) = IsArchimedean.archimedean arch (F.- x)
-      in c , ℚ.- (ιQ ∘ n)
+      in c ▸ (ℚ.- (ιQ ∘ n)
            , from (⊩-Lₓ (cover c) _)
                (F.<-resp-≈ (⟺ (arr-neg E _ ○ HF.-‿cong _ (nat n))) refl
-                 (neg-swap (F.<-resp-≈ (F.∘-- x (cover c)) refl p)))
+                 (neg-swap (F.<-resp-≈ (F.∘-- x (cover c)) refl p))))
 
-    inhU : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Uₓ x
+    inhU : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Uₓ x)
     inhU =
       let (c ▸ (n , p)) = IsArchimedean.archimedean arch x
-      in c , ιQ ∘ n , from (⊩-Uₓ (cover c) _) (F.<-resp-≈ refl (⟺ (nat n)) p)
+      in c ▸ (ιQ ∘ n , from (⊩-Uₓ (cover c) _) (F.<-resp-≈ refl (⟺ (nat n)) p))
 
     rL : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
-         ⟨ g , q ⟩ ⊩ Lₓ x ⇔ (Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c Qo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ Lₓ x))
+         ⟨ g , q ⟩ ⊩ Lₓ x ⇔ Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x))
     rL {Δ} g q = mk⇔ (λ p → go (density⁺ isRationals F arch {x = ⌜ q ⌝F} {y = x ∘ g} (to (⊩-Lₓ g q) p))) back
       where
       go : Dense⁺ isRationals F ⌜ q ⌝F (x ∘ g) →
-           Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c Qo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ Lₓ x)
+           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x))
       go (c , q′ , m , l , r) =
-        c , q ∘ cover c ℚ.+ inv m , ℚ-up (q ∘ cover c) m
+        c ▸ (q ∘ cover c ℚ.+ inv m , ℚ-up (q ∘ cover c) m
           , from (⊩-Lₓ (g ∘ cover c) _)
               (F.<-resp-≈ (⟺ (arr-+ E _ _)) assoc
                 (F.<-trans (F.+-mono-< ⌜ inv m ⌝F (F.<-resp-≈ assoc refl l))
-                           (F.<-resp-≈ (arr-+ E _ _) refl r)))
-      back : (Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c Qo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ Lₓ x)) →
+                           (F.<-resp-≈ (arr-+ E _ _) refl r))))
+      back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x)) →
              ⟨ g , q ⟩ ⊩ Lₓ x
-      back (c , r , q<r , pr) = from (⊩-Lₓ g q) (<-local F c
+      back (c ▸ (r , q<r , pr)) = from (⊩-Lₓ g q) (<-local F c
         (F.<-resp-≈ sym-assoc sym-assoc
           (F.<-trans (Ordered.hom-< isRationals F E q<r) (to (⊩-Lₓ (g ∘ cover c) r) pr))))
 
     rU : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
-         ⟨ g , q ⟩ ⊩ Uₓ x ⇔ (Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r Qo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ Uₓ x))
+         ⟨ g , q ⟩ ⊩ Uₓ x ⇔ Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x))
     rU {Δ} g q = mk⇔ (λ p → go (density⁺ isRationals F arch {x = x ∘ g} {y = ⌜ q ⌝F} (to (⊩-Uₓ g q) p))) back
       where
       go : Dense⁺ isRationals F (x ∘ g) ⌜ q ⌝F →
-           Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r Qo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ Uₓ x)
+           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x))
       go (c , q′ , m , l , r) =
-        c , r₀ , Qo.<-resp-≈ refl sub-add (ℚ-up r₀ m)
+        c ▸ (r₀ , Qo.<-resp-≈ refl sub-add (ℚ-up r₀ m)
           , from (⊩-Uₓ (g ∘ cover c) _)
               (F.<-resp-≈ assoc (⟺ ⌜r₀⌝)
                 (F.<-trans l (F.<-resp-≈ (add-sub F _ _) refl
-                  (F.+-mono-< (F.- ⌜ inv m ⌝F) (F.<-resp-≈ (arr-+ E _ _) assoc r)))))
+                  (F.+-mono-< (F.- ⌜ inv m ⌝F) (F.<-resp-≈ (arr-+ E _ _) assoc r))))))
         where
         Δ′ = Γ′ c
         r₀ = q ∘ cover c ℚ.- inv m
@@ -150,9 +150,9 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
         sub-add = HQ.+-assoc Δ′ _ _ _ ○ HQ.+-congˡ Δ′ (HQ.-‿inverseˡ Δ′ _) ○ HQ.+-identityʳ Δ′ _
         ⌜r₀⌝ : ⌜ r₀ ⌝F ≈ ⌜ q ∘ cover c ⌝F F.- ⌜ inv m ⌝F
         ⌜r₀⌝ = arr-+ E _ _ ○ HF.+-congˡ Δ′ (arr-neg E _)
-      back : (Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r Qo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ Uₓ x)) →
+      back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x)) →
              ⟨ g , q ⟩ ⊩ Uₓ x
-      back (c , r , r<q , pr) = from (⊩-Uₓ g q) (<-local F c
+      back (c ▸ (r , r<q , pr)) = from (⊩-Uₓ g q) (<-local F c
         (F.<-resp-≈ sym-assoc sym-assoc
           (F.<-trans (to (⊩-Uₓ (g ∘ cover c) r) pr) (Ordered.hom-< isRationals F E r<q))))
 

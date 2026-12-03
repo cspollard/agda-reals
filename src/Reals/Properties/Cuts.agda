@@ -59,13 +59,13 @@ private
 
 -- A locally inhabited formula is locally inhabited at every stage.
 inhabited-at : ∀ {X} {φ : Sub (Γ ×ᶜ X)} →
-               (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ X ] ⟨ cover c , q ⟩ ⊩ φ) →
-               ∀ {D} (g : D ⇒ Γ) → Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ X ] ⟨ g ∘ cover d , q ⟩ ⊩ φ
-inhabited-at {X = X} {φ} (c , q , m) {D} g = go (pullback-cover c g)
+               Locally (λ k → Σ[ q ∈ _ ⇒ X ] ⟨ k , q ⟩ ⊩ φ) →
+               ∀ {D} (g : D ⇒ Γ) → Locally (λ k → Σ[ q ∈ _ ⇒ X ] ⟨ g ∘ k , q ⟩ ⊩ φ)
+inhabited-at {X = X} {φ} (c ▸ (q , m)) {D} g = go (pullback-cover c g)
   where
   go : Σ[ d ∈ Cover D ] Σ[ k ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ k →
-       Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ X ] ⟨ g ∘ cover d , q ⟩ ⊩ φ
-  go (d , k , eq) = d , q ∘ k , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ eq) refl) (⊩-later {φ = φ} k m)
+       Locally (λ k → Σ[ q ∈ _ ⇒ X ] ⟨ g ∘ k , q ⟩ ⊩ φ)
+  go (d , k , eq) = d ▸ (q ∘ k , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ eq) refl) (⊩-later {φ = φ} k m))
 
 module _ {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   private
@@ -94,7 +94,7 @@ module _ {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   L<U g {r} {q} l u = go (to (IC.roundedL g r) l)
     where
     go : _ → r ℚo.< q
-    go (c , r′ , r<r′ , l′) =
+    go (c ▸ (r′ , r<r′ , l′)) =
       ⊩-local {a = ⟨ r , q ⟩} {φ = ℚo.<ₛ} c (⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ ⟨⟩∘) (split (ℚo.<-cotrans r<r′ (q ∘ C))))
       where
       C = cover c
@@ -113,20 +113,20 @@ module _ {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
   private
     inh : ∀ {φ ψ : Sub (Γ ×ᶜ Qᶜ)} →
           (∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ φ ⇔ ⟨ g , q ⟩ ⊩ ψ) →
-          (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ φ) →
-          (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ ψ)
-    inh e (c , q , m) = c , q , to (e (cover c) q) m
+          Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ φ) →
+          Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ ψ)
+    inh e (c ▸ (q , m)) = c ▸ (q , to (e (cover c) q) m)
 
     -- a rounding witness, moved along e
     Rnd : ∀ {Δ} (φ : Sub (Γ ×ᶜ Qᶜ)) (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
           (∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)) → Set (o ⊔ ℓ ⊔ e)
-    Rnd {Δ} φ g q R = Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (R (q ∘ cover c) r × ⟨ g ∘ cover c , r ⟩ ⊩ φ)
+    Rnd {Δ} φ g q R = Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (R (q ∘ k) r × ⟨ g ∘ k , r ⟩ ⊩ φ))
 
     rnd : ∀ {φ ψ : Sub (Γ ×ᶜ Qᶜ)} →
           (∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ φ ⇔ ⟨ g , q ⟩ ⊩ ψ) →
           ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) (R : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)) →
           Rnd φ g q R → Rnd ψ g q R
-    rnd e g q R (c , r , lt , m) = c , r , lt , to (e (g ∘ cover c) r) m
+    rnd e g q R (c ▸ (r , lt , m)) = c ▸ (r , lt , to (e (g ∘ cover c) r) m)
 
     sym⇔ : ∀ {φ ψ : Sub (Γ ×ᶜ Qᶜ)} →
            (∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ φ ⇔ ⟨ g , q ⟩ ⊩ ψ) →

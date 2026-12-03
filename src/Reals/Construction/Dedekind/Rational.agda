@@ -182,10 +182,10 @@ Uᵠ q = ⟨ q ∘ π₁ , π₂ ⟩ ^* ℚo.<ₛ
 
 isCutᵠ : ∀ (q : Γ ⇒ Qᶜ) → S.IsCut isRationals (Lᵠ q) (Uᵠ q)
 isCutᵠ {Γ} q = record
-  { inhabitedL = idᶜ , q ℚ.- ℚ.1# , from (⊩-Lᵠ q id (q ℚ.- ℚ.1#))
-                   (ℚo.<-resp-≈ refl (⟺ identityʳ) (OFP.-1< Qf q))
-  ; inhabitedU = idᶜ , q ℚ.+ ℚ.1# , from (⊩-Uᵠ q id (q ℚ.+ ℚ.1#))
-                   (ℚo.<-resp-≈ (⟺ identityʳ) refl (OFP.<+1 Qf q))
+  { inhabitedL = idᶜ ▸ (q ℚ.- ℚ.1# , from (⊩-Lᵠ q id (q ℚ.- ℚ.1#))
+                   (ℚo.<-resp-≈ refl (⟺ identityʳ) (OFP.-1< Qf q)))
+  ; inhabitedU = idᶜ ▸ (q ℚ.+ ℚ.1# , from (⊩-Uᵠ q id (q ℚ.+ ℚ.1#))
+                   (ℚo.<-resp-≈ (⟺ identityʳ) refl (OFP.<+1 Qf q)))
   ; roundedL   = λ {Δ} g r → mk⇔ (λ m → rL→ g r (to (⊩-Lᵠ q g r) m)) (λ w → from (⊩-Lᵠ q g r) (rL← g r w))
   ; roundedU   = λ {Δ} g r → mk⇔ (λ m → rU→ g r (to (⊩-Uᵠ q g r) m)) (λ w → from (⊩-Uᵠ q g r) (rU← g r w))
   ; disjoint   = λ {Δ} g r l u → ℚo.<-asym (to (⊩-Lᵠ q g r) l) (to (⊩-Uᵠ q g r) u)
@@ -193,29 +193,29 @@ isCutᵠ {Γ} q = record
   }
   where
   RndL RndU : ∀ {Δ} (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → Set _
-  RndL {Δ} g r = Σ[ c ∈ Cover Δ ] Σ[ s ∈ Γ′ c ⇒ Qᶜ ] (r ∘ cover c ℚo.< s × ⟨ g ∘ cover c , s ⟩ ⊩ Lᵠ q)
-  RndU {Δ} g r = Σ[ c ∈ Cover Δ ] Σ[ s ∈ Γ′ c ⇒ Qᶜ ] (s ℚo.< r ∘ cover c × ⟨ g ∘ cover c , s ⟩ ⊩ Uᵠ q)
+  RndL {Δ} g r = Locally (λ k → Σ[ s ∈ _ ⇒ Qᶜ ] (r ∘ k ℚo.< s × ⟨ g ∘ k , s ⟩ ⊩ Lᵠ q))
+  RndU {Δ} g r = Locally (λ k → Σ[ s ∈ _ ⇒ Qᶜ ] (s ℚo.< r ∘ k × ⟨ g ∘ k , s ⟩ ⊩ Uᵠ q))
 
   rL→ : ∀ {Δ} (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → r ℚo.< q ∘ g → RndL g r
   rL→ {Δ} g r p = go (OFP.dense Qf p)
     where
     go : Σ[ m ∈ Δ ⇒ Qᶜ ] (r ℚo.< m × m ℚo.< q ∘ g) → RndL g r
-    go (m , r<m , m<q) = idᶜ , m , ℚo.<-resp-≈ (⟺ identityʳ) refl r<m
-                       , from (⊩-Lᵠ q (g ∘ id) m) (ℚo.<-resp-≈ refl (refl⟩∘⟨ ⟺ identityʳ) m<q)
+    go (m , r<m , m<q) = idᶜ ▸ (m , ℚo.<-resp-≈ (⟺ identityʳ) refl r<m
+                       , from (⊩-Lᵠ q (g ∘ id) m) (ℚo.<-resp-≈ refl (refl⟩∘⟨ ⟺ identityʳ) m<q))
 
   rL← : ∀ {Δ} (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → RndL g r → r ℚo.< q ∘ g
-  rL← g r (c , s , r<s , l) = <ℚ-local c
+  rL← g r (c ▸ (s , r<s , l)) = <ℚ-local c
     (ℚo.<-trans r<s (ℚo.<-resp-≈ refl sym-assoc (to (⊩-Lᵠ q (g ∘ cover c) s) l)))
 
   rU→ : ∀ {Δ} (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → q ∘ g ℚo.< r → RndU g r
   rU→ {Δ} g r p = go (OFP.dense Qf p)
     where
     go : Σ[ m ∈ Δ ⇒ Qᶜ ] (q ∘ g ℚo.< m × m ℚo.< r) → RndU g r
-    go (m , q<m , m<r) = idᶜ , m , ℚo.<-resp-≈ refl (⟺ identityʳ) m<r
-                       , from (⊩-Uᵠ q (g ∘ id) m) (ℚo.<-resp-≈ (refl⟩∘⟨ ⟺ identityʳ) refl q<m)
+    go (m , q<m , m<r) = idᶜ ▸ (m , ℚo.<-resp-≈ refl (⟺ identityʳ) m<r
+                       , from (⊩-Uᵠ q (g ∘ id) m) (ℚo.<-resp-≈ (refl⟩∘⟨ ⟺ identityʳ) refl q<m))
 
   rU← : ∀ {Δ} (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → RndU g r → q ∘ g ℚo.< r
-  rU← g r (c , s , s<r , u) = <ℚ-local c
+  rU← g r (c ▸ (s , s<r , u)) = <ℚ-local c
     (ℚo.<-trans (ℚo.<-resp-≈ sym-assoc refl (to (⊩-Uᵠ q (g ∘ cover c) s) u)) s<r)
 
   loc : ∀ {Δ} (g : Δ ⇒ Γ) (r s : Δ ⇒ Qᶜ) →
@@ -265,15 +265,15 @@ opaque
   where
   go : Σ[ m ∈ Γ ⇒ Qᶜ ] (p ℚo.< m × m ℚo.< q) → ⌜ p ⌝ᴰ < ⌜ q ⌝ᴰ
   go (m , p<m , m<q) = from ⊩-<
-    ( idᶜ , m
+    ( idᶜ ▸ (m
     , from (upper-⌜⌝ p id m) (ℚo.<-resp-≈ (⟺ identityʳ) refl p<m)
-    , from (lower-⌜⌝ q id m) (ℚo.<-resp-≈ refl (⟺ identityʳ) m<q))
+    , from (lower-⌜⌝ q id m) (ℚo.<-resp-≈ refl (⟺ identityʳ) m<q)))
 
 ⌜⌝-reflect-< : ∀ {p q : Γ ⇒ Qᶜ} → ⌜ p ⌝ᴰ < ⌜ q ⌝ᴰ → p ℚo.< q
 ⌜⌝-reflect-< {Γ} {p} {q} lt = go (to ⊩-< lt)
   where
   go : Between ⌜ p ⌝ᴰ ⌜ q ⌝ᴰ → p ℚo.< q
-  go (c , m , u , l) = <ℚ-local c
+  go (c ▸ (m , u , l)) = <ℚ-local c
     (ℚo.<-trans (to (upper-⌜⌝ p (cover c) m) u) (to (lower-⌜⌝ q (cover c) m) l))
 
 -- The zero cut.

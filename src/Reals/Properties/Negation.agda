@@ -91,38 +91,38 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   private
     module IC = S.IsCut ic
 
-    inh : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} → (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ φ) →
-          Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Negₛ φ
-    inh {φ} (c , q , m) = c , ℚ.- q , from (⊩-Neg-neg φ (cover c) q) m
+    inh : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} → Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ φ) →
+          Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Negₛ φ)
+    inh {φ} (c ▸ (q , m)) = c ▸ (ℚ.- q , from (⊩-Neg-neg φ (cover c) q) m)
 
     RL RU : ∀ {Δ} (φ : Sub (Γ ×ᶜ Qᶜ)) (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Set _
-    RL {Δ} φ g q = Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ φ)
-    RU {Δ} φ g q = Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ φ)
+    RL {Δ} φ g q = Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ φ))
+    RU {Δ} φ g q = Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ φ))
 
     -- rounding of −U from rounding of U
     rL→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → RU U g (ℚ.- q) → RL (Negₛ U) g q
-    rL→ g q (c , r , lt , m) =
-        c , ℚ.- r
+    rL→ g q (c ▸ (r , lt , m)) =
+        c ▸ (ℚ.- r
       , ℚo.<-resp-≈ (inv (q ∘ cover c)) refl (neg-anti (ℚo.<-resp-≈ refl (ℚ.∘-- q (cover c)) lt))
-      , from (⊩-Neg-neg U (g ∘ cover c) r) m
+      , from (⊩-Neg-neg U (g ∘ cover c) r) m)
 
     rL← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → RL (Negₛ U) g q → RU U g (ℚ.- q)
-    rL← g q (c , r , lt , m) =
-        c , ℚ.- r
+    rL← g q (c ▸ (r , lt , m)) =
+        c ▸ (ℚ.- r
       , ℚo.<-resp-≈ refl (QH.sym _ (ℚ.∘-- q (cover c))) (neg-anti lt)
-      , to (⊩-Neg U (g ∘ cover c) r) m
+      , to (⊩-Neg U (g ∘ cover c) r) m)
 
     rU→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → RL L g (ℚ.- q) → RU (Negₛ L) g q
-    rU→ g q (c , r , lt , m) =
-        c , ℚ.- r
+    rU→ g q (c ▸ (r , lt , m)) =
+        c ▸ (ℚ.- r
       , ℚo.<-resp-≈ refl (inv (q ∘ cover c)) (neg-anti (ℚo.<-resp-≈ (ℚ.∘-- q (cover c)) refl lt))
-      , from (⊩-Neg-neg L (g ∘ cover c) r) m
+      , from (⊩-Neg-neg L (g ∘ cover c) r) m)
 
     rU← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → RU (Negₛ L) g q → RL L g (ℚ.- q)
-    rU← g q (c , r , lt , m) =
-        c , ℚ.- r
+    rU← g q (c ▸ (r , lt , m)) =
+        c ▸ (ℚ.- r
       , ℚo.<-resp-≈ (QH.sym _ (ℚ.∘-- q (cover c))) refl (neg-anti lt)
-      , to (⊩-Neg L (g ∘ cover c) r) m
+      , to (⊩-Neg L (g ∘ cover c) r) m)
 
     loc : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} →
           Σ[ b ∈ BinaryCover Δ ] (⟨ g ∘ e₁ b , (ℚ.- r) ∘ e₁ b ⟩ ⊩ L × ⟨ g ∘ e₂ b , (ℚ.- q) ∘ e₂ b ⟩ ⊩ U) →

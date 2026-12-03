@@ -91,10 +91,9 @@ private
   lw : Lo (⌜ p ⌝ᴰ +ᴰ ⌜ q ⌝ᴰ) ⊆ Lo ⌜ p ℚ.+ q ⌝ᴰ
   lw {D} g s m = go (Sum-elim (Lo ⌜ p ⌝ᴰ) (Lo ⌜ q ⌝ᴰ) g s (to (lower-+ ⌜ p ⌝ᴰ ⌜ q ⌝ᴰ g s) m))
     where
-    go : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-           (⟨ g ∘ cover c , r ⟩ ⊩ Lo ⌜ p ⌝ᴰ × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ Lo ⌜ q ⌝ᴰ) →
+    go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ Lo ⌜ p ⌝ᴰ × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ Lo ⌜ q ⌝ᴰ)) →
          ⟨ g , s ⟩ ⊩ Lo ⌜ p ℚ.+ q ⌝ᴰ
-    go (c , r , a , b) = from (lower-⌜⌝ (p ℚ.+ q) g s) (<ℚ-local c
+    go (c ▸ (r , a , b)) = from (lower-⌜⌝ (p ℚ.+ q) g s) (<ℚ-local c
       (ℚo.<-resp-≈ (solve 2 (λ R S → R :+ (S :- R) := S) refl r (s ∘ cover c))
                    (⟺ (ℚ.∘-+ p q (g ∘ cover c)) ○ sym-assoc)
         (QB.add-< (to (lower-⌜⌝ p (g ∘ cover c) r) a)
@@ -104,10 +103,9 @@ private
   up : Up (⌜ p ⌝ᴰ +ᴰ ⌜ q ⌝ᴰ) ⊆ Up ⌜ p ℚ.+ q ⌝ᴰ
   up {D} g s m = go (Sum-elim (Up ⌜ p ⌝ᴰ) (Up ⌜ q ⌝ᴰ) g s (to (upper-+ ⌜ p ⌝ᴰ ⌜ q ⌝ᴰ g s) m))
     where
-    go : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-           (⟨ g ∘ cover c , r ⟩ ⊩ Up ⌜ p ⌝ᴰ × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ Up ⌜ q ⌝ᴰ) →
+    go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ Up ⌜ p ⌝ᴰ × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ Up ⌜ q ⌝ᴰ)) →
          ⟨ g , s ⟩ ⊩ Up ⌜ p ℚ.+ q ⌝ᴰ
-    go (c , r , a , b) = from (upper-⌜⌝ (p ℚ.+ q) g s) (<ℚ-local c
+    go (c ▸ (r , a , b)) = from (upper-⌜⌝ (p ℚ.+ q) g s) (<ℚ-local c
       (ℚo.<-resp-≈ (⟺ (ℚ.∘-+ p q (g ∘ cover c)) ○ sym-assoc)
                    (solve 2 (λ R S → R :+ (S :- R) := S) refl r (s ∘ cover c))
         (QB.add-< (to (upper-⌜⌝ p (g ∘ cover c) r) a)

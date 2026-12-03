@@ -361,29 +361,29 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         x₀ : Γ ⇒ F.Carrier
         x₀ = x ∘ ⟨ id , zeroᴺ ⟩
 
-        inhL : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ L
+        inhL : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ L)
         inhL = go (density isRationals F arch (sub-< F (x₀ F.- ε zeroᴺ) (1/[1+]-pos isRationals F zeroᴺ)))
           where
           go : Dense isRationals F ((x₀ F.- ε zeroᴺ) F.- ε zeroᴺ) (x₀ F.- ε zeroᴺ) →
-               Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ L
-          go (c , q , _ , u) = c , q , L-intro (cover c) q (zeroᴺ ∘ cover c)
-            (shiftL F (F.<-resp-≈ refl (⟦⟧-∘ (x ⊚ ‵⟨ ‵ id , ‵ zeroᴺ ⟩ F.‵- ‵ε (‵ zeroᴺ)) (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) u))
+               Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ L)
+          go (c , q , _ , u) = c ▸ (q , L-intro (cover c) q (zeroᴺ ∘ cover c)
+            (shiftL F (F.<-resp-≈ refl (⟦⟧-∘ (x ⊚ ‵⟨ ‵ id , ‵ zeroᴺ ⟩ F.‵- ‵ε (‵ zeroᴺ)) (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) u)))
 
-        inhU : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ U
+        inhU : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ U)
         inhU = go (density isRationals F arch (<-add F (x₀ F.+ ε zeroᴺ) (1/[1+]-pos isRationals F zeroᴺ)))
           where
           go : Dense isRationals F (x₀ F.+ ε zeroᴺ) ((x₀ F.+ ε zeroᴺ) F.+ ε zeroᴺ) →
-               Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ U
-          go (c , q , l , _) = c , q , U-intro (cover c) q (zeroᴺ ∘ cover c)
-            (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ ‵ id , ‵ zeroᴺ ⟩ F.‵+ ‵ε (‵ zeroᴺ)) (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) refl l)
+               Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ U)
+          go (c , q , l , _) = c ▸ (q , U-intro (cover c) q (zeroᴺ ∘ cover c)
+            (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ ‵ id , ‵ zeroᴺ ⟩ F.‵+ ‵ε (‵ zeroᴺ)) (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) refl l))
 
         -- At stage k: a rational r beyond q with ⟨ g , r ⟩ in L (resp. U).
         RL RU : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) {D} → D ⇒ Δ → Set _
         RL g q {D} k = Σ[ r ∈ D ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ L)
         RU g q {D} k = Σ[ r ∈ D ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ U)
 
-        rL→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → Σ[ c ∈ Cover Δ ] RL g q (cover c)
-        rL→ {Δ} g q p = unpackᴸ (L-elim g q p >>=ᴸ step)
+        rL→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → Locally (RL g q)
+        rL→ {Δ} g q p = L-elim g q p >>=ᴸ step
           where
           step : ∀ {D} (k : D ⇒ Δ) → LAt g q k → Locally (λ j → RL g q (k ∘ j))
           step k (n , w) = mapᴸ (fin k n) (densityᴸ isRationals F arch (shiftR F w))
@@ -395,8 +395,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
               , L-intro (g ∘ k ∘ j) r (n ∘ j)
                   (shiftL F (F.<-resp-≈ refl (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ k , ‵ n ⟩ F.‵- ‵ε (‵ n)) j) u))
 
-        rL← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Σ[ c ∈ Cover Δ ] RL g q (cover c) → ⟨ g , q ⟩ ⊩ L
-        rL← {Δ} g q (c , w) = runᴸ (⊩⟨⟩-descends {φ = L} {x = g} {y = q}) ((c ▸ w) >>=ᴸ step)
+        rL← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Locally (RL g q) → ⟨ g , q ⟩ ⊩ L
+        rL← {Δ} g q w = runᴸ (⊩⟨⟩-descends {φ = L} {x = g} {y = q}) (w >>=ᴸ step)
           where
           step : ∀ {D} (k : D ⇒ Δ) → RL g q k → Locally (λ j → ⟨ g ∘ k ∘ j , q ∘ k ∘ j ⟩ ⊩ L)
           step k (r , q<r , pr) = mapᴸ fin (L-elim (g ∘ k) r pr)
@@ -405,8 +405,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             fin j (n , w) = ⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc assoc) (L-intro ((g ∘ k) ∘ j) ((q ∘ k) ∘ j) n
               (F.<-trans (F.+-mono-< (ε n) (Ordered.hom-< isRationals F E (Qo.<-stable j q<r))) w))
 
-        rU→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U → Σ[ c ∈ Cover Δ ] RU g q (cover c)
-        rU→ {Δ} g q p = unpackᴸ (U-elim g q p >>=ᴸ step)
+        rU→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U → Locally (RU g q)
+        rU→ {Δ} g q p = U-elim g q p >>=ᴸ step
           where
           step : ∀ {D} (k : D ⇒ Δ) → UAt g q k → Locally (λ j → RU g q (k ∘ j))
           step k (n , w) = mapᴸ (fin k n) (densityᴸ isRationals F arch w)
@@ -418,8 +418,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
               , U-intro (g ∘ k ∘ j) r (n ∘ j)
                   (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ k , ‵ n ⟩ F.‵+ ‵ε (‵ n)) j) refl l)
 
-        rU← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Σ[ c ∈ Cover Δ ] RU g q (cover c) → ⟨ g , q ⟩ ⊩ U
-        rU← {Δ} g q (c , w) = runᴸ (⊩⟨⟩-descends {φ = U} {x = g} {y = q}) ((c ▸ w) >>=ᴸ step)
+        rU← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Locally (RU g q) → ⟨ g , q ⟩ ⊩ U
+        rU← {Δ} g q w = runᴸ (⊩⟨⟩-descends {φ = U} {x = g} {y = q}) (w >>=ᴸ step)
           where
           step : ∀ {D} (k : D ⇒ Δ) → RU g q k → Locally (λ j → ⟨ g ∘ k ∘ j , q ∘ k ∘ j ⟩ ⊩ U)
           step k (r , r<q , pr) = mapᴸ fin (U-elim (g ∘ k) r pr)

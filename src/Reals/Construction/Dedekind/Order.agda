@@ -100,19 +100,19 @@ x < y = ⟨ x , y ⟩ ⊩ <ₛ
 
 -- Locally, a rational above x and below y.
 Between : Γ ⇒ ℝᴰ → Γ ⇒ ℝᴰ → Set (o ⊔ ℓ ⊔ e)
-Between {Γ} x y = Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ]
-  (⟨ cover c , q ⟩ ⊩ upper (cutOf x) × ⟨ cover c , q ⟩ ⊩ lower (cutOf y))
+Between {Γ} x y = Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ]
+  (⟨ k , q ⟩ ⊩ upper (cutOf x) × ⟨ k , q ⟩ ⊩ lower (cutOf y)))
 
 ⊩-< : ∀ {x y : Γ ⇒ ℝᴰ} → x < y ⇔ Between x y
 ⊩-< {Γ} {x} {y} = ⇔-trans (sound <ᶠ ((tt , x) , y)) (mk⇔ fwd bwd)
   where
   fwd : ((tt , x) , y) ⊨ <ᶠ → Between x y
-  fwd (c ▸ (q , u , l)) = c , q
+  fwd (c ▸ (q , u , l)) = c ▸ (q
     , from (⊩-upper (cutOf x) (cover c) q) (∋-resp (refl⟩∘⟨ sym-assoc) refl u)
-    , from (⊩-lower (cutOf y) (cover c) q) (∋-resp (refl⟩∘⟨ sym-assoc) refl l)
+    , from (⊩-lower (cutOf y) (cover c) q) (∋-resp (refl⟩∘⟨ sym-assoc) refl l))
 
   bwd : Between x y → ((tt , x) , y) ⊨ <ᶠ
-  bwd (c , q , u , l) = c ▸ (q
+  bwd (c ▸ (q , u , l)) = c ▸ (q
     , ∋-resp (refl⟩∘⟨ assoc) refl (to (⊩-upper (cutOf x) (cover c) q) u)
     , ∋-resp (refl⟩∘⟨ assoc) refl (to (⊩-lower (cutOf y) (cover c) q) l))
 
@@ -132,7 +132,7 @@ low-shift x h s l = from (⊩-lower (cutOf (x ∘ h)) id s)
 -- A rational above x and below y at a stage h gives x < y there.
 between : ∀ (x y : Γ ⇒ ℝᴰ) (h : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
           ⟨ h , s ⟩ ⊩ upper (cutOf x) → ⟨ h , s ⟩ ⊩ lower (cutOf y) → x ∘ h < y ∘ h
-between x y h s u l = from ⊩-< (idᶜ , s , up-shift x h s u , low-shift y h s l)
+between x y h s u l = from ⊩-< (idᶜ ▸ (s , up-shift x h s u , low-shift y h s l))
 
 ------------------------------------------------------------------------
 -- Asymmetry and cotransitivity
@@ -141,7 +141,7 @@ between x y h s u l = from ⊩-< (idᶜ , s , up-shift x h s u , low-shift y h s
 <-asym {Γ} {x} {y} p p′ = go (to ⊩-< p) (to ⊩-< p′)
   where
   go : Between x y → Between y x → IsInitial Γ
-  go (c , q , qUx , qLy) (d , r , rUy , rLx) =
+  go (c ▸ (q , qUx , qLy)) (d ▸ (r , rUy , rLx)) =
     initial-local c (initial-local d′ (ℚo.<-asym r<q q<r))
     where
     pb = pullback-cover d (cover c)
@@ -187,15 +187,14 @@ between x y h s u l = from ⊩-< (idᶜ , s , up-shift x h s u , low-shift y h s
   module ICz = S.IsCut (isCut z)
 
   go : Between x y → id ⊩ φ₁ ∨ₛ φ₂
-  go (c , q , qUx , qLy) =
+  go (c ▸ (q , qUx , qLy)) =
     ⊩-local {a = id} {φ = φ₁ ∨ₛ φ₂} c
       (⊩-resp-≈ {φ = φ₁ ∨ₛ φ₂} (⟺ identityˡ) (step (to (ICy.roundedL C q) qLy)))
     where
     C = cover c
-    step : (Σ[ d ∈ Cover (Γ′ c) ] Σ[ q′ ∈ Γ′ d ⇒ Qᶜ ]
-              (q ∘ cover d ℚo.< q′ × ⟨ C ∘ cover d , q′ ⟩ ⊩ lower (cutOf y))) →
+    step : Locally (λ k → Σ[ q′ ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< q′ × ⟨ C ∘ k , q′ ⟩ ⊩ lower (cutOf y))) →
            C ⊩ φ₁ ∨ₛ φ₂
-    step (d , q′ , q<q′ , q′Ly) =
+    step (d ▸ (q′ , q<q′ , q′Ly)) =
       ⊩-local {a = C} {φ = φ₁ ∨ₛ φ₂} d (split (ICz.located (C ∘ D) q<q′))
       where
       D = cover d
@@ -238,10 +237,9 @@ module _ {x y : Γ ⇒ ℝᴰ} (x≤y : x ≤ y) where
             ⟨ g , s ⟩ ⊩ lower (cutOf x) → ⟨ g , s ⟩ ⊩ lower (cutOf y)
   lower-⊆ {Δ} g s l = go (to (ICx.roundedL g s) l)
     where
-    go : (Σ[ d ∈ Cover Δ ] Σ[ s′ ∈ Γ′ d ⇒ Qᶜ ]
-            (s ∘ cover d ℚo.< s′ × ⟨ g ∘ cover d , s′ ⟩ ⊩ lower (cutOf x))) →
+    go : Locally (λ k → Σ[ s′ ∈ _ ⇒ Qᶜ ] (s ∘ k ℚo.< s′ × ⟨ g ∘ k , s′ ⟩ ⊩ lower (cutOf x))) →
          ⟨ g , s ⟩ ⊩ lower (cutOf y)
-    go (d , s′ , s<s′ , s′Lx) =
+    go (d ▸ (s′ , s<s′ , s′Lx)) =
       ⊩-local {a = ⟨ g , s ⟩} {φ = lower (cutOf y)} d
         (⊩-resp-≈ {φ = lower (cutOf y)} (⟺ ⟨⟩∘) (split (ICy.located (g ∘ cover d) s<s′)))
       where
@@ -259,10 +257,9 @@ module _ {x y : Γ ⇒ ℝᴰ} (x≤y : x ≤ y) where
             ⟨ g , s ⟩ ⊩ upper (cutOf y) → ⟨ g , s ⟩ ⊩ upper (cutOf x)
   upper-⊆ {Δ} g s u = go (to (ICy.roundedU g s) u)
     where
-    go : (Σ[ d ∈ Cover Δ ] Σ[ s′ ∈ Γ′ d ⇒ Qᶜ ]
-            (s′ ℚo.< s ∘ cover d × ⟨ g ∘ cover d , s′ ⟩ ⊩ upper (cutOf y))) →
+    go : Locally (λ k → Σ[ s′ ∈ _ ⇒ Qᶜ ] (s′ ℚo.< s ∘ k × ⟨ g ∘ k , s′ ⟩ ⊩ upper (cutOf y))) →
          ⟨ g , s ⟩ ⊩ upper (cutOf x)
-    go (d , s′ , s′<s , s′Uy) =
+    go (d ▸ (s′ , s′<s , s′Uy)) =
       ⊩-local {a = ⟨ g , s ⟩} {φ = upper (cutOf x)} d
         (⊩-resp-≈ {φ = upper (cutOf x)} (⟺ ⟨⟩∘) (split (ICx.located (g ∘ cover d) s′<s)))
       where

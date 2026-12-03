@@ -75,13 +75,12 @@ pos g q u = ℚo.<-resp-≈ (ℚ.∘-0 g) refl (to (upper-⌜⌝ ℚ.0# g q) u)
 
 -- x < y seen at a stage g: locally, a rational above x and below y.
 between-at : ∀ {x y : Γ ⇒ ℝᴰ} {D} (g : D ⇒ Γ) → x < y →
-             Σ[ c ∈ Cover D ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ]
-               (⟨ g ∘ cover c , q ⟩ ⊩ Up x × ⟨ g ∘ cover c , q ⟩ ⊩ Lo y)
+             Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , q ⟩ ⊩ Up x × ⟨ g ∘ k , q ⟩ ⊩ Lo y))
 between-at {x = x} {y} {D} g p = go (to ⊩-< (<-stable g p))
   where
   go : Between (x ∘ g) (y ∘ g) →
-       Σ[ c ∈ Cover D ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] (⟨ g ∘ cover c , q ⟩ ⊩ Up x × ⟨ g ∘ cover c , q ⟩ ⊩ Lo y)
-  go (c , q , u , l) = c , q , to (upper-∘ x g (cover c) q) u , to (lower-∘ y g (cover c) q) l
+       Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , q ⟩ ⊩ Up x × ⟨ g ∘ k , q ⟩ ⊩ Lo y))
+  go (c ▸ (q , u , l)) = c ▸ (q , to (upper-∘ x g (cover c) q) u , to (lower-∘ y g (cover c) q) l)
 
 -- The box argument at one stage.
 pos-box : ∀ (x y : Γ ⇒ ℝᴰ) {D} (g : D ⇒ Γ) {a b c d : D ⇒ Qᶜ} →
@@ -116,25 +115,24 @@ pos-box x y {D} g {a} {b} {c} {d} 0<a 0<c a∈ b∈ c∈ d∈ = go (OFP.dense Qf
 ·ᴰ-pos {Γ} {x} {y} px py = go₁ (to ⊩-< px)
   where
   go₁ : Between 0ᴰ x → 0ᴰ < x ·ᴰ y
-  go₁ (c₁ , a , a₀ , a∈) = go₂ (between-at g₁ py)
+  go₁ (c₁ ▸ (a , a₀ , a∈)) = go₂ (between-at g₁ py)
     where
     g₁ = cover c₁
 
-    go₂ : Σ[ c ∈ Cover (Γ′ c₁) ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g₁ ∘ cover c , q ⟩ ⊩ Up 0ᴰ × ⟨ g₁ ∘ cover c , q ⟩ ⊩ Lo y) → 0ᴰ < x ·ᴰ y
-    go₂ (c₂ , c , c₀ , c∈) = go₃ (Cuts.inhabited-at (S.IsCut.inhabitedU (isCut x)) g₂)
+    go₂ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ g₁ ∘ k , q ⟩ ⊩ Up 0ᴰ × ⟨ g₁ ∘ k , q ⟩ ⊩ Lo y)) → 0ᴰ < x ·ᴰ y
+    go₂ (c₂ ▸ (c , c₀ , c∈)) = go₃ (Cuts.inhabited-at (S.IsCut.inhabitedU (isCut x)) g₂)
       where
       C₂ = cover c₂
       g₂ = g₁ ∘ C₂
 
-      go₃ : Σ[ k ∈ Cover (Γ′ c₂) ] Σ[ q ∈ Γ′ k ⇒ Qᶜ ] ⟨ g₂ ∘ cover k , q ⟩ ⊩ Up x → 0ᴰ < x ·ᴰ y
-      go₃ (c₃ , b , b∈) = go₄ (Cuts.inhabited-at (S.IsCut.inhabitedU (isCut y)) g₃)
+      go₃ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ g₂ ∘ k , q ⟩ ⊩ Up x) → 0ᴰ < x ·ᴰ y
+      go₃ (c₃ ▸ (b , b∈)) = go₄ (Cuts.inhabited-at (S.IsCut.inhabitedU (isCut y)) g₃)
         where
         C₃ = cover c₃
         g₃ = g₂ ∘ C₃
 
-        go₄ : Σ[ k ∈ Cover (Γ′ c₃) ] Σ[ q ∈ Γ′ k ⇒ Qᶜ ] ⟨ g₃ ∘ cover k , q ⟩ ⊩ Up y → 0ᴰ < x ·ᴰ y
-        go₄ (c₄ , d , d∈) =
+        go₄ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ g₃ ∘ k , q ⟩ ⊩ Up y) → 0ᴰ < x ·ᴰ y
+        go₄ (c₄ ▸ (d , d∈)) =
           <-local (((c₁ ⊙ c₂) ⊙ c₃) ⊙ c₄)
             (pos-box x y g₄ (pos g₄ a′ (L₁ {φ = Up 0ᴰ} a₀)) (pos g₄ c′ (L₂ {φ = Up 0ᴰ} c₀))
                      (L₁ {φ = Lo x} a∈) (⊩-later {φ = Up x} C₄ b∈) (L₂ {φ = Lo y} c∈) d∈)

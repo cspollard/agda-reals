@@ -81,9 +81,9 @@ module _ {Γ} {L₁ U₁ L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L 
       where
       C : Γ′ c ⇒ D
       C = cover c
-      go₂ : Σ[ c′ ∈ Cover (Γ′ c) ] Σ[ t ∈ Γ′ c′ ⇒ Qᶜ ] (x ∘ cover c′ ℚo.< t × ⟨ (g ∘ C) ∘ cover c′ , t ⟩ ⊩ L) →
+      go₂ : Locally (λ k → Σ[ t ∈ _ ⇒ Qᶜ ] (x ∘ k ℚo.< t × ⟨ (g ∘ C) ∘ k , t ⟩ ⊩ L)) →
             ⟨ g ∘ C , q ∘ C ⟩ ⊩ L
-      go₂ (c′ , t , x<t , tL) =
+      go₂ (c′ ▸ (t , x<t , tL)) =
         ⊩-local {a = ⟨ g ∘ C , q ∘ C ⟩} {φ = L} c′
           (⊩-resp-≈ {φ = L} (⟺ ⟨⟩∘) (Cuts.L-down ic ((g ∘ C) ∘ K) tL q<t))
         where
@@ -105,9 +105,9 @@ module _ {Γ} {L₁ U₁ L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L 
       where
       C : Γ′ c ⇒ D
       C = cover c
-      go₂ : Σ[ c′ ∈ Cover (Γ′ c) ] Σ[ t ∈ Γ′ c′ ⇒ Qᶜ ] (t ℚo.< d ∘ cover c′ × ⟨ (g ∘ C) ∘ cover c′ , t ⟩ ⊩ U) →
+      go₂ : Locally (λ k → Σ[ t ∈ _ ⇒ Qᶜ ] (t ℚo.< d ∘ k × ⟨ (g ∘ C) ∘ k , t ⟩ ⊩ U)) →
             ⟨ g ∘ C , q ∘ C ⟩ ⊩ U
-      go₂ (c′ , t , t<d , tU) =
+      go₂ (c′ ▸ (t , t<d , tU)) =
         ⊩-local {a = ⟨ g ∘ C , q ∘ C ⟩} {φ = U} c′
           (⊩-resp-≈ {φ = U} (⟺ ⟨⟩∘) (Cuts.U-up ic ((g ∘ C) ∘ K) tU t<q))
         where

@@ -147,13 +147,12 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) {Z : Su
                 ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ Z L ⇔ ⟨ g , s ⟩ ⊩ L
   Sum-zeroˡ-L z {Δ} g s = mk⇔ (λ m → fwd (Sum-elim Z L g s m)) (λ m → bwd (to (roundedL ic g s) m))
     where
-    fwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g ∘ cover c , r ⟩ ⊩ Z × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ L) → ⟨ g , s ⟩ ⊩ L
-    fwd (c , r , zr , l) =
+    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ Z × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ L)) → ⟨ g , s ⟩ ⊩ L
+    fwd (c ▸ (r , zr , l)) =
       local {φ = L} c (Cuts.L-down ic (g ∘ cover c) l (lt-neg (s ∘ cover c) (to (z (g ∘ cover c) r) zr)))
-    bwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (s ∘ cover c ℚo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ L) →
+    bwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (s ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ L)) →
           ⟨ g , s ⟩ ⊩ Sumₛ Z L
-    bwd (c , r , p , l) = local {φ = Sumₛ Z L} c
+    bwd (c ▸ (r , p , l)) = local {φ = Sumₛ Z L} c
       (Sum-intro′ Z L (g ∘ cover c) (from (z (g ∘ cover c) (s ∘ cover c ℚ.- r)) (sub-neg p)) l
         (cancelʳ (s ∘ cover c) r))
 
@@ -161,13 +160,12 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) {Z : Su
                 ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ Z U ⇔ ⟨ g , s ⟩ ⊩ U
   Sum-zeroˡ-U z {Δ} g s = mk⇔ (λ m → fwd (Sum-elim Z U g s m)) (λ m → bwd (to (roundedU ic g s) m))
     where
-    fwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g ∘ cover c , r ⟩ ⊩ Z × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ U) → ⟨ g , s ⟩ ⊩ U
-    fwd (c , r , zr , u) =
+    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ Z × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ U)) → ⟨ g , s ⟩ ⊩ U
+    fwd (c ▸ (r , zr , u)) =
       local {φ = U} c (Cuts.U-up ic (g ∘ cover c) u (lt-pos (s ∘ cover c) (to (z (g ∘ cover c) r) zr)))
-    bwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< s ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U) →
+    bwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< s ∘ k × ⟨ g ∘ k , r ⟩ ⊩ U)) →
           ⟨ g , s ⟩ ⊩ Sumₛ Z U
-    bwd (c , r , p , u) = local {φ = Sumₛ Z U} c
+    bwd (c ▸ (r , p , u)) = local {φ = Sumₛ Z U} c
       (Sum-intro′ Z U (g ∘ cover c) (from (z (g ∘ cover c) (s ∘ cover c ℚ.- r)) (OFP.<⇒0<- Qf p)) u
         (cancelʳ (s ∘ cover c) r))
 
@@ -181,18 +179,16 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
              ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ L N ⇔ s ℚo.< ℚ.0#
   Sum-invL {N} n {Δ} g s = mk⇔ (λ m → fwd (Sum-elim L N g s m)) bwd
     where
-    fwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g ∘ cover c , r ⟩ ⊩ L × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ N) → s ℚo.< ℚ.0#
-    fwd (c , r , l , m) = <-local c (ℚo.<-resp-≈ refl (QH.sym _ (ℚ.∘-0 (cover c))) (self-neg
+    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ L × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ N)) → s ℚo.< ℚ.0#
+    fwd (c ▸ (r , l , m)) = <-local c (ℚo.<-resp-≈ refl (QH.sym _ (ℚ.∘-0 (cover c))) (self-neg
       (ℚo.<-resp-≈ refl (negdiff (s ∘ cover c) r)
         (Cuts.L<U ic (g ∘ cover c) l (to (n (g ∘ cover c) (s ∘ cover c ℚ.- r)) m)))))
     bwd : s ℚo.< ℚ.0# → ⟨ g , s ⟩ ⊩ Sumₛ L N
     bwd p = go (Gap-elim L U g (ℚ.- s) (locate ic g (0<-neg p)))
       where
-      go : Σ[ c ∈ Cover Δ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
-             (⟨ g ∘ cover c , a ⟩ ⊩ L × ⟨ g ∘ cover c , a ℚ.+ (ℚ.- s) ∘ cover c ⟩ ⊩ U) →
+      go : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ L × ⟨ g ∘ k , a ℚ.+ (ℚ.- s) ∘ k ⟩ ⊩ U)) →
            ⟨ g , s ⟩ ⊩ Sumₛ L N
-      go (c , a , l , u) = local {φ = Sumₛ L N} c (Sum-intro L N (g ∘ cover c) (s ∘ cover c) a l
+      go (c ▸ (a , l , u)) = local {φ = Sumₛ L N} c (Sum-intro L N (g ∘ cover c) (s ∘ cover c) a l
         (from (n (g ∘ cover c) (s ∘ cover c ℚ.- a))
           (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ refl
             (QH.+-congˡ _ (ℚ.∘-- s (cover c)) ○ QH.sym _ (negdiff (s ∘ cover c) a))) u)))
@@ -202,18 +198,16 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
              ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ U M ⇔ ℚ.0# ℚo.< s
   Sum-invU {M} n {Δ} g s = mk⇔ (λ m → fwd (Sum-elim U M g s m)) bwd
     where
-    fwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g ∘ cover c , r ⟩ ⊩ U × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ M) → ℚ.0# ℚo.< s
-    fwd (c , r , u , m) = <-local c (ℚo.<-resp-≈ (QH.sym _ (ℚ.∘-0 (cover c))) refl (self-pos
+    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ U × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ M)) → ℚ.0# ℚo.< s
+    fwd (c ▸ (r , u , m)) = <-local c (ℚo.<-resp-≈ (QH.sym _ (ℚ.∘-0 (cover c))) refl (self-pos
       (ℚo.<-resp-≈ (negdiff (s ∘ cover c) r) refl
         (Cuts.L<U ic (g ∘ cover c) (to (n (g ∘ cover c) (s ∘ cover c ℚ.- r)) m) u))))
     bwd : ℚ.0# ℚo.< s → ⟨ g , s ⟩ ⊩ Sumₛ U M
     bwd p = go (Gap-elim L U g s (locate ic g p))
       where
-      go : Σ[ c ∈ Cover Δ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
-             (⟨ g ∘ cover c , a ⟩ ⊩ L × ⟨ g ∘ cover c , a ℚ.+ s ∘ cover c ⟩ ⊩ U) →
+      go : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ L × ⟨ g ∘ k , a ℚ.+ s ∘ k ⟩ ⊩ U)) →
            ⟨ g , s ⟩ ⊩ Sumₛ U M
-      go (c , a , l , u) = local {φ = Sumₛ U M} c (Sum-intro U M (g ∘ cover c) (s ∘ cover c) (a ℚ.+ s ∘ cover c) u
+      go (c ▸ (a , l , u)) = local {φ = Sumₛ U M} c (Sum-intro U M (g ∘ cover c) (s ∘ cover c) (a ℚ.+ s ∘ cover c) u
         (from (n (g ∘ cover c) (s ∘ cover c ℚ.- (a ℚ.+ s ∘ cover c)))
           (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ refl
             (QH.sym _ (negdiff (s ∘ cover c) (a ℚ.+ s ∘ cover c) ○ diff (QH.+-comm _ (s ∘ cover c) a)))) l)))
@@ -228,31 +222,27 @@ module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
   Sum-assoc : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃ ⇔ ⟨ g , s ⟩ ⊩ Sumₛ φ₁ φ₂₃
   Sum-assoc {Δ} g s = mk⇔ (λ m → fwd (Sum-elim φ₁₂ φ₃ g s m)) (λ m → bwd (Sum-elim φ₁ φ₂₃ g s m))
     where
-    fwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g ∘ cover c , r ⟩ ⊩ φ₁₂ × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ φ₃) →
+    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ₁₂ × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ φ₃)) →
           ⟨ g , s ⟩ ⊩ Sumₛ φ₁ φ₂₃
-    fwd (c , r , m₁₂ , m₃) = local {φ = Sumₛ φ₁ φ₂₃} c
+    fwd (c ▸ (r , m₁₂ , m₃)) = local {φ = Sumₛ φ₁ φ₂₃} c
       (go (Sum-elim φ₁ φ₂ (g ∘ cover c) r (to (e₁₂ (g ∘ cover c) r) m₁₂)))
       where
-      go : Σ[ d ∈ Cover (Γ′ c) ] Σ[ a ∈ Γ′ d ⇒ Qᶜ ]
-             (⟨ (g ∘ cover c) ∘ cover d , a ⟩ ⊩ φ₁ × ⟨ (g ∘ cover c) ∘ cover d , r ∘ cover d ℚ.- a ⟩ ⊩ φ₂) →
+      go : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ cover c) ∘ k , a ⟩ ⊩ φ₁ × ⟨ (g ∘ cover c) ∘ k , r ∘ k ℚ.- a ⟩ ⊩ φ₂)) →
            ⟨ g ∘ cover c , s ∘ cover c ⟩ ⊩ Sumₛ φ₁ φ₂₃
-      go (d , a , m₁ , m₂) = local {φ = Sumₛ φ₁ φ₂₃} d
+      go (d ▸ (a , m₁ , m₂)) = local {φ = Sumₛ φ₁ φ₂₃} d
         (Sum-intro φ₁ φ₂₃ ((g ∘ cover c) ∘ cover d) ((s ∘ cover c) ∘ cover d) a m₁
           (from (e₂₃ ((g ∘ cover c) ∘ cover d) ((s ∘ cover c) ∘ cover d ℚ.- a))
             (Sum-intro′ φ₂ φ₃ ((g ∘ cover c) ∘ cover d) m₂ (at {φ = φ₃} m₃ (cover d))
               (QH.+-congˡ _ (∘-− (s ∘ cover c) r (cover d)) ○ telescope (r ∘ cover d) a ((s ∘ cover c) ∘ cover d)))))
-    bwd : Σ[ c ∈ Cover Δ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g ∘ cover c , a ⟩ ⊩ φ₁ × ⟨ g ∘ cover c , s ∘ cover c ℚ.- a ⟩ ⊩ φ₂₃) →
+    bwd : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ φ₁ × ⟨ g ∘ k , s ∘ k ℚ.- a ⟩ ⊩ φ₂₃)) →
           ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃
-    bwd (c , a , m₁ , m₂₃) = local {φ = Sumₛ φ₁₂ φ₃} c
+    bwd (c ▸ (a , m₁ , m₂₃)) = local {φ = Sumₛ φ₁₂ φ₃} c
       (go (Sum-elim φ₂ φ₃ (g ∘ cover c) (s ∘ cover c ℚ.- a) (to (e₂₃ (g ∘ cover c) (s ∘ cover c ℚ.- a)) m₂₃)))
       where
-      go : Σ[ d ∈ Cover (Γ′ c) ] Σ[ b ∈ Γ′ d ⇒ Qᶜ ]
-             (⟨ (g ∘ cover c) ∘ cover d , b ⟩ ⊩ φ₂ ×
-              ⟨ (g ∘ cover c) ∘ cover d , (s ∘ cover c ℚ.- a) ∘ cover d ℚ.- b ⟩ ⊩ φ₃) →
+      go : Locally (λ k → Σ[ b ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ cover c) ∘ k , b ⟩ ⊩ φ₂ ×
+              ⟨ (g ∘ cover c) ∘ k , (s ∘ cover c ℚ.- a) ∘ k ℚ.- b ⟩ ⊩ φ₃)) →
            ⟨ g ∘ cover c , s ∘ cover c ⟩ ⊩ Sumₛ φ₁₂ φ₃
-      go (d , b , m₂ , m₃) = local {φ = Sumₛ φ₁₂ φ₃} d
+      go (d ▸ (b , m₂ , m₃)) = local {φ = Sumₛ φ₁₂ φ₃} d
         (Sum-intro′ φ₁₂ φ₃ ((g ∘ cover c) ∘ cover d)
           (from (e₁₂ ((g ∘ cover c) ∘ cover d) (a ∘ cover d ℚ.+ b))
             (Sum-intro′ φ₁ φ₂ ((g ∘ cover c) ∘ cover d) (at {φ = φ₁} m₁ (cover d)) m₂ (QH.refl _)))
@@ -268,26 +258,22 @@ module _ {Γ} {L₁ U₁ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
   (ic₁ : S.IsCut isRationals L₁ U₁) (ic₃ : S.IsCut isRationals L₃ U₃) {φ₂ : Sub (Γ ×ᶜ Qᶜ)} where
 
   Sum-between : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U₁ → ⟨ g , q ⟩ ⊩ φ₂ →
-                Σ[ c ∈ Cover Δ ] Σ[ d ∈ Cover (Γ′ c) ] Σ[ p ∈ Γ′ d ⇒ Qᶜ ]
-                  (⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ φ₂ L₃)
+                Locally (λ k → Locally (λ j → Σ[ p ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ φ₂ L₃)))
   Sum-between {Δ} g q u m = go (to (roundedU ic₁ g q) u)
     where
-    go : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U₁) →
-         Σ[ c ∈ Cover Δ ] Σ[ d ∈ Cover (Γ′ c) ] Σ[ p ∈ Γ′ d ⇒ Qᶜ ]
-           (⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ φ₂ L₃)
-    go (c , r , r<q , u′) =
+    go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ U₁)) →
+         Locally (λ k → Locally (λ j → Σ[ p ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ φ₂ L₃)))
+    go (c ▸ (r , r<q , u′)) =
       go₂ (Gap-elim L₃ U₃ (g ∘ cover c) (q ∘ cover c ℚ.- r) (locate ic₃ (g ∘ cover c) (OFP.<⇒0<- Qf r<q)))
       where
-      go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ a ∈ Γ′ d ⇒ Qᶜ ]
-              (⟨ (g ∘ cover c) ∘ cover d , a ⟩ ⊩ L₃ ×
-               ⟨ (g ∘ cover c) ∘ cover d , a ℚ.+ (q ∘ cover c ℚ.- r) ∘ cover d ⟩ ⊩ U₃) →
-            Σ[ c ∈ Cover Δ ] Σ[ d ∈ Cover (Γ′ c) ] Σ[ p ∈ Γ′ d ⇒ Qᶜ ]
-              (⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ φ₂ L₃)
-      go₂ (d , a , l₃ , u₃) = c , d , (q ∘ cover c) ∘ cover d ℚ.+ a
+      go₂ : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ cover c) ∘ k , a ⟩ ⊩ L₃ ×
+               ⟨ (g ∘ cover c) ∘ k , a ℚ.+ (q ∘ cover c ℚ.- r) ∘ k ⟩ ⊩ U₃)) →
+            Locally (λ k → Locally (λ j → Σ[ p ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ φ₂ L₃)))
+      go₂ (d ▸ (a , l₃ , u₃)) = c ▸ (d ▸ ((q ∘ cover c) ∘ cover d ℚ.+ a
         , Sum-intro′ U₁ U₃ ((g ∘ cover c) ∘ cover d) (at {φ = U₁} u′ (cover d)) u₃
             (QH.+-congˡ _ (QH.+-congˡ _ (∘-− (q ∘ cover c) r (cover d))
               ○ QH.+-comm _ a ((q ∘ cover c) ∘ cover d ℚ.- r ∘ cover d))
             ○ QH.sym _ (QH.+-assoc _ (r ∘ cover d) ((q ∘ cover c) ∘ cover d ℚ.- r ∘ cover d) a)
             ○ QH.+-congʳ _ (shift (r ∘ cover d) ((q ∘ cover c) ∘ cover d)))
         , Sum-intro′ φ₂ L₃ ((g ∘ cover c) ∘ cover d) (at {φ = φ₂} (at {φ = φ₂} m (cover c)) (cover d)) l₃
-            (QH.refl _)
+            (QH.refl _)))

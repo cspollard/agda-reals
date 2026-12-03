@@ -104,13 +104,13 @@ private
   where
   open Cover using (Γ′; cover)
   go : Between x y → x +ᴰ z < y +ᴰ z
-  go (c , q , u , l) = go₂ (Sum-between (isCut x) (isCut z) {φ₂ = Lo y} (cover c) q u l)
+  go (c ▸ (q , u , l)) = go₂ (Sum-between (isCut x) (isCut z) {φ₂ = Lo y} (cover c) q u l)
     where
-    go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ d′ ∈ Cover (Γ′ d) ] Σ[ r ∈ Γ′ d′ ⇒ Qᶜ ]
-            (⟨ (cover c ∘ cover d) ∘ cover d′ , r ⟩ ⊩ Sumₛ (Up x) (Up z) ×
-             ⟨ (cover c ∘ cover d) ∘ cover d′ , r ⟩ ⊩ Sumₛ (Lo y) (Lo z)) →
+    go₂ : Locally (λ k → Locally (λ j → Σ[ r ∈ _ ⇒ Qᶜ ]
+            (⟨ (cover c ∘ k) ∘ j , r ⟩ ⊩ Sumₛ (Up x) (Up z) ×
+             ⟨ (cover c ∘ k) ∘ j , r ⟩ ⊩ Sumₛ (Lo y) (Lo z)))) →
           x +ᴰ z < y +ᴰ z
-    go₂ (d , d′ , r , su , sl) =
+    go₂ (d ▸ (d′ ▸ (r , su , sl))) =
       <-local {a = x +ᴰ z} {y +ᴰ z} c (<-local {a = (x +ᴰ z) ∘ cover c} {(y +ᴰ z) ∘ cover c} d
         (<-local {a = ((x +ᴰ z) ∘ cover c) ∘ cover d} {((y +ᴰ z) ∘ cover c) ∘ cover d} d′
           (⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ E E)

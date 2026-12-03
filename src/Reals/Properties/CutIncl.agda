@@ -60,9 +60,9 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
   L′⊆L : L′ ⊆ L
   L′⊆L {Δ} g s m = go (to (roundedL ic′ g s) m)
     where
-    go : Σ[ d ∈ Cover Δ ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ] (s ∘ cover d ℚo.< r × ⟨ g ∘ cover d , r ⟩ ⊩ L′) →
+    go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (s ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ L′)) →
          ⟨ g , s ⟩ ⊩ L
-    go (d , r , s<r , rL′) =
+    go (d ▸ (r , s<r , rL′)) =
       ⊩-local {a = ⟨ g , s ⟩} {φ = L} d (⊩-resp-≈ {φ = L} (⟺ ⟨⟩∘) (split (located ic (g ∘ cover d) s<r)))
       where
       split : Σ[ b ∈ BinaryCover (Γ′ d) ]
@@ -75,9 +75,9 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
   U′⊆U : U′ ⊆ U
   U′⊆U {Δ} g s m = go (to (roundedU ic′ g s) m)
     where
-    go : Σ[ d ∈ Cover Δ ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ] (r ℚo.< s ∘ cover d × ⟨ g ∘ cover d , r ⟩ ⊩ U′) →
+    go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< s ∘ k × ⟨ g ∘ k , r ⟩ ⊩ U′)) →
          ⟨ g , s ⟩ ⊩ U
-    go (d , r , r<s , rU′) =
+    go (d ▸ (r , r<s , rU′)) =
       ⊩-local {a = ⟨ g , s ⟩} {φ = U} d (⊩-resp-≈ {φ = U} (⟺ ⟨⟩∘) (split (located ic (g ∘ cover d) r<s)))
       where
       split : Σ[ b ∈ BinaryCover (Γ′ d) ]
@@ -104,9 +104,9 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
   cross-L : (∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ L → ⟨ g , s ⟩ ⊩ U′ → IsInitial Δ) → L ⊆ L′
   cross-L dis {Δ} g s m = go (to (roundedL ic g s) m)
     where
-    go : Σ[ d ∈ Cover Δ ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ] (s ∘ cover d ℚo.< r × ⟨ g ∘ cover d , r ⟩ ⊩ L) →
+    go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (s ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ L)) →
          ⟨ g , s ⟩ ⊩ L′
-    go (d , r , s<r , rL) =
+    go (d ▸ (r , s<r , rL)) =
       ⊩-local {a = ⟨ g , s ⟩} {φ = L′} d (⊩-resp-≈ {φ = L′} (⟺ ⟨⟩∘) (split (located ic′ (g ∘ cover d) s<r)))
       where
       split : Σ[ b ∈ BinaryCover (Γ′ d) ]
@@ -118,9 +118,9 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
   cross-U : (∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ L′ → ⟨ g , s ⟩ ⊩ U → IsInitial Δ) → U ⊆ U′
   cross-U dis {Δ} g s m = go (to (roundedU ic g s) m)
     where
-    go : Σ[ d ∈ Cover Δ ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ] (r ℚo.< s ∘ cover d × ⟨ g ∘ cover d , r ⟩ ⊩ U) →
+    go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< s ∘ k × ⟨ g ∘ k , r ⟩ ⊩ U)) →
          ⟨ g , s ⟩ ⊩ U′
-    go (d , r , r<s , rU) =
+    go (d ▸ (r , r<s , rU)) =
       ⊩-local {a = ⟨ g , s ⟩} {φ = U′} d (⊩-resp-≈ {φ = U′} (⟺ ⟨⟩∘) (split (located ic′ (g ∘ cover d) r<s)))
       where
       split : Σ[ b ∈ BinaryCover (Γ′ d) ]

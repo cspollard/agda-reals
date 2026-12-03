@@ -86,30 +86,28 @@ module _ {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   value-lower : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L ⇔ ⌜ q ⌝ᴰ < x ∘ g
   value-lower {Δ} g q = mk⇔ (λ m → fwd (to (IC.roundedL ic g q) m)) (λ p → bwd (to ⊩-< p))
     where
-    fwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ L) → ⌜ q ⌝ᴰ < x ∘ g
-    fwd (c , r , q<r , r∈) = <-local c (between ⌜ q ⌝ᴰ (x ∘ g) (cover c) r
+    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ L)) → ⌜ q ⌝ᴰ < x ∘ g
+    fwd (c ▸ (r , q<r , r∈)) = <-local c (between ⌜ q ⌝ᴰ (x ∘ g) (cover c) r
       (from (upper-⌜⌝ q (cover c) r) q<r)
       (from (lower-∘ x g (cover c) r) (from (lower-make L U ic (g ∘ cover c) r) r∈)))
 
-    bwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ cover c , r ⟩ ⊩ upper (cutOf ⌜ q ⌝ᴰ) × ⟨ cover c , r ⟩ ⊩ lower (cutOf (x ∘ g))) →
+    bwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ k , r ⟩ ⊩ upper (cutOf ⌜ q ⌝ᴰ) × ⟨ k , r ⟩ ⊩ lower (cutOf (x ∘ g)))) →
           ⟨ g , q ⟩ ⊩ L
-    bwd (c , r , u , l) = from (IC.roundedL ic g q)
-      (c , r , to (upper-⌜⌝ q (cover c) r) u , to (lower-make L U ic (g ∘ cover c) r) (to (lower-∘ x g (cover c) r) l))
+    bwd (c ▸ (r , u , l)) = from (IC.roundedL ic g q)
+      (c ▸ (r , to (upper-⌜⌝ q (cover c) r) u , to (lower-make L U ic (g ∘ cover c) r) (to (lower-∘ x g (cover c) r) l)))
 
   value-upper : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U ⇔ x ∘ g < ⌜ q ⌝ᴰ
   value-upper {Δ} g q = mk⇔ (λ m → fwd (to (IC.roundedU ic g q) m)) (λ p → bwd (to ⊩-< p))
     where
-    fwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U) → x ∘ g < ⌜ q ⌝ᴰ
-    fwd (c , r , r<q , r∈) = <-local c (between (x ∘ g) ⌜ q ⌝ᴰ (cover c) r
+    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ U)) → x ∘ g < ⌜ q ⌝ᴰ
+    fwd (c ▸ (r , r<q , r∈)) = <-local c (between (x ∘ g) ⌜ q ⌝ᴰ (cover c) r
       (from (upper-∘ x g (cover c) r) (from (upper-make L U ic (g ∘ cover c) r) r∈))
       (from (lower-⌜⌝ q (cover c) r) r<q))
 
-    bwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ cover c , r ⟩ ⊩ upper (cutOf (x ∘ g)) × ⟨ cover c , r ⟩ ⊩ lower (cutOf ⌜ q ⌝ᴰ)) →
+    bwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ k , r ⟩ ⊩ upper (cutOf (x ∘ g)) × ⟨ k , r ⟩ ⊩ lower (cutOf ⌜ q ⌝ᴰ))) →
           ⟨ g , q ⟩ ⊩ U
-    bwd (c , r , u , l) = from (IC.roundedU ic g q)
-      (c , r , to (lower-⌜⌝ q (cover c) r) l , to (upper-make L U ic (g ∘ cover c) r) (to (upper-∘ x g (cover c) r) u))
+    bwd (c ▸ (r , u , l)) = from (IC.roundedU ic g q)
+      (c ▸ (r , to (lower-⌜⌝ q (cover c) r) l , to (upper-make L U ic (g ∘ cover c) r) (to (upper-∘ x g (cover c) r) u)))
 
 isDedekindCompleteᴰ : S.IsDedekindComplete isRationals orderedFieldᴰ
 isDedekindCompleteᴰ = record { value = λ L U ic → idᶜ ▸ (make L U ic , value L U ic) }

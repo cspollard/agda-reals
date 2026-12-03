@@ -108,7 +108,7 @@ private
 
 module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U)
   (pos-U : ∀ {Δ} (g : Δ ⇒ Γ) {u : Δ ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ U → ℚ.0# ℚo.< u)
-  (pos-L : Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ Qᶜ ] (⟨ cover c , l ⟩ ⊩ L × ℚ.0# ℚo.< l))
+  (pos-L : Locally (λ k → Σ[ l ∈ _ ⇒ Qᶜ ] (⟨ k , l ⟩ ⊩ L × ℚ.0# ℚo.< l)))
   where
   private
     module IC = S.IsCut ic
@@ -121,26 +121,26 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U)
     ------------------------------------------------------------------
     -- Inhabitedness: 0 ∈ Lᵢ; and 2/l ∈ Uᵢ for 0 < l ∈ L.
 
-    inhL : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Lᵢ
+    inhL : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Lᵢ)
     inhL = go IC.inhabitedU
       where
-      go : Σ[ c ∈ Cover Γ ] Σ[ u ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , u ⟩ ⊩ U →
-           Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Lᵢ
-      go (c , u , u∈) = c , ℚ.0# , Wit-intro U ρ⁻L (cover c) ℚ.0# u u∈
-        (from (⊩-ρ⁻L ℚ.0# u) (ℚo.<-resp-≈ (QH.sym _ (QH.zeroˡ _ u)) refl (OFP.0<1′ Qf)))
+      go : Locally (λ k → Σ[ u ∈ _ ⇒ Qᶜ ] ⟨ k , u ⟩ ⊩ U) →
+           Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Lᵢ)
+      go (c ▸ (u , u∈)) = c ▸ (ℚ.0# , Wit-intro U ρ⁻L (cover c) ℚ.0# u u∈
+        (from (⊩-ρ⁻L ℚ.0# u) (ℚo.<-resp-≈ (QH.sym _ (QH.zeroˡ _ u)) refl (OFP.0<1′ Qf))))
 
-    inhU : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Uᵢ
+    inhU : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Uᵢ)
     inhU = go pos-L
       where
-      go : Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ Qᶜ ] (⟨ cover c , l ⟩ ⊩ L × ℚ.0# ℚo.< l) →
-           Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Uᵢ
-      go (c , l , l∈ , 0<l) = go′ (inv 0<l)
+      go : Locally (λ k → Σ[ l ∈ _ ⇒ Qᶜ ] (⟨ k , l ⟩ ⊩ L × ℚ.0# ℚo.< l)) →
+           Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Uᵢ)
+      go (c ▸ (l , l∈ , 0<l)) = go′ (inv 0<l)
         where
         E = Γ′ c
         go′ : Σ[ w ∈ E ⇒ Qᶜ ] (l ℚ.· w ≈ ℚ.1# × ℚ.0# ℚo.< w) →
-              Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Uᵢ
-        go′ (w , lw , _) = c , w ℚ.+ w , Wit-intro L ρ⁻U (cover c) (w ℚ.+ w) l l∈
-          (from (⊩-ρ⁻U (w ℚ.+ w) l) (0<l , ℚo.<-resp-≈ refl eq (OFP.<+1 Qf ℚ.1#)))
+              Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Uᵢ)
+        go′ (w , lw , _) = c ▸ (w ℚ.+ w , Wit-intro L ρ⁻U (cover c) (w ℚ.+ w) l l∈
+          (from (⊩-ρ⁻U (w ℚ.+ w) l) (0<l , ℚo.<-resp-≈ refl eq (OFP.<+1 Qf ℚ.1#))))
           where
           eq : ℚ.1# ℚ.+ ℚ.1# ≈ (w ℚ.+ w) ℚ.· l
           eq = QH.sym E (solve 2 (λ W L → (W :+ W) :* L := L :* W :+ L :* W) refl w l
@@ -196,15 +196,14 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U)
     disj : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Lᵢ → ⟨ g , q ⟩ ⊩ Uᵢ → IsInitial Δ
     disj {Δ} g q l u = go₁ (Wit-elim U ρ⁻L g q l)
       where
-      go₁ : Σ[ c ∈ Cover Δ ] Σ[ v ∈ Γ′ c ⇒ Qᶜ ] (⟨ g ∘ cover c , v ⟩ ⊩ U × ⟨ q ∘ cover c , v ⟩ ⊩ ρ⁻L) →
+      go₁ : Locally (λ k → Σ[ v ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , v ⟩ ⊩ U × ⟨ q ∘ k , v ⟩ ⊩ ρ⁻L)) →
             IsInitial Δ
-      go₁ (c , v , v∈ , ρv) =
+      go₁ (c ▸ (v , v∈ , ρv)) =
         initial-local c (go₂ (Wit-elim L ρ⁻U (g ∘ C) (q ∘ C) (⊩-later {φ = Uᵢ} C u)))
         where
         C = cover c
-        go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ w ∈ Γ′ d ⇒ Qᶜ ]
-                (⟨ (g ∘ C) ∘ cover d , w ⟩ ⊩ L × ⟨ (q ∘ C) ∘ cover d , w ⟩ ⊩ ρ⁻U) → IsInitial (Γ′ c)
-        go₂ (d , w , w∈ , ρw) = go₃ (to (⊩-ρ⁻U q′ w) ρw)
+        go₂ : Locally (λ k → Σ[ w ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ C) ∘ k , w ⟩ ⊩ L × ⟨ (q ∘ C) ∘ k , w ⟩ ⊩ ρ⁻U)) → IsInitial (Γ′ c)
+        go₂ (d ▸ (w , w∈ , ρw)) = go₃ (to (⊩-ρ⁻U q′ w) ρw)
           where
           D = cover d
           q′ = (q ∘ C) ∘ D
@@ -229,8 +228,8 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U)
     negL : ∀ {D} (G : D ⇒ Γ) {Q : D ⇒ Qᶜ} → Q ℚo.< ℚ.0# → ⟨ G , Q ⟩ ⊩ Lᵢ
     negL {D} G {Q} Q<0 = go (Cuts.inhabited-at IC.inhabitedU G)
       where
-      go : Σ[ d ∈ Cover D ] Σ[ u ∈ Γ′ d ⇒ Qᶜ ] ⟨ G ∘ cover d , u ⟩ ⊩ U → ⟨ G , Q ⟩ ⊩ Lᵢ
-      go (d , u , u∈) =
+      go : Locally (λ k → Σ[ u ∈ _ ⇒ Qᶜ ] ⟨ G ∘ k , u ⟩ ⊩ U) → ⟨ G , Q ⟩ ⊩ Lᵢ
+      go (d ▸ (u , u∈)) =
         ⊩-local {a = ⟨ G , Q ⟩} {φ = Lᵢ} d (⊩-resp-≈ {φ = Lᵢ} (⟺ ⟨⟩∘)
           (Wit-intro U ρ⁻L (G ∘ cover d) (Q ∘ cover d) u u∈ (from (⊩-ρ⁻L (Q ∘ cover d) u)
             (ℚo.<-trans
@@ -263,10 +262,9 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U)
           h₁ = e₁ b
           h₂ = e₂ b
           -- w ∈ L: round up to l > w; then 1 = R · w < R · l, so R ∈ Uᵢ
-          go₃ : Σ[ d ∈ Cover _ ] Σ[ l ∈ Γ′ d ⇒ Qᶜ ]
-                  ((w ∘ h₁) ∘ cover d ℚo.< l × ⟨ (G ∘ h₁) ∘ cover d , l ⟩ ⊩ L) →
+          go₃ : Locally (λ k → Σ[ l ∈ _ ⇒ Qᶜ ] ((w ∘ h₁) ∘ k ℚo.< l × ⟨ (G ∘ h₁) ∘ k , l ⟩ ⊩ L)) →
                 Loc Lᵢ Uᵢ (G ∘ h₁) (Q ∘ h₁) (R ∘ h₁)
-          go₃ (d , l , w<l , l∈) = Loc-local Lᵢ Uᵢ d (Loc-inr Lᵢ Uᵢ
+          go₃ (d ▸ (l , w<l , l∈)) = Loc-local Lᵢ Uᵢ d (Loc-inr Lᵢ Uᵢ
             (Wit-intro L ρ⁻U ((G ∘ h₁) ∘ cover d) ((R ∘ h₁) ∘ cover d) l l∈
               (from (⊩-ρ⁻U ((R ∘ h₁) ∘ cover d) l)
                 ( ℚo.<-trans (S0< (cover d) (S0< h₁ 0<w)) w<l

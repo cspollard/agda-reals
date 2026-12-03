@@ -171,19 +171,17 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
                     Loc h q₀ r₀
             step₄ (ε , 0<ε , ε<1 , gap) = step₅ (Gap-elim L₁ U₁ h ε (locate ic₁ h 0<ε))
               where
-              step₅ : Σ[ c ∈ Cover E₀ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
-                        (⟨ h ∘ cover c , a ⟩ ⊩ L₁ × ⟨ h ∘ cover c , a ℚ.+ ε ∘ cover c ⟩ ⊩ U₁) →
+              step₅ : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ h ∘ k , a ⟩ ⊩ L₁ × ⟨ h ∘ k , a ℚ.+ ε ∘ k ⟩ ⊩ U₁)) →
                       Loc h q₀ r₀
-              step₅ (c₃ , a , a∈ , aε∈) =
+              step₅ (c₃ ▸ (a , a∈ , aε∈)) =
                 lift c₃ (step₆ (Gap-elim L₂ U₂ (h ∘ C₃) (ε ∘ C₃)
                   (locate ic₂ (h ∘ C₃) (ℚo.<-resp-≈ (ℚ.∘-0 C₃) refl (ℚo.<-stable C₃ 0<ε)))))
                 where
                 C₃ : Γ′ c₃ ⇒ E₀
                 C₃ = cover c₃
-                step₆ : Σ[ c ∈ Cover (Γ′ c₃) ] Σ[ x ∈ Γ′ c ⇒ Qᶜ ]
-                          (⟨ (h ∘ C₃) ∘ cover c , x ⟩ ⊩ L₂ × ⟨ (h ∘ C₃) ∘ cover c , x ℚ.+ (ε ∘ C₃) ∘ cover c ⟩ ⊩ U₂) →
+                step₆ : Locally (λ k → Σ[ x ∈ _ ⇒ Qᶜ ] (⟨ (h ∘ C₃) ∘ k , x ⟩ ⊩ L₂ × ⟨ (h ∘ C₃) ∘ k , x ℚ.+ (ε ∘ C₃) ∘ k ⟩ ⊩ U₂)) →
                         Loc (h ∘ C₃) (q₀ ∘ C₃) (r₀ ∘ C₃)
-                step₆ (c₄ , x , x∈ , xε∈) = lift c₄
+                step₆ (c₄ ▸ (x , x∈ , xε∈)) = lift c₄
                   (finish ((h ∘ C₃) ∘ C₄)
                     (L2 {φ = L₁} a₀∈) (L2 {φ = U₁} b₀∈) (L2 {φ = L₂} x₀∈) (L2 {φ = U₂} d₀∈)
                     (R2 (Z ⟩∘⟨refl ○ ℚ.∘-0 C₄) refl 0<Ka) (R2 (Z ⟩∘⟨refl ○ ℚ.∘-0 C₄) refl 0<Kc)

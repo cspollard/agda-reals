@@ -113,9 +113,9 @@ isArchimedeanᴰ = record { archimedean = arch }
   arch : ∀ {Γ} (x : Γ ⇒ ℝᴰ) → Locally (λ k → Σ[ n ∈ _ ⇒ _ ] x ∘ k < S.⌜_⌝ℕ orderedFieldᴰ n)
   arch {Γ} x = go (S.IsCut.inhabitedU (isCut x))
     where
-    go : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ upper (cutOf x) →
+    go : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ upper (cutOf x)) →
          Locally (λ k → Σ[ n ∈ _ ⇒ _ ] x ∘ k < S.⌜_⌝ℕ orderedFieldᴰ n)
-    go (c , q , q∈) = go′ (Ordered.archimedean isRationals q)
+    go (c ▸ (q , q∈)) = go′ (Ordered.archimedean isRationals q)
       where
       go′ : Σ[ n ∈ Γ′ c ⇒ _ ] q ℚo.< fromℕᴿ ℚ ∘ n →
             Locally (λ k → Σ[ n ∈ _ ⇒ _ ] x ∘ k < S.⌜_⌝ℕ orderedFieldᴰ n)

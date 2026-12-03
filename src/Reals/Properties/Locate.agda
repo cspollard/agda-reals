@@ -96,9 +96,8 @@ module _ {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) where
       , ⊩-resp-≈ {φ = U} (⟨⟩-cong₂ (⟺ identityʳ) (QH.+-congˡ Δ (⟺ identityʳ))) u))
 
     Gap-elim : ∀ {Δ} (g : Δ ⇒ Γ) (δ : Δ ⇒ Qᶜ) → ⟨ g , δ ⟩ ⊩ Gapₛ →
-               Σ[ c ∈ Cover Δ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
-                 (⟨ g ∘ cover c , a ⟩ ⊩ L × ⟨ g ∘ cover c , a ℚ.+ δ ∘ cover c ⟩ ⊩ U)
-    Gap-elim g δ h = let (c ▸ (a , l , u)) = to (sound Gapᶠ ((tt , g) , δ)) h in c , a , l , u
+               Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ L × ⟨ g ∘ k , a ℚ.+ δ ∘ k ⟩ ⊩ U))
+    Gap-elim g δ h = let (c ▸ (a , l , u)) = to (sound Gapᶠ ((tt , g) , δ)) h in c ▸ (a , l , u)
 
 ------------------------------------------------------------------------
 -- The walk.
@@ -315,13 +314,13 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
     where
     pos : ∀ {E} (h : E ⇒ D) → ℚ.0# ℚo.< δ′ ∘ h
     pos h = ℚo.<-resp-≈ (ℚ.∘-0 h) refl (ℚo.<-stable h 0<δ)
-    goL : Σ[ d ∈ Cover D ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ g ∘ cover d , q ⟩ ⊩ L → ⟨ g , δ′ ⟩ ⊩ Gapₛ L U
-    goL (d₁ , a , l) = ⊩-local {a = ⟨ g , δ′ ⟩} {φ = Gapₛ L U} d₁
+    goL : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ g ∘ k , q ⟩ ⊩ L) → ⟨ g , δ′ ⟩ ⊩ Gapₛ L U
+    goL (d₁ ▸ (a , l)) = ⊩-local {a = ⟨ g , δ′ ⟩} {φ = Gapₛ L U} d₁
       (⊩-resp-≈ {φ = Gapₛ L U} (⟺ ⟨⟩∘) (goU (Cuts.inhabited-at IC.inhabitedU (g ∘ cover d₁))))
       where
-      goU : Σ[ d ∈ Cover (Γ′ d₁) ] Σ[ q ∈ Γ′ d ⇒ Qᶜ ] ⟨ (g ∘ cover d₁) ∘ cover d , q ⟩ ⊩ U →
+      goU : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ (g ∘ cover d₁) ∘ k , q ⟩ ⊩ U) →
             ⟨ g ∘ cover d₁ , δ′ ∘ cover d₁ ⟩ ⊩ Gapₛ L U
-      goU (d₂ , b , u) = ⊩-local {a = ⟨ g ∘ cover d₁ , δ′ ∘ cover d₁ ⟩} {φ = Gapₛ L U} d₂
+      goU (d₂ ▸ (b , u)) = ⊩-local {a = ⟨ g ∘ cover d₁ , δ′ ∘ cover d₁ ⟩} {φ = Gapₛ L U} d₂
         (⊩-resp-≈ {φ = Gapₛ L U} (⟨⟩-cong₂ refl sym-assoc ○ ⟺ ⟨⟩∘)
           (narrow ((g ∘ cover d₁) ∘ cover d₂) (pos (cover d₁ ∘ cover d₂))
             (⊩-later {φ = L} (cover d₂) l) u))

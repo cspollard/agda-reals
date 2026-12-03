@@ -86,8 +86,8 @@ module Inner {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) whe
            w ⊩ χ
   aboveL {D} {χ = χ} {w} h {a} {a′} la la′ κ = go₁ (to (roundedL ic h a) la)
     where
-    go₁ : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (a ∘ cover c ℚo.< r × ⟨ h ∘ cover c , r ⟩ ⊩ L) → w ⊩ χ
-    go₁ (c , r , a<r , rL) = lift {χ = χ} c (go₂ (ℚo.<-cotrans a<r (a′ ∘ C)))
+    go₁ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (a ∘ k ℚo.< r × ⟨ h ∘ k , r ⟩ ⊩ L)) → w ⊩ χ
+    go₁ (c ▸ (r , a<r , rL)) = lift {χ = χ} c (go₂ (ℚo.<-cotrans a<r (a′ ∘ C)))
       where
       C : Γ′ c ⇒ D
       C = cover c
@@ -101,10 +101,10 @@ module Inner {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) whe
         br₂ : (w ∘ (C ∘ E₂)) ⊩ χ
         br₂ = κ (C ∘ E₂) (r ∘ E₂) (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc refl) (⊩-later {φ = L} E₂ rL))
                 (ℚo.<-resp-≈ assoc refl (ℚo.<-stable E₂ a<r)) (ℚo.<-resp-≈ assoc refl lt₂)
-        go₃ : Σ[ c′ ∈ Cover (BinaryCover.Γ₁ b) ] Σ[ A ∈ _ ⇒ Qᶜ ]
-                (((a′ ∘ C) ∘ E₁) ∘ cover c′ ℚo.< A × ⟨ ((h ∘ C) ∘ E₁) ∘ cover c′ , A ⟩ ⊩ L) →
+        go₃ : Locally (λ k → Σ[ A ∈ _ ⇒ Qᶜ ]
+                (((a′ ∘ C) ∘ E₁) ∘ k ℚo.< A × ⟨ ((h ∘ C) ∘ E₁) ∘ k , A ⟩ ⊩ L)) →
               (w ∘ (C ∘ E₁)) ⊩ χ
-        go₃ (c′ , A , a′<A , AL) = lift {χ = χ} c′ (⊩-resp-≈ {φ = χ} A3
+        go₃ (c′ ▸ (A , a′<A , AL)) = lift {χ = χ} c′ (⊩-resp-≈ {φ = χ} A3
           (κ ((C ∘ E₁) ∘ K) A (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ (⟺ A3′) refl) AL)
              (ℚo.<-resp-≈ (⟺ A3′) refl (ℚo.<-trans (ℚo.<-stable K lt₁) a′<A))
              (ℚo.<-resp-≈ (⟺ A3′) refl a′<A)))
@@ -124,8 +124,8 @@ module Inner {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) whe
            w ⊩ χ
   belowU {D} {χ = χ} {w} h {b} {b′} ub ub′ κ = go₁ (to (roundedU ic h b) ub)
     where
-    go₁ : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< b ∘ cover c × ⟨ h ∘ cover c , r ⟩ ⊩ U) → w ⊩ χ
-    go₁ (c , r , r<b , rU) = lift {χ = χ} c (go₂ (ℚo.<-cotrans r<b (b′ ∘ C)))
+    go₁ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< b ∘ k × ⟨ h ∘ k , r ⟩ ⊩ U)) → w ⊩ χ
+    go₁ (c ▸ (r , r<b , rU)) = lift {χ = χ} c (go₂ (ℚo.<-cotrans r<b (b′ ∘ C)))
       where
       C : Γ′ c ⇒ D
       C = cover c
@@ -139,10 +139,10 @@ module Inner {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) whe
         br₁ : (w ∘ (C ∘ E₁)) ⊩ χ
         br₁ = κ (C ∘ E₁) (r ∘ E₁) (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ assoc refl) (⊩-later {φ = U} E₁ rU))
                 (ℚo.<-resp-≈ refl assoc (ℚo.<-stable E₁ r<b)) (ℚo.<-resp-≈ refl assoc lt₁)
-        go₃ : Σ[ c′ ∈ Cover (BinaryCover.Γ₂ bc) ] Σ[ B ∈ _ ⇒ Qᶜ ]
-                (B ℚo.< ((b′ ∘ C) ∘ E₂) ∘ cover c′ × ⟨ ((h ∘ C) ∘ E₂) ∘ cover c′ , B ⟩ ⊩ U) →
+        go₃ : Locally (λ k → Σ[ B ∈ _ ⇒ Qᶜ ]
+                (B ℚo.< ((b′ ∘ C) ∘ E₂) ∘ k × ⟨ ((h ∘ C) ∘ E₂) ∘ k , B ⟩ ⊩ U)) →
               (w ∘ (C ∘ E₂)) ⊩ χ
-        go₃ (c′ , B , B<b′ , BU) = lift {χ = χ} c′ (⊩-resp-≈ {φ = χ} sym-assoc
+        go₃ (c′ ▸ (B , B<b′ , BU)) = lift {χ = χ} c′ (⊩-resp-≈ {φ = χ} sym-assoc
           (κ ((C ∘ E₂) ∘ K) B (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ (⟺ A3′) refl) BU)
              (ℚo.<-resp-≈ refl (⟺ A3′) (ℚo.<-trans B<b′ (ℚo.<-stable K lt₂)))
              (ℚo.<-resp-≈ refl (⟺ A3′) B<b′)))
@@ -238,10 +238,9 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
   distL : Sumₛ ML₂ ML₃ ⊆ ML
   distL {D} g q m = go₀ (Sum-elim ML₂ ML₃ g q m)
     where
-    go₀ : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g ∘ cover c , r ⟩ ⊩ ML₂ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ ML₃) →
+    go₀ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ ML₂ × ⟨ g ∘ k , q ∘ k ℚ.- r ⟩ ⊩ ML₃)) →
           ⟨ g , q ⟩ ⊩ ML
-    go₀ (c₀ , r , rM , sM) = lift {χ = ML} c₀ (⊩-resp-≈ {φ = ML} (⟺ ⟨⟩∘) (go₁ (Lower.Mul-elim L₁ U₁ L₂ U₂ (g ∘ C₀) r rM)))
+    go₀ (c₀ ▸ (r , rM , sM)) = lift {χ = ML} c₀ (⊩-resp-≈ {φ = ML} (⟺ ⟨⟩∘) (go₁ (Lower.Mul-elim L₁ U₁ L₂ U₂ (g ∘ C₀) r rM)))
       where
       C₀ : Γ′ c₀ ⇒ D
       C₀ = cover c₀
@@ -287,10 +286,9 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
   distU : Sumₛ MU₂ MU₃ ⊆ MU
   distU {D} g q m = go₀ (Sum-elim MU₂ MU₃ g q m)
     where
-    go₀ : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-            (⟨ g ∘ cover c , r ⟩ ⊩ MU₂ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ MU₃) →
+    go₀ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ MU₂ × ⟨ g ∘ k , q ∘ k ℚ.- r ⟩ ⊩ MU₃)) →
           ⟨ g , q ⟩ ⊩ MU
-    go₀ (c₀ , r , rM , sM) = lift {χ = MU} c₀ (⊩-resp-≈ {φ = MU} (⟺ ⟨⟩∘) (go₁ (Upper.Mul-elim L₁ U₁ L₂ U₂ (g ∘ C₀) r rM)))
+    go₀ (c₀ ▸ (r , rM , sM)) = lift {χ = MU} c₀ (⊩-resp-≈ {φ = MU} (⟺ ⟨⟩∘) (go₁ (Upper.Mul-elim L₁ U₁ L₂ U₂ (g ∘ C₀) r rM)))
       where
       C₀ : Γ′ c₀ ⇒ D
       C₀ = cover c₀
