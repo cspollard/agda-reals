@@ -460,7 +460,11 @@ prove it is a `DedekindReals`.
 *Assumptions used instead of `Topos`:* a regular extensive category with a PNNO, Heyting
 subobjects (`HeytingSubobjects`: ∀ and ⇒), and a power object of Q
 (`Categories.Internal.PowerObject`, stated by its Kripke–Joyal clauses). A topos has all
-three, so deriving them from agda-categories' `Topos` is a separate step.
+three, so deriving them from agda-categories' `Topos` is a separate step, and a
+stretch goal: that `Topos` has only exponentials, a subobject classifier and equalizers,
+and getting finite colimits (hence regularity and extensivity) from these is Paré's
+theorem (Ω^op is monadic), a substantial development in its own right. The power object
+and Heyting structure come more directly.
 *Done:* the object of cuts `ℝᴰ = domₛ Cutₛ` (`Construction/Dedekind/Cut`): `Cutₛ` is one
 formula on PQ × PQ whose forcing clause is `IsCut` (`cut-⇔`), so elements of ℝᴰ at a stage
 are exactly cuts there (`cutOf`, `fromCut`, `cut-ext`); the order (`Construction/Dedekind/
@@ -503,7 +507,8 @@ disjointness follows by commutativity. Timings: ProductPoints 28 s, ProductAssoc
 *Remaining:* inverses of apart elements; the field
 axioms (·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
 and U); Dedekind completeness (a cut of cuts is a cut: union of lowers); the
-`DedekindReals isRationals` bundle. Deriving the assumptions from `Topos`.
+`DedekindReals isRationals` bundle.
+*Stretch:* deriving the assumptions from `Topos` (Paré's theorem for finite colimits).
 
 **M8 (stretch).** Cauchy reals in a Π-pretopos / exact LCCC with PNNO; comparison map
 `R_C ⇒ R_D` (mono in general, iso under countable choice); continuity of
