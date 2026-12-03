@@ -22,6 +22,7 @@ import Reals.Properties.Negation
 import Reals.Construction.Dedekind.Negation
 import Reals.Properties.SumLaws
 import Categories.Object.OrderedField.Bounds
+import Categories.Object.OrderedField.Lattice
 import Reals.Properties.Product
 import Reals.Properties.ProductCut
 import Reals.Properties.ProductLocated

@@ -16,6 +16,7 @@ open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 import Algebra.Properties.Ring as RingProperties
+import Reals.RingSolver as RingSolver
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -44,6 +45,7 @@ module _ (F : OrderedField) where
   private
     module H (Γ : Obj) = CommutativeRingᴬ (homRing Γ)
     module HP (Γ : Obj) = RingProperties (CommutativeRingᴬ.ring (homRing Γ))
+    module RS (Γ : Obj) = RingSolver (homRing Γ)
 
   0<1′ : 0# {Γ} < 1#
   0<1′ = <-resp-≈ (∘-0 !) (∘-1 !) (<-stable ! 0<1)
@@ -135,3 +137,64 @@ module _ (F : OrderedField) where
       half : ∀ (u : Γ ⇒ Carrier) → (u + u) · h ≈ u
       half u = H.*-cong Γ (⟺ (double u)) refl ○ H.*-assoc Γ u two h
              ○ H.*-cong Γ refl eq ○ H.*-identityʳ Γ u
+
+  ----------------------------------------------------------------------
+  -- ≤: congruence, translation, negation
+
+  ≤-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≈ x′ → y ≈ y′ → x ≤ y → x′ ≤ y′
+  ≤-resp-≈ p q (mk≤ f) = mk≤ λ g r → f g (<-resp-≈ (⟺ q ⟩∘⟨refl) (⟺ p ⟩∘⟨refl) r)
+
+  -- x − z < y − z from x < y, and back.
+  +-cancelʳ-< : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → x + z < y + z → x < y
+  +-cancelʳ-< {Γ} {x} {y} z p = <-resp-≈ (cancel x) (cancel y) (+-mono-< (- z) p)
+    where
+    cancel : ∀ u → (u + z) - z ≈ u
+    cancel u = H.+-assoc Γ u z (- z) ○ H.+-congˡ Γ (H.-‿inverseʳ Γ z) ○ H.+-identityʳ Γ u
+
+  +-monoʳ-≤ : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → x ≤ y → x + z ≤ y + z
+  +-monoʳ-≤ {Γ} {x} {y} z (mk≤ f) = mk≤ λ {Δ} g r →
+    f g (+-cancelʳ-< (z ∘ g) (<-resp-≈ (∘-+ y z g) (∘-+ x z g) r))
+
+  +-monoˡ-≤ : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → x ≤ y → z + x ≤ z + y
+  +-monoˡ-≤ {Γ} {x} {y} z p = ≤-resp-≈ (H.+-comm Γ x z) (H.+-comm Γ y z) (+-monoʳ-≤ z p)
+
+  +-mono-≤ : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≤ x′ → y ≤ y′ → x + y ≤ x′ + y′
+  +-mono-≤ {x′ = x′} {y = y} p q = ≤-trans (+-monoʳ-≤ y p) (+-monoˡ-≤ x′ q)
+
+  +-mono-<-≤ : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x < x′ → y ≤ y′ → x + y < x′ + y′
+  +-mono-<-≤ {x′ = x′} {y = y} p q = <-≤-trans (+-mono-< y p) (+-monoˡ-≤ x′ q)
+
+  +-mono-≤-< : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≤ x′ → y < y′ → x + y < x′ + y′
+  +-mono-≤-< {x′ = x′} {y = y} p q = ≤-<-trans (+-monoʳ-≤ y p) (+-monoˡ-< x′ q)
+
+  +-mono-<-< : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x < x′ → y < y′ → x + y < x′ + y′
+  +-mono-<-< p q = +-mono-<-≤ p (<⇒≤ q)
+
+  neg-< : ∀ {x y : Γ ⇒ Carrier} → x < y → - y < - x
+  neg-< {Γ} {x} {y} p = <-resp-≈ eq₁ eq₂ (+-mono-< (- x - y) p)
+    where
+    open RS Γ
+    eq₁ : x + (- x - y) ≈ - y
+    eq₁ = solve 2 (λ x y → x :+ (:- x :- y) := :- y) refl x y
+    eq₂ : y + (- x - y) ≈ - x
+    eq₂ = solve 2 (λ x y → y :+ (:- x :- y) := :- x) refl x y
+
+  neg-<⁻ : ∀ {x y : Γ ⇒ Carrier} → - y < - x → x < y
+  neg-<⁻ {Γ} p = <-resp-≈ (HP.-‿involutive Γ _) (HP.-‿involutive Γ _) (neg-< p)
+
+  neg-≤ : ∀ {x y : Γ ⇒ Carrier} → x ≤ y → - y ≤ - x
+  neg-≤ {x = x} {y} (mk≤ f) = mk≤ λ g r →
+    f g (neg-<⁻ (<-resp-≈ (∘-- x g) (∘-- y g) r))
+
+  neg-≤⁻ : ∀ {x y : Γ ⇒ Carrier} → - y ≤ - x → x ≤ y
+  neg-≤⁻ {Γ} p = ≤-resp-≈ (HP.-‿involutive Γ _) (HP.-‿involutive Γ _) (neg-≤ p)
+
+  -- x ≤ y iff 0 ≤ y − x
+  ≤⇒0≤- : ∀ {x y : Γ ⇒ Carrier} → x ≤ y → 0# ≤ y - x
+  ≤⇒0≤- {Γ} {x} {y} p = ≤-resp-≈ (H.-‿inverseʳ Γ x) refl (+-monoʳ-≤ (- x) p)
+
+  0≤-⇒≤ : ∀ {x y : Γ ⇒ Carrier} → 0# ≤ y - x → x ≤ y
+  0≤-⇒≤ {Γ} {x} {y} p = ≤-resp-≈ (H.+-identityˡ Γ x) eq (+-monoʳ-≤ x p)
+    where
+    eq : (y - x) + x ≈ y
+    eq = H.+-assoc Γ y (- x) x ○ H.+-congˡ Γ (H.-‿inverseˡ Γ x) ○ H.+-identityʳ Γ y
