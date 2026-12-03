@@ -33,6 +33,7 @@ module Reals.Properties.Product
 open import Level using (_⊔_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -40,7 +41,9 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open import Categories.Internal.Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩; _⊚_)
+open import Categories.Internal.Formula regular extensive
+  using (∙; _▹_; Tmᶠ; Env; _⟨_⟩ᵗ; Fm; _⊨_; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
 open Category 𝒞
@@ -87,134 +90,94 @@ Q⁴ = (Qᶜ ×ᶜ Qᶜ) ×ᶜ (Qᶜ ×ᶜ Qᶜ)
 
 module Formula {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ))
   (rel : ∀ {W} → W ⇒ Qᶜ → W ⇒ Qᶜ → W ⇒ Qᶜ ×ᶜ Qᶜ)
-  (rel-∘ : ∀ {W V} (x y : W ⇒ Qᶜ) (h : V ⇒ W) → rel x y ∘ h ≈ rel (x ∘ h) (y ∘ h))
   (rel-cong : ∀ {W} {x x′ y y′ : W ⇒ Qᶜ} → x ≈ x′ → y ≈ y′ → rel x y ≈ rel x′ y′)
+  -- the same pairing on terms, agreeing with rel at every environment
+  (relᵗ : ∀ {Ξ} → Tmᶠ Ξ Qᶜ → Tmᶠ Ξ Qᶜ → Tmᶠ Ξ (Qᶜ ×ᶜ Qᶜ))
+  (rel-sound : ∀ {Ξ Δ} (s t : Tmᶠ Ξ Qᶜ) (ρ : Env Δ Ξ) → relᵗ s t ⟨ ρ ⟩ᵗ ≈ rel (s ⟨ ρ ⟩ᵗ) (t ⟨ ρ ⟩ᵗ))
   where
 
   R : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)
   R x y = rel x y ⊩ ℚo.<ₛ
 
-  W = (Γ ×ᶜ Qᶜ) ×ᶜ Q⁴
+  private
+    infix 5 _⋈_
+    _⋈_ : ∀ {Ξ} → Tmᶠ Ξ Qᶜ → Tmᶠ Ξ Qᶜ → Fm Ξ
+    s ⋈ t = relᵗ s t ∈ᶠ ℚo.<ₛ
 
-  Gm Qm Am Bm Cm Dm : W ⇒ _
-  Gm = π₁ ∘ π₁
-  Qm = π₂ ∘ π₁
-  Am = π₁ ∘ π₁ ∘ π₂
-  Bm = π₂ ∘ π₁ ∘ π₂
-  Cm = π₁ ∘ π₂ ∘ π₂
-  Dm = π₂ ∘ π₂ ∘ π₂
+    πa πb πc πd : Q⁴ ⇒ Qᶜ
+    πa = π₁ ∘ π₁
+    πb = π₂ ∘ π₁
+    πc = π₁ ∘ π₂
+    πd = π₂ ∘ π₂
 
-  InA InB InC InD : Sub W
-  InA = ⟨ Gm , Am ⟩ ^* L₁
-  InB = ⟨ Gm , Bm ⟩ ^* U₁
-  InC = ⟨ Gm , Cm ⟩ ^* L₂
-  InD = ⟨ Gm , Dm ⟩ ^* U₂
+    a b c d : ∀ {Ξ} → Tmᶠ Ξ Q⁴ → Tmᶠ Ξ Qᶜ
+    a w = πa ⊚ w
+    b w = πb ⊚ w
+    c w = πc ⊚ w
+    d w = πd ⊚ w
 
-  BoxF : Sub W
-  BoxF = (InA ∧ₛ InB) ∧ₛ (InC ∧ₛ InD)
+    γ : Var 0
+    γ = var 0
+    q : Var 1
+    q = var 1
 
-  Rac Rad Rbc Rbd : Sub W
-  Rac = rel Qm (Am ℚ.· Cm) ^* ℚo.<ₛ
-  Rad = rel Qm (Am ℚ.· Dm) ^* ℚo.<ₛ
-  Rbc = rel Qm (Bm ℚ.· Cm) ^* ℚo.<ₛ
-  Rbd = rel Qm (Bm ℚ.· Dm) ^* ℚo.<ₛ
-
-  CorF : Sub W
-  CorF = (Rac ∧ₛ Rad) ∧ₛ (Rbc ∧ₛ Rbd)
-
-  Body : Sub W
-  Body = BoxF ∧ₛ CorF
+  Mulᶠ : Fm (∙ ▹ Γ ▹ Qᶜ)
+  Mulᶠ = ∃ᶠ[ w ∶ Q⁴ ]
+       ( (‵⟨ γ , a w ⟩ ∈ᶠ L₁ ∧ᶠ ‵⟨ γ , b w ⟩ ∈ᶠ U₁) ∧ᶠ (‵⟨ γ , c w ⟩ ∈ᶠ L₂ ∧ᶠ ‵⟨ γ , d w ⟩ ∈ᶠ U₂) )
+    ∧ᶠ ( (q ⋈ a w ℚ.‵· c w ∧ᶠ q ⋈ a w ℚ.‵· d w) ∧ᶠ (q ⋈ b w ℚ.‵· c w ∧ᶠ q ⋈ b w ℚ.‵· d w) )
 
   private
-    -- pulling back along f, at an element whose image under f is known
-    pull : ∀ {X} {φ : Sub X} (f : W ⇒ X) {w : Δ ⇒ W} {v : Δ ⇒ X} →
-           f ∘ w ≈ v → w ⊩ f ^* φ ⇔ v ⊩ φ
-    pull {φ = φ} f {w} eq = mk⇔
-      (λ m → ⊩-resp-≈ {φ = φ} eq (to (⊩-^* {a = w} f {φ}) m))
-      (λ m → from (⊩-^* {a = w} f {φ}) (⊩-resp-≈ {φ = φ} (⟺ eq) m))
+    Ξ₄ = ∙ ▹ Γ ▹ Qᶜ ▹ Q⁴
 
-    ∧-in : ∀ {X} {a : Δ ⇒ X} {φ ψ : Sub X} → a ⊩ φ → a ⊩ ψ → a ⊩ φ ∧ₛ ψ
-    ∧-in {a = a} {φ} {ψ} p q = from (⊩-∧ {a = a} {φ = φ} {ψ = ψ}) (p , q)
+    -- a corner at an environment, up to ≈ in its components
+    corner : ∀ {Δ} (s t : Tmᶠ Ξ₄ Qᶜ) (ρ : Env Δ Ξ₄) {x y : Δ ⇒ Qᶜ} →
+             s ⟨ ρ ⟩ᵗ ≈ x → t ⟨ ρ ⟩ᵗ ≈ y → R x y → ρ ⊨ s ⋈ t
+    corner s t ρ es et r = ⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ (rel-sound s t ρ ○ rel-cong es et)) r
 
-    ∧-out : ∀ {X} {a : Δ ⇒ X} {φ ψ : Sub X} → a ⊩ φ ∧ₛ ψ → a ⊩ φ × a ⊩ ψ
-    ∧-out {a = a} {φ} {ψ} = to (⊩-∧ {a = a} {φ = φ} {ψ = ψ})
-
-    -- products at an element
-    prod : ∀ (X Y : W ⇒ Qᶜ) {w : Δ ⇒ W} {x y : Δ ⇒ Qᶜ} →
-           X ∘ w ≈ x → Y ∘ w ≈ y → (X ℚ.· Y) ∘ w ≈ x ℚ.· y
-    prod X Y {w} ex ey = ℚ.∘-· X Y w ○ QH.*-cong _ ex ey
+    uncorner : ∀ {Δ} (s t : Tmᶠ Ξ₄ Qᶜ) (ρ : Env Δ Ξ₄) → ρ ⊨ s ⋈ t → R (s ⟨ ρ ⟩ᵗ) (t ⟨ ρ ⟩ᵗ)
+    uncorner s t ρ = ⊩-resp-≈ {φ = ℚo.<ₛ} (rel-sound s t ρ)
 
   opaque
     Mulₛ : Sub (Γ ×ᶜ Qᶜ)
-    Mulₛ = ∃ₛ π₁ Body
+    Mulₛ = ⟦ Mulᶠ ⟧ᶠ
 
     Mul-intro : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) (B : Box L₁ U₁ L₂ U₂ g) →
                 Corners R q B → ⟨ g , q ⟩ ⊩ Mulₛ
     Mul-intro {Δ} g q B@(box a b c d a∈ b∈ c∈ d∈) ((rac , rad) , (rbc , rbd)) =
-      ⊩-resp-≈ {φ = Mulₛ} project₁ (⊩-∃-intro π₁ {φ = Body} {b = w}
-        (∧-in {φ = BoxF} {CorF}
-          (∧-in {φ = InA ∧ₛ InB} {InC ∧ₛ InD}
-            (∧-in {φ = InA} {InB} (from (pull {φ = L₁} ⟨ Gm , Am ⟩ (pr eA)) a∈) (from (pull {φ = U₁} ⟨ Gm , Bm ⟩ (pr eB)) b∈))
-            (∧-in {φ = InC} {InD} (from (pull {φ = L₂} ⟨ Gm , Cm ⟩ (pr eC)) c∈) (from (pull {φ = U₂} ⟨ Gm , Dm ⟩ (pr eD)) d∈)))
-          (∧-in {φ = Rac ∧ₛ Rad} {Rbc ∧ₛ Rbd}
-            (∧-in {φ = Rac} {Rad} (from (pull {φ = ℚo.<ₛ} (rel Qm (Am ℚ.· Cm)) (cr Am Cm eA eC)) rac)
-                                  (from (pull {φ = ℚo.<ₛ} (rel Qm (Am ℚ.· Dm)) (cr Am Dm eA eD)) rad))
-            (∧-in {φ = Rbc} {Rbd} (from (pull {φ = ℚo.<ₛ} (rel Qm (Bm ℚ.· Cm)) (cr Bm Cm eB eC)) rbc)
-                                  (from (pull {φ = ℚo.<ₛ} (rel Qm (Bm ℚ.· Dm)) (cr Bm Dm eB eD)) rbd)))))
+      from (sound Mulᶠ ((tt , g) , q)) (pureᴸ (w
+        , ( (mem L₁ eA a∈ , mem U₁ eB b∈) , (mem L₂ eC c∈ , mem U₂ eD d∈) )
+        , ( (cor πa πc eA eC rac , cor πa πd eA eD rad)
+          , (cor πb πc eB eC rbc , cor πb πd eB eD rbd) )))
       where
-      w : Δ ⇒ W
-      w = ⟨ ⟨ g , q ⟩ , ⟨ ⟨ a , b ⟩ , ⟨ c , d ⟩ ⟩ ⟩
-      eG : Gm ∘ w ≈ g
-      eG = pullʳ project₁ ○ project₁
-      eQ : Qm ∘ w ≈ q
-      eQ = pullʳ project₁ ○ project₂
-      eA : Am ∘ w ≈ a
-      eA = pullʳ (pullʳ project₂) ○ (refl⟩∘⟨ project₁) ○ project₁
-      eB : Bm ∘ w ≈ b
-      eB = pullʳ (pullʳ project₂) ○ (refl⟩∘⟨ project₁) ○ project₂
-      eC : Cm ∘ w ≈ c
-      eC = pullʳ (pullʳ project₂) ○ (refl⟩∘⟨ project₂) ○ project₁
-      eD : Dm ∘ w ≈ d
-      eD = pullʳ (pullʳ project₂) ○ (refl⟩∘⟨ project₂) ○ project₂
-      pr : ∀ {X : W ⇒ Qᶜ} {x} → X ∘ w ≈ x → ⟨ Gm , X ⟩ ∘ w ≈ ⟨ g , x ⟩
-      pr ex = ⟨⟩∘ ○ ⟨⟩-cong₂ eG ex
-      cr : ∀ (X Y : W ⇒ Qᶜ) {x y} → X ∘ w ≈ x → Y ∘ w ≈ y → rel Qm (X ℚ.· Y) ∘ w ≈ rel q (x ℚ.· y)
-      cr X Y ex ey = rel-∘ Qm (X ℚ.· Y) w ○ rel-cong eQ (prod X Y ex ey)
+      w : Δ ⇒ Q⁴
+      w = ⟨ ⟨ a , b ⟩ , ⟨ c , d ⟩ ⟩
+      ρ : Env Δ Ξ₄
+      ρ = ((tt , g ∘ id) , q ∘ id) , w
+      eA : πa ∘ w ≈ a
+      eA = pullʳ project₁ ○ project₁
+      eB : πb ∘ w ≈ b
+      eB = pullʳ project₁ ○ project₂
+      eC : πc ∘ w ≈ c
+      eC = pullʳ project₂ ○ project₁
+      eD : πd ∘ w ≈ d
+      eD = pullʳ project₂ ○ project₂
+      mem : ∀ φ {X : Q⁴ ⇒ Qᶜ} {x} → X ∘ w ≈ x → ⟨ g , x ⟩ ⊩ φ → ⟨ g ∘ id , X ∘ w ⟩ ⊩ φ
+      mem φ ex m = ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ identityʳ) (⟺ ex)) m
+      cor : ∀ (X Y : Q⁴ ⇒ Qᶜ) {x y} → X ∘ w ≈ x → Y ∘ w ≈ y → R q (x ℚ.· y) →
+            ρ ⊨ var 1 ⋈ (X ⊚ var 2) ℚ.‵· (Y ⊚ var 2)
+      cor X Y ex ey = corner (var 1) ((X ⊚ var 2) ℚ.‵· (Y ⊚ var 2)) ρ identityʳ (QH.*-cong Δ ex ey)
 
     Mul-elim : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Mulₛ →
                Σ[ c ∈ Cover Δ ] Σ[ B ∈ Box L₁ U₁ L₂ U₂ (g ∘ cover c) ] Corners R (q ∘ cover c) B
-    Mul-elim {Δ} g q h = go (to (⊩-∃ {a = ⟨ g , q ⟩} π₁ {Body}) h)
-      where
-      go : (Σ[ c ∈ Cover Δ ] Σ[ w ∈ Γ′ c ⇒ W ] (π₁ ∘ w ≈ ⟨ g , q ⟩ ∘ cover c × w ⊩ Body)) →
-           Σ[ c ∈ Cover Δ ] Σ[ B ∈ Box L₁ U₁ L₂ U₂ (g ∘ cover c) ] Corners R (q ∘ cover c) B
-      go (c , w , eq , m) =
-          c
-        , box (Am ∘ w) (Bm ∘ w) (Cm ∘ w) (Dm ∘ w)
-              (to (pull {φ = L₁} ⟨ Gm , Am ⟩ (pr Am)) (proj₁ (∧-out {a = w} {φ = InA} {InB} (proj₁ bx))))
-              (to (pull {φ = U₁} ⟨ Gm , Bm ⟩ (pr Bm)) (proj₂ (∧-out {a = w} {φ = InA} {InB} (proj₁ bx))))
-              (to (pull {φ = L₂} ⟨ Gm , Cm ⟩ (pr Cm)) (proj₁ (∧-out {a = w} {φ = InC} {InD} (proj₂ bx))))
-              (to (pull {φ = U₂} ⟨ Gm , Dm ⟩ (pr Dm)) (proj₂ (∧-out {a = w} {φ = InC} {InD} (proj₂ bx))))
-        , ( ( to (pull {φ = ℚo.<ₛ} (rel Qm (Am ℚ.· Cm)) (cr Am Cm)) (proj₁ (∧-out {a = w} {φ = Rac} {Rad} (proj₁ co)))
-            , to (pull {φ = ℚo.<ₛ} (rel Qm (Am ℚ.· Dm)) (cr Am Dm)) (proj₂ (∧-out {a = w} {φ = Rac} {Rad} (proj₁ co))) )
-          , ( to (pull {φ = ℚo.<ₛ} (rel Qm (Bm ℚ.· Cm)) (cr Bm Cm)) (proj₁ (∧-out {a = w} {φ = Rbc} {Rbd} (proj₂ co)))
-            , to (pull {φ = ℚo.<ₛ} (rel Qm (Bm ℚ.· Dm)) (cr Bm Dm)) (proj₂ (∧-out {a = w} {φ = Rbc} {Rbd} (proj₂ co))) ) )
-        where
-        C : Γ′ c ⇒ Δ
-        C = cover c
-        bc : w ⊩ BoxF × w ⊩ CorF
-        bc = ∧-out {a = w} {φ = BoxF} {CorF} m
-        bx : w ⊩ InA ∧ₛ InB × w ⊩ InC ∧ₛ InD
-        bx = ∧-out {a = w} {φ = InA ∧ₛ InB} {InC ∧ₛ InD} (proj₁ bc)
-        co : w ⊩ Rac ∧ₛ Rad × w ⊩ Rbc ∧ₛ Rbd
-        co = ∧-out {a = w} {φ = Rac ∧ₛ Rad} {Rbc ∧ₛ Rbd} (proj₂ bc)
-        eG : Gm ∘ w ≈ g ∘ C
-        eG = pullʳ eq ○ pullˡ project₁
-        eQ : Qm ∘ w ≈ q ∘ C
-        eQ = pullʳ eq ○ pullˡ project₂
-        pr : ∀ (X : W ⇒ Qᶜ) → ⟨ Gm , X ⟩ ∘ w ≈ ⟨ g ∘ C , X ∘ w ⟩
-        pr X = ⟨⟩∘ ○ ⟨⟩-cong₂ eG refl
-        cr : ∀ (X Y : W ⇒ Qᶜ) → rel Qm (X ℚ.· Y) ∘ w ≈ rel (q ∘ C) ((X ∘ w) ℚ.· (Y ∘ w))
-        cr X Y = rel-∘ Qm (X ℚ.· Y) w ○ rel-cong eQ (ℚ.∘-· X Y w)
+    Mul-elim g q h =
+      let (k ▸ (w , ((a∈ , b∈) , (c∈ , d∈)) , ((rac , rad) , (rbc , rbd))))
+            = to (sound Mulᶠ ((tt , g) , q)) h
+          ρ = ((tt , g ∘ cover k) , q ∘ cover k) , w
+          un : ∀ (X Y : Q⁴ ⇒ Qᶜ) → ρ ⊨ var 1 ⋈ (X ⊚ var 2) ℚ.‵· (Y ⊚ var 2) →
+               R (q ∘ cover k) ((X ∘ w) ℚ.· (Y ∘ w))
+          un X Y = uncorner (var 1) ((X ⊚ var 2) ℚ.‵· (Y ⊚ var 2)) ρ
+      in k , box (πa ∘ w) (πb ∘ w) (πc ∘ w) (πd ∘ w) a∈ b∈ c∈ d∈
+           , ((un πa πc rac , un πa πd rad) , (un πb πc rbc , un πb πd rbd))
 
 ------------------------------------------------------------------------
 -- The lower and upper formulas
@@ -226,9 +189,9 @@ private
   hi x y = ⟨ y , x ⟩
 
 module Lower {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)) =
-  Formula L₁ U₁ L₂ U₂ lo (λ x y h → ⟨⟩∘) (λ p q → ⟨⟩-cong₂ p q)
+  Formula L₁ U₁ L₂ U₂ lo (λ p q → ⟨⟩-cong₂ p q) ‵⟨_,_⟩ (λ _ _ _ → refl)
 module Upper {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)) =
-  Formula L₁ U₁ L₂ U₂ hi (λ x y h → ⟨⟩∘) (λ p q → ⟨⟩-cong₂ q p)
+  Formula L₁ U₁ L₂ U₂ hi (λ p q → ⟨⟩-cong₂ q p) (λ s t → ‵⟨ t , s ⟩) (λ _ _ _ → refl)
 
 MulLₛ MulUₛ : ∀ {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)) → Sub (Γ ×ᶜ Qᶜ)
 MulLₛ L₁ U₁ L₂ U₂ = Lower.Mulₛ L₁ U₁ L₂ U₂

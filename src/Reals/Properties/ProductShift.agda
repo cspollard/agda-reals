@@ -29,7 +29,8 @@ open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 
 open import Categories.Internal.Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩)
+open import Categories.Internal.Formula regular extensive using (Tmᶠ; Env; _⟨_⟩ᵗ)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 open import Reals.Properties.Product regular extensive pnno isRationals
   using (Box; box; Corners; module Formula)
@@ -54,11 +55,12 @@ private
 
 module Generic
   (rel : ∀ {W} → W ⇒ Qᶜ → W ⇒ Qᶜ → W ⇒ Qᶜ ×ᶜ Qᶜ)
-  (rel-∘ : ∀ {W V} (x y : W ⇒ Qᶜ) (h : V ⇒ W) → rel x y ∘ h ≈ rel (x ∘ h) (y ∘ h))
   (rel-cong : ∀ {W} {x x′ y y′ : W ⇒ Qᶜ} → x ≈ x′ → y ≈ y′ → rel x y ≈ rel x′ y′)
+  (relᵗ : ∀ {Ξ} → Tmᶠ Ξ Qᶜ → Tmᶠ Ξ Qᶜ → Tmᶠ Ξ (Qᶜ ×ᶜ Qᶜ))
+  (rel-sound : ∀ {Ξ Δ} (s t : Tmᶠ Ξ Qᶜ) (ρ : Env Δ Ξ) → relᵗ s t ⟨ ρ ⟩ᵗ ≈ rel (s ⟨ ρ ⟩ᵗ) (t ⟨ ρ ⟩ᵗ))
   where
 
-  module F {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)) = Formula L₁ U₁ L₂ U₂ rel rel-∘ rel-cong
+  module F {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)) = Formula L₁ U₁ L₂ U₂ rel rel-cong relᵗ rel-sound
 
   M : ∀ {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)) → Sub (Γ ×ᶜ Qᶜ)
   M L₁ U₁ L₂ U₂ = F.Mulₛ L₁ U₁ L₂ U₂
@@ -131,5 +133,5 @@ private
   lo x y = ⟨ x , y ⟩
   hi x y = ⟨ y , x ⟩
 
-module Lo = Generic lo (λ x y h → ⟨⟩∘) (λ p q → ⟨⟩-cong₂ p q)
-module Up = Generic hi (λ x y h → ⟨⟩∘) (λ p q → ⟨⟩-cong₂ q p)
+module Lo = Generic lo (λ p q → ⟨⟩-cong₂ p q) ‵⟨_,_⟩ (λ _ _ _ → refl)
+module Up = Generic hi (λ p q → ⟨⟩-cong₂ q p) (λ s t → ‵⟨ t , s ⟩) (λ _ _ _ → refl)

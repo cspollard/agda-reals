@@ -28,6 +28,7 @@ module Reals.Properties.Sum
 open import Level using (_⊔_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -36,7 +37,9 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩)
+import Categories.Internal.Formula as Formula
+open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Reals.Specification regular extensive pnno as S
@@ -91,57 +94,29 @@ private
 -- The formula "∃ r. r ∈ φ ∧ q − r ∈ ψ" in (γ, q).
 
 module _ {Γ} (φ ψ : Sub (Γ ×ᶜ Qᶜ)) where
-  SumL SumR Sum-body : Sub ((Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ)
-  SumL = ⟨ π₁ ∘ π₁ , π₂ ⟩ ^* φ
-  SumR = ⟨ π₁ ∘ π₁ , π₂ ∘ π₁ ℚ.- π₂ ⟩ ^* ψ
-  Sum-body = SumL ∧ₛ SumR
+  private
+    γ : Var 0
+    γ = var 0
+    q : Var 1
+    q = var 1
+
+  Sumᶠ : Fm (∙ ▹ Γ ▹ Qᶜ)
+  Sumᶠ = ∃ᶠ[ r ∶ Qᶜ ] ‵⟨ γ , r ⟩ ∈ᶠ φ ∧ᶠ ‵⟨ γ , q ℚ.‵- r ⟩ ∈ᶠ ψ
 
   opaque
     Sumₛ : Sub (Γ ×ᶜ Qᶜ)
-    Sumₛ = ∃ₛ π₁ Sum-body
+    Sumₛ = ⟦ Sumᶠ ⟧ᶠ
 
     Sum-intro : ∀ {Δ} (g : Δ ⇒ Γ) (q r : Δ ⇒ Qᶜ) →
                 ⟨ g , r ⟩ ⊩ φ → ⟨ g , q ℚ.- r ⟩ ⊩ ψ → ⟨ g , q ⟩ ⊩ Sumₛ
-    Sum-intro {Δ} g q r l m =
-      ⊩-resp-≈ {φ = Sumₛ} project₁ (⊩-∃-intro π₁ {φ = Sum-body} {b = b}
-        (from (⊩-∧ {a = b} {φ = SumL} {ψ = SumR})
-          ( from (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ⟩ {φ}) (⊩-resp-≈ {φ = φ} (⟺ eqL) l)
-          , from (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ∘ π₁ ℚ.- π₂ ⟩ {ψ}) (⊩-resp-≈ {φ = ψ} (⟺ eqR) m))))
-      where
-      b : Δ ⇒ (Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ
-      b = ⟨ ⟨ g , q ⟩ , r ⟩
-      p₁₁ : (π₁ ∘ π₁) ∘ b ≈ g
-      p₁₁ = pullʳ project₁ ○ project₁
-      eqL : ⟨ π₁ ∘ π₁ , π₂ ⟩ ∘ b ≈ ⟨ g , r ⟩
-      eqL = ⟨⟩∘ ○ ⟨⟩-cong₂ p₁₁ project₂
-      eqR : ⟨ π₁ ∘ π₁ , π₂ ∘ π₁ ℚ.- π₂ ⟩ ∘ b ≈ ⟨ g , q ℚ.- r ⟩
-      eqR = ⟨⟩∘ ○ ⟨⟩-cong₂ p₁₁
-              (∘-− (π₂ ∘ π₁) π₂ b ○ QH.+-cong Δ (pullʳ project₁ ○ project₂) (QH.-‿cong Δ project₂))
+    Sum-intro {Δ} g q r l m = from (sound Sumᶠ ((tt , g) , q)) (pureᴸ (r
+      , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ identityʳ) refl) l
+      , ⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ (⟺ identityʳ) (QH.+-congʳ Δ (⟺ identityʳ))) m))
 
     Sum-elim : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Sumₛ →
                Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
                  (⟨ g ∘ cover c , r ⟩ ⊩ φ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ ψ)
-    Sum-elim {Δ} g q h = go (to (⊩-∃ {a = ⟨ g , q ⟩} π₁ {Sum-body}) h)
-      where
-      go : (Σ[ c ∈ Cover Δ ] Σ[ b ∈ Γ′ c ⇒ (Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ ]
-              (π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ cover c × b ⊩ Sum-body)) →
-           Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
-             (⟨ g ∘ cover c , r ⟩ ⊩ φ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ ψ)
-      go (c , b , eq , m) =
-          c , π₂ ∘ b
-        , ⊩-resp-≈ {φ = φ} eqL (to (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ⟩ {φ}) (proj₁ lm))
-        , ⊩-resp-≈ {φ = ψ} eqR (to (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ∘ π₁ ℚ.- π₂ ⟩ {ψ}) (proj₂ lm))
-        where
-        lm : b ⊩ SumL × b ⊩ SumR
-        lm = to (⊩-∧ {a = b} {φ = SumL} {ψ = SumR}) m
-        p₁₁ : (π₁ ∘ π₁) ∘ b ≈ g ∘ cover c
-        p₁₁ = pullʳ eq ○ pullˡ project₁
-        p₂₁ : (π₂ ∘ π₁) ∘ b ≈ q ∘ cover c
-        p₂₁ = pullʳ eq ○ pullˡ project₂
-        eqL : ⟨ π₁ ∘ π₁ , π₂ ⟩ ∘ b ≈ ⟨ g ∘ cover c , π₂ ∘ b ⟩
-        eqL = ⟨⟩∘ ○ ⟨⟩-cong₂ p₁₁ refl
-        eqR : ⟨ π₁ ∘ π₁ , π₂ ∘ π₁ ℚ.- π₂ ⟩ ∘ b ≈ ⟨ g ∘ cover c , q ∘ cover c ℚ.- π₂ ∘ b ⟩
-        eqR = ⟨⟩∘ ○ ⟨⟩-cong₂ p₁₁ (∘-− (π₂ ∘ π₁) π₂ b ○ QH.+-congʳ _ p₂₁)
+    Sum-elim g q h = let (c ▸ (r , l , m)) = to (sound Sumᶠ ((tt , g) , q)) h in c , r , l , m
 
   Sum-intro′ : ∀ {Δ} (g : Δ ⇒ Γ) {q r s : Δ ⇒ Qᶜ} →
                ⟨ g , r ⟩ ⊩ φ → ⟨ g , s ⟩ ⊩ ψ → r ℚ.+ s ≈ q → ⟨ g , q ⟩ ⊩ Sumₛ

@@ -69,6 +69,7 @@ open BinaryCover using (e₁; e₂)
 private
   module ℚ = CommutativeRing ℚ
   module ℚo = IsOrderedField (Ordered.isOrderedField isRationals)
+  open ℚo using (_‵<_)
   Qᶜ = ℚ.Carrier
   module PQ = PO.PowerObject PQ
   P = PQ.P
@@ -108,36 +109,15 @@ upper c = PQ.extent (π₂ ∘ c)
   (λ h → ∋-resp assoc refl (to (PQ.⊩-extent (π₂ ∘ c) g q) h))
   (λ h → from (PQ.⊩-extent (π₂ ∘ c) g q) (∋-resp sym-assoc refl h))
 
--- Membership f₂ ∈ f₁ as a subobject of C (used by Dedekind.Order).
-module _ {C : Obj} where
-  Mem : C ⇒ P → C ⇒ Qᶜ → Sub C
-  Mem f₁ f₂ = ⟨ f₁ , f₂ ⟩ ^* PQ.∈ₛ
-
-  ⊩-Mem : ∀ (f₁ : C ⇒ P) (f₂ : C ⇒ Qᶜ) (a : Δ ⇒ C) → a ⊩ Mem f₁ f₂ ⇔ f₁ ∘ a ∋ f₂ ∘ a
-  ⊩-Mem f₁ f₂ a = mk⇔
-    (λ h → ⊩-resp-≈ {φ = PQ.∈ₛ} ⟨⟩∘ (to (⊩-^* ⟨ f₁ , f₂ ⟩ {PQ.∈ₛ}) h))
-    (λ h → from (⊩-^* ⟨ f₁ , f₂ ⟩ {PQ.∈ₛ}) (⊩-resp-≈ {φ = PQ.∈ₛ} (⟺ ⟨⟩∘) h))
-
--- ∃ q. φ(a, q), for subobjects built by hand (used by Dedekind.Order).
-⊩-∃ℚ : ∀ {X} {a : Γ ⇒ X} {φ : Sub (X ×ᶜ Qᶜ)} →
-       a ⊩ ∃ₛ π₁ φ ⇔ (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ a ∘ cover c , q ⟩ ⊩ φ)
-⊩-∃ℚ {a = a} {φ} = mk⇔
-  (λ h → let (c , b , eq , bφ) = to (⊩-∃ π₁ {φ}) h
-         in c , π₂ ∘ b , ⊩-resp-≈ {φ = φ} (⟺ g-η ○ ⟨⟩-cong₂ eq refl) bφ)
-  (λ (c , q , φq) → from (⊩-∃ π₁ {φ}) (c , ⟨ a ∘ cover c , q ⟩ , project₁ , φq))
-
 ------------------------------------------------------------------------
 -- The cut formula, on a pair c = (L, U) of predicates
 
 module _ {fr} {Ξ : Ctx} where
-  -- q ∈ L, q ∈ U, q < r
-  infix 5 _∈L_ _∈U_ _‵<_
+  -- q ∈ L, q ∈ U
+  infix 5 _∈L_ _∈U_
   _∈L_ _∈U_ : Tmᶠ Ξ Qᶜ → Tmᶠ Ξ PP → Formula fr Ξ
   q ∈L c = ‵⟨ π₁ ⊚ c , q ⟩ ∈ᶠ PQ.∈ₛ
   q ∈U c = ‵⟨ π₂ ⊚ c , q ⟩ ∈ᶠ PQ.∈ₛ
-
-  _‵<_ : Tmᶠ Ξ Qᶜ → Tmᶠ Ξ Qᶜ → Formula fr Ξ
-  q ‵< r = ‵⟨ q , r ⟩ ∈ᶠ ℚo.<ₛ
 
 -- The cut conditions on c = (L, U), with named variables. They elaborate
 -- to de Bruijn syntax; the proofs below name the pieces that way.
@@ -178,8 +158,9 @@ private
     LocAtᶠ = Ltᶠ ⇒ᶠ LUᶠ
   open Pieces using (Fm₁; Lᶠ; Uᶠ; ExLᶠ; ExUᶠ; Ltᶠ; LUᶠ; LocAtᶠ)
 
-Cutₛ : Sub PP
-Cutₛ = ⟦ Cutᶠ ⟧ᶠ
+opaque
+  Cutₛ : Sub PP
+  Cutₛ = ⟦ Cutᶠ ⟧ᶠ
 
 ------------------------------------------------------------------------
 -- Forcing the cut formula is being a cut
@@ -276,26 +257,28 @@ private
       bwd lc g q k r j lt = ⊨-resp LUᶠ (((tt , (sym-assoc ○ sym-assoc)) , refl) , refl)
                               (from (lu _ _ _) (lc (g ∘ (k ∘ j)) lt))
 
-cut-⇔ : ∀ (c : Γ ⇒ PP) → c ⊩ Cutₛ ⇔ S.IsCut isRationals (lower c) (upper c)
-cut-⇔ c = mk⇔ to′ from′ ⇔-∘ sound Cutᶠ (tt , c)
-  where
-  open Fields c
+opaque
+  unfolding Cutₛ
+  cut-⇔ : ∀ (c : Γ ⇒ PP) → c ⊩ Cutₛ ⇔ S.IsCut isRationals (lower c) (upper c)
+  cut-⇔ c = mk⇔ to′ from′ ⇔-∘ sound Cutᶠ (tt , c)
+    where
+    open Fields c
 
-  to′ : (tt , c) ⊨ Cutᶠ → S.IsCut isRationals (lower c) (upper c)
-  to′ (i₁ , i₂ , r₁ , r₂ , d , l) = record
-    { inhabitedL = to inhL i₁
-    ; inhabitedU = to inhU i₂
-    ; roundedL   = λ {Δ} → to rndL r₁ {Δ}
-    ; roundedU   = λ {Δ} → to rndU r₂ {Δ}
-    ; disjoint   = λ {Δ} → to disj d {Δ}
-    ; located    = λ {Δ} → to loc l {Δ}
-    }
+    to′ : (tt , c) ⊨ Cutᶠ → S.IsCut isRationals (lower c) (upper c)
+    to′ (i₁ , i₂ , r₁ , r₂ , d , l) = record
+      { inhabitedL = to inhL i₁
+      ; inhabitedU = to inhU i₂
+      ; roundedL   = λ {Δ} → to rndL r₁ {Δ}
+      ; roundedU   = λ {Δ} → to rndU r₂ {Δ}
+      ; disjoint   = λ {Δ} → to disj d {Δ}
+      ; located    = λ {Δ} → to loc l {Δ}
+      }
 
-  from′ : S.IsCut isRationals (lower c) (upper c) → (tt , c) ⊨ Cutᶠ
-  from′ ic = from inhL IC.inhabitedL , from inhU IC.inhabitedU
-           , from rndL (λ {Δ} → IC.roundedL {Δ}) , from rndU (λ {Δ} → IC.roundedU {Δ})
-           , from disj (λ {Δ} → IC.disjoint {Δ}) , from loc (λ {Δ} → IC.located {Δ})
-    where module IC = S.IsCut ic
+    from′ : S.IsCut isRationals (lower c) (upper c) → (tt , c) ⊨ Cutᶠ
+    from′ ic = from inhL IC.inhabitedL , from inhU IC.inhabitedU
+             , from rndL (λ {Δ} → IC.roundedL {Δ}) , from rndU (λ {Δ} → IC.roundedU {Δ})
+             , from disj (λ {Δ} → IC.disjoint {Δ}) , from loc (λ {Δ} → IC.located {Δ})
+      where module IC = S.IsCut ic
 
 ------------------------------------------------------------------------
 -- The object of Dedekind cuts

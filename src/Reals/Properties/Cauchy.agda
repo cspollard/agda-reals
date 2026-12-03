@@ -287,6 +287,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     private
       module F = OrderedField F
       module FH (Δ : Obj) = CommutativeRingᴬ (F.homRing Δ)
+      open F using (_‵<_)
       E = embed isRationals F
       Qo = Ordered.orderedField isRationals
       module Qo = OrderedField Qo
@@ -305,9 +306,6 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       ‵⌜_⌝ : ∀ {v} {V : Obj → Set v} → Term V Qᶜ → Term V F.Carrier
       ‵⌜ q ⌝ = arr E ⊚ q
 
-      infix 5 _‵<_
-      _‵<_ : ∀ {Γ} → Tmᶠ Γ F.Carrier → Tmᶠ Γ F.Carrier → Fm Γ
-      s ‵< t = ‵⟨ s , t ⟩ ∈ᶠ F.<ₛ
 
     -- The cut of a sequence.
     module Seq {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) where

@@ -49,6 +49,7 @@ cartesian = FinitelyComplete.cartesian (Regular.finitely-complete regular)
 
 open import Categories.Object.CommutativeRing cartesian public
 open import Categories.Internal.Term cartesian public
+open import Categories.Internal.Formula regular extensive using (Formula; Tmᶠ; _∈ᶠ_)
 
 open Category 𝒞
 open HomReasoning
@@ -130,6 +131,11 @@ module _ (R : CommutativeRing) where
 
     <-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≈ x′ → y ≈ y′ → x < y → x′ < y′
     <-resp-≈ p q = ⊩-resp-≈ (⟨⟩-cong₂ p q)
+
+    -- The order as an atomic formula (Categories.Internal.Formula).
+    infix 5 _‵<_
+    _‵<_ : ∀ {fr Ξ} → Tmᶠ Ξ Carrier → Tmᶠ Ξ Carrier → Formula fr Ξ
+    s ‵< t = ‵⟨ s , t ⟩ ∈ᶠ <ₛ
 
     -- Restriction of an inequation between terms (Categories.Internal.Term).
     <-restrict : ∀ (s t : Tm Γ Carrier) (k : Δ ⇒ Γ) → ⟦ s ⟧ < ⟦ t ⟧ → ⟦ s [ k ] ⟧ < ⟦ t [ k ] ⟧

@@ -27,6 +27,7 @@ module Reals.Properties.Witness
 open import Level using (_⊔_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -34,7 +35,9 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open import Categories.Internal.Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩)
+import Categories.Internal.Formula as Formula
+open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
 
@@ -57,48 +60,29 @@ private
 -- ∃ u. u ∈ φ ∧ ρ(q, u)
 
 module _ {Γ} (φ : Sub (Γ ×ᶜ Qᶜ)) (ρ : Sub (Qᶜ ×ᶜ Qᶜ)) where
-  WitL WitR Wit-body : Sub ((Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ)
-  WitL = ⟨ π₁ ∘ π₁ , π₂ ⟩ ^* φ
-  WitR = ⟨ π₂ ∘ π₁ , π₂ ⟩ ^* ρ
-  Wit-body = WitL ∧ₛ WitR
+  private
+    γ : Var 0
+    γ = var 0
+    q : Var 1
+    q = var 1
+
+  Witᶠ : Fm (∙ ▹ Γ ▹ Qᶜ)
+  Witᶠ = ∃ᶠ[ u ∶ Qᶜ ] ‵⟨ γ , u ⟩ ∈ᶠ φ ∧ᶠ ‵⟨ q , u ⟩ ∈ᶠ ρ
 
   opaque
     Witₛ : Sub (Γ ×ᶜ Qᶜ)
-    Witₛ = ∃ₛ π₁ Wit-body
+    Witₛ = ⟦ Witᶠ ⟧ᶠ
 
     Wit-intro : ∀ {Δ} (g : Δ ⇒ Γ) (q u : Δ ⇒ Qᶜ) →
                 ⟨ g , u ⟩ ⊩ φ → ⟨ q , u ⟩ ⊩ ρ → ⟨ g , q ⟩ ⊩ Witₛ
-    Wit-intro {Δ} g q u l m =
-      ⊩-resp-≈ {φ = Witₛ} project₁ (⊩-∃-intro π₁ {φ = Wit-body} {b = b}
-        (from (⊩-∧ {a = b} {φ = WitL} {ψ = WitR})
-          ( from (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ⟩ {φ}) (⊩-resp-≈ {φ = φ} (⟺ eqL) l)
-          , from (⊩-^* {a = b} ⟨ π₂ ∘ π₁ , π₂ ⟩ {ρ}) (⊩-resp-≈ {φ = ρ} (⟺ eqR) m))))
-      where
-      b : Δ ⇒ (Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ
-      b = ⟨ ⟨ g , q ⟩ , u ⟩
-      eqL : ⟨ π₁ ∘ π₁ , π₂ ⟩ ∘ b ≈ ⟨ g , u ⟩
-      eqL = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁ ○ project₁) project₂
-      eqR : ⟨ π₂ ∘ π₁ , π₂ ⟩ ∘ b ≈ ⟨ q , u ⟩
-      eqR = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁ ○ project₂) project₂
+    Wit-intro g q u l m = from (sound Witᶠ ((tt , g) , q)) (pureᴸ (u
+      , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ identityʳ) refl) l
+      , ⊩-resp-≈ {φ = ρ} (⟨⟩-cong₂ (⟺ identityʳ) refl) m))
 
     Wit-elim : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Witₛ →
                Σ[ c ∈ Cover Δ ] Σ[ u ∈ Γ′ c ⇒ Qᶜ ]
                  (⟨ g ∘ cover c , u ⟩ ⊩ φ × ⟨ q ∘ cover c , u ⟩ ⊩ ρ)
-    Wit-elim {Δ} g q h = go (to (⊩-∃ {a = ⟨ g , q ⟩} π₁ {Wit-body}) h)
-      where
-      go : (Σ[ c ∈ Cover Δ ] Σ[ b ∈ Γ′ c ⇒ (Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ ]
-              (π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ cover c × b ⊩ Wit-body)) →
-           Σ[ c ∈ Cover Δ ] Σ[ u ∈ Γ′ c ⇒ Qᶜ ]
-             (⟨ g ∘ cover c , u ⟩ ⊩ φ × ⟨ q ∘ cover c , u ⟩ ⊩ ρ)
-      go (c , b , eq , m) =
-          c , π₂ ∘ b
-        , ⊩-resp-≈ {φ = φ} (⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ eq ○ pullˡ project₁) refl)
-            (to (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ⟩ {φ}) (proj₁ lm))
-        , ⊩-resp-≈ {φ = ρ} (⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ eq ○ pullˡ project₂) refl)
-            (to (⊩-^* {a = b} ⟨ π₂ ∘ π₁ , π₂ ⟩ {ρ}) (proj₂ lm))
-        where
-        lm : b ⊩ WitL × b ⊩ WitR
-        lm = to (⊩-∧ {a = b} {φ = WitL} {ψ = WitR}) m
+    Wit-elim g q h = let (c ▸ (u , l , m)) = to (sound Witᶠ ((tt , g) , q)) h in c , u , l , m
 
 ------------------------------------------------------------------------
 -- Roundedness of Witₛ φ ρ, for a relation R on the first argument of

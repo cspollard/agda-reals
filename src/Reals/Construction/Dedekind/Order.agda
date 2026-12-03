@@ -33,6 +33,7 @@ module Reals.Construction.Dedekind.Order
 open import Level using (_⊔_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Data.Unit.Polymorphic.Base using (tt)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -40,10 +41,12 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; _⊚_)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Reals.Specification regular extensive pnno as S
 import Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
+import Categories.Internal.Formula as Formula
+open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; ⟦_⟧ᶠ; _⊨_; sound)
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
 
 open Category 𝒞
@@ -69,20 +72,20 @@ private
 -- The strict order
 
 private
-  C₀ : Obj
-  C₀ = (ℝᴰ ×ᶜ ℝᴰ) ×ᶜ Qᶜ
+  ι : ℝᴰ ⇒ PP
+  ι = ιₛ Cutₛ
 
-  f₁ f₂ : C₀ ⇒ PQ.P
-  f₁ = π₂ ∘ (ιₛ Cutₛ ∘ (π₁ ∘ π₁))
-  f₂ = π₁ ∘ (ιₛ Cutₛ ∘ (π₂ ∘ π₁))
+  x : Var 0
+  x = var 0
+  y : Var 1
+  y = var 1
 
-  M₁ M₂ LtBody : Sub C₀
-  M₁ = Mem f₁ π₂
-  M₂ = Mem f₂ π₂
-  LtBody = M₁ ∧ₛ M₂
+-- x < y: some rational is above x and below y.
+<ᶠ : Fm (∙ ▹ ℝᴰ ▹ ℝᴰ)
+<ᶠ = ∃ᶠ[ q ∶ Qᶜ ] q ∈U ι ⊚ x ∧ᶠ q ∈L ι ⊚ y
 
 <ₛ : Sub (ℝᴰ ×ᶜ ℝᴰ)
-<ₛ = ∃ₛ π₁ LtBody
+<ₛ = ⟦ <ᶠ ⟧ᶠ
 
 infix 4 _<_
 _<_ : Γ ⇒ ℝᴰ → Γ ⇒ ℝᴰ → Set (ℓ ⊔ e)
@@ -100,42 +103,18 @@ Between : Γ ⇒ ℝᴰ → Γ ⇒ ℝᴰ → Set (o ⊔ ℓ ⊔ e)
 Between {Γ} x y = Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ]
   (⟨ cover c , q ⟩ ⊩ upper (cutOf x) × ⟨ cover c , q ⟩ ⊩ lower (cutOf y))
 
-private
-  -- the components of LtBody at ⟨ ⟨ x , y ⟩ ∘ C , q ⟩
-  eqP : ∀ (p : PP ⇒ PQ.P) (s : ℝᴰ ×ᶜ ℝᴰ ⇒ ℝᴰ) {x y z : Γ ⇒ ℝᴰ} → s ∘ ⟨ x , y ⟩ ≈ z →
-        ∀ {D} (C : D ⇒ Γ) (q : D ⇒ Qᶜ) →
-        (p ∘ (ιₛ Cutₛ ∘ (s ∘ π₁))) ∘ ⟨ ⟨ x , y ⟩ ∘ C , q ⟩ ≈ p ∘ (cutOf z ∘ C)
-  eqP p s sz C q = assoc ○ (refl⟩∘⟨ (assoc ○ ((refl⟩∘⟨ (pullʳ project₁ ○ pullˡ sz)) ○ sym-assoc)))
-
-  module _ {x y : Γ ⇒ ℝᴰ} {D} (C : D ⇒ Γ) (q : D ⇒ Qᶜ) where
-    U-in : ⟨ ⟨ x , y ⟩ ∘ C , q ⟩ ⊩ M₁ → ⟨ C , q ⟩ ⊩ upper (cutOf x)
-    U-in m = from (⊩-upper (cutOf x) C q)
-      (∋-resp (eqP π₂ π₁ project₁ C q) project₂ (to (⊩-Mem f₁ π₂ ⟨ ⟨ x , y ⟩ ∘ C , q ⟩) m))
-
-    U-out : ⟨ C , q ⟩ ⊩ upper (cutOf x) → ⟨ ⟨ x , y ⟩ ∘ C , q ⟩ ⊩ M₁
-    U-out u = from (⊩-Mem f₁ π₂ ⟨ ⟨ x , y ⟩ ∘ C , q ⟩)
-      (∋-resp (⟺ (eqP π₂ π₁ project₁ C q)) (⟺ project₂) (to (⊩-upper (cutOf x) C q) u))
-
-    L-in : ⟨ ⟨ x , y ⟩ ∘ C , q ⟩ ⊩ M₂ → ⟨ C , q ⟩ ⊩ lower (cutOf y)
-    L-in m = from (⊩-lower (cutOf y) C q)
-      (∋-resp (eqP π₁ π₂ project₂ C q) project₂ (to (⊩-Mem f₂ π₂ ⟨ ⟨ x , y ⟩ ∘ C , q ⟩) m))
-
-    L-out : ⟨ C , q ⟩ ⊩ lower (cutOf y) → ⟨ ⟨ x , y ⟩ ∘ C , q ⟩ ⊩ M₂
-    L-out l = from (⊩-Mem f₂ π₂ ⟨ ⟨ x , y ⟩ ∘ C , q ⟩)
-      (∋-resp (⟺ (eqP π₁ π₂ project₂ C q)) (⟺ project₂) (to (⊩-lower (cutOf y) C q) l))
-
 ⊩-< : ∀ {x y : Γ ⇒ ℝᴰ} → x < y ⇔ Between x y
-⊩-< {Γ} {x} {y} = mk⇔ (λ h → fwd (to (⊩-∃ℚ {a = ⟨ x , y ⟩} {LtBody}) h))
-                      (λ b → from (⊩-∃ℚ {a = ⟨ x , y ⟩} {LtBody}) (bwd b))
+⊩-< {Γ} {x} {y} = ⇔-trans (sound <ᶠ ((tt , x) , y)) (mk⇔ fwd bwd)
   where
-  fwd : (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ ⟨ x , y ⟩ ∘ cover c , q ⟩ ⊩ LtBody) → Between x y
-  fwd (c , q , b) = c , q
-    , U-in (cover c) q (proj₁ (to (⊩-∧ {φ = M₁} {M₂}) b))
-    , L-in (cover c) q (proj₂ (to (⊩-∧ {φ = M₁} {M₂}) b))
+  fwd : ((tt , x) , y) ⊨ <ᶠ → Between x y
+  fwd (c ▸ (q , u , l)) = c , q
+    , from (⊩-upper (cutOf x) (cover c) q) (∋-resp (refl⟩∘⟨ sym-assoc) refl u)
+    , from (⊩-lower (cutOf y) (cover c) q) (∋-resp (refl⟩∘⟨ sym-assoc) refl l)
 
-  bwd : Between x y → Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ ⟨ x , y ⟩ ∘ cover c , q ⟩ ⊩ LtBody
-  bwd (c , q , u , l) = c , q
-    , from (⊩-∧ {φ = M₁} {M₂}) (U-out {x = x} {y} (cover c) q u , L-out {x = x} {y} (cover c) q l)
+  bwd : Between x y → ((tt , x) , y) ⊨ <ᶠ
+  bwd (c , q , u , l) = c ▸ (q
+    , ∋-resp (refl⟩∘⟨ assoc) refl (to (⊩-upper (cutOf x) (cover c) q) u)
+    , ∋-resp (refl⟩∘⟨ assoc) refl (to (⊩-lower (cutOf y) (cover c) q) l))
 
 ------------------------------------------------------------------------
 -- Moving cut facts between stages

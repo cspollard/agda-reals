@@ -30,6 +30,7 @@ module Reals.Properties.Locate
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -38,7 +39,9 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊩)
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩)
+import Categories.Internal.Formula as Formula
+open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
   using (N; ∘-suc) renaming (zero to zeroᴺ; suc to sucᴺ)
 open NO cartesian pnno using (fromℕᴿ; fromℕᴿ-zero; fromℕᴿ-suc)
@@ -73,56 +76,29 @@ private
 -- The formula "∃ a. a ∈ L ∧ a + δ ∈ U" in (γ, δ).
 
 module _ {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) where
-  GapL GapU Gap-body : Sub ((Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ)
-  GapL = ⟨ π₁ ∘ π₁ , π₂ ⟩ ^* L
-  GapU = ⟨ π₁ ∘ π₁ , π₂ ℚ.+ π₂ ∘ π₁ ⟩ ^* U
-  Gap-body = GapL ∧ₛ GapU
+  private
+    γ : Var 0
+    γ = var 0
+    d : Var 1
+    d = var 1
+
+  Gapᶠ : Fm (∙ ▹ Γ ▹ Qᶜ)
+  Gapᶠ = ∃ᶠ[ a ∶ Qᶜ ] ‵⟨ γ , a ⟩ ∈ᶠ L ∧ᶠ ‵⟨ γ , a ℚ.‵+ d ⟩ ∈ᶠ U
 
   opaque
     Gapₛ : Sub (Γ ×ᶜ Qᶜ)
-    Gapₛ = ∃ₛ π₁ Gap-body
+    Gapₛ = ⟦ Gapᶠ ⟧ᶠ
 
     Gap-intro : ∀ {Δ} (g : Δ ⇒ Γ) (δ a : Δ ⇒ Qᶜ) →
                 ⟨ g , a ⟩ ⊩ L → ⟨ g , a ℚ.+ δ ⟩ ⊩ U → ⟨ g , δ ⟩ ⊩ Gapₛ
-    Gap-intro {Δ} g δ a l u =
-      ⊩-resp-≈ {φ = Gapₛ} project₁ (⊩-∃-intro π₁ {φ = Gap-body} {b = b}
-        (from (⊩-∧ {a = b} {φ = GapL} {ψ = GapU})
-          ( from (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ⟩ {L}) (⊩-resp-≈ {φ = L} (⟺ eqL) l)
-          , from (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ℚ.+ π₂ ∘ π₁ ⟩ {U}) (⊩-resp-≈ {φ = U} (⟺ eqU) u))))
-      where
-      b : Δ ⇒ (Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ
-      b = ⟨ ⟨ g , δ ⟩ , a ⟩
-      p₁₁ : (π₁ ∘ π₁) ∘ b ≈ g
-      p₁₁ = pullʳ project₁ ○ project₁
-      eqL : ⟨ π₁ ∘ π₁ , π₂ ⟩ ∘ b ≈ ⟨ g , a ⟩
-      eqL = ⟨⟩∘ ○ ⟨⟩-cong₂ p₁₁ project₂
-      eqU : ⟨ π₁ ∘ π₁ , π₂ ℚ.+ π₂ ∘ π₁ ⟩ ∘ b ≈ ⟨ g , a ℚ.+ δ ⟩
-      eqU = ⟨⟩∘ ○ ⟨⟩-cong₂ p₁₁ (ℚ.∘-+ π₂ (π₂ ∘ π₁) b ○ QH.+-cong Δ project₂ (pullʳ project₁ ○ project₂))
+    Gap-intro {Δ} g δ a l u = from (sound Gapᶠ ((tt , g) , δ)) (pureᴸ (a
+      , ⊩-resp-≈ {φ = L} (⟨⟩-cong₂ (⟺ identityʳ) refl) l
+      , ⊩-resp-≈ {φ = U} (⟨⟩-cong₂ (⟺ identityʳ) (QH.+-congˡ Δ (⟺ identityʳ))) u))
 
     Gap-elim : ∀ {Δ} (g : Δ ⇒ Γ) (δ : Δ ⇒ Qᶜ) → ⟨ g , δ ⟩ ⊩ Gapₛ →
                Σ[ c ∈ Cover Δ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
                  (⟨ g ∘ cover c , a ⟩ ⊩ L × ⟨ g ∘ cover c , a ℚ.+ δ ∘ cover c ⟩ ⊩ U)
-    Gap-elim {Δ} g δ h = go (to (⊩-∃ {a = ⟨ g , δ ⟩} π₁ {Gap-body}) h)
-      where
-      go : (Σ[ c ∈ Cover Δ ] Σ[ b ∈ Γ′ c ⇒ (Γ ×ᶜ Qᶜ) ×ᶜ Qᶜ ]
-              (π₁ ∘ b ≈ ⟨ g , δ ⟩ ∘ cover c × b ⊩ Gap-body)) →
-           Σ[ c ∈ Cover Δ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
-             (⟨ g ∘ cover c , a ⟩ ⊩ L × ⟨ g ∘ cover c , a ℚ.+ δ ∘ cover c ⟩ ⊩ U)
-      go (c , b , eq , m) =
-          c , π₂ ∘ b
-        , ⊩-resp-≈ {φ = L} eqL (to (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ⟩ {L}) (proj₁ lu))
-        , ⊩-resp-≈ {φ = U} eqU (to (⊩-^* {a = b} ⟨ π₁ ∘ π₁ , π₂ ℚ.+ π₂ ∘ π₁ ⟩ {U}) (proj₂ lu))
-        where
-        lu : b ⊩ GapL × b ⊩ GapU
-        lu = to (⊩-∧ {a = b} {φ = GapL} {ψ = GapU}) m
-        p₁₁ : (π₁ ∘ π₁) ∘ b ≈ g ∘ cover c
-        p₁₁ = pullʳ eq ○ pullˡ project₁
-        p₂₁ : (π₂ ∘ π₁) ∘ b ≈ δ ∘ cover c
-        p₂₁ = pullʳ eq ○ pullˡ project₂
-        eqL : ⟨ π₁ ∘ π₁ , π₂ ⟩ ∘ b ≈ ⟨ g ∘ cover c , π₂ ∘ b ⟩
-        eqL = ⟨⟩∘ ○ ⟨⟩-cong₂ p₁₁ refl
-        eqU : ⟨ π₁ ∘ π₁ , π₂ ℚ.+ π₂ ∘ π₁ ⟩ ∘ b ≈ ⟨ g ∘ cover c , π₂ ∘ b ℚ.+ δ ∘ cover c ⟩
-        eqU = ⟨⟩∘ ○ ⟨⟩-cong₂ p₁₁ (ℚ.∘-+ π₂ (π₂ ∘ π₁) b ○ QH.+-cong _ refl p₂₁)
+    Gap-elim g δ h = let (c ▸ (a , l , u)) = to (sound Gapᶠ ((tt , g) , δ)) h in c , a , l , u
 
 ------------------------------------------------------------------------
 -- The walk.

@@ -300,10 +300,45 @@ Two Agda snags, each with a local workaround:
   with dependencies cached). A quantifier's body extends as far right as it can, so each
   conjunct needs its own parentheses.
 
+- **Rollout to the Dedekind modules.** The hand-built subobjects (pullbacks, `∧ₛ` and
+  `∃ₛ π₁`, with their intro/elim proofs) are now formulas:
+
+  | module  | formula | net lines |
+  |---------|---------|----------------------|
+  | Order   | `<ᶠ = ∃ᶠ[ q ∶ Qᶜ ] q ∈U ι ⊚ x ∧ᶠ q ∈L ι ⊚ y` | −21 (Cut −20 more) |
+  | Sum     | `∃ᶠ[ r ∶ Qᶜ ] ‵⟨ γ , r ⟩ ∈ᶠ φ ∧ᶠ ‵⟨ γ , q ℚ.‵- r ⟩ ∈ᶠ ψ` | −25 |
+  | Witness | `∃ᶠ[ u ∶ Qᶜ ] ‵⟨ γ , u ⟩ ∈ᶠ φ ∧ᶠ ‵⟨ q , u ⟩ ∈ᶠ ρ` | −16 |
+  | Locate  | `∃ᶠ[ a ∶ Qᶜ ] ‵⟨ γ , a ⟩ ∈ᶠ L ∧ᶠ ‵⟨ γ , a ℚ.‵+ d ⟩ ∈ᶠ U` | −24 |
+  | Product | `∃ᶠ[ w ∶ Q⁴ ]` box ∧ four corners | −37 |
+
+  - The atom `s ‵< t` now lives in `IsOrderedField`, shared by Cut, Order and Cauchy.
+  - Each public interface (`Sumₛ`, `Sum-intro`, `Sum-elim`, …) is unchanged and still
+    opaque. Intro is `from (sound φ ((tt , g) , q)) (pureᴸ …)`, with `identityʳ` fixes
+    for the stage `id`. Elim is a one-line `let (c ▸ …) = to (sound φ …) h`, with no
+    proof at all, because the reading at `cover c` is the wanted type definitionally.
+  - Product binds one variable of type `Q⁴` instead of four of type `Qᶜ`. One `∃` gives
+    one cover, so elim stays definitional. Four nested `∃`s would give four covers and
+    associativity proofs at every use. Its comparison (`<` for the lower cut, `>` for the
+    upper) is a parameter on terms, `relᵗ`, with `rel-sound` linking it to the morphism
+    version; both instances prove `rel-sound` by `refl`.
+  - Times are unchanged or better (Sum 8.4 s, Locate 8.0 s, Witness 4.0 s, Product 5.2 s
+    standalone).
+  - Left as they are: `Locₛ` in Witness and the `ρ⁻` relations, which live over `Γ × (ℚ × ℚ)`
+    and `ℚ × ℚ` rather than a snoc context, and `Negₛ`, a single pullback.
+  - Gotchas:
+    - A `with` on `to (sound …) h` exhausted the 2 GB heap in Sum, but a `let` with a
+      pattern is fast.
+    - Fixed-level variables need one signature each (`x : Var 0`, `y : Var 1`); writing
+      `x y : Var 0` gives a "2 != 1" error far from the cause.
+    - A variable name can clash with an exported name (`δ` in Logic).
+    - **Keep big formula readings opaque.** After 4c, `Cutₛ = ⟦ Cutᶠ ⟧ᶠ` was transparent,
+      and `ℝᴰ = domₛ Cutₛ` let conversion checks unfold the whole Heyting reading.
+      Addition grew from 30 s to 76 s and Negation from 18 s to 60 s. Making `Cutₛ` opaque,
+      with only `cut-⇔` unfolding it, brings them to 22 s and 14 s.
+
 ### Possible further improvements (not done)
 
-- **The ordered-field atoms** (`_‵<_`, `‵ε`, `‵⌜_⌝`) in OrderedField and Specification,
-  rather than locally in Cauchy.
+- **The remaining atoms** (`‵ε`, `‵⌜_⌝`) are still local to Cauchy.
 - **Named contexts** instead of `π₁ ∘ π₁` chains.
 - **Migrating the axioms** (`<-cotrans`, `archimedean`, `located`, …) and the `Dense*`
   types to `Locally`, and `_≤_` to `Refute`.
