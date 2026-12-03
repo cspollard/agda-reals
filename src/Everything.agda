@@ -36,6 +36,7 @@ import Reals.Construction.Dedekind.Ring
 import Reals.Construction.Dedekind.Group
 import Reals.Construction.Dedekind.CommRing
 import Reals.Construction.Dedekind.Positive
+import Reals.Construction.Dedekind.Apart
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
 import Reals.Properties.Images
