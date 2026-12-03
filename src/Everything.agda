@@ -25,6 +25,8 @@ import Categories.Object.OrderedField.Bounds
 import Reals.Properties.Product
 import Reals.Properties.ProductCut
 import Reals.Properties.ProductLocated
+import Reals.Properties.ProductShift
+import Reals.Construction.Dedekind.Multiplication
 import Reals.Construction.Dedekind.Group
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
