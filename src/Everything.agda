@@ -54,3 +54,4 @@ import Reals.Analysis.Estimates
 import Reals.Analysis.Products
 import Reals.Analysis.Inverses
 import Reals.Analysis.Cauchy
+import Reals.Analysis.Continuity
