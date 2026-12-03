@@ -14,6 +14,7 @@ import Reals.Instance.Setoids.NaturalNumbers
 import Reals.Instance.Setoids.OrderedField
 import Reals.Instance.Setoids.Cauchy
 import Reals.Properties.Cuts
+import Reals.Properties.Locate
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
 import Reals.Properties.Images
