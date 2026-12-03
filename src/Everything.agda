@@ -3,6 +3,7 @@
 module Everything where
 
 import Reals.Bishop
+import Reals.RingSolver
 import Categories.Internal
 import Categories.Internal.PowerObject
 import Reals.Construction.Dedekind.Cut
