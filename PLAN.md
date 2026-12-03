@@ -221,7 +221,9 @@ src/
     Rational.agda                      -- ℚ estimates for M1
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
-    Rationals.agda, IsReals.agda       -- (planned, M6) Setoids model of the specification
+    OrderedField.agda                  -- M6: Bishop reals as an ordered field object
+    Cauchy.agda                        -- M6: … and a CauchyReals (cauchyReals)
+  Reals/Rational/Represent.agda        -- p = (a − b) · 1/(d+1), for naming ℚ in Q
 ```
 
 ## 5. Milestones
@@ -421,6 +423,13 @@ equality of ℚ), and isos reflect anyway.
 **M6 – Setoids instance.** Package M1 as an object of `Setoids` and show it is a
 `CauchyReals` (and, with countable choice in the metatheory, Dedekind) via the M2 logic; a sanity check that the specification is
 satisfiable.
+*Done:* `Reals.Instance.Setoids.OrderedField.orderedField` (Bishop's ℝ as an ordered
+field object) and `Reals.Instance.Setoids.Cauchy.cauchyReals : CauchyReals Q.isRationals`,
+for the generic rationals object Q of Setoids. Both completeness and approximation are
+proved on the discrete cover of the stage, where a map may use a chosen representative's
+sequence: the limit of a regular sequence is M1's `limit`, and x is approximated by its own
+terms xₙ, each named in Q as (a − b) · 1/(d+1) (`Reals.Rational.Represent`). The Dedekind
+instance (countable choice) is not done. Timing: Cauchy 10 s under `+RTS -M2G`.
 
 **M7 – Dedekind reals in a topos.** Given `Topos 𝒞` and an NNO, construct `R_D` as the
 subobject of `PQ × PQ` of two-sided cuts, define operations via the internal logic,

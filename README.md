@@ -18,7 +18,7 @@ are instances of it.
 | M3 | Commutative ring and ordered field objects | done |
 | M4 | Natural numbers, integers and rationals objects, with universal properties | done |
 | M5 | Specification of the reals; uniqueness theorems | done |
-| M6 | Setoids model of the specification | planned |
+| M6 | Setoids model: Bishop reals are `CauchyReals` (`Reals.Instance.Setoids.Cauchy`) | done |
 | M7 | Dedekind reals in a topos | planned |
 | M8 | Cauchy reals; comparison `R_C ⇒ R_D` (stretch) | planned |
 

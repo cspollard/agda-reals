@@ -103,6 +103,35 @@ The same happened with `positivesInvertible F = F.inverse …`: with any body, l
 unfolded the coequaliser construction inside `inverse` and ran out of heap. An `opaque`
 block (and explicit implicits) fixed it; use `proj₂` for the equation.
 
+### M6: Setoids instance (Cauchy.agda, 10 s)
+
+Here the ℝ is Bishop's, so conversion problems end in `mkℝ` and ℚ normalisation, and the
+rationals object is the concrete quotient construction, so they can also end in reduced
+fractions inside Setoid maps.
+
+- **Comparing ℝ terms that are only convertible.** `B.∣ u B.- v ∣` with u, v given as
+  `(E ∘ a) ⟨$⟩ δ` versus a convertible but different spelling unfolds `B.-`/`B.∣_∣` to
+  `mkℝ` or exhausts the heap. Fix: helpers whose ℝ values are **variables** (`u v w`),
+  with hypotheses `(E ∘ a) ⟨$⟩ δ ≃ u`; equalities between spellings go through `≡.refl`
+  on variables (`dist-at`).
+- **`R.- b` vs `IsCommutativeRing.- … b`.** In argument position the ring negation and
+  subtraction elaborate via the `IsCommutativeRing` field, while signatures keep `R.-_`.
+  Compare at the morphism level with a transport lemma (`tr x y ≡.refl`), which is cheap.
+- **Generic over the rationals.** Lemmas stated at the concrete rationals object unfold
+  its construction and exhaust the heap. State them for any ring R with
+  `IsRationals R` and `f : CommutativeRing⇒ R ℝᴿ` (module `Eval`) and instantiate once.
+- **Two module copies of a definition.** `PositivesInvertible` is a definition (a Σ) in
+  `NumberObjects`, which both Cauchy.agda and Rationals.agda apply. Checking Rationals'
+  `positivesInvertible` against Cauchy's `PositivesInvertible Q.ℚ-ring` (identical when
+  printed) exhausted the heap: the copies have different names, so Agda reduces both
+  sides to whnf, through the Σ into the concrete ring operations. Record types
+  (`IsRationals`, `CommutativeRing⇒`) don't have this problem: after unfolding the copy
+  they stop, and arguments are compared. Fix: take `IsRationals R` and project
+  `invertible` inside the generic module.
+- Other slow spots, fixed by small lemmas: `proj₁ (B.dist⇒within …)` at concrete terms,
+  a single `mk⇔` (two lemmas instead), and `where`-abbreviations in implicit positions.
+- Bisect with holes: replace a body by `{!!}` and time each run under `timeout 40`.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.
@@ -128,5 +157,7 @@ block (and explicit implicits) fixed it; use `proj₂` for the equation.
 - Avoid `rewrite`. `with` is fine but can be slow. Prefer `subst`/`cong` with explicit
   motives, or equational reasoning.
 - If a module goes over the budget, split it, or use irrelevance, `abstract` or `opaque`.
+- Don't let a definition from a module copy meet the same definition from another copy
+  at a concrete instance; pass records (`IsRationals`) instead.
 - Categorical layer: keep limit/image constructions `opaque`, and pass subobjects and
   generalised elements explicitly to forcing lemmas.
