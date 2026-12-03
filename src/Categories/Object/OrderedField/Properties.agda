@@ -37,10 +37,6 @@ private
   variable
     Γ Δ : Obj
 
-  glue⟨⟩ : ∀ {X Y} {x : Γ ⇒ X} {y : Γ ⇒ Y} {φ} (c : BinaryCover Γ) →
-           ⟨ x ∘ e₁ c , y ∘ e₁ c ⟩ ⊩ φ → ⟨ x ∘ e₂ c , y ∘ e₂ c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
-  glue⟨⟩ {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c)
-    (⊩-[] {φ = φ} (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q))
 
 module _ (F : OrderedField) where
   open OrderedField F

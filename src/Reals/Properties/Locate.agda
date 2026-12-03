@@ -249,11 +249,11 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
              (⟨ (γ ∘ k) ∘ e₁ b , (pt k n ℚ.+ σ ∘ k) ∘ e₁ b ⟩ ⊩ L ×
               ⟨ (γ ∘ k) ∘ e₂ b , (pt k n ℚ.+ δᴬ ∘ k) ∘ e₂ b ⟩ ⊩ U) →
            ⟨ k , sucᴺ n ⟩ ⊩ Pₛ
-      go (b , l , u) = Cuts.glue⟨⟩ {x = k} {y = sucᴺ n} {φ = Pₛ} b
+      go (b , l , u) = glue⟨⟩ {φ = Pₛ} {x = k} {y = sucᴺ n} b
         (P-mem (k ∘ e₁ b) (sucᴺ n ∘ e₁ b) (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc (eqL b)) l))
         (P-gap (k ∘ e₂ b) (sucᴺ n ∘ e₂ b)
           (Gap-intro L U (γ ∘ (k ∘ e₂ b)) (δᴬ ∘ (k ∘ e₂ b)) (pt k n ∘ e₂ b)
-            (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc refl) (Cuts.⊩-later {φ = L} (e₂ b) m))
+            (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc refl) (⊩-later {φ = L} (e₂ b) m))
             (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ assoc (eqU b)) u)))
 
     stepP : ∀ {D} (k : D ⇒ A) (n : D ⇒ N) → ⟨ k , n ⟩ ⊩ Pₛ → ⟨ k , sucᴺ n ⟩ ⊩ Pₛ
@@ -263,7 +263,7 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
              (⟨ γ ∘ (k ∘ e₁ b) , δᴬ ∘ (k ∘ e₁ b) ⟩ ⊩ Gapₛ L U ×
               ⟨ γ ∘ (k ∘ e₂ b) , pt (k ∘ e₂ b) (n ∘ e₂ b) ⟩ ⊩ L) →
            ⟨ k , sucᴺ n ⟩ ⊩ Pₛ
-      go (b , g , m) = Cuts.glue⟨⟩ {x = k} {y = sucᴺ n} {φ = Pₛ} b
+      go (b , g , m) = glue⟨⟩ {φ = Pₛ} {x = k} {y = sucᴺ n} b
         (P-gap (k ∘ e₁ b) (sucᴺ n ∘ e₁ b) g)
         (⊩-resp-≈ {φ = Pₛ} (⟨⟩-cong₂ refl (⟺ (∘-suc n (e₂ b)))) (step-mem (k ∘ e₂ b) (n ∘ e₂ b) m))
 
@@ -321,11 +321,11 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
                   (⟨ γ ∘ (k ∘ e₁ bc) , δᴬ ∘ (k ∘ e₁ bc) ⟩ ⊩ Gapₛ L U ×
                    ⟨ γ ∘ (k ∘ e₂ bc) , pt (k ∘ e₂ bc) (n ∘ e₂ bc) ⟩ ⊩ L) →
                 ⟨ g , δ′ ⟩ ⊩ Gapₛ L U
-          go₄ (bc , gap , m) = Cuts.glue⟨⟩ {x = g} {y = δ′} {φ = Gapₛ L U} bc
+          go₄ (bc , gap , m) = glue⟨⟩ {φ = Gapₛ L U} {x = g} {y = δ′} bc
             (⊩-resp-≈ {φ = Gapₛ L U} (⟨⟩-cong₂ (sym-assoc ○ (eγ ⟩∘⟨refl)) (sym-assoc ○ (eδ ⟩∘⟨refl))) gap)
             (⊩-initial {φ = Gapₛ L U} (ℚo.<-asym
               (Cuts.L<U ic (γ ∘ (k ∘ e₂ bc)) m
-                (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ pushγ refl) (Cuts.⊩-later {φ = U} (e₂ bc) u)))
+                (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ pushγ refl) (⊩-later {φ = U} (e₂ bc) u)))
               (ℚo.<-resp-≈ refl (pt-∘ k n (e₂ bc)) (ℚo.<-stable (e₂ bc) b<pt))))
             where
             pushγ : g ∘ e₂ bc ≈ γ ∘ (k ∘ e₂ bc)
@@ -348,4 +348,4 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
       goU (d₂ , b , u) = ⊩-local {a = ⟨ g ∘ cover d₁ , δ′ ∘ cover d₁ ⟩} {φ = Gapₛ L U} d₂
         (⊩-resp-≈ {φ = Gapₛ L U} (⟨⟩-cong₂ refl sym-assoc ○ ⟺ ⟨⟩∘)
           (narrow ((g ∘ cover d₁) ∘ cover d₂) (pos (cover d₁ ∘ cover d₂))
-            (Cuts.⊩-later {φ = L} (cover d₂) l) u))
+            (⊩-later {φ = L} (cover d₂) l) u))

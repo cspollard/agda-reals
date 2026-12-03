@@ -54,37 +54,8 @@ private
   variable
     Γ Δ : Obj
 
--- Moving a fact about ⟨ g , q ⟩ to a later stage.
-⊩-later : ∀ {X} {φ : Sub (Γ ×ᶜ X)} {D E} {g : D ⇒ Γ} {q : D ⇒ X} (h : E ⇒ D) →
-          ⟨ g , q ⟩ ⊩ φ → ⟨ g ∘ h , q ∘ h ⟩ ⊩ φ
-⊩-later {φ = φ} h p = ⊩-resp-≈ {φ = φ} ⟨⟩∘ (⊩-stable {φ = φ} h p)
 
--- Gluing a fact about a pair over a binary cover.
-glue⟨⟩ : ∀ {X Y} {x : Γ ⇒ X} {y : Γ ⇒ Y} {φ : Sub (X ×ᶜ Y)} (c : BinaryCover Γ) →
-         ⟨ x ∘ e₁ c , y ∘ e₁ c ⟩ ⊩ φ → ⟨ x ∘ e₂ c , y ∘ e₂ c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
-glue⟨⟩ {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c)
-  (⊩-[] {φ = φ} (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q))
 
--- A binary cover of the piece of a cover is a binary cover.
-infixr 9 _⊙ᵇ_
-_⊙ᵇ_ : (c : Cover Γ) → BinaryCover (Γ′ c) → BinaryCover Γ
-c ⊙ᵇ b = record
-  { e₁     = cover c ∘ e₁ b
-  ; e₂     = cover c ∘ e₂ b
-  ; covers = RegularEpi-resp-≈ ∘[] (RegularEpi-∘ (BinaryCover.covers b) (Cover.covers c))
-  }
-
--- The two pieces of a binary cover, swapped.
-swapᵇ : BinaryCover Γ → BinaryCover Γ
-swapᵇ b = record
-  { e₁     = e₂ b
-  ; e₂     = e₁ b
-  ; covers = RegularEpi-resp-≈ eq (RegularEpi-∘ sw (BinaryCover.covers b))
-  }
-  where
-  sw = IsIso⇒RegularEpi (record { inv = +-swap ; iso = record { isoˡ = +-swap∘swap ; isoʳ = +-swap∘swap } })
-  eq : [ e₁ b , e₂ b ] ∘ +-swap ≈ [ e₂ b , e₁ b ]
-  eq = ∘[] ○ []-cong₂ inject₂ inject₁
 
 -- A locally inhabited formula is locally inhabited at every stage.
 inhabited-at : ∀ {X} {φ : Sub (Γ ×ᶜ X)} →

@@ -784,10 +784,6 @@ private
   ≤-stableQ g p = QR.mk≤ λ {_} h q →
     QR._≤_.refute p (g ∘ h) (⊩-resp-≈ (⟨⟩-cong₂ assoc assoc) q)
 
-  glue⟨⟩ : ∀ {X Y} {x : Γ ⇒ X} {y : Γ ⇒ Y} {φ : Sub (X ×ᶜ Y)} (c : BinaryCover Γ) →
-           ⟨ x ∘ e₁ c , y ∘ e₁ c ⟩ ⊩ φ → ⟨ x ∘ e₂ c , y ∘ e₂ c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
-  glue⟨⟩ {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c)
-    (⊩-[] {φ = φ} (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q))
 
   compare′ : ∀ (x y : Γ ⇒ Q) →
              Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c QR.< y ∘ e₁ c × y ∘ e₂ c QR.≤ x ∘ e₂ c)

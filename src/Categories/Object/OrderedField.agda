@@ -64,20 +64,6 @@ private
   variable
     Γ Δ : Obj
 
-  -- Gluing a fact over a binary cover.
-  glue : ∀ {X} {a : Γ ⇒ X} {φ : Sub X} (c : BinaryCover Γ) →
-         a ∘ e₁ c ⊩ φ → a ∘ e₂ c ⊩ φ → a ⊩ φ
-  glue {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c) (⊩-[] {φ = φ} p q)
-
-  glue⟨⟩ : ∀ {X Y} {x : Γ ⇒ X} {y : Γ ⇒ Y} {φ : Sub (X ×ᶜ Y)} (c : BinaryCover Γ) →
-           ⟨ x ∘ e₁ c , y ∘ e₁ c ⟩ ⊩ φ → ⟨ x ∘ e₂ c , y ∘ e₂ c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
-  glue⟨⟩ {φ = φ} c p q = glue {φ = φ} c (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q)
-
-  -- A stage covered by initial pieces is initial.
-  glue-initial : (c : BinaryCover Γ) →
-                 IsInitial (BinaryCover.Γ₁ c) → IsInitial (BinaryCover.Γ₂ c) → IsInitial Γ
-  glue-initial {Γ} c i₁ i₂ =
-    to (⊩-⊥ {a = id {Γ}}) (glue {a = id} {φ = ⊥ₛ {Γ}} c (⊩-initial i₁) (⊩-initial i₂))
 
 ------------------------------------------------------------------------
 -- The structure
@@ -158,7 +144,7 @@ module _ (R : CommutativeRing) where
     ≤-trans : ∀ {x y z : Γ ⇒ Carrier} → x ≤ y → y ≤ z → x ≤ z
     ≤-trans {x = x} {y} {z} (mk≤ f) (mk≤ h) = mk≤ λ g r →
       let (c , l , r′) = <-cotrans r (y ∘ g)
-      in glue-initial c (h (g ∘ e₁ c) (<-resp-≈ assoc assoc l))
+      in initial-glue c (h (g ∘ e₁ c) (<-resp-≈ assoc assoc l))
                         (f (g ∘ e₂ c) (<-resp-≈ assoc assoc r′))
 
     <⇒≤ : ∀ {x y : Γ ⇒ Carrier} → x < y → x ≤ y
@@ -189,7 +175,7 @@ module _ (R : CommutativeRing) where
       where open import Function.Bundles using () renaming (mk⇔ to mk⇔′)
 
     #-irrefl : ∀ {x : Γ ⇒ Carrier} → x # x → IsInitial Γ
-    #-irrefl p = let (c , l , r) = to #⇔ p in glue-initial c (<-irrefl l) (<-irrefl r)
+    #-irrefl p = let (c , l , r) = to #⇔ p in initial-glue c (<-irrefl l) (<-irrefl r)
 
     #-sym : ∀ {x y : Γ ⇒ Carrier} → x # y → y # x
     #-sym p = let (c , l , r) = to #⇔ p in glue⟨⟩ {φ = #ₛ} c (#-inr l) (#-inl r)
@@ -228,11 +214,11 @@ module _ (R : CommutativeRing) where
         let (c , l , r) = to #⇔ p
             (c₁ , l₁ , r₁) = <-cotrans l (z ∘ e₁ c)
             (c₂ , l₂ , r₂) = <-cotrans r (z ∘ e₂ c)
-        in glue {φ = φ₁ ∨ₛ φ₂} c
+        in ⊩-glue {φ = φ₁ ∨ₛ φ₂} c
              (⊩-resp-≈ (⟺ identityˡ)
-               (glue {φ = φ₁ ∨ₛ φ₂} c₁ (inl (#-inl (re l₁))) (inr (#-inl (re r₁)))))
+               (⊩-glue {φ = φ₁ ∨ₛ φ₂} c₁ (inl (#-inl (re l₁))) (inr (#-inl (re r₁)))))
              (⊩-resp-≈ (⟺ identityˡ)
-               (glue {φ = φ₁ ∨ₛ φ₂} c₂ (inr (#-inr (re l₂))) (inl (#-inr (re r₂)))))
+               (⊩-glue {φ = φ₁ ∨ₛ φ₂} c₂ (inr (#-inr (re l₂))) (inl (#-inr (re r₂)))))
 
     -- Tightness: x = y as soon as x # y holds only at initial stages.
     #-tight : ∀ {x y : Γ ⇒ Carrier} →

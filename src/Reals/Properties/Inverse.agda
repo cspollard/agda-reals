@@ -199,7 +199,7 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U)
       go₁ : Σ[ c ∈ Cover Δ ] Σ[ v ∈ Γ′ c ⇒ Qᶜ ] (⟨ g ∘ cover c , v ⟩ ⊩ U × ⟨ q ∘ cover c , v ⟩ ⊩ ρ⁻L) →
             IsInitial Δ
       go₁ (c , v , v∈ , ρv) =
-        initial-local c (go₂ (Wit-elim L ρ⁻U (g ∘ C) (q ∘ C) (Cuts.⊩-later {φ = Uᵢ} C u)))
+        initial-local c (go₂ (Wit-elim L ρ⁻U (g ∘ C) (q ∘ C) (⊩-later {φ = Uᵢ} C u)))
         where
         C = cover c
         go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ w ∈ Γ′ d ⇒ Qᶜ ]
@@ -213,7 +213,7 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U)
           go₃ (0<w , big) = initial-local d (ℚo.<-irrefl (ℚo.<-trans big (ℚo.<-trans mid small)))
             where
             w<v : w ℚo.< v′
-            w<v = Cuts.L<U ic ((g ∘ C) ∘ D) w∈ (Cuts.⊩-later {φ = U} D v∈)
+            w<v = Cuts.L<U ic ((g ∘ C) ∘ D) w∈ (⊩-later {φ = U} D v∈)
             0<q′ : ℚ.0# ℚo.< q′
             0<q′ = OFP.pos-cancel Qf 0<w (ℚo.<-trans (OFP.0<1′ Qf) big)
             mid : q′ ℚ.· w ℚo.< q′ ℚ.· v′

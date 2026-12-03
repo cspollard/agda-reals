@@ -32,7 +32,6 @@ open OF regular extensive using (cartesian; module CommutativeRing; module IsOrd
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Reals.Specification regular extensive pnno as S
-open import Reals.Properties.Cuts regular extensive pnno isRationals using (swapᵇ)
 
 open Category 𝒞
 open HomReasoning

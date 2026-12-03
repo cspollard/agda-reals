@@ -96,7 +96,23 @@ The result lives on the cover `Γ′ c`, so everything else must be restricted t
 (`<-stable (cover c)`, `x ∘ cover c`), and the conclusion must be brought back down with
 `⊩-local c` (for a forcing statement) or `initial-local c` (for a contradiction). Two
 nested steps use `c ⊙ d`. A case split on `<-cotrans` gives a `BinaryCover`, closed with
-`glue` or `initial-glue`.
+`⊩-glue` (`glue⟨⟩` for a pair) or `initial-glue`.
+
+The same step through the `Locally` modality (`Categories.Internal.Local`), from
+`rL→` in Cauchy.agda: unpack a cut witness, pick a rational, and the covers compose
+themselves:
+
+```agda
+rL→ g q p = unpackᴸ (L-elim g q p >>=ᴸ step)
+  where
+  step : ∀ {D} (k : D ⇒ Δ) → LAt g q k → Locally (λ j → RL g q (k ∘ j))
+  step k (n , w) = mapᴸ (fin k n) (densityᴸ isRationals F arch (shiftR F w))
+```
+
+`Locally P` holds P on some cover; P is indexed by the restriction map k into Γ, so
+`cover (c ⊙ d) = cover c ∘ cover d` makes `_>>=ᴸ_` need no equations. A result is
+brought down with `runᴸ` and a `Descends` proof: `⊩-descends`, `⊩⟨⟩-descends`,
+`initial-descends`, `Locally-descends`, `Refute-descends`.
 
 Turning a formula-as-subobject into something usable means going through the forcing
 clauses with `Equivalence.to`/`from`, e.g. for a cut `L = ∃ₛ π₁ (⟨…⟩ ^* <ₛ)`:
@@ -144,21 +160,40 @@ Where it hurts:
 5. **Negation and ≤ are encoded.** Falsity as `IsInitial`, `≤` as a refutation record;
    fine, but every contradiction ends in `initial-local` bookkeeping.
 
-### Possible improvements (not done)
+### Improvements made
 
-- **A `Local` modality:** `Local Γ P = Σ[ c ∈ Cover Γ ] P (cover c)` for stable P, with
-  `return`, `_>>=_` (using `⊙` and restriction) and `run : Local Γ (a ⊩ φ) → a ⊩ φ`.
-  This would absorb the `go` helpers and the `⊙`/`⊩-local` chains.
-- **A restriction class of lemmas, packaged by type**: a record `Stable P` with
-  `restrict : (k : Δ ⇒ Γ) → P Γ → P Δ` for `_<_`, `_≤_`, `Within`, cut membership, so
-  restriction is one call instead of a `<-resp-≈` with hand-made equations.
+- **Consolidation.** The cover algebra lives in `Categories.Internal.Cover` (`idᶜ`, `_⊙_`,
+  `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend`, `cover-epi`); the gluing lemmas
+  (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`) are
+  defined once, in `Categories.Internal.Local`, instead of six private copies.
+- **The `Locally` modality** (pain point 2). A record `Locally P` with fields `cov` and
+  `val`, constructor `c ▸ x`, and `pureᴸ`, `mapᴸ`, `_>>=ᴸ_`, `joinᴸ`, `restrictᴸ` (for
+  `Stable` P). It is a record, not a Σ alias, so P is inferred from its type. It is
+  eliminated, like propositional truncation (HoTT book §3.7), only into statements that
+  descend along covers (`Descends P S`), with `runᴸ`/`recᴸ`; `unpackᴸ` gives the Σ form
+  the axioms use. `⊩-∃-elim` and `⊩-∃-introᴸ` state the ∃ clause through it, and
+  `densityᴸ` (Density.agda) is `density` through it. Compare the modalities of HoTT §7.7
+  and Rijke–Shulman–Spitters, *Modalities in HoTT*.
+- **`Stable P`** (pain point 1, in part): P is preserved by restriction along any k,
+  given up to ≈. `⊩-Stable` and `⊩⟨⟩-Stable` are the instances for forcing.
+- **Negation as refutation** (pain point 5). `Refute P`: P holds only at initial stages,
+  with `absurdᴿ`, `refute-later`, `refute-Locally` and `refute-local`. `⊩-¬` (in Logic)
+  proves `a ⊩ ¬ₛ φ ⇔ Refute (λ k → a ∘ k ⊩ φ)`, as in Shulman's *Stack semantics* §7.
+
+Pilot: Cauchy.agda's cut proofs (`L-elim`, `U-elim`, `rL→`, `rL←`, `rU→`, `rU←`,
+`disj`) use `Locally` now. The ad hoc `Lw`/`Uw` Σ types became stage families
+`LAt`/`UAt`, and the manual `c ⊙ d` and nested `⊩-glue` calls are gone. The module is 11
+lines shorter and typechecks in the same time and memory (14.7 s, 1.6 GB cold). The
+`Dense*` types and the axioms keep their Σ form; `unpackᴸ`/`_▸_` convert.
+
+### Possible further improvements (not done)
+
 - **Formulas as syntax**: a small inductive type of formulas over a context with one
   interpretation into `Sub` and one generic forcing lemma, replacing per-predicate lemmas
   like `φL-⇔`.
 - **Named contexts** instead of `π₁ ∘ π₁` chains.
-
-None of these change the semantics; they are layers on top of M2. The first two would
-remove most of the noise seen in Cauchy.agda.
+- **Migrating the axioms** (`<-cotrans`, `archimedean`, `located`, …) and the `Dense*`
+  types to `Locally`, and `_≤_` to `Refute`.
 
 ## 5. Where to look
 
@@ -167,9 +202,11 @@ remove most of the noise seen in Cauchy.agda.
 | `Categories/Internal/Subobject/Base.agda` | `Sub`, `_⊩_`, `⊩-stable`, `Cover`, `BinaryCover`, `⊩-local` |
 | `Categories/Internal/Subobject/Lattice.agda` | `⊤ₛ ∧ₛ ⊥ₛ ∨ₛ ^* ∃ₛ` and their clauses; lattice laws; Beck–Chevalley |
 | `Categories/Internal/Subobject/Heyting.agda` | `∀ₛ`, `⇨ₛ`, `¬ₛ` (given right adjoints) |
-| `Categories/Internal/Logic.agda` | re-exports; `Eqₛ`; `_⊙_`; `initial-local`, `initial-glue`; `descend`; `pullback-cover` |
+| `Categories/Internal/Cover.agda` | `idᶜ`, `_⊙_`, `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend`, `cover-epi` |
+| `Categories/Internal/Local.agda` | gluing (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`); `Stable`; `Locally`; `Descends`; `Refute` |
+| `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬` |
 | `Categories/Internal/Induction.agda` | induction on subobjects of N |
-| `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form, `glue` |
+| `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |
 
 References: Johnstone, *Elephant* A1.4 and D1.2; Mac Lane–Moerdijk, *Sheaves in Geometry
 and Logic* VI.6–7.

@@ -72,7 +72,7 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
     where
     go₁ : Σ[ c ∈ Cover D ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (a ∘ cover c ℚo.< r × ⟨ h ∘ cover c , r ⟩ ⊩ L) → IsInitial D
     go₁ (c₁ , r , a<r , lr) =
-      initial-local c₁ (go₂ (to (roundedL ic (h ∘ C₁) (a′ ∘ C₁)) (Cuts.⊩-later {φ = L} C₁ la′)))
+      initial-local c₁ (go₂ (to (roundedL ic (h ∘ C₁) (a′ ∘ C₁)) (⊩-later {φ = L} C₁ la′)))
       where
       C₁ : Γ′ c₁ ⇒ D
       C₁ = cover c₁
@@ -88,7 +88,7 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
         α x e = assoc ○ assoc
         atU : ∀ {X} (e : X ⇒ E₂) {y : D ⇒ Qᶜ} → ⟨ h , y ⟩ ⊩ U →
               ⟨ ((h ∘ C₁) ∘ C₂) ∘ e , y ∘ (C₁ ∘ (C₂ ∘ e)) ⟩ ⊩ U
-        atU e u = ⊩-resp-≈ {φ = U} (⟨⟩-cong₂ (⟺ (α h e)) refl) (Cuts.⊩-later {φ = U} (C₁ ∘ (C₂ ∘ e)) u)
+        atU e u = ⊩-resp-≈ {φ = U} (⟨⟩-cong₂ (⟺ (α h e)) refl) (⊩-later {φ = U} (C₁ ∘ (C₂ ∘ e)) u)
         rs : ∀ {X} (e : X ⇒ E₂) {x : D ⇒ Qᶜ} {y} → ((x ∘ C₁) ∘ C₂) ∘ e ℚo.< y → x ∘ (C₁ ∘ (C₂ ∘ e)) ℚo.< y
         rs e {x} = ℚo.<-resp-≈ (α x e) refl
         go₃ : Σ[ bc ∈ BinaryCover E₂ ]
@@ -111,9 +111,9 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
           E₂′ : BinaryCover.Γ₂ bc ⇒ E₂
           E₂′ = e₂ bc
           lr′₁ : ⟨ ((h ∘ C₁) ∘ C₂) ∘ E₁ , r′ ∘ E₁ ⟩ ⊩ L
-          lr′₁ = Cuts.⊩-later {φ = L} E₁ lr′
+          lr′₁ = ⊩-later {φ = L} E₁ lr′
           lr₂ : ⟨ ((h ∘ C₁) ∘ C₂) ∘ E₂′ , (r ∘ C₂) ∘ E₂′ ⟩ ⊩ L
-          lr₂ = Cuts.⊩-later {φ = L} E₂′ (Cuts.⊩-later {φ = L} C₂ lr)
+          lr₂ = ⊩-later {φ = L} E₂′ (⊩-later {φ = L} C₂ lr)
 
 ------------------------------------------------------------------------
 -- Inhabited, rounded, disjoint
@@ -131,8 +131,8 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
   Box-later : ∀ {D E} {g : D ⇒ Γ} (k : E ⇒ D) → Bx g → Bx (g ∘ k)
   Box-later k (box a b c d a∈ b∈ c∈ d∈) =
     box (a ∘ k) (b ∘ k) (c ∘ k) (d ∘ k)
-      (Cuts.⊩-later {φ = L₁} k a∈) (Cuts.⊩-later {φ = U₁} k b∈)
-      (Cuts.⊩-later {φ = L₂} k c∈) (Cuts.⊩-later {φ = U₂} k d∈)
+      (⊩-later {φ = L₁} k a∈) (⊩-later {φ = U₁} k b∈)
+      (⊩-later {φ = L₂} k c∈) (⊩-later {φ = U₂} k d∈)
 
   Box-resp : ∀ {D} {g g′ : D ⇒ Γ} → g ≈ g′ → Bx g → Bx g′
   Box-resp eq (box a b c d a∈ b∈ c∈ d∈) =
@@ -178,9 +178,9 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
               d₁ ⊙ (d₂ ⊙ (d₃ ⊙ d₄))
             , Box-resp (assoc ○ assoc ○ assoc)
                 (box (((a ∘ C₂) ∘ C₃) ∘ C₄) ((b ∘ C₃) ∘ C₄) (c ∘ C₄) dd
-                  (Cuts.⊩-later {φ = L₁} C₄ (Cuts.⊩-later {φ = L₁} C₃ (Cuts.⊩-later {φ = L₁} C₂ a∈)))
-                  (Cuts.⊩-later {φ = U₁} C₄ (Cuts.⊩-later {φ = U₁} C₃ b∈))
-                  (Cuts.⊩-later {φ = L₂} C₄ c∈)
+                  (⊩-later {φ = L₁} C₄ (⊩-later {φ = L₁} C₃ (⊩-later {φ = L₁} C₂ a∈)))
+                  (⊩-later {φ = U₁} C₄ (⊩-later {φ = U₁} C₃ b∈))
+                  (⊩-later {φ = L₂} C₄ c∈)
                   d∈)
             where
             C₄ = cover d₄
@@ -304,8 +304,8 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
     κ₁ : ∀ {E} (k : E ⇒ D) (s : E ⇒ Qᶜ) →
          a ∘ k ℚo.< s → s ℚo.< b ∘ k → a′ ∘ k ℚo.< s → s ℚo.< b′ ∘ k → IsInitial E
     κ₁ k s as sb a′s sb′ =
-      common ic₂ (h ∘ k) (Cuts.⊩-later {φ = L₂} k c∈) (Cuts.⊩-later {φ = U₂} k d∈)
-                         (Cuts.⊩-later {φ = L₂} k c′∈) (Cuts.⊩-later {φ = U₂} k d′∈) κ₂
+      common ic₂ (h ∘ k) (⊩-later {φ = L₂} k c∈) (⊩-later {φ = U₂} k d∈)
+                         (⊩-later {φ = L₂} k c′∈) (⊩-later {φ = U₂} k d′∈) κ₂
       where
       κ₂ : ∀ {F} (k′ : F ⇒ _) (t : F ⇒ Qᶜ) →
            (c ∘ k) ∘ k′ ℚo.< t → t ℚo.< (d ∘ k) ∘ k′ → (c′ ∘ k) ∘ k′ ℚo.< t → t ℚo.< (d′ ∘ k) ∘ k′ →
@@ -333,7 +333,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
     where
     go : Σ[ c ∈ Cover D ] Σ[ B ∈ Bx (g ∘ cover c) ] Below (q ∘ cover c) B → IsInitial D
     go (c , B , lo) = initial-local c (go′ (Up.Mul-elim (g ∘ cover c) (q ∘ cover c)
-                        (Cuts.⊩-later {φ = MulUₛ L₁ U₁ L₂ U₂} (cover c) u)))
+                        (⊩-later {φ = MulUₛ L₁ U₁ L₂ U₂} (cover c) u)))
       where
       go′ : Σ[ c′ ∈ Cover (Γ′ c) ] Σ[ B′ ∈ Bx ((g ∘ cover c) ∘ cover c′) ] Above ((q ∘ cover c) ∘ cover c′) B′ →
             IsInitial (Γ′ c)

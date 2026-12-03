@@ -66,7 +66,7 @@ open import Categories.Object.OrderedField.Bounds regular extensive Qf
 
 later : ∀ {Γ} (φ : Sub (Γ ×ᶜ Qᶜ)) {D E} {g : D ⇒ Γ} {q : D ⇒ Qᶜ} (k : E ⇒ D) →
         ⟨ g , q ⟩ ⊩ φ → ⟨ g ∘ k , q ∘ k ⟩ ⊩ φ
-later φ k m = Cuts.⊩-later {φ = φ} k m
+later φ k m = ⊩-later {φ = φ} k m
 
 mv : ∀ {D E} (k : E ⇒ D) {x y : D ⇒ Qᶜ} → x ℚo.< y → x ∘ k ℚo.< y ∘ k
 mv k p = ℚo.<-stable k p

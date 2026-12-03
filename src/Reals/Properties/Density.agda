@@ -332,3 +332,11 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
   density arch p =
     let (c , q , m , l , r) = density⁺ arch p
     in c , q , l , F.<-trans (up q m) r
+
+  -- The same, through the Locally modality: at stage k, a rational
+  -- strictly between x ∘ k and y ∘ k.
+  Btw : ∀ {Γ} (x y : Γ ⇒ F.Carrier) {Δ} → Δ ⇒ Γ → Set (ℓ ⊔ e)
+  Btw x y {Δ} k = Σ[ q ∈ Δ ⇒ Q.Carrier ] (x ∘ k F.< ⌜_⌝ isRationals F q × ⌜_⌝ isRationals F q F.< y ∘ k)
+
+  densityᴸ : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Locally (Btw x y)
+  densityᴸ arch p = let (c , r) = density arch p in c ▸ r

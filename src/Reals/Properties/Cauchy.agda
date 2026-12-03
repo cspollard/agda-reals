@@ -37,7 +37,7 @@ open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) 
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno
-  using (Dense; density; Dense⁺⁺; density⁺⁺; invℚ; ⌜invℚ⌝; 1/[1+]-pos; add-sub; sub-add; sub-∘)
+  using (Dense; density; Btw; densityᴸ; Dense⁺⁺; density⁺⁺; invℚ; ⌜invℚ⌝; 1/[1+]-pos; add-sub; sub-add; sub-∘)
 open import Reals.Properties.Images regular extensive pnno using (<-local; module Sum; module Map)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
@@ -378,33 +378,24 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         (F.<-resp-≈ (FH.+-cong _ (refl⟩∘⟨ ⟨⟩-cong₂ (⟺ (pg p₁ ○ identityʳ)) (⟺ project₂)) (refl⟩∘⟨ ⟺ project₂))
                     (refl⟩∘⟨ ⟺ (pq p₁ ○ identityʳ)) p)))
 
-      Lw Uw : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → Set _
-      Lw {D} g q = Σ[ c ∈ Cover D ] Σ[ n ∈ Γ′ c ⇒ N ]
-                     ⌜ q ∘ cover c ⌝F F.+ ε n F.< x ∘ ⟨ g ∘ cover c , n ⟩
-      Uw {D} g q = Σ[ c ∈ Cover D ] Σ[ n ∈ Γ′ c ⇒ N ]
-                     x ∘ ⟨ g ∘ cover c , n ⟩ F.+ ε n F.< ⌜ q ∘ cover c ⌝F
+      -- At stage k: a witness n that ⟨ g , q ⟩ is in L (resp. U).
+      LAt UAt : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) {D′} → D′ ⇒ D → Set _
+      LAt g q {D′} k = Σ[ n ∈ D′ ⇒ N ] ⌜ q ∘ k ⌝F F.+ ε n F.< x ∘ ⟨ g ∘ k , n ⟩
+      UAt g q {D′} k = Σ[ n ∈ D′ ⇒ N ] x ∘ ⟨ g ∘ k , n ⟩ F.+ ε n F.< ⌜ q ∘ k ⌝F
 
-      L-elim : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → Lw g q
-      L-elim {D} g q p = go (to (⊩-∃ π₁ {φL}) p)
+      L-elim : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → Locally (LAt g q)
+      L-elim {D} g q p = mapᴸ go (⊩-∃-elim π₁ {φL} p)
         where
-        go : Σ[ c ∈ Cover D ] Σ[ b ∈ Γ′ c ⇒ P ] (π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ cover c × b ⊩ φL) → Lw g q
-        go (c , b , eq , bφ) = c , π₂ ∘ b ,
+        go : ∀ {D′} (k : D′ ⇒ D) → Σ[ b ∈ D′ ⇒ P ] (π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ k × b ⊩ φL) → LAt g q k
+        go k (b , eq , bφ) = π₂ ∘ b ,
           F.<-resp-≈ (FH.+-cong _ (refl⟩∘⟨ pq eq) refl) (refl⟩∘⟨ ⟨⟩-cong₂ (pg eq) refl) (to (φL-⇔ b) bφ)
 
-      U-elim : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U → Uw g q
-      U-elim {D} g q p = go (to (⊩-∃ π₁ {φU}) p)
+      U-elim : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U → Locally (UAt g q)
+      U-elim {D} g q p = mapᴸ go (⊩-∃-elim π₁ {φU} p)
         where
-        go : Σ[ c ∈ Cover D ] Σ[ b ∈ Γ′ c ⇒ P ] (π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ cover c × b ⊩ φU) → Uw g q
-        go (c , b , eq , bφ) = c , π₂ ∘ b ,
+        go : ∀ {D′} (k : D′ ⇒ D) → Σ[ b ∈ D′ ⇒ P ] (π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ k × b ⊩ φU) → UAt g q k
+        go k (b , eq , bφ) = π₂ ∘ b ,
           F.<-resp-≈ (FH.+-cong _ (refl⟩∘⟨ ⟨⟩-cong₂ (pg eq) refl) refl) (refl⟩∘⟨ pq eq) (to (φU-⇔ b) bφ)
-
-      ⊩-restrict : ∀ {D D′} {φ : Sub (Γ ×ᶜ Qᶜ)} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) (k : D′ ⇒ D) →
-                   ⟨ g , q ⟩ ⊩ φ → ⟨ g ∘ k , q ∘ k ⟩ ⊩ φ
-      ⊩-restrict {φ = φ} g q k p = ⊩-resp-≈ ⟨⟩∘ (⊩-stable {φ = φ} k p)
-
-      ⊩-glue : ∀ {D} {φ : Sub (Γ ×ᶜ Qᶜ)} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) (c : Cover D) →
-               ⟨ g ∘ cover c , q ∘ cover c ⟩ ⊩ φ → ⟨ g , q ⟩ ⊩ φ
-      ⊩-glue {φ = φ} g q c p = ⊩-local {φ = φ} c (⊩-resp-≈ (⟺ ⟨⟩∘) p)
 
     module _ {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) (reg : IsRegular F x) where
       open Seq x
@@ -441,70 +432,68 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
           go (c , q , l , _) = c , q , U-intro (cover c) q (zeroᴺ ∘ cover c)
             (F.<-resp-≈ (r+ x id zeroᴺ (cover c) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl)) refl l)
 
-        rL→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L →
-              Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c Qo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ L)
-        rL→ {Δ} g q p = go (L-elim g q p)
+        -- At stage k: a rational r beyond q with ⟨ g , r ⟩ in L (resp. U).
+        RL RU : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) {D} → D ⇒ Δ → Set _
+        RL g q {D} k = Σ[ r ∈ D ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ L)
+        RU g q {D} k = Σ[ r ∈ D ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ U)
+
+        rL→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → Σ[ c ∈ Cover Δ ] RL g q (cover c)
+        rL→ {Δ} g q p = unpackᴸ (L-elim g q p >>=ᴸ step)
           where
-          go : Lw g q → Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c Qo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ L)
-          go (c , n , w) = go₂ (density isRationals F arch (shiftR F w))
+          step : ∀ {D} (k : D ⇒ Δ) → LAt g q k → Locally (λ j → RL g q (k ∘ j))
+          step k (n , w) = mapᴸ (fin k n) (densityᴸ isRationals F arch (shiftR F w))
             where
-            C = cover c
-            go₂ : Dense isRationals F ⌜ q ∘ C ⌝F (x ∘ ⟨ g ∘ C , n ⟩ F.- ε n) →
-                  Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c Qo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ L)
-            go₂ (d , r , l , u) = c ⊙ d , r
+            fin : ∀ {D} (k : D ⇒ Δ) (n : D ⇒ N) {D′} (j : D′ ⇒ D) →
+                  Btw isRationals F ⌜ q ∘ k ⌝F (x ∘ ⟨ g ∘ k , n ⟩ F.- ε n) j → RL g q (k ∘ j)
+            fin k n j (r , l , u) = r
               , Ordered.hom-reflect isRationals F E (F.<-resp-≈ (assoc ○ (refl⟩∘⟨ assoc)) refl l)
-              , L-intro (g ∘ C ∘ cover d) r (n ∘ cover d)
-                  (shiftL F (F.<-resp-≈ refl (r- x (g ∘ C) n (cover d) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) u))
+              , L-intro (g ∘ k ∘ j) r (n ∘ j)
+                  (shiftL F (F.<-resp-≈ refl (r- x (g ∘ k) n j ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) u))
 
-        rL← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
-              (Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c Qo.< r × ⟨ g ∘ cover c , r ⟩ ⊩ L)) →
-              ⟨ g , q ⟩ ⊩ L
-        rL← {Δ} g q (c , r , q<r , pr) = go (L-elim (g ∘ cover c) r pr)
+        rL← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Σ[ c ∈ Cover Δ ] RL g q (cover c) → ⟨ g , q ⟩ ⊩ L
+        rL← {Δ} g q (c , w) = runᴸ (⊩⟨⟩-descends {φ = L} {x = g} {y = q}) ((c ▸ w) >>=ᴸ step)
           where
-          C = cover c
-          go : Lw (g ∘ C) r → ⟨ g , q ⟩ ⊩ L
-          go (d , n , w) = ⊩-glue g q c (⊩-glue (g ∘ C) (q ∘ C) d (L-intro ((g ∘ C) ∘ cover d) ((q ∘ C) ∘ cover d) n
-            (F.<-trans (F.+-mono-< (ε n) (Ordered.hom-< isRationals F E (Qo.<-stable (cover d) q<r))) w)))
-
-        rU→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U →
-              Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r Qo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U)
-        rU→ {Δ} g q p = go (U-elim g q p)
-          where
-          go : Uw g q → Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r Qo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U)
-          go (c , n , w) = go₂ (density isRationals F arch w)
+          step : ∀ {D} (k : D ⇒ Δ) → RL g q k → Locally (λ j → ⟨ g ∘ k ∘ j , q ∘ k ∘ j ⟩ ⊩ L)
+          step k (r , q<r , pr) = mapᴸ fin (L-elim (g ∘ k) r pr)
             where
-            C = cover c
-            go₂ : Dense isRationals F (x ∘ ⟨ g ∘ C , n ⟩ F.+ ε n) ⌜ q ∘ C ⌝F →
-                  Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r Qo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U)
-            go₂ (d , r , l , u) = c ⊙ d , r
-              , Ordered.hom-reflect isRationals F E (F.<-resp-≈ refl (assoc ○ (refl⟩∘⟨ assoc)) u)
-              , U-intro (g ∘ C ∘ cover d) r (n ∘ cover d)
-                  (F.<-resp-≈ (r+ x (g ∘ C) n (cover d) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) refl l)
+            fin : ∀ {D′} (j : D′ ⇒ _) → LAt (g ∘ k) r j → ⟨ g ∘ k ∘ j , q ∘ k ∘ j ⟩ ⊩ L
+            fin j (n , w) = ⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc assoc) (L-intro ((g ∘ k) ∘ j) ((q ∘ k) ∘ j) n
+              (F.<-trans (F.+-mono-< (ε n) (Ordered.hom-< isRationals F E (Qo.<-stable j q<r))) w))
 
-        rU← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
-              (Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r Qo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U)) →
-              ⟨ g , q ⟩ ⊩ U
-        rU← {Δ} g q (c , r , r<q , pr) = go (U-elim (g ∘ cover c) r pr)
+        rU→ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U → Σ[ c ∈ Cover Δ ] RU g q (cover c)
+        rU→ {Δ} g q p = unpackᴸ (U-elim g q p >>=ᴸ step)
           where
-          C = cover c
-          go : Uw (g ∘ C) r → ⟨ g , q ⟩ ⊩ U
-          go (d , n , w) = ⊩-glue g q c (⊩-glue (g ∘ C) (q ∘ C) d (U-intro ((g ∘ C) ∘ cover d) ((q ∘ C) ∘ cover d) n
-            (F.<-trans w (Ordered.hom-< isRationals F E (Qo.<-stable (cover d) r<q)))))
+          step : ∀ {D} (k : D ⇒ Δ) → UAt g q k → Locally (λ j → RU g q (k ∘ j))
+          step k (n , w) = mapᴸ (fin k n) (densityᴸ isRationals F arch w)
+            where
+            fin : ∀ {D} (k : D ⇒ Δ) (n : D ⇒ N) {D′} (j : D′ ⇒ D) →
+                  Btw isRationals F (x ∘ ⟨ g ∘ k , n ⟩ F.+ ε n) ⌜ q ∘ k ⌝F j → RU g q (k ∘ j)
+            fin k n j (r , l , u) = r
+              , Ordered.hom-reflect isRationals F E (F.<-resp-≈ refl (assoc ○ (refl⟩∘⟨ assoc)) u)
+              , U-intro (g ∘ k ∘ j) r (n ∘ j)
+                  (F.<-resp-≈ (r+ x (g ∘ k) n j ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) refl l)
+
+        rU← : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Σ[ c ∈ Cover Δ ] RU g q (cover c) → ⟨ g , q ⟩ ⊩ U
+        rU← {Δ} g q (c , w) = runᴸ (⊩⟨⟩-descends {φ = U} {x = g} {y = q}) ((c ▸ w) >>=ᴸ step)
+          where
+          step : ∀ {D} (k : D ⇒ Δ) → RU g q k → Locally (λ j → ⟨ g ∘ k ∘ j , q ∘ k ∘ j ⟩ ⊩ U)
+          step k (r , r<q , pr) = mapᴸ fin (U-elim (g ∘ k) r pr)
+            where
+            fin : ∀ {D′} (j : D′ ⇒ _) → UAt (g ∘ k) r j → ⟨ g ∘ k ∘ j , q ∘ k ∘ j ⟩ ⊩ U
+            fin j (n , w) = ⊩-resp-≈ {φ = U} (⟨⟩-cong₂ assoc assoc) (U-intro ((g ∘ k) ∘ j) ((q ∘ k) ∘ j) n
+              (F.<-trans w (Ordered.hom-< isRationals F E (Qo.<-stable j r<q))))
 
         disj : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → ⟨ g , q ⟩ ⊩ U → IsInitial Δ
-        disj {Δ} g q pl pu = go (L-elim g q pl)
+        disj {Δ} g q pl pu = runᴸ initial-descends (L-elim g q pl >>=ᴸ step)
           where
-          go : Lw g q → IsInitial Δ
-          go (c , n , wl) = initial-local c (go₂ (U-elim (g ∘ C) (q ∘ C) (⊩-restrict g q C pu)))
+          step : ∀ {D} (k : D ⇒ Δ) → LAt g q k → Locally (λ {D′} _ → IsInitial D′)
+          step k (n , wl) = mapᴸ fin (U-elim (g ∘ k) (q ∘ k) (⊩-later {φ = U} {x = g} {y = q} k pu))
             where
-            C = cover c
-            go₂ : Uw (g ∘ C) (q ∘ C) → IsInitial (Γ′ c)
-            go₂ (d , m , wu) = initial-local d (clash F
-              (F.<-resp-≈ (rq+ (q ∘ C) n D) (rx x (g ∘ C) n D) (F.<-stable D wl))
+            fin : ∀ {D′} (j : D′ ⇒ _) → UAt (g ∘ k) (q ∘ k) j → IsInitial D′
+            fin j (m , wu) = clash F
+              (F.<-resp-≈ (rq+ (q ∘ k) n j) (rx x (g ∘ k) n j) (F.<-stable j wl))
               wu
-              (Within.upper (modulus ((g ∘ C) ∘ D) (n ∘ D) m)))
-              where
-              D = cover d
+              (Within.upper (modulus ((g ∘ k) ∘ j) (n ∘ j) m))
 
         loc : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q Qo.< r →
               Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ L × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ U)
@@ -594,7 +583,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         I g p n w = to (IsCutValue.lower val g p)
           (from (⊩-^* (C ⁂ id) {L}) (⊩-resp-≈ (⟺ (pb g p)) (L-intro (C ∘ g) p n w)))
 
-        Ew : ∀ {D} (g : D ⇒ Γ′ c) (p : D ⇒ Qᶜ) → ⌜ p ⌝F F.< v ∘ g → Lw (C ∘ g) p
+        Ew : ∀ {D} (g : D ⇒ Γ′ c) (p : D ⇒ Qᶜ) → ⌜ p ⌝F F.< v ∘ g → Locally (LAt (C ∘ g) p)
         Ew g p w = L-elim (C ∘ g) p
           (⊩-resp-≈ (pb g p) (to (⊩-^* (C ⁂ id) {L}) (from (IsCutValue.lower val g p) w)))
 
@@ -617,8 +606,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             G = C ∘ (g ∘ cover d)
             l′ : x ∘ ⟨ G , n ∘ cover d ⟩ F.+ ε (n ∘ cover d) F.< ⌜ p ⌝F
             l′ = F.<-resp-≈ (r+ x (C ∘ g) n (cover d) ○ FH.+-congʳ _ (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl)) refl l
-            go₂ : Lw G p → IsInitial (Γ′ d)
-            go₂ (e , m , we) = initial-local e (clash F we
+            go₂ : Locally (LAt G p) → IsInitial (Γ′ d)
+            go₂ (e ▸ (m , we)) = initial-local e (clash F we
               (F.<-resp-≈ (r+ x G (n ∘ cover d) (cover e)) assoc (F.<-stable (cover e) l′))
               (Within.upper (modulus (G ∘ cover e) m ((n ∘ cover d) ∘ cover e))))
 

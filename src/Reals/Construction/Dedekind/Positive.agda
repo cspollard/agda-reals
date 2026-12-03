@@ -137,7 +137,7 @@ pos-box x y {D} g {a} {b} {c} {d} 0<a 0<c a∈ b∈ c∈ d∈ = go (OFP.dense Qf
         go₄ (c₄ , d , d∈) =
           <-local (((c₁ ⊙ c₂) ⊙ c₃) ⊙ c₄)
             (pos-box x y g₄ (pos g₄ a′ (L₁ {φ = Up 0ᴰ} a₀)) (pos g₄ c′ (L₂ {φ = Up 0ᴰ} c₀))
-                     (L₁ {φ = Lo x} a∈) (Cuts.⊩-later {φ = Up x} C₄ b∈) (L₂ {φ = Lo y} c∈) d∈)
+                     (L₁ {φ = Lo x} a∈) (⊩-later {φ = Up x} C₄ b∈) (L₂ {φ = Lo y} c∈) d∈)
           where
           C₄ = cover c₄
           g₄ = g₃ ∘ C₄
@@ -145,7 +145,7 @@ pos-box x y {D} g {a} {b} {c} {d} 0<a 0<c a∈ b∈ c∈ d∈ = go (OFP.dense Qf
           c′ = (c ∘ C₃) ∘ C₄
 
           L₁ : ∀ {φ} → ⟨ g₁ , a ⟩ ⊩ φ → ⟨ g₄ , a′ ⟩ ⊩ φ
-          L₁ {φ} m = Cuts.⊩-later {φ = φ} C₄ (Cuts.⊩-later {φ = φ} C₃ (Cuts.⊩-later {φ = φ} C₂ m))
+          L₁ {φ} m = ⊩-later {φ = φ} C₄ (⊩-later {φ = φ} C₃ (⊩-later {φ = φ} C₂ m))
 
           L₂ : ∀ {φ} → ⟨ g₂ , c ⟩ ⊩ φ → ⟨ g₄ , c′ ⟩ ⊩ φ
-          L₂ {φ} m = Cuts.⊩-later {φ = φ} C₄ (Cuts.⊩-later {φ = φ} C₃ m)
+          L₂ {φ} m = ⊩-later {φ = φ} C₄ (⊩-later {φ = φ} C₃ m)

@@ -771,10 +771,6 @@ private
   module ZR (Γ : Obj) = Alg.CommutativeRing (homRing Γ)
   module ZP (Γ : Obj) = RingProperties (ZR.ring Γ)
 
-  glue⟨⟩ : ∀ {X Y} {x : Γ ⇒ X} {y : Γ ⇒ Y} {φ : Sub (X ×ᶜ Y)} (c : BinaryCover Γ) →
-           ⟨ x ∘ e₁ c , y ∘ e₁ c ⟩ ⊩ φ → ⟨ x ∘ e₂ c , y ∘ e₂ c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
-  glue⟨⟩ {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c)
-    (⊩-[] {φ = φ} (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q))
 
   pos-stable : ∀ {c : Γ ⇒ Z} (g : Δ ⇒ Γ) → 0# < c → 0# < c ∘ g
   pos-stable g p = <-resp-≈ (∘-0 g) refl (<-stable g p)

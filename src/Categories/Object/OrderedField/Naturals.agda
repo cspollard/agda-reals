@@ -127,9 +127,6 @@ module _ (F : OrderedField) where
     +1-∘ : ∀ {Δ Δ′} (u : Δ ⇒ F.Carrier) (g : Δ′ ⇒ Δ) → (u F.+ F.1#) ∘ g ≈ u ∘ g F.+ F.1#
     +1-∘ {Δ′ = Δ′} u g = F.∘-+ u F.1# g ○ H.+-congˡ Δ′ (F.∘-1 g)
 
-    glue : ∀ {Δ X} {a : Δ ⇒ X} {φ : Sub X} (c : BinaryCover Δ) →
-           a ∘ e₁ c ⊩ φ → a ∘ e₂ c ⊩ φ → a ⊩ φ
-    glue {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c) (⊩-[] {φ = φ} p q)
 
   near-ℕ : ∀ {Γ} {z : Γ ⇒ F.Carrier} {b : Γ ⇒ N} → F.0# F.< z → z F.+ F.1# F.< ι ∘ b →
            Σ[ c ∈ Cover Γ ] Σ[ k ∈ Γ′ c ⇒ N ]
@@ -137,7 +134,7 @@ module _ (F : OrderedField) where
   near-ℕ {Γ} {z} {b} 0<z z+1<b =
     let (c , l , r) = φ-elim (N-ind-⊩ φ base step id b)
         e : id ⊩ Eₛ
-        e = glue c l (⊩-initial (F.<-asym r (b-bound c)))
+        e = ⊩-glue c l (⊩-initial (F.<-asym r (b-bound c)))
         (c′ , h , π₁h , hS) = to (⊩-∃ π₁ {Sₛ}) e
         (hR , hU) = to (⊩-∧ {φ = Rₛ} {Uₛ}) hS
         zh = refl⟩∘⟨ (π₁h ○ identityˡ)
@@ -198,7 +195,7 @@ module _ (F : OrderedField) where
 
       glue-φ : (c : BinaryCover Δ) → ⟨ a ∘ e₁ c , m ∘ e₁ c ⟩ ⊩ φ → ⟨ a ∘ e₂ c , m ∘ e₂ c ⟩ ⊩ φ →
                ⟨ a , m ⟩ ⊩ φ
-      glue-φ c p q = glue c (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q)
+      glue-φ c p q = ⊩-glue c (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q)
 
     R-stable : ∀ {Δ Δ′} {a : Δ ⇒ Γ} {m : Δ ⇒ N} (g : Δ′ ⇒ Δ) → R′ a m → R′ (a ∘ g) (m ∘ g)
     R-stable {a = a} g r = F.<-resp-≈ assoc (+1-∘ (z ∘ a) g ○ H.+-congʳ _ assoc) (F.<-stable g r)

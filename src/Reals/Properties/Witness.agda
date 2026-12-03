@@ -181,7 +181,7 @@ module _ {Γ} (φ ψ : Sub (Γ ×ᶜ Qᶜ)) where
 
   Loc-glue : ∀ {Δ} {g : Δ ⇒ Γ} {q r : Δ ⇒ Qᶜ} (b : BinaryCover Δ) →
              Loc (g ∘ e₁ b) (q ∘ e₁ b) (r ∘ e₁ b) → Loc (g ∘ e₂ b) (q ∘ e₂ b) (r ∘ e₂ b) → Loc g q r
-  Loc-glue {g = g} {q} {r} b m₁ m₂ = Cuts.glue⟨⟩ {φ = Locₛ} b
+  Loc-glue {g = g} {q} {r} b m₁ m₂ = glue⟨⟩ {φ = Locₛ} b
     (⊩-resp-≈ {φ = Locₛ} (⟨⟩-cong₂ refl (⟺ ⟨⟩∘)) m₁)
     (⊩-resp-≈ {φ = Locₛ} (⟨⟩-cong₂ refl (⟺ ⟨⟩∘)) m₂)
 

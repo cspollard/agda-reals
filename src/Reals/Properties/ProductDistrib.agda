@@ -99,7 +99,7 @@ module Inner {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) whe
         E₁ = e₁ b
         E₂ = e₂ b
         br₂ : (w ∘ (C ∘ E₂)) ⊩ χ
-        br₂ = κ (C ∘ E₂) (r ∘ E₂) (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc refl) (Cuts.⊩-later {φ = L} E₂ rL))
+        br₂ = κ (C ∘ E₂) (r ∘ E₂) (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ assoc refl) (⊩-later {φ = L} E₂ rL))
                 (ℚo.<-resp-≈ assoc refl (ℚo.<-stable E₂ a<r)) (ℚo.<-resp-≈ assoc refl lt₂)
         go₃ : Σ[ c′ ∈ Cover (BinaryCover.Γ₁ b) ] Σ[ A ∈ _ ⇒ Qᶜ ]
                 (((a′ ∘ C) ∘ E₁) ∘ cover c′ ℚo.< A × ⟨ ((h ∘ C) ∘ E₁) ∘ cover c′ , A ⟩ ⊩ L) →
@@ -116,7 +116,7 @@ module Inner {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) whe
           A3′ = sym-assoc ○ (sym-assoc ⟩∘⟨refl)
         br₁ : (w ∘ (C ∘ E₁)) ⊩ χ
         br₁ = go₃ (to (roundedL ic ((h ∘ C) ∘ E₁) ((a′ ∘ C) ∘ E₁))
-                     (Cuts.⊩-later {φ = L} E₁ (Cuts.⊩-later {φ = L} C la′)))
+                     (⊩-later {φ = L} E₁ (⊩-later {φ = L} C la′)))
 
   belowU : ∀ {D X} {χ : Sub X} {w : D ⇒ X} (h : D ⇒ Γ) {b b′ : D ⇒ Qᶜ} →
            ⟨ h , b ⟩ ⊩ U → ⟨ h , b′ ⟩ ⊩ U →
@@ -137,7 +137,7 @@ module Inner {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) whe
         E₁ = e₁ bc
         E₂ = e₂ bc
         br₁ : (w ∘ (C ∘ E₁)) ⊩ χ
-        br₁ = κ (C ∘ E₁) (r ∘ E₁) (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ assoc refl) (Cuts.⊩-later {φ = U} E₁ rU))
+        br₁ = κ (C ∘ E₁) (r ∘ E₁) (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ assoc refl) (⊩-later {φ = U} E₁ rU))
                 (ℚo.<-resp-≈ refl assoc (ℚo.<-stable E₁ r<b)) (ℚo.<-resp-≈ refl assoc lt₁)
         go₃ : Σ[ c′ ∈ Cover (BinaryCover.Γ₂ bc) ] Σ[ B ∈ _ ⇒ Qᶜ ]
                 (B ℚo.< ((b′ ∘ C) ∘ E₂) ∘ cover c′ × ⟨ ((h ∘ C) ∘ E₂) ∘ cover c′ , B ⟩ ⊩ U) →
@@ -152,7 +152,7 @@ module Inner {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) whe
           A3′ = sym-assoc ○ (sym-assoc ⟩∘⟨refl)
         br₂ : (w ∘ (C ∘ E₂)) ⊩ χ
         br₂ = go₃ (to (roundedU ic ((h ∘ C) ∘ E₂) ((b′ ∘ C) ∘ E₂))
-                     (Cuts.⊩-later {φ = U} E₂ (Cuts.⊩-later {φ = U} C ub′)))
+                     (⊩-later {φ = U} E₂ (⊩-later {φ = U} C ub′)))
 
 ------------------------------------------------------------------------
 -- Distributivity
@@ -251,7 +251,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
             ⟨ g ∘ C₀ , q ∘ C₀ ⟩ ⊩ ML
       go₁ (c₁ , box a₁ b₁ x₁ d₁ a₁∈ b₁∈ x₁∈ d₁∈ , bl₁) =
         lift {χ = ML} c₁ (⊩-resp-≈ {φ = ML} (⟺ ⟨⟩∘)
-          (go₂ (Lower.Mul-elim L₁ U₁ L₃ U₃ ((g ∘ C₀) ∘ C₁) (s ∘ C₁) (Cuts.⊩-later {φ = ML₃} C₁ sM))))
+          (go₂ (Lower.Mul-elim L₁ U₁ L₃ U₃ ((g ∘ C₀) ∘ C₁) (s ∘ C₁) (⊩-later {φ = ML₃} C₁ sM))))
         where
         C₁ = cover c₁
         P₀ : B₂x ((g ∘ C₀) ∘ C₁)
@@ -260,7 +260,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
               ⟨ (g ∘ C₀) ∘ C₁ , (q ∘ C₀) ∘ C₁ ⟩ ⊩ ML
         go₂ (c₂ , box a₂ b₂ x₂ d₂ a₂∈ b₂∈ x₂∈ d₂∈ , bl₂) =
           lift {χ = ML} c₂ (⊩-resp-≈ {φ = ML} (⟺ ⟨⟩∘)
-            (I.aboveL {χ = ML} {w = ⟨ h , p ⟩} h (Cuts.⊩-later {φ = L₁} C₂ a₁∈) a₂∈ κA))
+            (I.aboveL {χ = ML} {w = ⟨ h , p ⟩} h (⊩-later {φ = L₁} C₂ a₁∈) a₂∈ κA))
           where
           C₂ = cover c₂
           h = ((g ∘ C₀) ∘ C₁) ∘ C₂
@@ -271,7 +271,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
           κA : ∀ {E} (k : E ⇒ _) (A : E ⇒ Qᶜ) → ⟨ h ∘ k , A ⟩ ⊩ L₁ → (a₁ ∘ C₂) ∘ k ℚo.< A → a₂ ∘ k ℚo.< A →
                (⟨ h , p ⟩ ∘ k) ⊩ ML
           κA k A A∈ a₁A a₂A = I.belowU {χ = ML} {w = ⟨ h , p ⟩ ∘ k} (h ∘ k)
-            (Cuts.⊩-later {φ = U₁} k (Cuts.⊩-later {φ = U₁} C₂ b₁∈)) (Cuts.⊩-later {φ = U₁} k b₂∈) κB
+            (⊩-later {φ = U₁} k (⊩-later {φ = U₁} C₂ b₁∈)) (⊩-later {φ = U₁} k b₂∈) κB
             where
             κB : ∀ {E′} (k′ : E′ ⇒ _) (B : E′ ⇒ Qᶜ) → ⟨ (h ∘ k) ∘ k′ , B ⟩ ⊩ U₁ →
                  B ℚo.< ((b₁ ∘ C₂) ∘ k) ∘ k′ → B ℚo.< (b₂ ∘ k) ∘ k′ → ((⟨ h , p ⟩ ∘ k) ∘ k′) ⊩ ML
@@ -281,7 +281,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
                      (Below-later ic₁ ic₂ k′ (Box-later ic₁ ic₂ k P₁) (Below-later ic₁ ic₂ k P₁ (Below-later ic₁ ic₂ C₂ P₀ bl₁)))
                      (Below-later ic₁ ic₃ k′ (Box-later ic₁ ic₃ k Q₁) (Below-later ic₁ ic₃ k Q₁ bl₂))
                      (sum∘ k′ (sum∘ k (sum∘ C₂ (sum∘ C₁ (split (q ∘ C₀) r)))))
-                     (A ∘ k′) B (Cuts.⊩-later {φ = L₁} k′ A∈) B∈
+                     (A ∘ k′) B (⊩-later {φ = L₁} k′ A∈) B∈
                      (ℚo.<-stable k′ a₁A) (ℚo.<-stable k′ a₂A) Bb₁ Bb₂)
 
   distU : Sumₛ MU₂ MU₃ ⊆ MU
@@ -300,7 +300,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
             ⟨ g ∘ C₀ , q ∘ C₀ ⟩ ⊩ MU
       go₁ (c₁ , box a₁ b₁ x₁ d₁ a₁∈ b₁∈ x₁∈ d₁∈ , bl₁) =
         lift {χ = MU} c₁ (⊩-resp-≈ {φ = MU} (⟺ ⟨⟩∘)
-          (go₂ (Upper.Mul-elim L₁ U₁ L₃ U₃ ((g ∘ C₀) ∘ C₁) (s ∘ C₁) (Cuts.⊩-later {φ = MU₃} C₁ sM))))
+          (go₂ (Upper.Mul-elim L₁ U₁ L₃ U₃ ((g ∘ C₀) ∘ C₁) (s ∘ C₁) (⊩-later {φ = MU₃} C₁ sM))))
         where
         C₁ = cover c₁
         P₀ : B₂x ((g ∘ C₀) ∘ C₁)
@@ -309,7 +309,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
               ⟨ (g ∘ C₀) ∘ C₁ , (q ∘ C₀) ∘ C₁ ⟩ ⊩ MU
         go₂ (c₂ , box a₂ b₂ x₂ d₂ a₂∈ b₂∈ x₂∈ d₂∈ , bl₂) =
           lift {χ = MU} c₂ (⊩-resp-≈ {φ = MU} (⟺ ⟨⟩∘)
-            (I.aboveL {χ = MU} {w = ⟨ h , p ⟩} h (Cuts.⊩-later {φ = L₁} C₂ a₁∈) a₂∈ κA))
+            (I.aboveL {χ = MU} {w = ⟨ h , p ⟩} h (⊩-later {φ = L₁} C₂ a₁∈) a₂∈ κA))
           where
           C₂ = cover c₂
           h = ((g ∘ C₀) ∘ C₁) ∘ C₂
@@ -320,7 +320,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
           κA : ∀ {E} (k : E ⇒ _) (A : E ⇒ Qᶜ) → ⟨ h ∘ k , A ⟩ ⊩ L₁ → (a₁ ∘ C₂) ∘ k ℚo.< A → a₂ ∘ k ℚo.< A →
                (⟨ h , p ⟩ ∘ k) ⊩ MU
           κA k A A∈ a₁A a₂A = I.belowU {χ = MU} {w = ⟨ h , p ⟩ ∘ k} (h ∘ k)
-            (Cuts.⊩-later {φ = U₁} k (Cuts.⊩-later {φ = U₁} C₂ b₁∈)) (Cuts.⊩-later {φ = U₁} k b₂∈) κB
+            (⊩-later {φ = U₁} k (⊩-later {φ = U₁} C₂ b₁∈)) (⊩-later {φ = U₁} k b₂∈) κB
             where
             κB : ∀ {E′} (k′ : E′ ⇒ _) (B : E′ ⇒ Qᶜ) → ⟨ (h ∘ k) ∘ k′ , B ⟩ ⊩ U₁ →
                  B ℚo.< ((b₁ ∘ C₂) ∘ k) ∘ k′ → B ℚo.< (b₂ ∘ k) ∘ k′ → ((⟨ h , p ⟩ ∘ k) ∘ k′) ⊩ MU
@@ -330,5 +330,5 @@ module _ {Γ} {L₁ U₁ L₂ U₂ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
                      (Above-later ic₁ ic₂ k′ (Box-later ic₁ ic₂ k P₁) (Above-later ic₁ ic₂ k P₁ (Above-later ic₁ ic₂ C₂ P₀ bl₁)))
                      (Above-later ic₁ ic₃ k′ (Box-later ic₁ ic₃ k Q₁) (Above-later ic₁ ic₃ k Q₁ bl₂))
                      (sum∘ k′ (sum∘ k (sum∘ C₂ (sum∘ C₁ (split (q ∘ C₀) r)))))
-                     (A ∘ k′) B (Cuts.⊩-later {φ = L₁} k′ A∈) B∈
+                     (A ∘ k′) B (⊩-later {φ = L₁} k′ A∈) B∈
                      (ℚo.<-stable k′ a₁A) (ℚo.<-stable k′ a₂A) Bb₁ Bb₂)

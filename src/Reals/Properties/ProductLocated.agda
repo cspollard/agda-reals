@@ -92,7 +92,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
     lift : ∀ {D} {g : D ⇒ Γ} {q r : D ⇒ Qᶜ} (c : Cover D) →
            Loc (g ∘ cover c) (q ∘ cover c) (r ∘ cover c) → Loc g q r
     lift c (bc , l , u) =
-        c Cuts.⊙ᵇ bc
+        c ⊙ᵇ bc
       , ⊩-resp-≈ {φ = ML} (⟨⟩-cong₂ assoc assoc) l
       , ⊩-resp-≈ {φ = MU} (⟨⟩-cong₂ assoc assoc) u
 
@@ -116,12 +116,12 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
 
       later+ : ∀ {X} {φ : Sub (Γ ×ᶜ Qᶜ)} {x : E ⇒ Qᶜ} (k : X ⇒ E) →
                ⟨ h , x ℚ.+ ε ⟩ ⊩ φ → ⟨ h ∘ k , x ∘ k ℚ.+ ε ∘ k ⟩ ⊩ φ
-      later+ {φ = φ} {x} k m = ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ refl (ℚ.∘-+ x ε k)) (Cuts.⊩-later {φ = φ} k m)
+      later+ {φ = φ} {x} k m = ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ refl (ℚ.∘-+ x ε k)) (⊩-later {φ = φ} k m)
 
       Bat : ∀ {X} (k : X ⇒ E) → Bx (h ∘ k)
       Bat k = box (a ∘ k) (a ∘ k ℚ.+ ε ∘ k) (c ∘ k) (c ∘ k ℚ.+ ε ∘ k)
-                  (Cuts.⊩-later {φ = L₁} k a∈) (later+ {φ = U₁} k aε∈)
-                  (Cuts.⊩-later {φ = L₂} k c∈) (later+ {φ = U₂} k cε∈)
+                  (⊩-later {φ = L₁} k a∈) (later+ {φ = U₁} k aε∈)
+                  (⊩-later {φ = L₂} k c∈) (later+ {φ = U₂} k cε∈)
 
       go : Σ[ bc ∈ BinaryCover E ]
              ((q ℚ.+ δ) ∘ e₁ bc ℚo.< (a ℚ.· c) ∘ e₁ bc × (a ℚ.· c) ∘ e₂ bc ℚo.< (r ℚ.- δ) ∘ e₂ bc) →
@@ -193,8 +193,8 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
                     (R2 (∘-M ε Ka Kc C₃ ⟩∘⟨refl ○ ∘-M (ε ∘ C₃) (Ka ∘ C₃) (Kc ∘ C₃) C₄) refl gap)
                     (R2 (ℚ.∘-+ q₀ δ C₃ ⟩∘⟨refl ○ ℚ.∘-+ (q₀ ∘ C₃) (δ ∘ C₃) C₄)
                         (∘-sub r₀ δ C₃ ⟩∘⟨refl ○ ∘-sub (r₀ ∘ C₃) (δ ∘ C₃) C₄) qr)
-                    (Cuts.⊩-later {φ = L₁} C₄ a∈)
-                    (⊩-resp-≈ {φ = U₁} (⟨⟩-cong₂ refl (ℚ.∘-+ a (ε ∘ C₃) C₄)) (Cuts.⊩-later {φ = U₁} C₄ aε∈))
+                    (⊩-later {φ = L₁} C₄ a∈)
+                    (⊩-resp-≈ {φ = U₁} (⟨⟩-cong₂ refl (ℚ.∘-+ a (ε ∘ C₃) C₄)) (⊩-later {φ = U₁} C₄ aε∈))
                     x∈ xε∈)
                   where
                   C₄ : Γ′ c₄ ⇒ Γ′ c₃
@@ -206,7 +206,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
                   Z : ℚ.0# ∘ C₃ ≈ ℚ.0#
                   Z = ℚ.∘-0 C₃
                   L2 : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} {y : E₀ ⇒ Qᶜ} → ⟨ h , y ⟩ ⊩ φ → ⟨ (h ∘ C₃) ∘ C₄ , (y ∘ C₃) ∘ C₄ ⟩ ⊩ φ
-                  L2 {φ} m = Cuts.⊩-later {φ = φ} C₄ (Cuts.⊩-later {φ = φ} C₃ m)
+                  L2 {φ} m = ⊩-later {φ = φ} C₄ (⊩-later {φ = φ} C₃ m)
                   bK : b₀ ℚo.< Ka
                   bK = ℚo.<-trans bm mK
                   aK : ℚ.1# ℚ.- a₀ ℚo.< Ka

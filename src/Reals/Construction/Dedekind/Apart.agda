@@ -99,7 +99,7 @@ module _ {x : Γ ⇒ ℝᴰ} where
 
     glue# : ∀ {E} {H : E ⇒ Γ} (k : BinaryCover E) →
             x ∘ (H ∘ e₁ k) # 0ᴰ ∘ (H ∘ e₁ k) → x ∘ (H ∘ e₂ k) # 0ᴰ ∘ (H ∘ e₂ k) → x ∘ H # 0ᴰ ∘ H
-    glue# k p q = Cuts.glue⟨⟩ {φ = #ₛ} k
+    glue# k p q = glue⟨⟩ {φ = #ₛ} k
       (⊩-resp-≈ {φ = #ₛ} (⟨⟩-cong₂ sym-assoc sym-assoc) p)
       (⊩-resp-≈ {φ = #ₛ} (⟨⟩-cong₂ sym-assoc sym-assoc) q)
 
@@ -113,7 +113,7 @@ module _ {x : Γ ⇒ ℝᴰ} where
            x ∘ G # 0ᴰ ∘ G
       go (k , a<0 , 0<a) = glue# k
         (go′ (to ℚo.#⇔ (ℚo.#-stable (e₁ k) (OFP.·-#0ˡ Qf (ℚo.#-inr 0<bc)))))
-        (pos-case (G ∘ e₂ k) (Cuts.⊩-later {φ = Lo x} (e₂ k) a∈)
+        (pos-case (G ∘ e₂ k) (⊩-later {φ = Lo x} (e₂ k) a∈)
           (ℚo.<-resp-≈ (ℚ.∘-0 (e₂ k)) refl 0<a))
         where
         E = BinaryCover.Γ₁ k
@@ -125,7 +125,7 @@ module _ {x : Γ ⇒ ℝᴰ} where
               x ∘ (G ∘ e₁ k) # 0ᴰ ∘ (G ∘ e₁ k)
         go′ (k′ , b<0 , 0<b) = glue# k′
           (neg-case ((G ∘ e₁ k) ∘ e₁ k′)
-            (Cuts.⊩-later {φ = Up x} (e₁ k′) (Cuts.⊩-later {φ = Up x} (e₁ k) b∈))
+            (⊩-later {φ = Up x} (e₁ k′) (⊩-later {φ = Up x} (e₁ k) b∈))
             (ℚo.<-resp-≈ refl (z (e₁ k′)) b<0))
           (⊩-initial {φ = #ₛ} (clash
             (ℚo.<-resp-≈ refl (z (e₂ k′)) (ℚo.<-stable (e₂ k′) a<0))

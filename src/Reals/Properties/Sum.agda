@@ -51,7 +51,6 @@ open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
-open Cuts using (_⊙ᵇ_)
 
 private
   module ℚ = CommutativeRing ℚ
@@ -180,7 +179,7 @@ module _ {Γ} {φ ψ : Sub (Γ ×ᶜ Qᶜ)}
             c ⊙ d , r ∘ D ℚ.+ t
           , R-resp eq refl (R-+ (r ∘ D) lt)
           , ⊩-resp-≈ {φ = Sumₛ φ ψ} (⟨⟩-cong₂ assoc refl)
-              (Sum-intro′ φ ψ ((g ∘ C) ∘ D) (Cuts.⊩-later {φ = φ} D l₁) l₂′ refl)
+              (Sum-intro′ φ ψ ((g ∘ C) ∘ D) (⊩-later {φ = φ} D l₁) l₂′ refl)
           where
           D = cover d
           eq : r ∘ D ℚ.+ (q ∘ C ℚ.- r) ∘ D ≈ q ∘ (C ∘ D)
@@ -221,7 +220,7 @@ Sum-inhabited {φ = φ} {ψ} (c , r , m₁) h₂ = go (Cuts.inhabited-at h₂ (c
        Σ[ c′ ∈ Cover _ ] Σ[ q ∈ Γ′ c′ ⇒ Qᶜ ] ⟨ cover c′ , q ⟩ ⊩ Sumₛ φ ψ
   go (d , s , m₂) =
     c ⊙ d , r ∘ cover d ℚ.+ s ,
-    Sum-intro′ φ ψ (cover c ∘ cover d) (Cuts.⊩-later {φ = φ} (cover d) m₁) m₂ refl
+    Sum-intro′ φ ψ (cover c ∘ cover d) (⊩-later {φ = φ} (cover d) m₁) m₂ refl
 
 ------------------------------------------------------------------------
 -- The sum of two cuts is a cut.
@@ -243,7 +242,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
       go₁ : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
               (⟨ g ∘ cover c , r ⟩ ⊩ L₁ × ⟨ g ∘ cover c , q ∘ cover c ℚ.- r ⟩ ⊩ L₂) → IsInitial Δ
       go₁ (c , r , l₁ , l₂) =
-        initial-local c (go₂ (Sum-elim U₁ U₂ (g ∘ C) (q ∘ C) (Cuts.⊩-later {φ = U₊} C u)))
+        initial-local c (go₂ (Sum-elim U₁ U₂ (g ∘ C) (q ∘ C) (⊩-later {φ = U₊} C u)))
         where
         C = cover c
         go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ r′ ∈ Γ′ d ⇒ Qᶜ ]
@@ -253,9 +252,9 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
           where
           D = cover d
           lt₁ : r ∘ D ℚo.< r′
-          lt₁ = Cuts.L<U ic₁ ((g ∘ C) ∘ D) (Cuts.⊩-later {φ = L₁} D l₁) u₁
+          lt₁ = Cuts.L<U ic₁ ((g ∘ C) ∘ D) (⊩-later {φ = L₁} D l₁) u₁
           lt₂ : (q ∘ C ℚ.- r) ∘ D ℚo.< (q ∘ C) ∘ D ℚ.- r′
-          lt₂ = Cuts.L<U ic₂ ((g ∘ C) ∘ D) (Cuts.⊩-later {φ = L₂} D l₂) u₂
+          lt₂ = Cuts.L<U ic₂ ((g ∘ C) ∘ D) (⊩-later {φ = L₂} D l₂) u₂
           eq₁ : r ∘ D ℚ.+ (q ∘ C ℚ.- r) ∘ D ≈ (q ∘ C) ∘ D
           eq₁ = QH.+-congˡ _ (∘-− (q ∘ C) r D) ○ shift (r ∘ D) ((q ∘ C) ∘ D)
           eq₂ : r′ ℚ.+ ((q ∘ C) ∘ D ℚ.- r′) ≈ (q ∘ C) ∘ D
@@ -298,11 +297,11 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
               c ⊙ᵇ b
             , ⊩-resp-≈ {φ = L₊} (⟨⟩-cong₂ assoc assoc)
                 (Sum-intro L₁ L₂ ((g ∘ C) ∘ e₁ b) (x ∘ e₁ b) (a ∘ e₁ b)
-                  (Cuts.⊩-later {φ = L₁} (e₁ b) l₁)
+                  (⊩-later {φ = L₁} (e₁ b) l₁)
                   (⊩-resp-≈ {φ = L₂} (⟨⟩-cong₂ refl (∘-− x a (e₁ b))) l₂))
             , ⊩-resp-≈ {φ = U₊} (⟨⟩-cong₂ assoc assoc)
                 (Sum-intro′ U₁ U₂ ((g ∘ C) ∘ e₂ b)
-                  (Cuts.⊩-later {φ = U₁} (e₂ b) u₁) u₂
+                  (⊩-later {φ = U₁} (e₂ b) u₁) u₂
                   (⟺ (ℚ.∘-+ (a ℚ.+ ε′) ((y ℚ.- ε′) ℚ.- a) (e₂ b)) ○ (split ⟩∘⟨refl)))
 
     _<′_ _>′_ : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)

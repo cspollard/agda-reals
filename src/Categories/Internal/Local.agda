@@ -1,0 +1,222 @@
+{-# OPTIONS --without-K --safe #-}
+
+------------------------------------------------------------------------
+-- Local truth: the "locally" modality of Kripke–Joyal semantics and the
+-- statements that descend along covers.
+--
+-- ∃ and ∨ give a witness only on a cover of the stage, not at the stage
+-- itself. This is the categorical counterpart of propositional
+-- truncation (HoTT book §3.7: P ∨ Q = ‖P + Q‖, ∃ = ‖Σ‖), and as there it
+-- is a monad (HoTT book §7.7; Rijke–Shulman–Spitters, Modalities in
+-- HoTT, 2020): Locally P below, with pureᴸ, mapᴸ, _>>=ᴸ_.
+--
+-- ‖A‖ can only be eliminated into a proposition; a local witness can
+-- only be used for a statement that descends along covers (Descends),
+-- such as forcing (⊩-local) or initiality (initial-local). runᴸ and
+-- recᴸ are the eliminators, as for ‖-‖.
+--
+-- Negation is refutation at every later stage, Refute P: P holds only at
+-- initial stages (Shulman, Stack semantics, 2010, §7; Elephant D1.2.13).
+--
+-- Stage-indexed statements are families P : ∀ {Δ} → Δ ⇒ Γ → Set p over
+-- the maps into Γ (Kripke-style). Then cover (c ⊙ d) = cover c ∘ cover d
+-- makes _>>=ᴸ_ need no equations.
+------------------------------------------------------------------------
+
+open import Categories.Category.Core using (Category)
+open import Categories.Category.Regular using (Regular)
+open import Categories.Category.Extensive using (Extensive)
+
+module Categories.Internal.Local
+  {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞) where
+
+open import Level using (Level; _⊔_)
+open import Data.Product.Base using (_,_; _×_; Σ-syntax)
+open import Function.Bundles using (module Equivalence)
+
+open import Categories.Category.Cartesian 𝒞 using (Cartesian)
+open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
+open import Categories.Category.Complete.Finitely 𝒞 using (FinitelyComplete)
+open import Categories.Object.Initial 𝒞 using (IsInitial)
+
+open import Categories.Internal.Subobject.Lattice regular extensive
+open import Categories.Internal.Cover regular extensive
+
+open Category 𝒞
+open HomReasoning
+open Equivalence using (to; from)
+open BinaryProducts (Cartesian.products (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
+  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open Cover using (Γ′; cover)
+open BinaryCover using (e₁; e₂)
+
+private
+  variable
+    p q s : Level
+    Γ Δ X Y : Obj
+    S : Set s
+
+------------------------------------------------------------------------
+-- Descent along covers for forcing and for initial stages
+
+-- Gluing a fact over a binary cover.
+⊩-glue : ∀ {a : Γ ⇒ X} {φ : Sub X} (c : BinaryCover Γ) →
+         a ∘ e₁ c ⊩ φ → a ∘ e₂ c ⊩ φ → a ⊩ φ
+⊩-glue {φ = φ} c p q = ⊩-local′ {φ = φ} (BinaryCover.covers c) (⊩-[] {φ = φ} p q)
+
+-- Restricting and gluing a fact about a pair ⟨ x , y ⟩; the pair forms
+-- of ⊩-stable, ⊩-local and ⊩-glue.
+⊩-later : ∀ {φ : Sub (X ×ᶜ Y)} {x : Γ ⇒ X} {y : Γ ⇒ Y} (h : Δ ⇒ Γ) →
+          ⟨ x , y ⟩ ⊩ φ → ⟨ x ∘ h , y ∘ h ⟩ ⊩ φ
+⊩-later {φ = φ} h p = ⊩-resp-≈ {φ = φ} ⟨⟩∘ (⊩-stable {φ = φ} h p)
+
+⊩-local⟨⟩ : ∀ {φ : Sub (X ×ᶜ Y)} {x : Γ ⇒ X} {y : Γ ⇒ Y} (c : Cover Γ) →
+            ⟨ x ∘ cover c , y ∘ cover c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
+⊩-local⟨⟩ {φ = φ} c p = ⊩-local {φ = φ} c (⊩-resp-≈ (⟺ ⟨⟩∘) p)
+
+glue⟨⟩ : ∀ {φ : Sub (X ×ᶜ Y)} {x : Γ ⇒ X} {y : Γ ⇒ Y} (c : BinaryCover Γ) →
+         ⟨ x ∘ e₁ c , y ∘ e₁ c ⟩ ⊩ φ → ⟨ x ∘ e₂ c , y ∘ e₂ c ⟩ ⊩ φ → ⟨ x , y ⟩ ⊩ φ
+glue⟨⟩ {φ = φ} c p q = ⊩-glue {φ = φ} c (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q)
+
+-- Initial stages descend along covers.
+initial-local : (c : Cover Γ) → IsInitial (Γ′ c) → IsInitial Γ
+initial-local c i = to ⊩-⊥ (⊩-local {a = id} {φ = ⊥ₛ} c (⊩-initial i))
+
+initial-glue : (c : BinaryCover Γ) → IsInitial (BinaryCover.Γ₁ c) → IsInitial (BinaryCover.Γ₂ c) →
+               IsInitial Γ
+initial-glue {Γ} c i₁ i₂ =
+  to (⊩-⊥ {a = id {Γ}}) (⊩-glue {a = id} {φ = ⊥ₛ {Γ}} c (⊩-initial i₁) (⊩-initial i₂))
+
+------------------------------------------------------------------------
+-- Stability: a stage-indexed statement moves along maps over Γ. This
+-- packages restriction and ≈-transport as one call.
+
+Stable : (P : ∀ {Δ} → Δ ⇒ Γ → Set p) → Set (o ⊔ ℓ ⊔ e ⊔ p)
+Stable {Γ = Γ} P = ∀ {Δ Δ′} {k : Δ ⇒ Γ} {k′ : Δ′ ⇒ Γ} (j : Δ′ ⇒ Δ) → k ∘ j ≈ k′ → P k → P k′
+
+⊩-Stable : ∀ {a : Γ ⇒ X} {φ : Sub X} → Stable (λ k → a ∘ k ⊩ φ)
+⊩-Stable {φ = φ} j eq p = ⊩-resp-≈ {φ = φ} (assoc ○ (refl⟩∘⟨ eq)) (⊩-stable {φ = φ} j p)
+
+⊩⟨⟩-Stable : ∀ {φ : Sub (X ×ᶜ Y)} {x : Γ ⇒ X} {y : Γ ⇒ Y} → Stable (λ k → ⟨ x ∘ k , y ∘ k ⟩ ⊩ φ)
+⊩⟨⟩-Stable {φ = φ} j eq p =
+  ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (assoc ○ (refl⟩∘⟨ eq)) (assoc ○ (refl⟩∘⟨ eq))) (⊩-later {φ = φ} j p)
+
+------------------------------------------------------------------------
+-- The "locally" modality: P holds on some cover of Γ.
+
+infix 4 _▸_
+
+record Locally {p} {Γ : Obj} (P : ∀ {Δ} → Δ ⇒ Γ → Set p) : Set (o ⊔ ℓ ⊔ e ⊔ p) where
+  constructor _▸_
+  field
+    cov : Cover Γ
+    val : P (cover cov)
+
+module _ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} where
+
+  pureᴸ : P id → Locally P
+  pureᴸ x = idᶜ ▸ x
+
+  mapᴸ : {Q : ∀ {Δ} → Δ ⇒ Γ → Set q} → (∀ {Δ} (k : Δ ⇒ Γ) → P k → Q k) → Locally P → Locally Q
+  mapᴸ f (c ▸ x) = c ▸ f (cover c) x
+
+  infixl 1 _>>=ᴸ_
+  -- Each step may refine the cover; the continuation is at the stage of
+  -- the cover it is given, k.
+  _>>=ᴸ_ : {Q : ∀ {Δ} → Δ ⇒ Γ → Set q} →
+           Locally P → (∀ {Δ} (k : Δ ⇒ Γ) → P k → Locally (λ j → Q (k ∘ j))) → Locally Q
+  _>>=ᴸ_ {Q = Q} (c ▸ x) f = go (f (cover c) x)
+    where
+    go : Locally (λ j → Q (cover c ∘ j)) → Locally Q
+    go (d ▸ y) = (c ⊙ d) ▸ y
+
+  -- Moving a local fact to a later stage needs P to be stable.
+  restrictᴸ : Stable P → (g : Δ ⇒ Γ) → Locally P → Locally (λ j → P (g ∘ j))
+  restrictᴸ st g (c ▸ x) = go (pullback-cover c g)
+    where
+    go : Σ[ d ∈ Cover _ ] Σ[ m ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ m → Locally (λ j → P (g ∘ j))
+    go (d , m , eq) = d ▸ st m (⟺ eq) x
+
+joinᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} → Locally (λ k → Locally (λ j → P (k ∘ j))) → Locally P
+joinᴸ m = m >>=ᴸ λ _ x → x
+
+------------------------------------------------------------------------
+-- Eliminating a local witness: into a statement that descends.
+
+-- S follows from P on any cover of Γ.
+Descends : (P : ∀ {Δ} → Δ ⇒ Γ → Set p) → Set s → Set (o ⊔ ℓ ⊔ e ⊔ p ⊔ s)
+Descends {Γ = Γ} P S = (c : Cover Γ) → P (cover c) → S
+
+runᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} → Descends P S → Locally P → S
+runᴸ d (c ▸ x) = d c x
+
+-- The Σ-over-a-cover form used by the axioms (archimedean, located, …).
+unpackᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} → Locally P → Σ[ c ∈ Cover Γ ] P (cover c)
+unpackᴸ (c ▸ x) = c , x
+
+-- The analogue of ‖-‖-rec: map into a statement that descends, then descend.
+recᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} {Q : ∀ {Δ} → Δ ⇒ Γ → Set q} →
+       Descends Q S → (∀ {Δ} (k : Δ ⇒ Γ) → P k → Q k) → Locally P → S
+recᴸ d f m = runᴸ d (mapᴸ f m)
+
+⊩-descends : ∀ {a : Γ ⇒ X} {φ : Sub X} → Descends (λ k → a ∘ k ⊩ φ) (a ⊩ φ)
+⊩-descends {φ = φ} = ⊩-local {φ = φ}
+
+⊩⟨⟩-descends : ∀ {φ : Sub (X ×ᶜ Y)} {x : Γ ⇒ X} {y : Γ ⇒ Y} →
+               Descends (λ k → ⟨ x ∘ k , y ∘ k ⟩ ⊩ φ) (⟨ x , y ⟩ ⊩ φ)
+⊩⟨⟩-descends {φ = φ} = ⊩-local⟨⟩ {φ = φ}
+
+initial-descends : Descends {Γ = Γ} (λ {Δ} _ → IsInitial Δ) (IsInitial Γ)
+initial-descends = initial-local
+
+Locally-descends : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} → Descends (λ k → Locally (λ j → P (k ∘ j))) (Locally P)
+Locally-descends c x = joinᴸ (c ▸ x)
+
+------------------------------------------------------------------------
+-- The forcing clause of ∃ through Locally (compare ⊩-∃).
+
+⊩-∃-elim : ∀ {a : Γ ⇒ Y} (f : X ⇒ Y) {φ : Sub X} → a ⊩ ∃ₛ f φ →
+           Locally (λ {Δ} k → Σ[ b ∈ Δ ⇒ X ] (f ∘ b ≈ a ∘ k × b ⊩ φ))
+⊩-∃-elim f {φ} p = go (to (⊩-∃ f {φ}) p)
+  where
+  go : _ → Locally _
+  go (c , b , eq , bφ) = c ▸ (b , eq , bφ)
+
+⊩-∃-introᴸ : ∀ {a : Γ ⇒ Y} (f : X ⇒ Y) {φ : Sub X} →
+             Locally (λ {Δ} k → Σ[ b ∈ Δ ⇒ X ] (f ∘ b ≈ a ∘ k × b ⊩ φ)) → a ⊩ ∃ₛ f φ
+⊩-∃-introᴸ f {φ} (c ▸ (b , eq , bφ)) = from (⊩-∃ f {φ}) (c , b , eq , bφ)
+
+------------------------------------------------------------------------
+-- Refutation: P holds only at initial stages. This is the forcing of
+-- ¬ (⊩-¬ in Logic) and the shape of ≤ in an ordered field.
+
+record Refute {p} {Γ : Obj} (P : ∀ {Δ} → Δ ⇒ Γ → Set p) : Set (o ⊔ ℓ ⊔ e ⊔ p) where
+  constructor refuted
+  field
+    refuteᴿ : ∀ {Δ} (k : Δ ⇒ Γ) → P k → IsInitial Δ
+
+open Refute public using (refuteᴿ)
+
+module _ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} where
+
+  -- P here and its refutation: the stage is empty.
+  absurdᴿ : Refute P → P id → IsInitial Γ
+  absurdᴿ r x = refuteᴿ r id x
+
+  refute-later : (g : Δ ⇒ Γ) → Refute P → Refute (λ j → P (g ∘ j))
+  refute-later g r = refuted λ j x → refuteᴿ r (g ∘ j) x
+
+  -- A refuted statement is refuted locally too: ¬ P ⇒ ¬ (locally P).
+  refute-Locally : Refute P → Refute (λ k → Locally (λ j → P (k ∘ j)))
+  refute-Locally r = refuted λ k m → runᴸ initial-descends (mapᴸ (λ j x → refuteᴿ r (k ∘ j) x) m)
+
+  -- Refutation is local (for stable P).
+  refute-local : Stable P → Locally (λ k → Refute (λ j → P (k ∘ j))) → Refute P
+  refute-local st (c ▸ r) = refuted λ {Δ} k x → go k x (pullback-cover c k)
+    where
+    go : ∀ {Δ} (k : Δ ⇒ Γ) → P k → Σ[ d ∈ Cover Δ ] Σ[ m ∈ Γ′ d ⇒ Γ′ c ] k ∘ cover d ≈ cover c ∘ m →
+         IsInitial Δ
+    go k x (d , m , eq) = initial-local d (refuteᴿ r m (st (cover d) eq x))
+
+  Refute-descends : Stable P → Descends (λ k → Refute (λ j → P (k ∘ j))) (Refute P)
+  Refute-descends st c r = refute-local st (c ▸ r)

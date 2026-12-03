@@ -109,7 +109,7 @@ module _ {x : Γ ⇒ ℝᴰ} (px : 0ᴰ < x) where
              (⟨ g ∘ cover c , q ⟩ ⊩ Up 0ᴰ × ⟨ g ∘ cover c , q ⟩ ⊩ Lo x) → ℚ.0# ℚo.< u
       go (c , q , q₀ , q∈) = <ℚ-local c (ℚo.<-resp-≈ (⟺ (ℚ.∘-0 (cover c))) refl
         (ℚo.<-trans (pos (g ∘ cover c) q q₀)
-          (Cuts.L<U (isCut x) (g ∘ cover c) q∈ (Cuts.⊩-later {φ = Up x} (cover c) u∈))))
+          (Cuts.L<U (isCut x) (g ∘ cover c) q∈ (⊩-later {φ = Up x} (cover c) u∈))))
 
     pos-L : Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ Qᶜ ] (⟨ cover c , l ⟩ ⊩ Lo x × ℚ.0# ℚo.< l)
     pos-L = go (to ⊩-< px)
@@ -164,12 +164,12 @@ module _ {x : Γ ⇒ ℝᴰ} (px : 0ᴰ < x) where
           s<bc : s″ ℚo.< b′ ℚ.· c″
           s<bc = S< (s ∘ C) (b ℚ.· c′) K refl (ℚ.∘-· b c′ K) p₃
           0<b′ : ℚ.0# ℚo.< b′
-          0<b′ = pos-U h (Cuts.⊩-later {φ = Up x} K b∈)
+          0<b′ = pos-U h (⊩-later {φ = Up x} K b∈)
           0<c″ : ℚ.0# ℚo.< c″
           0<c″ = OFP.pos-cancel Qf 0<b′ (ℚo.<-resp-≈ refl (QH.*-comm _ b′ c″)
                    (ℚo.<-trans (OFP.0<1′ Qf) (ℚo.<-trans 1<s″ s<bc)))
           ac<uc : a′ ℚ.· c″ ℚo.< u ℚ.· c″
-          ac<uc = OFP.·-monoʳ-< Qf 0<c″ (Cuts.L<U (isCut x) h (Cuts.⊩-later {φ = Lo x} K a∈) u∈)
+          ac<uc = OFP.·-monoʳ-< Qf 0<c″ (Cuts.L<U (isCut x) h (⊩-later {φ = Lo x} K a∈) u∈)
 
     -- q ∈ L 1 ∩ U (x · y): d · l < d · b < q < 1 < d · l
     dis₂ : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Lo ⌜ ℚ.1# ⌝ᴰ → ⟨ g , s ⟩ ⊩ Up (x ·ᴰ y) →
@@ -202,7 +202,7 @@ module _ {x : Γ ⇒ ℝᴰ} (px : 0ᴰ < x) where
             0<d″ : ℚ.0# ℚo.< d″
             0<d″ = OFP.pos-cancel Qf 0<l (ℚo.<-trans (OFP.0<1′ Qf) 1<dl)
             dl<db : d″ ℚ.· l ℚo.< d″ ℚ.· b′
-            dl<db = mono-l 0<d″ (Cuts.L<U (isCut x) h l∈ (Cuts.⊩-later {φ = Up x} K b∈))
+            dl<db = mono-l 0<d″ (Cuts.L<U (isCut x) h l∈ (⊩-later {φ = Up x} K b∈))
             db<s : d″ ℚ.· b′ ℚo.< s″
             db<s = S< (b ℚ.· d) (s ∘ C) K (ℚ.∘-· b d K ○ QH.*-comm _ b′ d″) refl p₄
             s<1″ : s″ ℚo.< ℚ.1#

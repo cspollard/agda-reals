@@ -176,13 +176,13 @@ between x y h s u l = from ⊩-< (idᶜ , s , up-shift x h s u , low-shift y h s
     g = cover c ∘ cover d′
 
     move : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} → ⟨ cover d , r ⟩ ⊩ φ → ⟨ g , r ∘ k ⟩ ⊩ φ
-    move {φ} h = ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ sq) refl) (Cuts.⊩-later {φ = φ} k h)
+    move {φ} h = ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ sq) refl) (⊩-later {φ = φ} k h)
 
     r<q : (r ∘ k) ℚo.< (q ∘ cover d′)
     r<q = Cuts.L<U (isCut x) g (move {lower (cutOf x)} rLx)
-            (Cuts.⊩-later {φ = upper (cutOf x)} (cover d′) qUx)
+            (⊩-later {φ = upper (cutOf x)} (cover d′) qUx)
     q<r : (q ∘ cover d′) ℚo.< (r ∘ k)
-    q<r = Cuts.L<U (isCut y) g (Cuts.⊩-later {φ = lower (cutOf y)} (cover d′) qLy)
+    q<r = Cuts.L<U (isCut y) g (⊩-later {φ = lower (cutOf y)} (cover d′) qLy)
             (move {upper (cutOf y)} rUy)
 
 <-cotrans : ∀ {x y : Γ ⇒ ℝᴰ} → x < y → ∀ z →
@@ -230,12 +230,12 @@ between x y h s u l = from ⊩-< (idᶜ , s , up-shift x h s u , low-shift y h s
         h₂ = (C ∘ D) ∘ e₂ b
         qUx′ : ⟨ h₁ , (q ∘ D) ∘ e₁ b ⟩ ⊩ upper (cutOf x)
         qUx′ = ⊩-resp-≈ {φ = upper (cutOf x)} (⟨⟩-cong₂ sym-assoc sym-assoc)
-                 (Cuts.⊩-later {φ = upper (cutOf x)} (D ∘ e₁ b) qUx)
+                 (⊩-later {φ = upper (cutOf x)} (D ∘ e₁ b) qUx)
         left : (C ∘ D) ∘ e₁ b ⊩ φ₁
         left = into x z h₁ (between x z h₁ ((q ∘ D) ∘ e₁ b) qUx′ l)
         right : (C ∘ D) ∘ e₂ b ⊩ φ₂
         right = into z y h₂ (between z y h₂ (q′ ∘ e₂ b) u
-                  (Cuts.⊩-later {φ = lower (cutOf y)} (e₂ b) q′Ly))
+                  (⊩-later {φ = lower (cutOf y)} (e₂ b) q′Ly))
 
 ------------------------------------------------------------------------
 -- The weak order, and antisymmetry
@@ -270,10 +270,10 @@ module _ {x y : Γ ⇒ ℝᴰ} (x≤y : x ≤ y) where
                  (⟨ (g ∘ cover d) ∘ e₁ b , (s ∘ cover d) ∘ e₁ b ⟩ ⊩ lower (cutOf y) ×
                   ⟨ (g ∘ cover d) ∘ e₂ b , s′ ∘ e₂ b ⟩ ⊩ upper (cutOf y))) →
               ⟨ g ∘ cover d , s ∘ cover d ⟩ ⊩ lower (cutOf y)
-      split (b , sLy , s′Uy) = Cuts.glue⟨⟩ {φ = lower (cutOf y)} b sLy
+      split (b , sLy , s′Uy) = glue⟨⟩ {φ = lower (cutOf y)} b sLy
         (⊩-initial (refute ((g ∘ cover d) ∘ e₂ b)
           (between y x ((g ∘ cover d) ∘ e₂ b) (s′ ∘ e₂ b) s′Uy
-            (Cuts.⊩-later {φ = lower (cutOf x)} (e₂ b) s′Lx))))
+            (⊩-later {φ = lower (cutOf x)} (e₂ b) s′Lx))))
 
   -- the upper part shrinks
   upper-⊆ : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
@@ -291,10 +291,10 @@ module _ {x y : Γ ⇒ ℝᴰ} (x≤y : x ≤ y) where
                  (⟨ (g ∘ cover d) ∘ e₁ b , s′ ∘ e₁ b ⟩ ⊩ lower (cutOf x) ×
                   ⟨ (g ∘ cover d) ∘ e₂ b , (s ∘ cover d) ∘ e₂ b ⟩ ⊩ upper (cutOf x))) →
               ⟨ g ∘ cover d , s ∘ cover d ⟩ ⊩ upper (cutOf x)
-      split (b , s′Lx , sUx) = Cuts.glue⟨⟩ {φ = upper (cutOf x)} b
+      split (b , s′Lx , sUx) = glue⟨⟩ {φ = upper (cutOf x)} b
         (⊩-initial (refute ((g ∘ cover d) ∘ e₁ b)
           (between y x ((g ∘ cover d) ∘ e₁ b) (s′ ∘ e₁ b)
-            (Cuts.⊩-later {φ = upper (cutOf y)} (e₁ b) s′Uy) s′Lx)))
+            (⊩-later {φ = upper (cutOf y)} (e₁ b) s′Uy) s′Lx)))
         sUx
 
 private

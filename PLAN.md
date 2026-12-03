@@ -553,16 +553,9 @@ operations; locales/formal-topology reals for the point-free setting.
   extensive + PNNO; M7 adds Heyting subobjects and a power object of ℚ; a weaker setting (arithmetic universe) would need ∀ restated.
 - **Upstreaming.** `Categories.Internal.*`, ring objects, the Setoids NNO are natural
   contributions back to agda-categories; the M1 reals to stdlib.
-- **Cleanup: consolidate `glue⟨⟩`.** The lemma "a formula on ⟨ x , y ⟩ that holds on
-  both pieces of a binary cover holds" is defined six times, identically up to whether
-  φ's type is written: `Categories.Object.{Integers, Rationals, Rationals.Ordered,
-  OrderedField, OrderedField.Properties}` and `Reals.Properties.Cuts`. Define it once,
-  public, in `Categories.Internal.Logic` (beside `⊩-local′` and `⊩-[]`, from which it is
-  built), delete the copies and fix the imports; callers that use `Cuts.glue⟨⟩` keep
-  working if `Cuts` re-exports it or switch to the Logic one. Deferred from the
-  post-M7 audit because Logic is imported by every module, so the change forces a full
-  rebuild, and modules that open Logic in full and define their own `glue⟨⟩` will clash
-  until their copy is removed. Check with `make check` (per-module, `+RTS -M2G`).
+- **Cleanup: consolidate `glue⟨⟩`.** Done: the gluing lemmas are defined once in
+  `Categories.Internal.Local` and the cover algebra in `Categories.Internal.Cover`, both
+  re-exported by Logic (see Logic.md §4).
 
 ## 7. References
 

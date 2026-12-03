@@ -91,9 +91,9 @@ module _ {Γ} {L₁ U₁ L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L 
         K = cover c′
         q<t : (q ∘ C) ∘ K ℚo.< t
         q<t = ℚo.<-resp-≈ refl (QH.*-identityˡ (Γ′ c′) t)
-          (interior-lo (one-L ((g ∘ C) ∘ K) (a ∘ K) (Cuts.⊩-later {φ = L₁} K a∈))
-                       (one-U ((g ∘ C) ∘ K) (b ∘ K) (Cuts.⊩-later {φ = U₁} K b∈))
-                       x<t (Cuts.L<U ic ((g ∘ C) ∘ K) tL (Cuts.⊩-later {φ = U} K d∈))
+          (interior-lo (one-L ((g ∘ C) ∘ K) (a ∘ K) (⊩-later {φ = L₁} K a∈))
+                       (one-U ((g ∘ C) ∘ K) (b ∘ K) (⊩-later {φ = U₁} K b∈))
+                       x<t (Cuts.L<U ic ((g ∘ C) ∘ K) tL (⊩-later {φ = U} K d∈))
                        (·∘ a x K p₁) (·∘ a d K p₂) (·∘ b x K p₃) (·∘ b d K p₄))
 
   oneU : MulUₛ L₁ U₁ L U ⊆ U
@@ -115,7 +115,7 @@ module _ {Γ} {L₁ U₁ L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L 
         K = cover c′
         t<q : t ℚo.< (q ∘ C) ∘ K
         t<q = ℚo.<-resp-≈ (QH.*-identityˡ (Γ′ c′) t) refl
-          (interior-hi (one-L ((g ∘ C) ∘ K) (a ∘ K) (Cuts.⊩-later {φ = L₁} K a∈))
-                       (one-U ((g ∘ C) ∘ K) (b ∘ K) (Cuts.⊩-later {φ = U₁} K b∈))
-                       (Cuts.L<U ic ((g ∘ C) ∘ K) (Cuts.⊩-later {φ = L} K x∈) tU) t<d
+          (interior-hi (one-L ((g ∘ C) ∘ K) (a ∘ K) (⊩-later {φ = L₁} K a∈))
+                       (one-U ((g ∘ C) ∘ K) (b ∘ K) (⊩-later {φ = U₁} K b∈))
+                       (Cuts.L<U ic ((g ∘ C) ∘ K) (⊩-later {φ = L} K x∈) tU) t<d
                        (∘· a x K p₁) (∘· a d K p₂) (∘· b x K p₃) (∘· b d K p₄))

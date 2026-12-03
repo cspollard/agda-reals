@@ -68,9 +68,9 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
       split : Σ[ b ∈ BinaryCover (Γ′ d) ]
                 (⟨ (g ∘ cover d) ∘ e₁ b , (s ∘ cover d) ∘ e₁ b ⟩ ⊩ L × ⟨ (g ∘ cover d) ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U) →
               ⟨ g ∘ cover d , s ∘ cover d ⟩ ⊩ L
-      split (b , sL , rU) = Cuts.glue⟨⟩ {φ = L} b sL
+      split (b , sL , rU) = glue⟨⟩ {φ = L} b sL
         (⊩-initial (disjoint ic′ ((g ∘ cover d) ∘ e₂ b) (r ∘ e₂ b)
-          (Cuts.⊩-later {φ = L′} (e₂ b) rL′) (u⊆ _ _ rU)))
+          (⊩-later {φ = L′} (e₂ b) rL′) (u⊆ _ _ rU)))
 
   U′⊆U : U′ ⊆ U
   U′⊆U {Δ} g s m = go (to (roundedU ic′ g s) m)
@@ -83,9 +83,9 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
       split : Σ[ b ∈ BinaryCover (Γ′ d) ]
                 (⟨ (g ∘ cover d) ∘ e₁ b , r ∘ e₁ b ⟩ ⊩ L × ⟨ (g ∘ cover d) ∘ e₂ b , (s ∘ cover d) ∘ e₂ b ⟩ ⊩ U) →
               ⟨ g ∘ cover d , s ∘ cover d ⟩ ⊩ U
-      split (b , rL , sU) = Cuts.glue⟨⟩ {φ = U} b
+      split (b , rL , sU) = glue⟨⟩ {φ = U} b
         (⊩-initial (disjoint ic′ ((g ∘ cover d) ∘ e₁ b) (r ∘ e₁ b)
-          (l⊆ _ _ rL) (Cuts.⊩-later {φ = U′} (e₁ b) rU′)))
+          (l⊆ _ _ rL) (⊩-later {φ = U′} (e₁ b) rU′)))
         sU
 
   incl-L : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ L ⇔ ⟨ g , s ⟩ ⊩ L′
@@ -112,8 +112,8 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
       split : Σ[ b ∈ BinaryCover (Γ′ d) ]
                 (⟨ (g ∘ cover d) ∘ e₁ b , (s ∘ cover d) ∘ e₁ b ⟩ ⊩ L′ × ⟨ (g ∘ cover d) ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U′) →
               ⟨ g ∘ cover d , s ∘ cover d ⟩ ⊩ L′
-      split (b , sL′ , rU′) = Cuts.glue⟨⟩ {φ = L′} b sL′
-        (⊩-initial (dis ((g ∘ cover d) ∘ e₂ b) (r ∘ e₂ b) (Cuts.⊩-later {φ = L} (e₂ b) rL) rU′))
+      split (b , sL′ , rU′) = glue⟨⟩ {φ = L′} b sL′
+        (⊩-initial (dis ((g ∘ cover d) ∘ e₂ b) (r ∘ e₂ b) (⊩-later {φ = L} (e₂ b) rL) rU′))
 
   cross-U : (∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ L′ → ⟨ g , s ⟩ ⊩ U → IsInitial Δ) → U ⊆ U′
   cross-U dis {Δ} g s m = go (to (roundedU ic g s) m)
@@ -126,6 +126,6 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
       split : Σ[ b ∈ BinaryCover (Γ′ d) ]
                 (⟨ (g ∘ cover d) ∘ e₁ b , r ∘ e₁ b ⟩ ⊩ L′ × ⟨ (g ∘ cover d) ∘ e₂ b , (s ∘ cover d) ∘ e₂ b ⟩ ⊩ U′) →
               ⟨ g ∘ cover d , s ∘ cover d ⟩ ⊩ U′
-      split (b , rL′ , sU′) = Cuts.glue⟨⟩ {φ = U′} b
-        (⊩-initial (dis ((g ∘ cover d) ∘ e₁ b) (r ∘ e₁ b) rL′ (Cuts.⊩-later {φ = U} (e₁ b) rU)))
+      split (b , rL′ , sU′) = glue⟨⟩ {φ = U′} b
+        (⊩-initial (dis ((g ∘ cover d) ∘ e₁ b) (r ∘ e₁ b) rL′ (⊩-later {φ = U} (e₁ b) rU)))
         sU′
