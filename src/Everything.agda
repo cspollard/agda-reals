@@ -17,6 +17,8 @@ import Reals.Properties.Cuts
 import Reals.Properties.Locate
 import Reals.Properties.Sum
 import Reals.Construction.Dedekind.Addition
+import Reals.Properties.Negation
+import Reals.Construction.Dedekind.Negation
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
 import Reals.Properties.Images

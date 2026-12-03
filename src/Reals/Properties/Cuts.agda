@@ -28,7 +28,7 @@ open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
-open import Categories.Internal.Image regular using (RegularEpi-∘; RegularEpi-resp-≈)
+open import Categories.Internal.Image regular using (RegularEpi-∘; RegularEpi-resp-≈; IsIso⇒RegularEpi)
 
 open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
@@ -41,7 +41,8 @@ open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cocartesian (Extensive.cocartesian extensive) using (∘[])
+open Cocartesian (Extensive.cocartesian extensive)
+  using (∘[]; [_,_]; i₁; i₂; inject₁; inject₂; []-cong₂; +-swap; +-swap∘swap)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 
@@ -72,6 +73,18 @@ c ⊙ᵇ b = record
   ; e₂     = cover c ∘ e₂ b
   ; covers = RegularEpi-resp-≈ ∘[] (RegularEpi-∘ (BinaryCover.covers b) (Cover.covers c))
   }
+
+-- The two pieces of a binary cover, swapped.
+swapᵇ : BinaryCover Γ → BinaryCover Γ
+swapᵇ b = record
+  { e₁     = e₂ b
+  ; e₂     = e₁ b
+  ; covers = RegularEpi-resp-≈ eq (RegularEpi-∘ sw (BinaryCover.covers b))
+  }
+  where
+  sw = IsIso⇒RegularEpi (record { inv = +-swap ; iso = record { isoˡ = +-swap∘swap ; isoʳ = +-swap∘swap } })
+  eq : [ e₁ b , e₂ b ] ∘ +-swap ≈ [ e₂ b , e₁ b ]
+  eq = ∘[] ○ []-cong₂ inject₂ inject₁
 
 -- A locally inhabited formula is locally inhabited at every stage.
 inhabited-at : ∀ {X} {φ : Sub (Γ ×ᶜ X)} →
