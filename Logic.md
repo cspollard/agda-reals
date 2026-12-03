@@ -235,10 +235,45 @@ What did not get easier:
 - `pureᴸ` needs the value at stage `id`. So `do` blocks are clean when the conclusion does
   not depend on the stage (initiality, as in `disj`), and need an `identityʳ` step otherwise.
 
+- **The Heyting fragment.** Given `H : HeytingSubobjects`, a formula `Fmᴴ H Γ` may also
+  use `⇒ᶠ`, `¬ᶠ` and `∀ᶠ`. `Formula` is indexed by its fragment (`coherent`, or `heyting H`),
+  and the index carries H, so `⟦_⟧ᶠ`, `_⊨_` and `sound` are the same functions for both
+  fragments and take no extra argument. `Fm = Formula coherent`, so coherent users are
+  unaffected. ⊨ reads ⇒ and ∀ as Agda functions over later stages (Kripke):
+  - `ρ ⊨ φ ⇒ᶠ ψ = ∀ k → ρ ∘ᵉ k ⊨ φ → ρ ∘ᵉ k ⊨ ψ`;
+  - `ρ ⊨ ∀ᶠ X φ = ∀ k b → (ρ ∘ᵉ k , b) ⊨ φ`.
+
+  `⊨-⇒-now` and `⊨-∀-now` use them at the current stage. `⊨-resp` moves a reading along
+  componentwise-equal environments (`≈ᵉ`, with `∘ᵉ-identity` and `∘ᵉ-assoc`).
+
+Heyting pilot: in Dedekind/Cut.agda the six cut axioms are one formula in the context
+`c : PQ × PQ`:
+
+```agda
+Cutᶠ = ∃ᶠ Qᶜ Lᶠ ∧ᶠ ∃ᶠ Qᶜ Uᶠ
+    ∧ᶠ ∀ᶠ Qᶜ ((Lᶠ ⇒ᶠ ExLᶠ) ∧ᶠ (ExLᶠ ⇒ᶠ Lᶠ))
+    ∧ᶠ ∀ᶠ Qᶜ ((Uᶠ ⇒ᶠ ExUᶠ) ∧ᶠ (ExUᶠ ⇒ᶠ Uᶠ))
+    ∧ᶠ ∀ᶠ Qᶜ (¬ᶠ (Lᶠ ∧ᶠ Uᶠ))
+    ∧ᶠ ∀ᶠ Qᶜ (∀ᶠ Qᶜ (v₁ ‵< v₀ ⇒ᶠ LUᶠ))
+```
+
+Here `Lᶠ = v₀ ∈L v₁` and `ExLᶠ = ∃ᶠ Qᶜ (v₁ ‵< v₀ ∧ᶠ v₀ ∈L v₂)`. `Cutₛ` is `⟦ Cutᶠ ⟧ᶠ`, and
+`cut-⇔` composes `sound Cutᶠ` with a bridge from ⊨ to `IsCut`. One generic helper (`iff`)
+handles both roundedness axioms. The hand-built subobjects (`Mem`, `Lt`, `L₁ … r<q`, `ExL`,
+`T₂ … T₅`), their point lemmas (`pL₁ … pExU`, `⇨-at₁/₂`, `⊩-∀ℚ`, `⊩-∃ℚ`, `⇨-now`) and the
+`re-*` rewiring helpers are gone. The module went from 504 to 295 lines, and checking it
+from 14.5 s to 7.2 s (0.88 GB).
+
+Two Agda snags, each with a local workaround:
+- Agda inserts an implicit lambda when a term is checked against a reading that starts
+  with `∀ {Δ′}`. So `proj₁ (h g q)` and `mk⇔ (λ h g q → …)` fail with "cannot instantiate
+  the metavariable". The workaround is to destructure with `let (a , b) = h g q`, or to
+  give the two directions of `mk⇔` signatures in a `where`.
+- `_≈ᵉ_` is defined by projections, not by pattern matching on pairs, so that it reduces
+  on environments still containing metavariables.
+
 ### Possible further improvements (not done)
 
-- **∀ and ⇒ in formulas**: the Heyting fragment, given `HeytingSubobjects`. ⊨ reads them
-  as Agda functions over later stages, using `⊩-∀` and `⊩-⇨`.
 - **Named variables** for formulas, if instance arguments are acceptable.
 - **The ordered-field atoms** (`_‵<_`, `‵ε`, `‵⌜_⌝`) in OrderedField and Specification,
   rather than locally in Cauchy.
@@ -256,7 +291,7 @@ What did not get easier:
 | `Categories/Internal/Cover.agda` | `idᶜ`, `_⊙_`, `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend`, `cover-epi` |
 | `Categories/Internal/Local.agda` | gluing (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`); `Stable`; `Locally`; `Descends`; `Refute` |
 | `Categories/Internal/Term.agda` | terms `Term V X` with variables `V`; over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
-| `Categories/Internal/Formula.agda` | contexts, `Fm`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-∃-intro` |
+| `Categories/Internal/Formula.agda` | contexts, `Formula`/`Fm`/`Fmᴴ`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-resp`, `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now` |
 | `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬` |
 | `Categories/Internal/Induction.agda` | induction on subobjects of N |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |

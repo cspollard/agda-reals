@@ -1,18 +1,23 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Formulas as syntax: the coherent fragment of the internal language
--- (Johnstone, Elephant D1.1–D1.2; Mac Lane–Moerdijk VI.5–7).
+-- Formulas as syntax: the coherent and Heyting fragments of the
+-- internal language (Johnstone, Elephant D1.1–D1.2; Mac Lane–Moerdijk
+-- VI.5–7).
 --
 -- A context is a list of objects, and a formula φ : Fm Γ is built from
 -- atoms t ∈ᶠ R (R a subobject), equations s ≐ t, ⊤ᶠ ⊥ᶠ ∧ᶠ ∨ᶠ and ∃ᶠ, over
--- terms whose leaves are typed de Bruijn variables. It has two readings:
+-- terms whose leaves are typed de Bruijn variables. Given Heyting
+-- subobjects H, a formula φ : Fmᴴ H Γ may also use ⇒ᶠ, ¬ᶠ and ∀ᶠ; the
+-- fragment is an index of Formula, and carries H, so neither reading
+-- below takes H as an argument. A formula has two readings:
 --
---   ⟦ φ ⟧ᶠ : Sub ⟦ Γ ⟧ᶜ          a subobject, built from ^* ∧ₛ ∨ₛ ∃ₛ …
+--   ⟦ φ ⟧ᶠ : Sub ⟦ Γ ⟧ᶜ          a subobject, built from ^* ∧ₛ ∨ₛ ∃ₛ ⇨ₛ ∀ₛ
 --   ρ ⊨ φ                       an Agda type, for an environment ρ of
 --                               generalised elements at a stage Δ: ×
 --                               for ∧, a binary cover for ∨, Locally Σ
---                               for ∃ (Kripke–Joyal, unfolded)
+--                               for ∃, and for ⇒ and ∀ functions over
+--                               later stages (Kripke–Joyal, unfolded)
 --
 -- and one theorem relates them, for every formula:
 --
@@ -23,7 +28,8 @@
 -- e.g. ⌜ q ⌝ + ε n < x ∘ ⟨ g , n ⟩, with no equations. So a predicate
 -- is written once, as a formula, and its forcing lemma (the φ-⇔ lemmas)
 -- is an instance of sound. Stability and descent along covers hold for
--- every formula (⊨-stable, ⊨-local).
+-- every formula (⊨-stable, ⊨-local); ⊨-⇒-now and ⊨-∀-now use ⇒ and ∀
+-- at the current stage, and ⊨-resp moves along equal environments (≈ᵉ).
 --
 -- The context ∙ ▹ X is X itself, and Γ ▹ Y ▹ X is ⟦ Γ ▹ Y ⟧ᶜ × X, so the
 -- context ∙ ▹ A ▹ B is A × B and the environment ((tt , a) , b) is the
@@ -39,7 +45,7 @@ module Categories.Internal.Formula
 
 open import Level using (Level; _⊔_) renaming (zero to 0ℓ)
 open import Data.Unit.Polymorphic.Base using (tt) renaming (⊤ to 𝟙)
-open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -205,25 +211,56 @@ infix  5 _∈ᶠ_ _≐_
 infixr 4.5 _∧ᶠ_
 infixr 4 _∨ᶠ_
 
-data Fm : Ctx → Set (o ⊔ ℓ ⊔ e) where
-  _∈ᶠ_      : Tmᶠ Γ X → Sub X → Fm Γ
-  _≐_       : Tmᶠ Γ X → Tmᶠ Γ X → Fm Γ
-  ⊤ᶠ ⊥ᶠ     : Fm Γ
-  _∧ᶠ_ _∨ᶠ_ : Fm Γ → Fm Γ → Fm Γ
-  ∃ᶠ        : (X : Obj) → Fm (Γ ▹ X) → Fm Γ
+infixr 3.8 _⇒ᶠ_
+
+-- The fragment a formula lives in: coherent formulas make sense in any
+-- regular extensive category; ∀ and ⇒ need the Heyting structure H,
+-- which the index carries, so a formula knows how to interpret itself.
+data Fragment : Set (o ⊔ ℓ ⊔ e) where
+  coherent : Fragment
+  heyting  : HeytingSubobjects → Fragment
+
+private
+  variable
+    fr : Fragment
+
+data Formula : Fragment → Ctx → Set (o ⊔ ℓ ⊔ e) where
+  _∈ᶠ_      : Tmᶠ Γ X → Sub X → Formula fr Γ
+  _≐_       : Tmᶠ Γ X → Tmᶠ Γ X → Formula fr Γ
+  ⊤ᶠ ⊥ᶠ     : Formula fr Γ
+  _∧ᶠ_ _∨ᶠ_ : Formula fr Γ → Formula fr Γ → Formula fr Γ
+  ∃ᶠ        : (X : Obj) → Formula fr (Γ ▹ X) → Formula fr Γ
+  _⇒ᶠ_      : ∀ {H} → Formula (heyting H) Γ → Formula (heyting H) Γ → Formula (heyting H) Γ
+  ∀ᶠ        : ∀ {H} (X : Obj) → Formula (heyting H) (Γ ▹ X) → Formula (heyting H) Γ
+
+-- Coherent formulas, and Heyting formulas over H.
+Fm : Ctx → Set (o ⊔ ℓ ⊔ e)
+Fm = Formula coherent
+
+Fmᴴ : HeytingSubobjects → Ctx → Set (o ⊔ ℓ ⊔ e)
+Fmᴴ H = Formula (heyting H)
+
+infix 3.8 ¬ᶠ_
+¬ᶠ_ : ∀ {H} → Fmᴴ H Γ → Fmᴴ H Γ
+¬ᶠ φ = φ ⇒ᶠ ⊥ᶠ
+
+private
+  module HP = HeytingSubobjects-Properties
 
 -- The subobject a formula denotes.
-⟦_⟧ᶠ : Fm Γ → Sub ⟦ Γ ⟧ᶜ
+⟦_⟧ᶠ : Formula fr Γ → Sub ⟦ Γ ⟧ᶜ
 ⟦ t ∈ᶠ R ⟧ᶠ   = ⟦ t ⟧ᵗ ^* R
 ⟦ s ≐ t ⟧ᶠ    = ⟨ ⟦ s ⟧ᵗ , ⟦ t ⟧ᵗ ⟩ ^* Eqₛ _
 ⟦ ⊤ᶠ ⟧ᶠ       = ⊤ₛ
 ⟦ ⊥ᶠ ⟧ᶠ       = ⊥ₛ
 ⟦ φ ∧ᶠ ψ ⟧ᶠ   = ⟦ φ ⟧ᶠ ∧ₛ ⟦ ψ ⟧ᶠ
 ⟦ φ ∨ᶠ ψ ⟧ᶠ   = ⟦ φ ⟧ᶠ ∨ₛ ⟦ ψ ⟧ᶠ
-⟦_⟧ᶠ {Γ} (∃ᶠ X φ) = ∃ₛ (wk Γ) ⟦ φ ⟧ᶠ
+⟦_⟧ᶠ {Γ = Γ} (∃ᶠ X φ) = ∃ₛ (wk Γ) ⟦ φ ⟧ᶠ
+⟦ _⇒ᶠ_ {H = H} φ ψ ⟧ᶠ = HP._⇨ₛ_ H ⟦ φ ⟧ᶠ ⟦ ψ ⟧ᶠ
+⟦_⟧ᶠ {Γ = Γ} (∀ᶠ {H = H} X φ) = HeytingSubobjects.∀ₛ H (wk Γ) ⟦ φ ⟧ᶠ
 
 -- The universe level of the Kripke reading, so that atoms need no Lift.
-lvl : Fm Γ → Level
+lvl : Formula fr Γ → Level
 lvl (_ ∈ᶠ _) = ℓ ⊔ e
 lvl (_ ≐ _)  = e
 lvl ⊤ᶠ       = 0ℓ
@@ -231,22 +268,26 @@ lvl ⊥ᶠ       = o ⊔ ℓ ⊔ e
 lvl (φ ∧ᶠ ψ) = lvl φ ⊔ lvl ψ
 lvl (φ ∨ᶠ ψ) = o ⊔ ℓ ⊔ e ⊔ lvl φ ⊔ lvl ψ
 lvl (∃ᶠ X φ) = o ⊔ ℓ ⊔ e ⊔ lvl φ
+lvl (φ ⇒ᶠ ψ) = o ⊔ ℓ ⊔ lvl φ ⊔ lvl ψ
+lvl (∀ᶠ X φ) = o ⊔ ℓ ⊔ lvl φ
 
 -- The Kripke–Joyal reading at an environment.
 infix 3.5 _⊨_
-_⊨_ : Env Δ Γ → (φ : Fm Γ) → Set (lvl φ)
+_⊨_ : Env Δ Γ → (φ : Formula fr Γ) → Set (lvl φ)
 ρ ⊨ t ∈ᶠ R           = t ⟨ ρ ⟩ᵗ ⊩ R
 ρ ⊨ s ≐ t            = s ⟨ ρ ⟩ᵗ ≈ t ⟨ ρ ⟩ᵗ
 ρ ⊨ ⊤ᶠ               = 𝟙
-_⊨_ {Δ} ρ ⊥ᶠ         = IsInitial Δ
+_⊨_ {Δ = Δ} ρ ⊥ᶠ         = IsInitial Δ
 ρ ⊨ φ ∧ᶠ ψ           = (ρ ⊨ φ) × (ρ ⊨ ψ)
-_⊨_ {Δ} ρ (φ ∨ᶠ ψ)   = Σ[ c ∈ BinaryCover Δ ] ((ρ ∘ᵉ e₁ c ⊨ φ) × (ρ ∘ᵉ e₂ c ⊨ ψ))
+_⊨_ {Δ = Δ} ρ (φ ∨ᶠ ψ)   = Σ[ c ∈ BinaryCover Δ ] ((ρ ∘ᵉ e₁ c ⊨ φ) × (ρ ∘ᵉ e₂ c ⊨ ψ))
 ρ ⊨ ∃ᶠ X φ           = Locally (λ {Δ′} k → Σ[ b ∈ Δ′ ⇒ X ] ((ρ ∘ᵉ k , b) ⊨ φ))
+_⊨_ {Δ = Δ} ρ (φ ⇒ᶠ ψ)   = ∀ {Δ′} (k : Δ′ ⇒ Δ) → ρ ∘ᵉ k ⊨ φ → ρ ∘ᵉ k ⊨ ψ
+_⊨_ {Δ = Δ} ρ (∀ᶠ X φ)   = ∀ {Δ′} (k : Δ′ ⇒ Δ) (b : Δ′ ⇒ X) → (ρ ∘ᵉ k , b) ⊨ φ
 
 ------------------------------------------------------------------------
 -- Soundness: forcing the denotation is the Kripke reading.
 
-sound : (φ : Fm Γ) (ρ : Env Δ Γ) → ⟦ ρ ⟧ᵉ ⊩ ⟦ φ ⟧ᶠ ⇔ ρ ⊨ φ
+sound : (φ : Formula fr Γ) (ρ : Env Δ Γ) → ⟦ ρ ⟧ᵉ ⊩ ⟦ φ ⟧ᶠ ⇔ ρ ⊨ φ
 sound (t ∈ᶠ R) ρ = mk⇔
   (λ p → ⊩-resp-≈ (⟦⟧ᵗ-env t ρ) (to (⊩-^* ⟦ t ⟧ᵗ {R}) p))
   (λ p → from (⊩-^* ⟦ t ⟧ᵗ {R}) (⊩-resp-≈ (⟺ (⟦⟧ᵗ-env t ρ)) p))
@@ -268,7 +309,7 @@ sound (φ ∨ᶠ ψ) ρ = mk⇔
   (λ (c , l , r) → from (⊩-∨ {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ})
          (c , ⊩-resp-≈ (⟺ (env-∘ ρ (e₁ c))) (from (sound φ (ρ ∘ᵉ e₁ c)) l)
             , ⊩-resp-≈ (⟺ (env-∘ ρ (e₂ c))) (from (sound ψ (ρ ∘ᵉ e₂ c)) r)))
-sound {Γ} {Δ} (∃ᶠ X φ) ρ = mk⇔
+sound {Γ = Γ} {Δ = Δ} (∃ᶠ X φ) ρ = mk⇔
   (λ p → mapᴸ fwd (⊩-∃-elim (wk Γ) {⟦ φ ⟧ᶠ} p))
   (λ p → ⊩-∃-introᴸ (wk Γ) {⟦ φ ⟧ᶠ} (mapᴸ bwd p))
   where
@@ -281,23 +322,76 @@ sound {Γ} {Δ} (∃ᶠ X φ) ρ = mk⇔
   bwd : ∀ {Δ′} (k : Δ′ ⇒ Δ) → Σ[ b ∈ Δ′ ⇒ X ] ((ρ ∘ᵉ k , b) ⊨ φ) →
         Σ[ b ∈ Δ′ ⇒ ⟦ Γ ▹ X ⟧ᶜ ] (wk Γ ∘ b ≈ ⟦ ρ ⟧ᵉ ∘ k × b ⊩ ⟦ φ ⟧ᶠ)
   bwd k (b , p) = pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ b , (wk-pair Γ ○ ⟺ (env-∘ ρ k)) , from (sound φ (ρ ∘ᵉ k , b)) p
+sound (_⇒ᶠ_ {H = H} φ ψ) ρ = mk⇔
+  (λ p {_} k x → to (sound ψ (ρ ∘ᵉ k)) (⊩-resp-≈ (env-∘ ρ k)
+     (to (HP.⊩-⇨ H {a = ⟦ ρ ⟧ᵉ} {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ}) p k
+       (⊩-resp-≈ (⟺ (env-∘ ρ k)) (from (sound φ (ρ ∘ᵉ k)) x)))))
+  (λ h → from (HP.⊩-⇨ H {a = ⟦ ρ ⟧ᵉ} {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ}) λ {_} k x →
+     ⊩-resp-≈ (⟺ (env-∘ ρ k)) (from (sound ψ (ρ ∘ᵉ k))
+       (h k (to (sound φ (ρ ∘ᵉ k)) (⊩-resp-≈ (env-∘ ρ k) x)))))
+sound {Γ = Γ} {Δ = Δ} (∀ᶠ {H = H} X φ) ρ = mk⇔
+  (λ p {_} k b → to (sound φ (ρ ∘ᵉ k , b))
+     (to (HP.⊩-∀ H {a = ⟦ ρ ⟧ᵉ} (wk Γ) {⟦ φ ⟧ᶠ}) p k (pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ b) (wk-pair Γ ○ ⟺ (env-∘ ρ k))))
+  (λ h → from (HP.⊩-∀ H {a = ⟦ ρ ⟧ᵉ} (wk Γ) {⟦ φ ⟧ᶠ}) λ {_} k b eq →
+     ⊩-resp-≈ (⟺ (eq′ k b eq)) (from (sound φ (ρ ∘ᵉ k , top Γ ∘ b)) (h k (top Γ ∘ b))))
+  where
+  eq′ : ∀ {Δ′} (k : Δ′ ⇒ Δ) (b : Δ′ ⇒ ⟦ Γ ▹ X ⟧ᶜ) → wk Γ ∘ b ≈ ⟦ ρ ⟧ᵉ ∘ k →
+        b ≈ pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ (top Γ ∘ b)
+  eq′ k b eq = ⟺ (pair-η Γ) ○ pair-cong Γ (eq ○ env-∘ ρ k) Equiv.refl
 
 ------------------------------------------------------------------------
 -- Consequences for every formula
 
 -- The Kripke reading is stable under restriction and local.
-⊨-stable : (φ : Fm Γ) {ρ : Env Δ Γ} (k : Δ′ ⇒ Δ) → ρ ⊨ φ → ρ ∘ᵉ k ⊨ φ
+⊨-stable : (φ : Formula fr Γ) {ρ : Env Δ Γ} (k : Δ′ ⇒ Δ) → ρ ⊨ φ → ρ ∘ᵉ k ⊨ φ
 ⊨-stable φ {ρ} k p =
   to (sound φ (ρ ∘ᵉ k)) (⊩-resp-≈ (env-∘ ρ k) (⊩-stable {φ = ⟦ φ ⟧ᶠ} k (from (sound φ ρ) p)))
 
-⊨-local : (φ : Fm Γ) {ρ : Env Δ Γ} (c : Cover Δ) → ρ ∘ᵉ cover c ⊨ φ → ρ ⊨ φ
+⊨-local : (φ : Formula fr Γ) {ρ : Env Δ Γ} (c : Cover Δ) → ρ ∘ᵉ cover c ⊨ φ → ρ ⊨ φ
 ⊨-local φ {ρ} c p =
   to (sound φ ρ) (⊩-local {φ = ⟦ φ ⟧ᶠ} c (⊩-resp-≈ (⟺ (env-∘ ρ (cover c))) (from (sound φ (ρ ∘ᵉ cover c)) p)))
 
-⊨-descends : (φ : Fm Γ) {ρ : Env Δ Γ} → Descends (λ k → ρ ∘ᵉ k ⊨ φ) (ρ ⊨ φ)
+⊨-descends : (φ : Formula fr Γ) {ρ : Env Δ Γ} → Descends (λ k → ρ ∘ᵉ k ⊨ φ) (ρ ⊨ φ)
 ⊨-descends φ = ⊨-local φ
 
 -- Introducing ∃ with a witness at the stage itself.
-⊨-∃-intro : (φ : Fm (Γ ▹ X)) {ρ : Env Δ Γ} (b : Δ ⇒ X) → (ρ , b) ⊨ φ → ρ ⊨ ∃ᶠ X φ
-⊨-∃-intro {Γ} φ {ρ} b p = to (sound (∃ᶠ _ φ) ρ)
+⊨-∃-intro : (φ : Formula fr (Γ ▹ X)) {ρ : Env Δ Γ} (b : Δ ⇒ X) → (ρ , b) ⊨ φ → ρ ⊨ ∃ᶠ X φ
+⊨-∃-intro {Γ = Γ} φ {ρ} b p = to (sound (∃ᶠ _ φ) ρ)
   (⊩-resp-≈ (wk-pair Γ) (⊩-∃-intro (wk Γ) {⟦ φ ⟧ᶠ} (from (sound φ (ρ , b)) p)))
+
+------------------------------------------------------------------------
+-- Equal environments, and using ⇒ and ∀ at the current stage
+
+infix 4 _≈ᵉ_
+_≈ᵉ_ : Env Δ Γ → Env Δ Γ → Set e
+_≈ᵉ_ {Γ = ∙}     _       _       = 𝟙
+_≈ᵉ_ {Γ = Γ ▹ X} ρ σ = proj₁ ρ ≈ᵉ proj₁ σ × proj₂ ρ ≈ proj₂ σ
+
+≈ᵉ-sym : {ρ σ : Env Δ Γ} → ρ ≈ᵉ σ → σ ≈ᵉ ρ
+≈ᵉ-sym {Γ = ∙}     _       = tt
+≈ᵉ-sym {Γ = Γ ▹ X} (p , q) = ≈ᵉ-sym p , Equiv.sym q
+
+-- Restricting along id, and along a composite.
+∘ᵉ-identity : (ρ : Env Δ Γ) → ρ ∘ᵉ id ≈ᵉ ρ
+∘ᵉ-identity {Γ = ∙}     _       = tt
+∘ᵉ-identity {Γ = Γ ▹ X} (ρ , b) = ∘ᵉ-identity ρ , identityʳ
+
+∘ᵉ-assoc : (ρ : Env Δ Γ) (k : Δ′ ⇒ Δ) {Δ″ : Obj} (j : Δ″ ⇒ Δ′) → ρ ∘ᵉ k ∘ᵉ j ≈ᵉ ρ ∘ᵉ (k ∘ j)
+∘ᵉ-assoc {Γ = ∙}     _       k j = tt
+∘ᵉ-assoc {Γ = Γ ▹ X} (ρ , b) k j = ∘ᵉ-assoc ρ k j , assoc
+
+private
+  ⟦⟧ᵉ-cong : {ρ σ : Env Δ Γ} → ρ ≈ᵉ σ → ⟦ ρ ⟧ᵉ ≈ ⟦ σ ⟧ᵉ
+  ⟦⟧ᵉ-cong {Γ = ∙}     _       = !-unique₂
+  ⟦⟧ᵉ-cong {Γ = Γ ▹ X} (p , q) = pair-cong Γ (⟦⟧ᵉ-cong p) q
+
+-- The Kripke reading respects equality of environments.
+⊨-resp : (φ : Formula fr Γ) {ρ σ : Env Δ Γ} → ρ ≈ᵉ σ → ρ ⊨ φ → σ ⊨ φ
+⊨-resp φ {ρ} {σ} eq p = to (sound φ σ) (⊩-resp-≈ (⟦⟧ᵉ-cong eq) (from (sound φ ρ) p))
+
+-- Implication and ∀ at the current stage.
+⊨-⇒-now : ∀ {H} (φ ψ : Fmᴴ H Γ) {ρ : Env Δ Γ} → ρ ⊨ φ ⇒ᶠ ψ → ρ ⊨ φ → ρ ⊨ ψ
+⊨-⇒-now φ ψ {ρ} h x = ⊨-resp ψ (∘ᵉ-identity ρ) (h id (⊨-resp φ (≈ᵉ-sym (∘ᵉ-identity ρ)) x))
+
+⊨-∀-now : ∀ {H} (φ : Fmᴴ H (Γ ▹ X)) {ρ : Env Δ Γ} → ρ ⊨ ∀ᶠ X φ → (b : Δ ⇒ X) → (ρ , b) ⊨ φ
+⊨-∀-now φ {ρ} h b = ⊨-resp φ (∘ᵉ-identity ρ , Equiv.refl) (h id b)
