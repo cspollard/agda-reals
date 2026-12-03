@@ -255,14 +255,14 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
                Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ F.Carrier ] IsImage (x ∘ cover c) v
       exists {Γ} x = go (IsRationallyApproximable.approximate approx x)
         where
-        go : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ×ᶜ N ⇒ Qᶜ ]
-               (IsRegular C (emb C q) × IsLimit C (emb C q) (x ∘ cover c)) →
+        go : Locally (λ k → Σ[ q ∈ _ ×ᶜ N ⇒ Qᶜ ]
+               (IsRegular C (emb C q) × IsLimit C (emb C q) (x ∘ k))) →
              Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ F.Carrier ] IsImage (x ∘ cover c) v
-        go (c , q , reg , lim) = go₂ (IsRationallyCauchyComplete.limitℚ cc q (regular-transfer C F reg))
+        go (c ▸ (q , reg , lim)) = go₂ (IsRationallyCauchyComplete.limitℚ cc q (regular-transfer C F reg))
           where
-          go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ l ∈ Γ′ d ⇒ F.Carrier ] IsLimit F (emb F q ∘ (cover d ⁂ id)) l →
+          go₂ : Locally (λ k → Σ[ l ∈ _ ⇒ F.Carrier ] IsLimit F (emb F q ∘ (k ⁂ id)) l) →
                 Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ F.Carrier ] IsImage (x ∘ cover c) v
-          go₂ (d , l , limF) = c ⊙ d , l , record
+          go₂ (d ▸ (l , limF)) = c ⊙ d , l , record
             { below = λ g p → mk⇔ (lim-below C archC F limC′ limF′ g p) (lim-below F archF C limF′ limC′ g p)
             ; above = λ g p → mk⇔ (lim-above C archC F limC′ limF′ g p) (lim-above F archF C limF′ limC′ g p)
             }
@@ -569,10 +569,10 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     dedekind⇒cauchy ded = record { limit = lim }
       where
       lim : ∀ {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) → IsRegular F x →
-            Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ F.Carrier ] IsLimit F (x ∘ (cover c ⁂ id)) l
+            Locally (λ k → Σ[ l ∈ _ ⇒ F.Carrier ] IsLimit F (x ∘ (k ⁂ id)) l)
       lim x reg = go (IsDedekindComplete.value ded (Seq.L x) (Seq.U x) (cut x reg))
         where
-        go : Σ[ c ∈ Cover _ ] Σ[ v ∈ Γ′ c ⇒ F.Carrier ]
-               IsCutValue isRationals F ((cover c ⁂ id) ^* Seq.L x) ((cover c ⁂ id) ^* Seq.U x) v →
-             Σ[ c ∈ Cover _ ] Σ[ l ∈ Γ′ c ⇒ F.Carrier ] IsLimit F (x ∘ (cover c ⁂ id)) l
-        go (c , v , val) = c , v , limit-of-value x reg c v val
+        go : Locally (λ k → Σ[ v ∈ _ ⇒ F.Carrier ]
+               IsCutValue isRationals F ((k ⁂ id) ^* Seq.L x) ((k ⁂ id) ^* Seq.U x) v) →
+             Locally (λ k → Σ[ l ∈ _ ⇒ F.Carrier ] IsLimit F (x ∘ (k ⁂ id)) l)
+        go (c ▸ (v , val)) = c ▸ (v , limit-of-value x reg c v val)

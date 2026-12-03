@@ -124,18 +124,18 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
 
     -- x is within 1 of the rational q₀ = q 0, and q₀ is below some n.
     arch : ∀ {Γ} (x : Γ ⇒ F.Carrier) →
-           Σ[ c ∈ Cover Γ ] Σ[ n ∈ Γ′ c ⇒ N ] x ∘ cover c F.< ⌜_⌝ℕ F n
+           Locally (λ k → Σ[ n ∈ _ ⇒ N ] x ∘ k F.< ⌜_⌝ℕ F n)
     arch {Γ} x =
-      let (c , q , _ , lim) = IsRationallyApproximable.approximate approx x
+      let (c ▸ (q , _ , lim)) = IsRationallyApproximable.approximate approx x
           q₀ = q ∘ ⟨ id , zeroᴺ ⟩
           (n , q₀<n) = Ordered.archimedean isRationals q₀
           a<n : (CommutativeRing⇒.arr ι ∘ q) ∘ ⟨ id , zeroᴺ ⟩ F.< fromℕᴿ F.commutativeRing ∘ n
           a<n = F.<-resp-≈ sym-assoc (pullˡ (fromℕᴿ-natural ι))
                   (Ordered.hom-< isRationals F ι q₀<n)
           close = Within.lower (IsLimit.converges lim id zeroᴺ)
-      in c , sucᴺ n
-           , F.<-resp-≈ identityʳ (⟺ (fromℕᴿ-suc {F.commutativeRing} n))
-               (below-succ F close (1/[1+0] F) a<n)
+      in c ▸ ( sucᴺ n
+             , F.<-resp-≈ identityʳ (⟺ (fromℕᴿ-suc {F.commutativeRing} n))
+                 (below-succ F close (1/[1+0] F) a<n))
 
   -- A regular sequence determines a cut; its value is the limit.
   archimedean-dedekind⇒cauchy : ∀ F → IsArchimedean F → IsDedekindComplete isRationals F →

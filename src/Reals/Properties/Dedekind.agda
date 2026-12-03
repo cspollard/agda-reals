@@ -102,7 +102,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
     where
     inhL : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Lₓ x
     inhL =
-      let (c , n , p) = IsArchimedean.archimedean arch (F.- x)
+      let (c ▸ (n , p)) = IsArchimedean.archimedean arch (F.- x)
       in c , ℚ.- (ιQ ∘ n)
            , from (⊩-Lₓ (cover c) _)
                (F.<-resp-≈ (⟺ (arr-neg E _ ○ HF.-‿cong _ (nat n))) refl
@@ -110,7 +110,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
 
     inhU : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ Uₓ x
     inhU =
-      let (c , n , p) = IsArchimedean.archimedean arch x
+      let (c ▸ (n , p)) = IsArchimedean.archimedean arch x
       in c , ιQ ∘ n , from (⊩-Uₓ (cover c) _) (F.<-resp-≈ refl (⟺ (nat n)) p)
 
     rL : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
@@ -177,10 +177,10 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
       eq : (k ⁂ id) ∘ ⟨ g , q ⟩ ≈ ⟨ k ∘ g , q ⟩
       eq = ⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ
 
-    go : Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ R.Carrier ]
-           IsCutValue isRationals RF ((cover c ⁂ id) ^* Lₓ x) ((cover c ⁂ id) ^* Uₓ x) v →
+    go : Locally (λ k → Σ[ v ∈ _ ⇒ R.Carrier ]
+           IsCutValue isRationals RF ((k ⁂ id) ^* Lₓ x) ((k ⁂ id) ^* Uₓ x) v) →
          Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ R.Carrier ] IsImage (x ∘ cover c) v
-    go (c , v , cv) = c , v , record
+    go (c ▸ (v , cv)) = c , v , record
       { below = λ g q → mk⇔
           (λ p → to (IsCutValue.lower cv g q)
                     (from (⊩-⁂ (cover c) g q) (from (⊩-Lₓ (cover c ∘ g) q) (F.<-resp-≈ refl assoc p))))

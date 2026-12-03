@@ -112,7 +112,7 @@ module _ {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
       (c , r , to (lower-⌜⌝ q (cover c) r) l , to (upper-make L U ic (g ∘ cover c) r) (to (upper-∘ x g (cover c) r) u))
 
 isDedekindCompleteᴰ : S.IsDedekindComplete isRationals orderedFieldᴰ
-isDedekindCompleteᴰ = record { value = λ L U ic → idᶜ , make L U ic , value L U ic }
+isDedekindCompleteᴰ = record { value = λ L U ic → idᶜ ▸ (make L U ic , value L U ic) }
   where
   value : ∀ {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) (ic : S.IsCut isRationals L U) →
           S.IsCutValue isRationals orderedFieldᴰ ((id ⁂ id) ^* L) ((id ⁂ id) ^* U) (make L U ic)

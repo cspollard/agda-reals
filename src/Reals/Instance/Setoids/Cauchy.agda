@@ -238,7 +238,7 @@ module Complete {Γ : Obj} (x : Γ ×ᶜ ℕₛ ⇒ ℝₛ) (r : S.IsRegular ord
 
 isCauchyComplete : S.IsCauchyComplete orderedField
 isCauchyComplete = record { limit = λ {Γ} x r →
-  discreteCover Γ , Complete.lim x r , record { converges = Complete.converges x r } }
+  discreteCover Γ ▸ (Complete.lim x r , record { converges = Complete.converges x r }) }
 
 ------------------------------------------------------------------------
 -- Rational approximation
@@ -397,7 +397,7 @@ private
 
 isRationallyApproximable : S.IsRationallyApproximable Q.isRationals orderedField
 isRationallyApproximable = record { approximate = λ {Γ} x →
-  discreteCover Γ , EQ.Approx.q x , EQ.Approx.isRegular x , EQ.Approx.isLimit x }
+  discreteCover Γ ▸ (EQ.Approx.q x , EQ.Approx.isRegular x , EQ.Approx.isLimit x) }
 
 cauchyReals : S.CauchyReals Q.isRationals
 cauchyReals = record

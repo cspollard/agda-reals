@@ -154,7 +154,7 @@ module _ (F : OrderedField) where
     stage₂ : IsArchimedean F → ∀ {Δ} (X Y z : Δ ⇒ F.Carrier) (a : Δ ⇒ N) →
              z ≈ X F.+ ι ∘ a → X F.+ F.1# F.+ F.1# F.< Y → F.0# F.< z → Between X Y
     stage₂ arch X Y z a zz X+2<Y 0<z =
-      let (c , b , z+1<b) = IsArchimedean.archimedean arch (z F.+ F.1#)
+      let (c ▸ (b , z+1<b)) = IsArchimedean.archimedean arch (z F.+ F.1#)
           g = cover c
       in reindex c (stage₃ (X ∘ g) (Y ∘ g) (z ∘ g) (a ∘ g) b (shift g zz)
                      (F.<-resp-≈ (+1-∘ (X F.+ F.1#) g ○ H.+-congʳ _ (+1-∘ X g)) refl (F.<-stable g X+2<Y))
@@ -164,7 +164,7 @@ module _ (F : OrderedField) where
   -- Between X and Y > X + 2 lies a difference of naturals, locally.
   between-ℕ : IsArchimedean F → ∀ {Δ} (X Y : Δ ⇒ F.Carrier) → X F.+ F.1# F.+ F.1# F.< Y → Between X Y
   between-ℕ arch X Y X+2<Y =
-    let (c , a , -X<a) = IsArchimedean.archimedean arch (F.- X)
+    let (c ▸ (a , -X<a)) = IsArchimedean.archimedean arch (F.- X)
         g = cover c
         z = X ∘ g F.+ ι ∘ a
         0<z : F.0# F.< z
@@ -313,8 +313,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
     go : Σ[ t ∈ Γ ⇒ F.Carrier ] (y F.- x) F.· t ≈ F.1# → Dense⁺⁺ x y
     go (t , dt) = go₂ (IsArchimedean.archimedean arch (t F.+ t F.+ t F.+ t))
       where
-      go₂ : Σ[ c ∈ Cover Γ ] Σ[ m ∈ Γ′ c ⇒ N ] (t F.+ t F.+ t F.+ t) ∘ cover c F.< ι ∘ m → Dense⁺⁺ x y
-      go₂ (c , m , tttt<m) = reindex⁺⁺ c (unit arch m (F.<-stable g p) dt′ (F.<-resp-≈ tttt∘ refl tttt<m))
+      go₂ : Locally (λ k → Σ[ m ∈ _ ⇒ N ] (t F.+ t F.+ t F.+ t) ∘ k F.< ι ∘ m) → Dense⁺⁺ x y
+      go₂ (c ▸ (m , tttt<m)) = reindex⁺⁺ c (unit arch m (F.<-stable g p) dt′ (F.<-resp-≈ tttt∘ refl tttt<m))
         where
         g = cover c
         dt′ : (y ∘ g F.- x ∘ g) F.· (t ∘ g) ≈ F.1#

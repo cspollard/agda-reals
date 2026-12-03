@@ -705,14 +705,14 @@ private
       (piece (e₂ c) (inv-at _ (_ , ℤ.pos⇒abs (pos-num r))))
 
   #⇒invertible′ : ∀ {x : Γ ⇒ Q} → x QR.# 0# →
-                  Σ[ c ∈ Cover Γ ] Σ[ y ∈ Cover.Γ′ c ⇒ Q ] ((x ∘ Cover.cover c) · y ≈ 1#)
+                  Locally (λ k → Σ[ y ∈ _ ⇒ Q ] ((x ∘ k) · y ≈ 1#))
   #⇒invertible′ {x = x} p = go (#-split p)
     where
     go : Σ[ c ∈ BinaryCover _ ] (x ∘ e₁ c QR.< 0# × 0# QR.< x ∘ e₂ c) →
-         Σ[ c ∈ Cover _ ] Σ[ y ∈ Cover.Γ′ c ⇒ Q ] ((x ∘ Cover.cover c) · y ≈ 1#)
+         Locally (λ k → Σ[ y ∈ _ ⇒ Q ] ((x ∘ k) · y ≈ 1#))
     go (c , _ , _) = record { cover = [ e₁ c , e₂ c ] ; covers = BinaryCover.covers c }
-      , invQ ∘ x ∘ [ e₁ c , e₂ c ]
-      , inv-correct′ (⊩-resp-≈ (⟨⟩-cong₂ refl (∘-0 _)) (QR.#-stable [ e₁ c , e₂ c ] p))
+      ▸ ( invQ ∘ x ∘ [ e₁ c , e₂ c ]
+        , inv-correct′ (⊩-resp-≈ (⟨⟩-cong₂ refl (∘-0 _)) (QR.#-stable [ e₁ c , e₂ c ] p)))
 
   -- If x · y = 1 then the numerator of x is apart from 0: split on its sign;
   -- where it is 0, so is x · y, which is positive.

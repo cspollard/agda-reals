@@ -120,7 +120,7 @@ module _ (R : CommutativeRing) where
       +-mono-<   : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → x < y → x + z < y + z
       ·-pos      : ∀ {x y : Γ ⇒ Carrier} → 0# < x → 0# < y → 0# < x · y
       #⇒invertible : ∀ {x : Γ ⇒ Carrier} → x # 0# →
-                     Σ[ c ∈ Cover Γ ] Σ[ y ∈ Γ′ c ⇒ Carrier ] (x ∘ cover c) · y ≈ 1#
+                     Locally (λ k → Σ[ y ∈ _ ⇒ Carrier ] (x ∘ k) · y ≈ 1#)
       invertible⇒# : ∀ {x y : Γ ⇒ Carrier} → x · y ≈ 1# → x # 0#
 
     --------------------------------------------------------------------
@@ -257,7 +257,7 @@ module _ (R : CommutativeRing) where
 
     inverse : ∀ {x : Γ ⇒ Carrier} → x # 0# → Σ[ y ∈ Γ ⇒ Carrier ] x · y ≈ 1#
     inverse {Γ = Γ} {x} p =
-      let (c , y , eq) = #⇒invertible p
+      let (c ▸ (y , eq)) = #⇒invertible p
           module E = RegularEpi (Cover.covers c)
           module Q = IsCoequalizer E.coequalizer
           x′ = x ∘ cover c

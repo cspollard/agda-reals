@@ -142,13 +142,13 @@ module _ {R S : CommutativeRing} (φ : R ≅ᴿ S) (S-ordered : IsOrderedField S
     ; ·-pos        = λ p q → down (S.<-resp-≈ (⟺ f-0) (⟺ (f-· _ _))
                        (S.·-pos (S.<-resp-≈ f-0 refl (up p)) (S.<-resp-≈ f-0 refl (up q))))
     ; #⇒invertible = λ {_} {x} p →
-        let (c , y , eq) = S.#⇒invertible (⊩-resp-≈ (⟨⟩-cong₂ refl f-0) (#-up p))
-        in c , g ∘ y , cancel (begin
+        let (c ▸ (y , eq)) = S.#⇒invertible (⊩-resp-≈ (⟨⟩-cong₂ refl f-0) (#-up p))
+        in c ▸ (g ∘ y , cancel (begin
              f ∘ ((x ∘ cover c) R.· (g ∘ y))     ≈⟨ f-· (x ∘ cover c) (g ∘ y) ⟩
              f ∘ (x ∘ cover c) Sr.· f ∘ (g ∘ y)  ≈⟨ refl⟩∘⟨ ⟨⟩-cong₂ sym-assoc fg ⟩
              (f ∘ x) ∘ cover c Sr.· y            ≈⟨ eq ⟩
              Sr.1#                               ≈⟨ f-1 ⟨
-             f ∘ R.1#                            ∎)
+             f ∘ R.1#                            ∎))
     ; invertible⇒# = λ {_} {x} {y} eq →
         #-down (⊩-resp-≈ (⟨⟩-cong₂ refl (⟺ f-0))
           (S.invertible⇒# {y = f ∘ y} (⟺ (f-· x y) ○ (refl⟩∘⟨ eq) ○ f-1)))

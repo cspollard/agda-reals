@@ -641,9 +641,9 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
             Σ[ c ∈ Cover Γ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ] (F.0# F.< ⌜ a ⌝F × F.0# F.< x ∘ cover c F.+ ⌜ a ⌝F)
     shift {Γ} x = go (IsArchimedean.archimedean arch (F.- x))
       where
-      go : Σ[ c ∈ Cover Γ ] Σ[ n ∈ Γ′ c ⇒ N ] (F.- x) ∘ cover c F.< ι ∘ n →
+      go : Locally (λ k → Σ[ n ∈ _ ⇒ N ] (F.- x) ∘ k F.< ι ∘ n) →
            Σ[ c ∈ Cover Γ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ] (F.0# F.< ⌜ a ⌝F × F.0# F.< x ∘ cover c F.+ ⌜ a ⌝F)
-      go (c , n , p) = c , ιQ ∘ sucᴺ n , F.<-resp-≈ refl (⟺ (nat (sucᴺ n))) (fromℕ-suc-pos F n) ,
+      go (c ▸ (n , p)) = c , ιQ ∘ sucᴺ n , F.<-resp-≈ refl (⟺ (nat (sucᴺ n))) (fromℕ-suc-pos F n) ,
         F.<-resp-≈ refl eq (OFP.<⇒0<- F (F.<-trans (F.<-resp-≈ (F.∘-- x (cover c)) refl p) n<sn))
         where
         Δ = Γ′ c

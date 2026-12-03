@@ -132,7 +132,7 @@ module _ (F : OrderedField) where
   record IsArchimedean : Set (o ⊔ ℓ ⊔ e) where
     field
       archimedean : ∀ {Γ} (x : Γ ⇒ F.Carrier) →
-                    Σ[ c ∈ Cover Γ ] Σ[ n ∈ Γ′ c ⇒ N ] x ∘ cover c F.< ⌜ n ⌝ℕ
+                    Locally (λ k → Σ[ n ∈ _ ⇒ N ] x ∘ k F.< ⌜ n ⌝ℕ)
 
   ----------------------------------------------------------------------
   -- Cauchy completeness (Bishop's regular sequences, as in M1)
@@ -153,7 +153,7 @@ module _ (F : OrderedField) where
   record IsCauchyComplete : Set (o ⊔ ℓ ⊔ e) where
     field
       limit : ∀ {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) → IsRegular x →
-              Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ F.Carrier ] IsLimit (x ∘ (cover c ⁂ id)) l
+              Locally (λ k → Σ[ l ∈ _ ⇒ F.Carrier ] IsLimit (x ∘ (k ⁂ id)) l)
 
 ------------------------------------------------------------------------
 -- Predicates that mention a rationals object ℚ
@@ -207,8 +207,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     record IsDedekindComplete : Set (o ⊔ ℓ ⊔ e) where
       field
         value : ∀ {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) → IsCut L U →
-                Σ[ c ∈ Cover Γ ] Σ[ x ∈ Γ′ c ⇒ F.Carrier ]
-                  IsCutValue ((cover c ⁂ id) ^* L) ((cover c ⁂ id) ^* U) x
+                Locally (λ k → Σ[ x ∈ _ ⇒ F.Carrier ] IsCutValue ((k ⁂ id) ^* L) ((k ⁂ id) ^* U) x)
 
     --------------------------------------------------------------------
     -- Rational approximation: every element is a limit of rationals.
@@ -216,8 +215,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     record IsRationallyApproximable : Set (o ⊔ ℓ ⊔ e) where
       field
         approximate : ∀ {Γ} (x : Γ ⇒ F.Carrier) →
-                      Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ×ᶜ N ⇒ Qᶜ ]
-                        (IsRegular F (arr embed ∘ q) × IsLimit F (arr embed ∘ q) (x ∘ cover c))
+                      Locally (λ k → Σ[ q ∈ _ ×ᶜ N ⇒ Qᶜ ]
+                        (IsRegular F (arr embed ∘ q) × IsLimit F (arr embed ∘ q) (x ∘ k)))
 
     --------------------------------------------------------------------
     -- Rational Cauchy completeness: regular sequences of rationals have
@@ -227,8 +226,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     record IsRationallyCauchyComplete : Set (o ⊔ ℓ ⊔ e) where
       field
         limitℚ : ∀ {Γ} (q : Γ ×ᶜ N ⇒ Qᶜ) → IsRegular F (arr embed ∘ q) →
-                 Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ F.Carrier ]
-                   IsLimit F ((arr embed ∘ q) ∘ (cover c ⁂ id)) l
+                 Locally (λ k → Σ[ l ∈ _ ⇒ F.Carrier ] IsLimit F ((arr embed ∘ q) ∘ (k ⁂ id)) l)
 
     cauchy⇒rationally : IsCauchyComplete F → IsRationallyCauchyComplete
     cauchy⇒rationally cc = record { limitℚ = λ q → IsCauchyComplete.limit cc (arr embed ∘ q) }

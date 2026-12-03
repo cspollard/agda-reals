@@ -110,16 +110,16 @@ orderedFieldᴰ = record { commutativeRing = ringᴰ ; isOrderedField = isOrdere
 isArchimedeanᴰ : S.IsArchimedean orderedFieldᴰ
 isArchimedeanᴰ = record { archimedean = arch }
   where
-  arch : ∀ {Γ} (x : Γ ⇒ ℝᴰ) → Σ[ c ∈ Cover Γ ] Σ[ n ∈ Γ′ c ⇒ _ ] x ∘ cover c < S.⌜_⌝ℕ orderedFieldᴰ n
+  arch : ∀ {Γ} (x : Γ ⇒ ℝᴰ) → Locally (λ k → Σ[ n ∈ _ ⇒ _ ] x ∘ k < S.⌜_⌝ℕ orderedFieldᴰ n)
   arch {Γ} x = go (S.IsCut.inhabitedU (isCut x))
     where
     go : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ upper (cutOf x) →
-         Σ[ c ∈ Cover Γ ] Σ[ n ∈ Γ′ c ⇒ _ ] x ∘ cover c < S.⌜_⌝ℕ orderedFieldᴰ n
+         Locally (λ k → Σ[ n ∈ _ ⇒ _ ] x ∘ k < S.⌜_⌝ℕ orderedFieldᴰ n)
     go (c , q , q∈) = go′ (Ordered.archimedean isRationals q)
       where
       go′ : Σ[ n ∈ Γ′ c ⇒ _ ] q ℚo.< fromℕᴿ ℚ ∘ n →
-            Σ[ c ∈ Cover Γ ] Σ[ n ∈ Γ′ c ⇒ _ ] x ∘ cover c < S.⌜_⌝ℕ orderedFieldᴰ n
-      go′ (n , q<n) = c , n , <-resp identityʳ (identityʳ ○ ⌜fromℕ⌝ n)
+            Locally (λ k → Σ[ n ∈ _ ⇒ _ ] x ∘ k < S.⌜_⌝ℕ orderedFieldᴰ n)
+      go′ (n , q<n) = c ▸ (n , <-resp identityʳ (identityʳ ○ ⌜fromℕ⌝ n)
         (between (x ∘ cover c) ⌜ fromℕᴿ ℚ ∘ n ⌝ᴰ id q
           (from (upper-∘ x (cover c) id q) (⊩-resp-≈ {φ = upper (cutOf x)} (⟨⟩-cong₂ (⟺ identityʳ) refl) q∈))
-          (from (lower-⌜⌝ (fromℕᴿ ℚ ∘ n) id q) (ℚo.<-resp-≈ refl (⟺ identityʳ) q<n)))
+          (from (lower-⌜⌝ (fromℕᴿ ℚ ∘ n) id q) (ℚo.<-resp-≈ refl (⟺ identityʳ) q<n))))

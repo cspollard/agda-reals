@@ -245,18 +245,18 @@ inv-neg {Γ} {x} nx =
 
 -- x # 0 ⇒ x is invertible on a cover
 #⇒invertibleᴰ : ∀ {x : Γ ⇒ ℝᴰ} → x # R.0# →
-                Σ[ c ∈ Cover Γ ] Σ[ y ∈ Γ′ c ⇒ ℝᴰ ] (x ∘ cover c) R.· y ≈ R.1#
+                Locally (λ k → Σ[ y ∈ _ ⇒ ℝᴰ ] (x ∘ k) R.· y ≈ R.1#)
 #⇒invertibleᴰ {Γ} {x} p = go (to (⊩-∨ {a = ⟨ x , R.0# ⟩} {φ = <ₛ} {ψ = swap ^* <ₛ}) p)
   where
   z : ∀ {D} (h : D ⇒ Γ) → R.0# ∘ h ≈ 0ᴰ
   z h = R.∘-0 h ○ 0ᴰ!
 
   go : Σ[ b ∈ BinaryCover Γ ] (⟨ x , R.0# ⟩ ∘ e₁ b ⊩ <ₛ × ⟨ x , R.0# ⟩ ∘ e₂ b ⊩ swap ^* <ₛ) →
-       Σ[ c ∈ Cover Γ ] Σ[ y ∈ Γ′ c ⇒ ℝᴰ ] (x ∘ cover c) R.· y ≈ R.1#
+       Locally (λ k → Σ[ y ∈ _ ⇒ ℝᴰ ] (x ∘ k) R.· y ≈ R.1#)
   go (b , l , r) = record { cover = [ e₁ b , e₂ b ] ; covers = BinaryCover.covers b }
-                 , [ y₁ , y₂ ]
-                 , (⟺ +-g-η ○ []-cong₂ (piece i₁ inject₁ inject₁ (inv-neg n))
-                                        (piece i₂ inject₂ inject₂ (inv-pos m)) ○ +-g-η)
+                 ▸ ( [ y₁ , y₂ ]
+                   , (⟺ +-g-η ○ []-cong₂ (piece i₁ inject₁ inject₁ (inv-neg n))
+                                          (piece i₂ inject₂ inject₂ (inv-pos m)) ○ +-g-η))
     where
     n : x ∘ e₁ b < 0ᴰ
     n = ⊩-resp-≈ {φ = <ₛ} (⟨⟩∘ ○ ⟨⟩-cong₂ refl (z (e₁ b))) l

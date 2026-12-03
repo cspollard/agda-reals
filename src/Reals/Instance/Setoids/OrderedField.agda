@@ -170,8 +170,8 @@ invₛ : ∀ (x : Γ ⇒ ℝₛ) → (∀ γ → x ⟨$⟩ γ B.# B.0ℝ) → di
 invₛ x h = record { to = λ γ → B.inv (x ⟨$⟩ γ) (h γ) ; cong = λ { {γ} ≡.refl → B.≃-refl {B.inv (x ⟨$⟩ γ) (h γ)} } }
 
 ℝ#⇒invertible : ∀ {x : Γ ⇒ ℝₛ} → x # 0# →
-                Σ[ c ∈ Cover Γ ] Σ[ y ∈ Cover.Γ′ c ⇒ ℝₛ ] (x ∘ Cover.cover c) · y ≈ 1#
-ℝ#⇒invertible {Γ} {x} p = discreteCover Γ , y , λ {γ} → eq γ
+                Locally (λ k → Σ[ y ∈ _ ⇒ ℝₛ ] (x ∘ k) · y ≈ 1#)
+ℝ#⇒invertible {Γ} {x} p = discreteCover Γ ▸ (y , λ {γ} → eq γ)
   where
   x#0 : ∀ γ → x ⟨$⟩ γ B.# B.0ℝ
   x#0 = #0-pt x p
