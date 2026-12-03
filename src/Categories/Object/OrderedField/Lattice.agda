@@ -229,10 +229,11 @@ module _ {x y m : Γ ⇒ Carrier} where
       loc : ∀ {a : Δ ⇒ Carrier} → a ∘ D < z ∘ D → a < z
       loc = ⊩-local⟨⟩ {φ = <ₛ} d
 
-  maxOf⇒IsMax : ∀ {mx : Carrier ×ᶜ Carrier ⇒ Carrier} → IsMaxOf π₁ π₂ mx → IsMax mx
-  maxOf⇒IsMax M = mkIsMax λ {_} {x} {y} {z} → mk⇔
-    (λ p → let (a , b) = to (M ⟨ x , y ⟩ z) p in <-resp-≈ project₁ refl a , <-resp-≈ project₂ refl b)
-    (λ (a , b) → from (M ⟨ x , y ⟩ z) (<-resp-≈ (⟺ project₁) refl a , <-resp-≈ (⟺ project₂) refl b))
+-- (outside the module above: it takes no x, y, m)
+maxOf⇒IsMax : ∀ {mx : Carrier ×ᶜ Carrier ⇒ Carrier} → IsMaxOf π₁ π₂ mx → IsMax mx
+maxOf⇒IsMax M = mkIsMax λ {_} {x} {y} {z} → mk⇔
+  (λ p → let (a , b) = to (M ⟨ x , y ⟩ z) p in <-resp-≈ project₁ refl a , <-resp-≈ project₂ refl b)
+  (λ (a , b) → from (M ⟨ x , y ⟩ z) (<-resp-≈ (⟺ project₁) refl a , <-resp-≈ (⟺ project₂) refl b))
 
 -- F has binary maxima.
 record Max : Set (o ⊔ ℓ ⊔ e) where

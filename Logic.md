@@ -360,6 +360,14 @@ Two Agda snags, each with a local workaround:
       and `ℝᴰ = domₛ Cutₛ` let conversion checks unfold the whole Heyting reading.
       Addition grew from 30 s to 76 s and Negation from 18 s to 60 s. Making `Cutₛ` opaque,
       with only `cut-⇔` unfolding it, brings them to 22 s and 14 s.
+    - **Specialise after the formula, not before.** In `MaxDedekind`, taking the value of
+      the max cut at x = π₁, y = π₂ and then applying `value-max π₁ π₂ k v cv` took
+      4:42 (and 17 min under profiling). The same application at variables x, y takes no
+      time. The cut `Lmax x y = Witₛ (Lₓ x ∨ₛ Lₓ y) <ₛ` is an eta record, and at π₁, π₂ the
+      check unfolded it. The fix is to prove `max-at x y : Locally (Σ v. IsMaxOf …)` for
+      variables x, y, and then instantiate at π₁, π₂, where only the small `IsMaxOf` type
+      is compared. 14 s. An opaque `Lmax`/`Umax` (with an `unfolding` block for the cut
+      lemmas) was worse: it exhausted the 2 GB heap.
 
 ## 5. Where to look
 

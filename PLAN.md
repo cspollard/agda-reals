@@ -212,6 +212,7 @@ src/
     OrderedField.agda                  -- pseudo-order, apartness, Heyting field object
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
+    OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
   Reals/
     Specification.agda                 -- IsArchimedean, IsCauchyComplete, IsDedekindComplete; bundles
     Properties/Density.agda            -- ℚ dense in an Archimedean field
@@ -247,6 +248,13 @@ src/
     Construction/Dedekind/Inverse.agda -- M7: x # 0 ⇒ x invertible on a cover
     Construction/Dedekind/Field.agda   -- M7: orderedFieldᴰ, Archimedean
     Construction/Dedekind/Reals.agda   -- M7: Dedekind complete; dedekindReals
+    Properties/MaxDedekind.agda        -- M9: Dedekind reals have max (L_x ∪ L_y, U_x ∩ U_y)
+    Analysis/Within.agda               -- M9: Within ε a b (|a − b| ≤ ε) as a metric; separation
+    Analysis/Limits.agda               -- M9: ε–N convergence; uniqueness, sums, scalings
+    Analysis/{Estimates,Products}.agda -- M9: bounds 1 + a²; limits of products
+    Analysis/Inverses.agda             -- M9: limits of inverses
+    Analysis/Cauchy.agda               -- M9: Cauchy with a modulus; limits with a rate
+    Analysis/Continuity.agda           -- M9: uniform continuity on bounded sets; +, ·, max, ⁻¹
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
@@ -538,6 +546,32 @@ The M7 modules check in about 25 s once their dependencies are built (warm cache
 comparison `R_C ⇒ R_D` is M5's abstract `compare`; it is mono in general and an iso
 under countable choice); continuity of
 operations; locales/formal-topology reals for the point-free setting.
+
+**M9 – Analysis.** Elementary analysis for any ordered field object F (Bishop–Bridges
+ch. 2), over generalised elements, with no countable choice: moduli are morphisms
+and every "there is an N" is local (`Locally`).
+- `OrderedField.Lattice`: `IsMaxOf x y v` is v < z ⇔ x < z ∧ y < z at every stage, which
+  determines v (`maxOf-unique`) and descends along covers; `Max` is a morphism
+  max : F × F ⇒ F with that property; min x y = −max(−x)(−y), |x| = max x (−x),
+  dist a b = |a − b|. `Properties/MaxDedekind`: the Dedekind reals have max, the
+  value of the cut L = {q | ∃u > q. u < x ∨ u < y}, U = {q | ∃u < q. x < u ∧ y < u}.
+- `Analysis.Within`: `Within ε a b` (a − b ≤ ε and b − a ≤ ε, no max needed) is a
+  metric: symmetric, triangle, monotone, stable, local; two points within every ε > 0
+  are equal (`within-all`); with max it is dist a b ≤ ε (`within⇔dist`).
+- `Analysis.Limits`: `Converges x l` for x : Γ × N ⇒ F, l : Γ ⇒ F (for every stage and
+  ε > 0, locally an N past which x is within ε of l); limits are unique, and limits of
+  constants, sums, negations and scalings. `Products` and `Inverses`: limits of
+  products (bounds |l| ≤ 1 + l², no max) and of inverses (l · m ≈ 1).
+- `Analysis.Cauchy`: `CauchyModulus x μ` (any modulus μ : Γ × N ⇒ N), the subsequence
+  along μ is regular, so has a limit with a rate in a Cauchy-complete F (`cauchy-limit`);
+  `LimitRate ⇒ Converges` with Archimedes.
+- `Analysis.Continuity`: `Continuous f` for f : Γ × F ⇒ F (parameters Γ): a bound
+  and a modulus, both morphisms, valid on every bounded set |x| ≤ K, uniformly in the
+  stage. Constants, the identity, composition, −, +, · and max are continuous, and
+  so are inverses of functions bounded below by a positive c; hence polynomials
+  (`poly-example`). Continuity of min of moduli needs `Max`.
+*Status: done* except approximate IVT and sup/inf (which need located sets) and
+Cauchy-reals max. Each module checks in well under a minute.
 
 ## 6. Risks and open questions
 
