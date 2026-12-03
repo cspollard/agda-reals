@@ -429,3 +429,39 @@ module _ {Ka Kc a c ε δ : Γ ⇒ Carrier}
 -- A sum of positives is positive.
 pos-sum : ∀ {a b : Γ ⇒ Carrier} → 0# < a → 0# < b → 0# < a + b
 pos-sum = pos-+
+
+------------------------------------------------------------------------
+-- Convexity in one variable: if a < s < b then s c lies above every
+-- common lower bound of a c and b c (and below every common upper
+-- bound). The weights b − s and s − a are positive and sum to b − a.
+
+module _ {a b s : Γ ⇒ Carrier} (a<s : a < s) (s<b : s < b) where
+
+  private
+    0<ba : 0# < b - a
+    0<ba = <⇒0<- F (<-trans a<s s<b)
+
+  convex-lo : ∀ {c q : Γ ⇒ Carrier} → q < a · c → q < b · c → q < s · c
+  convex-lo {c} {q} p₁ p₂ = 0<-⇒< F (pos-cancel F 0<ba (<-resp-≈ refl eq
+    (pos-+ (·-pos (<⇒0<- F s<b) (<⇒0<- F p₁)) (·-pos (<⇒0<- F a<s) (<⇒0<- F p₂)))))
+    where
+    open RS Γ
+    eq : (b - s) · (a · c - q) + (s - a) · (b · c - q) ≈ (s · c - q) · (b - a)
+    eq = solve 5 (λ A B S C Q →
+           (B :- S) :* (A :* C :- Q) :+ (S :- A) :* (B :* C :- Q) := (S :* C :- Q) :* (B :- A))
+           refl a b s c q
+
+  convex-hi : ∀ {c q : Γ ⇒ Carrier} → a · c < q → b · c < q → s · c < q
+  convex-hi {c} {q} p₁ p₂ = 0<-⇒< F (pos-cancel F 0<ba (<-resp-≈ refl eq
+    (pos-+ (·-pos (<⇒0<- F s<b) (<⇒0<- F p₁)) (·-pos (<⇒0<- F a<s) (<⇒0<- F p₂)))))
+    where
+    open RS Γ
+    eq : (b - s) · (q - a · c) + (s - a) · (q - b · c) ≈ (q - s · c) · (b - a)
+    eq = solve 5 (λ A B S C Q →
+           (B :- S) :* (Q :- A :* C) :+ (S :- A) :* (Q :- B :* C) := (Q :- S :* C) :* (B :- A))
+           refl a b s c q
+
+-- Strict monotonicity of + in both arguments.
+add-< : ∀ {x y u v : Γ ⇒ Carrier} → x < y → u < v → x + u < y + v
+add-< {Γ} {x} {y} {u} {v} p q =
+  <-trans (+-monoˡ-< F x q) (<-resp-≈ (H.+-comm Γ v x) (H.+-comm Γ v y) (+-monoˡ-< F v p))

@@ -231,7 +231,11 @@ src/
     Properties/ProductLocated.agda     -- ... and located (IsCut-·)
     Properties/ProductShift.agda       -- the product along maps, congruence, commutativity
     Construction/Dedekind/Multiplication.agda -- M7: _·ᴰ_, mulᴰ; naturality, congruence, commutativity
-    Construction/Dedekind/…            -- (planned, M7) ring laws, field, completeness
+    Properties/CutIncl.agda            -- cuts are equal once L ⊆ L′ and U ⊆ U′
+    Properties/ProductLaws.agda        -- 1 · x ⊆ x (lower and upper parts)
+    Properties/ProductDistrib.agda     -- x·y + x·z ⊆ x·(y + z) (lower and upper parts)
+    Construction/Dedekind/Ring.agda    -- M7: 1 · x ≈ x, x·(y + z) ≈ x·y + x·z
+    Construction/Dedekind/…            -- (planned, M7) associativity, field, completeness
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
@@ -481,7 +485,14 @@ box of width ε around x and y moves ac by less than δ, using the stage-generic
 lemmas of `Categories.Object.OrderedField.Bounds`); `_·ᴰ_` (`Construction/Dedekind/
 Multiplication`) natural, congruent, commutative, with `mulᴰ`. Timings: Bounds 12 s,
 Product 7 s, ProductCut 10 s, ProductLocated 8 s, ProductShift 5 s, Multiplication 33 s.
-*Remaining:* the multiplicative laws (associativity, distributivity, 1 · x); inverses of apart elements; the field
+Ring laws (`Construction/Dedekind/Ring`): each is one inclusion of lower parts and one
+of upper parts, which `Properties/CutIncl` turns into equality (a cut contained in
+another is equal to it, by locatedness and disjointness). `1 · x ≈ x`
+(`Properties/ProductLaws`) and `x · (y + z) ≈ x·y + x·z` (`Properties/ProductDistrib`:
+given boxes for r and s, choose one interval for x inside both, so convexity puts r + s
+below the corners of the joined box). Timings: CutIncl 4 s, ProductLaws 6 s,
+ProductDistrib 18 s, Ring under 1 min with its dependencies.
+*Remaining:* associativity of the product; inverses of apart elements; the field
 axioms (·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
 and U); Dedekind completeness (a cut of cuts is a cut: union of lowers); the
 `DedekindReals isRationals` bundle. Deriving the assumptions from `Topos`.
