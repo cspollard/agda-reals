@@ -27,6 +27,9 @@ import Reals.Properties.ProductCut
 import Reals.Properties.ProductLocated
 import Reals.Properties.ProductShift
 import Reals.Construction.Dedekind.Multiplication
+import Reals.Properties.CutIncl
+import Reals.Properties.ProductLaws
+import Reals.Construction.Dedekind.Ring
 import Reals.Construction.Dedekind.Group
 import Reals.Properties.Dedekind
 import Reals.Properties.Density

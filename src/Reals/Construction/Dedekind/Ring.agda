@@ -1,0 +1,85 @@
+{-# OPTIONS --without-K --safe #-}
+
+------------------------------------------------------------------------
+-- M7: the multiplicative laws of Dedekind reals. Each is one inclusion
+-- of lower parts and one of upper parts (Properties.ProductLaws), which
+-- Properties.CutIncl turns into an equality.
+------------------------------------------------------------------------
+
+open import Categories.Category.Core using (Category)
+open import Categories.Category.Regular using (Regular)
+open import Categories.Category.Extensive using (Extensive)
+open import Categories.Category.Complete.Finitely using (FinitelyComplete)
+open import Categories.Object.NaturalNumbers.Parametrized using (ParametrizedNNO)
+import Categories.Internal.Logic as Logic
+import Categories.Object.OrderedField as OF
+import Categories.Object.NumberObjects as NO
+import Categories.Internal.PowerObject as PO
+
+module Reals.Construction.Dedekind.Ring
+  {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞)
+  (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
+  (heyting : Logic.HeytingSubobjects regular extensive)
+  {ℚ : OF.CommutativeRing regular extensive}
+  (isRationals : NO.IsRationals (OF.cartesian regular extensive) pnno ℚ)
+  (PQ : PO.PowerObject regular extensive (OF.CommutativeRing.Carrier {regular = regular} {extensive = extensive} ℚ))
+  where
+
+open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+
+open import Categories.Category.Cartesian 𝒞 using (Cartesian)
+open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
+
+open Logic regular extensive
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+import Reals.Specification regular extensive pnno as S
+open import Reals.Properties.Product regular extensive pnno isRationals using (MulLₛ; MulUₛ)
+open import Reals.Properties.ProductLocated regular extensive pnno isRationals using (IsCut-·)
+open import Reals.Properties.CutIncl regular extensive pnno isRationals using (incl-L; incl-U)
+open import Reals.Properties.ProductLaws regular extensive pnno isRationals using (oneL; oneU)
+open import Reals.Construction.Dedekind.Multiplication regular extensive pnno heyting isRationals PQ
+  using (_·ᴰ_; lower-·; upper-·)
+import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
+open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
+open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
+
+open Category 𝒞
+open HomReasoning
+open Equiv using (refl)
+open Equivalence using (to; from)
+open BinaryProducts (Cartesian.products cartesian)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+
+private
+  module ℚ = CommutativeRing ℚ
+  module ℚo = IsOrderedField (Ordered.isOrderedField isRationals)
+  Qᶜ = ℚ.Carrier
+
+  variable
+    Γ Δ : Obj
+
+  ⇔-trans : ∀ {a b c} {A : Set a} {B : Set b} {C : Set c} → A ⇔ B → B ⇔ C → A ⇔ C
+  ⇔-trans f g = mk⇔ (λ x → to g (to f x)) (λ z → from f (from g z))
+
+  ⇔-sym : ∀ {a b} {A : Set a} {B : Set b} → A ⇔ B → B ⇔ A
+  ⇔-sym f = mk⇔ (from f) (to f)
+
+  Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
+  Lo x = lower (cutOf x)
+  Up x = upper (cutOf x)
+
+------------------------------------------------------------------------
+-- 1 · x ≈ x
+
+·ᴰ-identityˡ : ∀ (x : Γ ⇒ ℝᴰ) → ⌜ ℚ.1# ⌝ᴰ ·ᴰ x ≈ x
+·ᴰ-identityˡ x = ℝᴰ-ext
+  (λ g s → ⇔-trans (lower-· ⌜ ℚ.1# ⌝ᴰ x g s) (incl-L icm (isCut x) l⊆ u⊆ g s))
+  (λ g s → ⇔-trans (upper-· ⌜ ℚ.1# ⌝ᴰ x g s) (incl-U icm (isCut x) l⊆ u⊆ g s))
+  where
+  icm = IsCut-· (isCut ⌜ ℚ.1# ⌝ᴰ) (isCut x)
+  oL : ∀ {D} (g : D ⇒ _) (r : D ⇒ Qᶜ) → ⟨ g , r ⟩ ⊩ Lo ⌜ ℚ.1# ⌝ᴰ → r ℚo.< ℚ.1#
+  oL g r m = ℚo.<-resp-≈ refl (ℚ.∘-1 g) (to (lower-⌜⌝ ℚ.1# g r) m)
+  oU : ∀ {D} (g : D ⇒ _) (r : D ⇒ Qᶜ) → ⟨ g , r ⟩ ⊩ Up ⌜ ℚ.1# ⌝ᴰ → ℚ.1# ℚo.< r
+  oU g r m = ℚo.<-resp-≈ (ℚ.∘-1 g) refl (to (upper-⌜⌝ ℚ.1# g r) m)
+  l⊆ = oneL (isCut x) oL oU
+  u⊆ = oneU (isCut x) oL oU
