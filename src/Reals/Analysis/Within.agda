@@ -1,0 +1,181 @@
+{-# OPTIONS --without-K --safe #-}
+
+------------------------------------------------------------------------
+-- Closeness in an ordered field object: Within ε a b is |a − b| ≤ ε,
+-- stated as the two inequalities a − b ≤ ε and b − a ≤ ε, so that it
+-- needs no maxima. When F has maxima it is dist a b ≤ ε (within⇔dist).
+--
+-- The laws of a metric (Bishop–Bridges, Constructive Analysis ch. 2):
+-- symmetry, the triangle inequality, monotonicity in ε, stability
+-- along stages and descent along covers, and the separation law: two
+-- points within every positive ε of each other are equal (within-all).
+------------------------------------------------------------------------
+
+open import Categories.Category.Core using (Category)
+open import Categories.Category.Regular using (Regular)
+open import Categories.Category.Extensive using (Extensive)
+open import Categories.Category.Complete.Finitely using (FinitelyComplete)
+open import Categories.Object.NaturalNumbers.Parametrized using (ParametrizedNNO)
+import Categories.Object.OrderedField as OF
+
+module Reals.Analysis.Within
+  {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞)
+  (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
+  (F : OF.OrderedField regular extensive)
+  where
+
+open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Integer.Base using (+_)
+open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
+import Algebra.Properties.Ring as RingProperties
+
+open import Categories.Object.Initial 𝒞 using (IsInitial)
+
+open import Categories.Internal.Logic regular extensive
+open import Categories.Object.OrderedField.Properties regular extensive
+  using (≤-resp-≈; +-mono-≤; <⇒0<-; dense)
+import Categories.Object.OrderedField.Lattice regular extensive F as Lattice
+open import Reals.Specification regular extensive pnno using (Within; mkWithin)
+import Reals.RingSolver as RingSolver
+
+open Category 𝒞
+open HomReasoning
+open Equiv using (refl)
+open Equivalence using (to; from)
+open OF.OrderedField F
+open Cover using (Γ′; cover)
+
+private
+  variable
+    Γ Δ : Obj
+
+  module H (Γ : Obj) = CommutativeRingᴬ (homRing Γ)
+  module HP (Γ : Obj) = RingProperties (CommutativeRingᴬ.ring (homRing Γ))
+  module RS (Γ : Obj) = RingSolver (homRing Γ)
+
+  W : ∀ {Γ} (ε a b : Γ ⇒ Carrier) → Set _
+  W = Within F
+
+  -- a − b moved along h
+  ∘-diff : ∀ (a b : Γ ⇒ Carrier) (h : Δ ⇒ Γ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h
+  ∘-diff {Δ = Δ} a b h = ∘-+ a (- b) h ○ H.+-congˡ Δ (∘-- b h)
+
+------------------------------------------------------------------------
+-- ≤ along stages and covers
+
+≤-stable : ∀ {x y : Γ ⇒ Carrier} (h : Δ ⇒ Γ) → x ≤ y → x ∘ h ≤ y ∘ h
+≤-stable h (mk≤ r) = mk≤ λ g p → r (h ∘ g) (<-resp-≈ assoc assoc p)
+
+≤-local : ∀ {x y : Γ ⇒ Carrier} (c : Cover Γ) → x ∘ cover c ≤ y ∘ cover c → x ≤ y
+≤-local {Γ} {x} {y} c (mk≤ r) = mk≤ λ {Δ} g p →
+  let (d , k , eq) = pullback-cover c g
+  in initial-local d (r k (<-resp-≈ (pull {d = d} eq y) (pull {d = d} eq x) (<-stable (cover d) p)))
+  where
+  pull : ∀ {Δ} {g : Δ ⇒ Γ} {d : Cover Δ} {k : Γ′ d ⇒ Γ′ c} →
+         g ∘ cover d ≈ cover c ∘ k → ∀ (z : Γ ⇒ Carrier) → (z ∘ g) ∘ cover d ≈ (z ∘ cover c) ∘ k
+  pull eq z = assoc ○ (refl⟩∘⟨ eq) ○ sym-assoc
+
+------------------------------------------------------------------------
+-- The laws
+
+module _ {Γ} {ε a b : Γ ⇒ Carrier} where
+
+  within-sym : W ε a b → W ε b a
+  within-sym (mkWithin u l) = mkWithin l u
+
+  within-resp : ∀ {ε′ a′ b′} → ε ≈ ε′ → a ≈ a′ → b ≈ b′ → W ε a b → W ε′ a′ b′
+  within-resp p q r (mkWithin u l) = mkWithin
+    (≤-resp-≈ F (H.+-cong Γ q (H.-‿cong Γ r)) p u)
+    (≤-resp-≈ F (H.+-cong Γ r (H.-‿cong Γ q)) p l)
+
+  within-stable : (h : Δ ⇒ Γ) → W ε a b → W (ε ∘ h) (a ∘ h) (b ∘ h)
+  within-stable h (mkWithin u l) = mkWithin
+    (≤-resp-≈ F (∘-diff a b h) refl (≤-stable h u))
+    (≤-resp-≈ F (∘-diff b a h) refl (≤-stable h l))
+
+  within-local : (c : Cover Γ) → W (ε ∘ cover c) (a ∘ cover c) (b ∘ cover c) → W ε a b
+  within-local c (mkWithin u l) = mkWithin
+    (≤-local c (≤-resp-≈ F (⟺ (∘-diff a b (cover c))) refl u))
+    (≤-local c (≤-resp-≈ F (⟺ (∘-diff b a (cover c))) refl l))
+
+  within-mono : ∀ {δ} → ε ≤ δ → W ε a b → W δ a b
+  within-mono p (mkWithin u l) = mkWithin (≤-trans u p) (≤-trans l p)
+
+  within-neg : W ε a b → W ε (- a) (- b)
+  within-neg (mkWithin u l) = mkWithin
+    (≤-resp-≈ F (solve 2 (λ a b → b :- a := :- a :- :- b) refl a b) refl l)
+    (≤-resp-≈ F (solve 2 (λ a b → a :- b := :- b :- :- a) refl a b) refl u)
+    where open RS Γ
+
+within-refl : ∀ {ε a : Γ ⇒ Carrier} → 0# ≤ ε → W ε a a
+within-refl {Γ} {a = a} p = mkWithin (≤-resp-≈ F (⟺ (H.-‿inverseʳ Γ a)) refl p)
+                                     (≤-resp-≈ F (⟺ (H.-‿inverseʳ Γ a)) refl p)
+
+within-trans : ∀ {ε δ a b c : Γ ⇒ Carrier} → W ε a b → W δ b c → W (ε + δ) a c
+within-trans {Γ} {a = a} {b} {c} (mkWithin u₁ l₁) (mkWithin u₂ l₂) = mkWithin
+  (≤-resp-≈ F (solve 3 (λ a b c → (a :- b) :+ (b :- c) := a :- c) refl a b c) refl (+-mono-≤ F u₁ u₂))
+  (≤-resp-≈ F (solve 3 (λ a b c → (c :- b) :+ (b :- a) := c :- a) refl a b c) (H.+-comm Γ _ _)
+    (+-mono-≤ F l₂ l₁))
+  where open RS Γ
+
+within-+ : ∀ {ε δ a b c d : Γ ⇒ Carrier} → W ε a b → W δ c d → W (ε + δ) (a + c) (b + d)
+within-+ {Γ} {a = a} {b} {c} {d} (mkWithin u₁ l₁) (mkWithin u₂ l₂) = mkWithin
+  (≤-resp-≈ F (solve 4 (λ a b c d → (a :- b) :+ (c :- d) := (a :+ c) :- (b :+ d)) refl a b c d) refl
+    (+-mono-≤ F u₁ u₂))
+  (≤-resp-≈ F (solve 4 (λ a b c d → (b :- a) :+ (d :- c) := (b :+ d) :- (a :+ c)) refl a b c d) refl
+    (+-mono-≤ F l₁ l₂))
+  where open RS Γ
+
+-- Within ε a b ⇔ Within ε (a − b) 0
+within-0 : ∀ {ε a b : Γ ⇒ Carrier} → W ε a b ⇔ W ε (a - b) 0#
+within-0 {Γ} {ε} {a} {b} = mk⇔
+  (λ (mkWithin u l) → mkWithin (≤-resp-≈ F e₁ refl u) (≤-resp-≈ F e₂ refl l))
+  (λ (mkWithin u l) → mkWithin (≤-resp-≈ F (⟺ e₁) refl u) (≤-resp-≈ F (⟺ e₂) refl l))
+  where
+  open RS Γ
+  e₁ : a - b ≈ (a - b) - 0#
+  e₁ = solve 2 (λ a b → a :- b := (a :- b) :- con (+ 0)) refl a b
+  e₂ : b - a ≈ 0# - (a - b)
+  e₂ = solve 2 (λ a b → b :- a := con (+ 0) :- (a :- b)) refl a b
+
+------------------------------------------------------------------------
+-- Separation: points within every positive ε, locally, are equal.
+-- (Close a b: at every stage and every ε > 0, Within ε locally.)
+
+Close : (a b : Γ ⇒ Carrier) → Set _
+Close {Γ} a b = ∀ {Δ} (g : Δ ⇒ Γ) (ε : Δ ⇒ Carrier) → 0# < ε →
+                Locally (λ k → W (ε ∘ k) (a ∘ g ∘ k) (b ∘ g ∘ k))
+
+close-sym : ∀ {a b : Γ ⇒ Carrier} → Close a b → Close b a
+close-sym h g ε p = mapᴸ (λ _ → within-sym) (h g ε p)
+
+close-≤ : ∀ {a b : Γ ⇒ Carrier} → Close a b → a ≤ b
+close-≤ {Γ} {a} {b} h = mk≤ λ {Δ} g p →
+  let (m , 0<m , m<t) = dense F (<⇒0<- F p)
+  in go g m m<t (h g m 0<m)
+  where
+  go : ∀ {Δ} (g : Δ ⇒ Γ) (m : Δ ⇒ Carrier) → m < a ∘ g - b ∘ g →
+       Locally (λ k → W (m ∘ k) (a ∘ g ∘ k) (b ∘ g ∘ k)) → IsInitial Δ
+  go g m m<t (c ▸ w) = initial-local c (<-irrefl (<-≤-trans
+    (<-resp-≈ refl (∘-diff (a ∘ g) (b ∘ g) (cover c) ○ H.+-cong _ assoc (H.-‿cong _ assoc))
+      (<-stable (cover c) m<t))
+    (Within.upper w)))
+
+within-all : ∀ {a b : Γ ⇒ Carrier} → Close a b → a ≈ b
+within-all h = ≤-antisym (close-≤ h) (close-≤ (close-sym h))
+
+------------------------------------------------------------------------
+-- With maxima, Within is a bound on the distance.
+
+module _ (M : Lattice.Max) where
+  open Lattice.Lattice M using (dist; ∣∣-≤)
+
+  within⇔dist : ∀ {ε a b : Γ ⇒ Carrier} → W ε a b ⇔ dist a b ≤ ε
+  within⇔dist {Γ} {ε} {a} {b} = mk⇔
+    (λ (mkWithin u l) → from ∣∣-≤ (u , ≤-resp-≈ F eq refl l))
+    (λ p → let (u , l) = to ∣∣-≤ p in mkWithin u (≤-resp-≈ F (⟺ eq) refl l))
+    where
+    open RS Γ
+    eq : b - a ≈ - (a - b)
+    eq = solve 2 (λ a b → b :- a := :- (a :- b)) refl a b

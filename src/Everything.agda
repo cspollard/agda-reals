@@ -48,3 +48,9 @@ import Reals.Properties.Density
 import Reals.Properties.Images
 import Reals.Properties.Cauchy
 import Reals.Properties.Uniqueness
+import Reals.Analysis.Within
+import Reals.Analysis.Limits
+import Reals.Analysis.Estimates
+import Reals.Analysis.Products
+import Reals.Analysis.Inverses
+import Reals.Analysis.Cauchy
