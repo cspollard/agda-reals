@@ -298,13 +298,13 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       ⌜_⌝F : ∀ {Δ} → Δ ⇒ Qᶜ → Δ ⇒ F.Carrier
       ⌜ q ⌝F = emb F q
 
-      -- ε and ⌜_⌝F as term formers (Categories.Internal.Term): restricting
-      -- a term built from them, x ⊚ ‵⟨ _ , _ ⟩ and F.‵+ is one ⟦⟧-∘.
+      -- ε and ⌜_⌝F as term formers (Specification): restricting a term
+      -- built from them, x ⊚ ‵⟨ _ , _ ⟩ and F.‵+ is one ⟦⟧-∘.
       ‵ε : ∀ {v} {V : Obj → Set v} → Term V N → Term V F.Carrier
-      ‵ε n = proj₁ (positivesInvertible F) ⊚ n
+      ‵ε = ‵1/[1+_] F
 
-      ‵⌜_⌝ : ∀ {v} {V : Obj → Set v} → Term V Qᶜ → Term V F.Carrier
-      ‵⌜ q ⌝ = arr E ⊚ q
+      ‵⌜_⌝F : ∀ {v} {V : Obj → Set v} → Term V Qᶜ → Term V F.Carrier
+      ‵⌜ q ⌝F = ‵⌜_⌝ isRationals F q
 
 
     -- The cut of a sequence.
@@ -312,8 +312,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       -- The cuts as formulas in context (g : Γ) (q : Qᶜ):
       --   L = ∃ n. ⌜ q ⌝ + ε n < x (g , n),  U = ∃ n. x (g , n) + ε n < ⌜ q ⌝.
       Lₙ Uₙ : Fm (∙ ▹ Γ ▹ Qᶜ ▹ N)
-      Lₙ = ‵⌜ v₁ ⌝ F.‵+ ‵ε v₀ ‵< x ⊚ ‵⟨ v₂ , v₀ ⟩
-      Uₙ = x ⊚ ‵⟨ v₂ , v₀ ⟩ F.‵+ ‵ε v₀ ‵< ‵⌜ v₁ ⌝
+      Lₙ = ‵⌜ v₁ ⌝F F.‵+ ‵ε v₀ ‵< x ⊚ ‵⟨ v₂ , v₀ ⟩
+      Uₙ = x ⊚ ‵⟨ v₂ , v₀ ⟩ F.‵+ ‵ε v₀ ‵< ‵⌜ v₁ ⌝F
 
       Lᶠ Uᶠ : Fm (∙ ▹ Γ ▹ Qᶜ)
       Lᶠ = ∃ᶠ N Lₙ
@@ -433,7 +433,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
           (k , n , wl) ← L-elim g q pl
           (j , m , wu) ← U-elim (g ∘ k) (q ∘ k) (⊩-later {φ = U} {x = g} {y = q} k pu)
           pureᴸ (clash F
-            (F.<-restrict (‵⌜ ‵ (q ∘ k) ⌝ F.‵+ ‵ε (‵ n)) (x ⊚ ‵⟨ ‵ (g ∘ k) , ‵ n ⟩) j wl)
+            (F.<-restrict (‵⌜ ‵ (q ∘ k) ⌝F F.‵+ ‵ε (‵ n)) (x ⊚ ‵⟨ ‵ (g ∘ k) , ‵ n ⟩) j wl)
             wu
             (Within.upper (modulus ((g ∘ k) ∘ j) (n ∘ j) m)))
           where open Locally-do
@@ -480,7 +480,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
               E₂ = e₂ bc
 
               lw : ⌜ q ∘ C ∘ E₁ ⌝F F.+ ε (m ∘ E₁) F.< x ∘ ⟨ g ∘ C ∘ E₁ , m ∘ E₁ ⟩
-              lw = F.<-resp-≈ (⟦⟧-∘ (‵⌜ q ⊚ ‵ C ⌝ F.‵+ ‵ε (‵ m)) E₁) (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₁) l₁
+              lw = F.<-resp-≈ (⟦⟧-∘ (‵⌜ q ⊚ ‵ C ⌝F F.‵+ ‵ε (‵ m)) E₁) (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₁) l₁
 
               left : C ∘ E₁ ⊩ φ
               left = ⊩-∨₁ {a = C ∘ E₁} {φ₁} {φ₂} (into {ψ = L} q (C ∘ E₁)
@@ -490,12 +490,12 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
               s′ = ⌜ s ∘ E₂ ⌝F F.+ ε (m ∘ E₂)
               step₁ : x ∘ ⟨ g ∘ C ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< s′ F.+ ε (m ∘ E₂)
               step₁ = F.+-mono-< (ε (m ∘ E₂))
-                        (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₂) (⟦⟧-∘ (‵⌜ ‵ s ⌝ F.‵+ ‵ε (‵ m)) E₂) r₁)
+                        (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₂) (⟦⟧-∘ (‵⌜ ‵ s ⌝F F.‵+ ‵ε (‵ m)) E₂) r₁)
               sii : ⌜ s ℚ.+ i ℚ.+ i ⌝F ≈ ⌜ s ⌝F F.+ ε m F.+ ε m
               sii = arr-+ E (s ℚ.+ i) i
                   ○ FH.+-cong (Γ′ c) (arr-+ E s i ○ FH.+-congˡ (Γ′ c) (⌜invℚ⌝ isRationals F m)) (⌜invℚ⌝ isRationals F m)
               eqL : ⌜ s ℚ.+ i ℚ.+ i ⌝F ∘ E₂ ≈ s′ F.+ ε (m ∘ E₂)
-              eqL = (sii ⟩∘⟨refl) ○ ⟦⟧-∘ (‵⌜ ‵ s ⌝ F.‵+ ‵ε (‵ m) F.‵+ ‵ε (‵ m)) E₂
+              eqL = (sii ⟩∘⟨refl) ○ ⟦⟧-∘ (‵⌜ ‵ s ⌝F F.‵+ ‵ε (‵ m) F.‵+ ‵ε (‵ m)) E₂
               eqR : (⌜ r ⌝F ∘ C) ∘ E₂ ≈ ⌜ r ∘ C ∘ E₂ ⌝F
               eqR = assoc ○ assoc
               step₂ : s′ F.+ ε (m ∘ E₂) F.< ⌜ r ∘ C ∘ E₂ ⌝F
@@ -552,7 +552,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             l′ = F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ C ⊚ ‵ g , ‵ n ⟩ F.‵+ ‵ε (‵ n)) (cover d)) refl l
             go₂ : Locally (LAt G p) → IsInitial (Γ′ d)
             go₂ (e ▸ (m , we)) = initial-local e (clash F we
-              (F.<-restrict (x ⊚ ‵⟨ ‵ G , ‵ (n ∘ cover d) ⟩ F.‵+ ‵ε (‵ (n ∘ cover d))) ‵⌜ ‵ p ⌝ (cover e) l′)
+              (F.<-restrict (x ⊚ ‵⟨ ‵ G , ‵ (n ∘ cover d) ⟩ F.‵+ ‵ε (‵ (n ∘ cover d))) ‵⌜ ‵ p ⌝F (cover e) l′)
               (Within.upper (modulus (G ∘ cover e) m ((n ∘ cover d) ∘ cover e))))
 
         upper : ∀ {D} (g : D ⇒ Γ′ c) (n : D ⇒ N) → x̃ ∘ ⟨ g , n ⟩ F.- v ∘ g F.≤ ε n

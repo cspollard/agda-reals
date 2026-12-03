@@ -101,6 +101,12 @@ module _ (F : OrderedField) where
   1/[1+_] : Γ ⇒ N → Γ ⇒ F.Carrier
   1/[1+ n ] = proj₁ (positivesInvertible F) ∘ n
 
+  -- The same as term formers (Categories.Internal.Term), for formulas:
+  -- ⟦ ‵⌜ t ⌝ℕ ⟧ and ⟦ ‵1/[1+ t ] ⟧ are ⌜ ⟦ t ⟧ ⌝ℕ and 1/[1+ ⟦ t ⟧ ].
+  ‵⌜_⌝ℕ ‵1/[1+_] : ∀ {v} {V : Obj → Set v} → Term V N → Term V F.Carrier
+  ‵⌜ n ⌝ℕ = fromℕᴿ F.commutativeRing ⊚ n
+  ‵1/[1+ n ] = proj₁ (positivesInvertible F) ⊚ n
+
   -- 1 / (0 + 1) = 1
   1/[1+0] : 1/[1+ zeroᴺ ] ≈ F.1# {Γ}
   1/[1+0] {Γ} = begin
@@ -194,6 +200,10 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
 
     ⌜_⌝ : Γ ⇒ Qᶜ → Γ ⇒ F.Carrier
     ⌜ q ⌝ = arr embed ∘ q
+
+    -- The same as a term former: ⟦ ‵⌜ t ⌝ ⟧ is ⌜ ⟦ t ⟧ ⌝.
+    ‵⌜_⌝ : ∀ {v} {V : Obj → Set v} → Term V Qᶜ → Term V F.Carrier
+    ‵⌜ q ⌝ = arr embed ⊚ q
 
     --------------------------------------------------------------------
     -- Dedekind completeness

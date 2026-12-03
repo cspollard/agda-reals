@@ -226,7 +226,7 @@ be written out, since `⟨_,_⟩` is not injective and Agda cannot recover it fr
   an existential.
 
 Formula pilot: in Cauchy.agda the cuts are formulas,
-`Lᶠ = ∃ᶠ N (‵⌜ v₁ ⌝ ‵+ ‵ε v₀ ‵< x ⊚ ‵⟨ v₂ , v₀ ⟩)` (and dually `Uᶠ`), with `L = ⟦ Lᶠ ⟧ᶠ`.
+`Lᶠ = ∃ᶠ N (‵⌜ v₁ ⌝F ‵+ ‵ε v₀ ‵< x ⊚ ‵⟨ v₂ , v₀ ⟩)` (and dually `Uᶠ`), with `L = ⟦ Lᶠ ⟧ᶠ`.
 `L-elim` is `to (sound Lᶠ ((_ , g) , q))` and `L-intro` is `from (sound …)` with
 `⊨-∃-intro`. Its result type, `Locally (LAt g q)`, matches definitionally. The
 hand-written `φL`, `φU`, `φL-⇔`, `φU-⇔` and the component lemmas (`eqx`, `eqq`, `pg`, `pq`,
@@ -276,6 +276,10 @@ Two Agda snags, each with a local workaround:
   give the two directions of `mk⇔` signatures in a `where`.
 - `_≈ᵉ_` is defined by projections, not by pattern matching on pairs, so that it reduces
   on environments still containing metavariables.
+
+- **Shared atoms.** `Reals.Specification` provides the term formers `‵⌜_⌝` (ℚ ⇒ F),
+  `‵⌜_⌝ℕ` and `‵1/[1+_]` beside `⌜_⌝`, `⌜_⌝ℕ` and `1/[1+_]`; each interprets
+  definitionally as its map. Cauchy's `‵ε` and `‵⌜_⌝F` are short names for them.
 
 - **Named variables, without instance arguments.** `∃ᶠ[ x ∶ X ] φ`, `∀ᶠ[ x ∶ X ] φ`
   and `Λᶠ[ x ∶ X ] φ` take the body as an Agda function of the bound variable.
@@ -343,7 +347,6 @@ Two Agda snags, each with a local workaround:
 
 ### Possible further improvements (not done)
 
-- **The remaining atoms** (`‵ε`, `‵⌜_⌝`) are still local to Cauchy.
 - **Named contexts** instead of `π₁ ∘ π₁` chains.
 
 ## 5. Where to look
