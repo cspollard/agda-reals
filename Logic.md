@@ -68,17 +68,22 @@ Beck–Chevalley, distributivity) can be proved by forcing.
   stage Δ implies Δ is initial". Descent: `initial-local`, `initial-glue`.
 - **Order**: an ordered field carries `<ₛ : Sub (R × R)`, and `x < y = ⟨ x , y ⟩ ⊩ <ₛ`.
   `x ≤ y` is a record (`mk≤`) saying that `y ∘ g < x ∘ g` only happens at initial stages
-  Δ, i.e. `¬ (y < x)` stated by hand.
+  Δ, i.e. `¬ (y < x)` stated by hand; `≤⇔Refute : x ≤ y ⇔ Refute (λ k → y ∘ k < x ∘ k)`
+  relates it to the general refutation.
 - **Axioms are stated unpacked.** Fields are not written as subobject inequalities but as
   the forcing clause already unfolded, e.g.
 
   ```agda
   <-cotrans : x < y → ∀ z → Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c < z ∘ e₁ c × z ∘ e₂ c < y ∘ e₂ c)
-  archimedean : ∀ x → Σ[ c ∈ Cover Γ ] Σ[ n ∈ Γ′ c ⇒ N ] x ∘ cover c < ⌜ n ⌝ℕ
+  archimedean : ∀ x → Locally (λ k → Σ[ n ∈ _ ⇒ N ] x ∘ k < ⌜ n ⌝ℕ)
   ```
 
-  "∀" is quantification over the stage Γ and over elements `x : Γ ⇒ R`; "∃"/"∨" are the
-  cover-Σ. So most of M3–M5 uses the formulas `∨ₛ`, `∃ₛ` only where a *predicate* must
+  "∀" is quantification over the stage Γ and over elements `x : Γ ⇒ R`. "∃" is
+  `Locally (λ k → Σ[ w ∈ _ ⇒ X ] P k w)`: on some cover, a witness at stage k. This form is
+  used by `archimedean`, `#⇒invertible`, the completeness fields, the cut fields
+  `inhabitedL/U` and `roundedL/U`, and `Dense`, `Dense⁺`, `Dense⁺⁺`. "∨" (`<-cotrans`,
+  `#-cotrans`, `located`) stays a `BinaryCover`: the two halves carry different
+  properties, and a binary cover is the case split consumers want. So most of M3–M5 uses the formulas `∨ₛ`, `∃ₛ` only where a *predicate* must
   be an object: the cuts `L, U : Sub (Γ × ℚ)` in Dedekind completeness.
 
 ## 3. What a proof looks like
@@ -193,8 +198,8 @@ Where it hurts:
 Pilot: Cauchy.agda's cut proofs (`L-elim`, `U-elim`, `rL→`, `rL←`, `rU→`, `rU←`,
 `disj`) use `Locally` now. The ad hoc `Lw`/`Uw` Σ types became stage families
 `LAt`/`UAt`, and the manual `c ⊙ d` and nested `⊩-glue` calls are gone. The module is 11
-lines shorter and typechecks in the same time and memory (14.7 s, 1.6 GB cold). The
-`Dense*` types and the axioms keep their Σ form; `unpackᴸ`/`_▸_` convert.
+lines shorter and typechecks in the same time and memory (14.7 s, 1.6 GB cold). (Since
+then the `Dense*` types and the axioms have moved to `Locally` too; see §2.)
 
 Term pilot: Cauchy.agda's bespoke restriction lemmas `rx`, `r+`, `r-`, `rq+` are gone;
 each restriction is one `⟦⟧-∘` or `F.<-restrict` on the term written out (`x ⊚ ‵⟨ g ⊚ ‵ k ,
@@ -340,8 +345,6 @@ Two Agda snags, each with a local workaround:
 
 - **The remaining atoms** (`‵ε`, `‵⌜_⌝`) are still local to Cauchy.
 - **Named contexts** instead of `π₁ ∘ π₁` chains.
-- **Migrating the axioms** (`<-cotrans`, `archimedean`, `located`, …) and the `Dense*`
-  types to `Locally`, and `_≤_` to `Refute`.
 
 ## 5. Where to look
 

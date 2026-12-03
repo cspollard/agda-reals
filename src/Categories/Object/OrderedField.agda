@@ -95,6 +95,11 @@ module _ (R : CommutativeRing) where
       field
         refute : ∀ {Δ} (g : Δ ⇒ Γ) → y ∘ g < x ∘ g → IsInitial Δ
 
+    -- ≤ is the refutation of the reversed strict order.
+    ≤⇔Refute : ∀ {x y : Γ ⇒ Carrier} → x ≤ y ⇔ Refute (λ k → y ∘ k < x ∘ k)
+    ≤⇔Refute = mk⇔ (λ (mk≤ r) → refuted r) (λ (refuted r) → mk≤ r)
+      where open import Function.Bundles using (mk⇔)
+
     #-inl : ∀ {x y : Γ ⇒ Carrier} → x < y → x # y
     #-inl = ⊩-∨₁ {φ = <ₛ} {swap ^* <ₛ}
 
