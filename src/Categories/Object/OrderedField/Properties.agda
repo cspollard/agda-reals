@@ -12,7 +12,7 @@ open import Categories.Category.Extensive using (Extensive)
 module Categories.Object.OrderedField.Properties
   {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞) where
 
-open import Data.Product.Base using (_,_)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 import Algebra.Properties.Ring as RingProperties
@@ -106,3 +106,36 @@ module _ (F : OrderedField) where
     where
     eq : (y - x) · c ≈ y · c - x · c
     eq = H.distribʳ Γ c y (- x) ○ H.+-congˡ Γ (⟺ (HP.-‿distribˡ-* Γ x c))
+
+  ----------------------------------------------------------------------
+  -- No least or greatest elements, and midpoints
+
+  <+1 : ∀ (x : Γ ⇒ Carrier) → x < x + 1#
+  <+1 {Γ} x = <-resp-≈ (H.+-identityʳ Γ x) refl (+-monoˡ-< x 0<1′)
+
+  -1< : ∀ (x : Γ ⇒ Carrier) → x - 1# < x
+  -1< {Γ} x = <-resp-≈ refl eq (<+1 (x - 1#))
+    where
+    eq : (x - 1#) + 1# ≈ x
+    eq = H.+-assoc Γ x (- 1#) 1# ○ H.+-congˡ Γ (H.-‿inverseˡ Γ 1#) ○ H.+-identityʳ Γ x
+
+  -- Between x < y lies (x + y) / 2.
+  dense : ∀ {x y : Γ ⇒ Carrier} → x < y → Σ[ m ∈ Γ ⇒ Carrier ] (x < m × m < y)
+  dense {Γ} {x} {y} p = go (inverse (#-inr 0<2))
+    where
+    two : Γ ⇒ Carrier
+    two = 1# + 1#
+    0<2 : 0# < two
+    0<2 = <-trans 0<1′ (<-resp-≈ (H.+-identityˡ Γ 1#) refl (+-mono-< 1# 0<1′))
+    go : Σ[ h ∈ Γ ⇒ Carrier ] two · h ≈ 1# → Σ[ m ∈ Γ ⇒ Carrier ] (x < m × m < y)
+    go (h , eq) = (x + y) · h
+                , <-resp-≈ (half x) refl (·-monoʳ-< 0<h (+-monoˡ-< x p))
+                , <-resp-≈ refl (half y) (·-monoʳ-< 0<h (+-mono-< y p))
+      where
+      0<h : 0# < h
+      0<h = inv-pos 0<2 eq
+      double : ∀ (u : Γ ⇒ Carrier) → u · two ≈ u + u
+      double u = H.distribˡ Γ u 1# 1# ○ H.+-cong Γ (H.*-identityʳ Γ u) (H.*-identityʳ Γ u)
+      half : ∀ (u : Γ ⇒ Carrier) → (u + u) · h ≈ u
+      half u = H.*-cong Γ (⟺ (double u)) refl ○ H.*-assoc Γ u two h
+             ○ H.*-cong Γ refl eq ○ H.*-identityʳ Γ u

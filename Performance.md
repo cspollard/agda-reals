@@ -132,7 +132,7 @@ fractions inside Setoid maps.
   a single `mk⇔` (two lemmas instead), and `where`-abbreviations in implicit positions.
 - Bisect with holes: replace a body by `{!!}` and time each run under `timeout 40`.
 
-### M7: Dedekind cuts (Cut.agda 15 s, Order.agda 12 s)
+### M7: Dedekind cuts (Cut.agda 15 s, Order.agda 12 s, Rational.agda 20 s)
 
 - **`where`-bound abbreviations of formulas.** `T₂ = InhUₛ ∧ₛ T₃` etc. as `where`
   bindings inside `cut-⇔` made it time out: the bound `∧ₛ` terms were unfolded (to
@@ -146,10 +146,18 @@ fractions inside Setoid maps.
   out of 2 GB on the record declaration alone: the positivity checker unfolds `<ₛ` into its
   image and pullback constructions. In `OrderedField` the same record is fine because
   `<ₛ` is a field there. Fix: make `_≤_` a function (a Π type), or keep the formula abstract.
+- **An untyped `where` binding of a cut proof.** `make ic = fromCut n ic′ where ic′ = …`
+  with `lower-make` stated about the same `ic′` ran out of 2 GB: the two copies were
+  compared by unfolding. Fix: a named top-level (private) definition used everywhere.
+- **Elements built by `make`.** Lemmas mentioning `⌜ q ⌝ᴰ ∘ h` and `⌜ q ∘ h ⌝ᴰ` (naturality,
+  order embedding) took over 200 s while `⌜_⌝ᴰ` was transparent; making `⌜_⌝ᴰ` `opaque`,
+  together with its two membership lemmas, brought the module to 20 s.
 
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.
+- Make internal elements built from formulas (cuts, names) `opaque`, and expose them by
+  their forcing clauses.
 - Keep the sequence of an ℝ operation that does real ℚ work behind `opaque` (as with
   `*-seq`), so that terms built with that operation compare by their arguments.
 - Don't abbreviate ℝ terms, or sequences of reals, with `where` bindings in statements.

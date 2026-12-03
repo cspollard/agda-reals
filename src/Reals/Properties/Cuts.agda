@@ -21,8 +21,9 @@ module Reals.Properties.Cuts
   (isRationals : NO.IsRationals (OF.cartesian regular extensive) pnno ℚ)
   where
 
-open import Data.Product.Base using (_,_)
-open import Function.Bundles using (module Equivalence)
+open import Level using (_⊔_)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -95,3 +96,57 @@ module _ {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
       split (b , rq , qr′) = glue⟨⟩ {φ = ℚo.<ₛ} b rq
         (⊩-initial (IC.disjoint ((g ∘ C) ∘ e₂ b) (r′ ∘ e₂ b) (⊩-later {φ = L} (e₂ b) l′)
           (U-up ((g ∘ C) ∘ e₂ b) (⊩-resp-≈ {φ = U} (⟨⟩-cong₂ sym-assoc sym-assoc) (⊩-later {φ = U} (C ∘ e₂ b) u)) qr′)))
+
+------------------------------------------------------------------------
+-- Being a cut depends only on the forcing clauses of L and U.
+
+module _ {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
+  (eL : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L ⇔ ⟨ g , q ⟩ ⊩ L′)
+  (eU : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U ⇔ ⟨ g , q ⟩ ⊩ U′)
+  where
+  private
+    inh : ∀ {φ ψ : Sub (Γ ×ᶜ Qᶜ)} →
+          (∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ φ ⇔ ⟨ g , q ⟩ ⊩ ψ) →
+          (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ φ) →
+          (Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ⟨ cover c , q ⟩ ⊩ ψ)
+    inh e (c , q , m) = c , q , to (e (cover c) q) m
+
+    -- a rounding witness, moved along e
+    Rnd : ∀ {Δ} (φ : Sub (Γ ×ᶜ Qᶜ)) (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
+          (∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)) → Set (o ⊔ ℓ ⊔ e)
+    Rnd {Δ} φ g q R = Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (R (q ∘ cover c) r × ⟨ g ∘ cover c , r ⟩ ⊩ φ)
+
+    rnd : ∀ {φ ψ : Sub (Γ ×ᶜ Qᶜ)} →
+          (∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ φ ⇔ ⟨ g , q ⟩ ⊩ ψ) →
+          ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) (R : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)) →
+          Rnd φ g q R → Rnd ψ g q R
+    rnd e g q R (c , r , lt , m) = c , r , lt , to (e (g ∘ cover c) r) m
+
+    sym⇔ : ∀ {φ ψ : Sub (Γ ×ᶜ Qᶜ)} →
+           (∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ φ ⇔ ⟨ g , q ⟩ ⊩ ψ) →
+           (∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ ψ ⇔ ⟨ g , q ⟩ ⊩ φ)
+    sym⇔ e g q = mk⇔ (from (e g q)) (to (e g q))
+
+    _<′_ _>′_ : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)
+    a <′ b = a ℚo.< b
+    a >′ b = b ℚo.< a
+
+  IsCut-resp : S.IsCut isRationals L U → S.IsCut isRationals L′ U′
+  IsCut-resp ic = record
+    { inhabitedL = inh eL IC.inhabitedL
+    ; inhabitedU = inh eU IC.inhabitedU
+    ; roundedL   = λ {Δ} g q → mk⇔
+        (λ m → rnd eL g q _<′_ (to (IC.roundedL g q) (from (eL g q) m)))
+        (λ w → to (eL g q) (from (IC.roundedL g q) (rnd (sym⇔ eL) g q _<′_ w)))
+    ; roundedU   = λ {Δ} g q → mk⇔
+        (λ m → rnd eU g q _>′_ (to (IC.roundedU g q) (from (eU g q) m)))
+        (λ w → to (eU g q) (from (IC.roundedU g q) (rnd (sym⇔ eU) g q _>′_ w)))
+    ; disjoint   = λ {Δ} g q l u → IC.disjoint g q (from (eL g q) l) (from (eU g q) u)
+    ; located    = λ {Δ} g {q} {r} lt → loc g (IC.located g lt)
+    }
+    where
+    module IC = S.IsCut ic
+    loc : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} →
+          (Σ[ b ∈ BinaryCover Δ ] (⟨ g ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ L × ⟨ g ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U)) →
+          (Σ[ b ∈ BinaryCover Δ ] (⟨ g ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ L′ × ⟨ g ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U′))
+    loc g {q} {r} (b , l , u) = b , to (eL (g ∘ e₁ b) (q ∘ e₁ b)) l , to (eU (g ∘ e₂ b) (r ∘ e₂ b)) u

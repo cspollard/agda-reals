@@ -7,6 +7,7 @@ import Categories.Internal
 import Categories.Internal.PowerObject
 import Reals.Construction.Dedekind.Cut
 import Reals.Construction.Dedekind.Order
+import Reals.Construction.Dedekind.Rational
 import Categories.Object.Algebra
 import Categories.Object.Numbers
 import Reals.Instance.Setoids.NaturalNumbers

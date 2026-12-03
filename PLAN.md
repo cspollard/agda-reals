@@ -218,6 +218,7 @@ src/
     Properties/Cuts.agda               -- U upward closed, L downward closed, L < U
     Construction/Dedekind/Cut.agda     -- M7: ℝᴰ ⊆ PQ × PQ, the object of cuts (cut-⇔)
     Construction/Dedekind/Order.agda   -- M7: <ₛ on ℝᴰ; asymmetry, cotransitivity, ≤-antisym
+    Construction/Dedekind/Rational.agda -- M7: make (cut ↦ element), ⌜q⌝ᴰ, order embedding
     Construction/Dedekind/…            -- (planned, M7) ring operations, field, completeness
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
@@ -445,8 +446,12 @@ three, so deriving them from agda-categories' `Topos` is a separate step.
 formula on PQ × PQ whose forcing clause is `IsCut` (`cut-⇔`), so elements of ℝᴰ at a stage
 are exactly cuts there (`cutOf`, `fromCut`, `cut-ext`); the order (`Construction/Dedekind/
 Order`): `<ₛ = ∃q. q ∈ U x ∧ q ∈ L y`, with asymmetry, cotransitivity and ≤-antisymmetry;
-generic cut lemmas in `Properties/Cuts`. Timings: Cut 15 s, Order 12 s.
-*Remaining:* the rational cuts ⌜q⌝ and 0 < 1; addition and negation (L_{x+y} =
+generic cut lemmas in `Properties/Cuts` (including `IsCut-resp`: being a cut depends only
+on forcing clauses); density of ordered fields (`OrderedField.Properties.dense`); the
+rational cuts (`Construction/Dedekind/Rational`): `make` builds an element of ℝᴰ from any
+cut, `⌜q⌝ᴰ` with L = {r < q}, U = {q < r}, natural in the stage, preserving and
+reflecting <. Timings: Cut 15 s, Order 12 s, Rational 20 s.
+*Remaining:* 0 < 1 (from `⌜⌝-mono-<`); addition and negation (L_{x+y} =
 ∃ r s. r ∈ L x ∧ s ∈ L y ∧ q < r + s), the ring laws; multiplication (by cases on signs, or
 via max/min of the four products) and its laws; inverses of apart elements; the field
 axioms (+-mono-<, ·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
