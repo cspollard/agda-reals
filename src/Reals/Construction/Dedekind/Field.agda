@@ -50,7 +50,7 @@ open import Reals.Construction.Dedekind.Negation regular extensive pnno heyting 
 open import Reals.Construction.Dedekind.Group regular extensive pnno heyting isRationals PQ
   using (+ᴰ-mono-<)
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; between; <-asym; <-cotrans) renaming (≤-antisym to ≤ᴰ-antisym)
+  using (<ₛ; _<_; between; <-asym; <-cotrans; <-resp) renaming (≤-antisym to ≤ᴰ-antisym)
 open import Reals.Construction.Dedekind.Positive regular extensive pnno heyting isRationals PQ
   using (·ᴰ-pos)
 open import Reals.Construction.Dedekind.CommRing regular extensive pnno heyting isRationals PQ
@@ -78,9 +78,6 @@ private
     Γ : Obj
 
   -- moving between the ring's constants and the rational cuts
-  <-resp : ∀ {x x′ y y′ : Γ ⇒ ℝᴰ} → x ≈ x′ → y ≈ y′ → x < y → x′ < y′
-  <-resp ex ey = ⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ ex ey)
-
 ------------------------------------------------------------------------
 -- The ordered field
 

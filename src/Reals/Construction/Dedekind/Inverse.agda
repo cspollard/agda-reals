@@ -56,13 +56,13 @@ open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting 
 open import Reals.Construction.Dedekind.Multiplication regular extensive pnno heyting isRationals PQ
   using (_·ᴰ_; lower-·; upper-·; ·ᴰ-via-mul)
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; ⊩-<; Between; between)
+  using (<ₛ; _<_; ⊩-<; Between; between; <-local; <-resp)
 open import Reals.Construction.Dedekind.Negation regular extensive pnno heyting isRationals PQ
   using (-ᴰ_; negᴰ; lower-neg; -ᴰ-via-neg)
 open import Reals.Construction.Dedekind.Apart regular extensive pnno heyting isRationals PQ
   using (#ₛ; _#_)
 open import Reals.Construction.Dedekind.Positive regular extensive pnno heyting isRationals PQ
-  using (between-at)
+  using (between-at; pos)
 open import Reals.Construction.Dedekind.CommRing regular extensive pnno heyting isRationals PQ
   using (ℝᴰ-incl; ringᴰ; 0ᴰ!; 1ᴰ!)
 
@@ -86,17 +86,6 @@ private
 
   variable
     Γ Δ : Obj
-
-  Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
-  Lo x = lower (cutOf x)
-  Up x = upper (cutOf x)
-
-  0ᴰ : Γ ⇒ ℝᴰ
-  0ᴰ = ⌜ ℚ.0# ⌝ᴰ
-
-  -- the elements of U 0 are the positive rationals
-  pos : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Up 0ᴰ → ℚ.0# ℚo.< q
-  pos g q u = ℚo.<-resp-≈ (ℚ.∘-0 g) refl (to (upper-⌜⌝ ℚ.0# g q) u)
 
   -- 0 < c, x < y ⇒ c · x < c · y
   mono-l : ∀ {D} {x y c : D ⇒ Qᶜ} → ℚ.0# ℚo.< c → x ℚo.< y → c ℚ.· x ℚo.< c ℚ.· y
@@ -231,9 +220,6 @@ private
   module RH (Γ : Obj) = CommutativeRingᴬ (R.homRing Γ)
   module RP (Γ : Obj) = RingProps (CommutativeRingᴬ.ring (R.homRing Γ))
   module QP (Γ : Obj) = RingProps (CommutativeRingᴬ.ring (ℚ.homRing Γ))
-
-  <-local : ∀ {a b : Γ ⇒ ℝᴰ} (c : Cover Γ) → a ∘ cover c < b ∘ cover c → a < b
-  <-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = <ₛ} c (⊩-resp-≈ {φ = <ₛ} (⟺ ⟨⟩∘) p)
 
 -- x < 0 ⇒ 0 < − x
 neg-posᴰ : ∀ {x : Γ ⇒ ℝᴰ} → x < 0ᴰ → 0ᴰ < -ᴰ x

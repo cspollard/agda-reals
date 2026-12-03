@@ -32,6 +32,7 @@ module Reals.Construction.Dedekind.Cut
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Construct.Composition using (_⇔-∘_)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -481,6 +482,15 @@ cutOf x = ιₛ Cutₛ ∘ x
 
 isCut : ∀ (x : Γ ⇒ ℝᴰ) → S.IsCut isRationals (lower (cutOf x)) (upper (cutOf x))
 isCut x = to (cut-⇔ (cutOf x)) (mk⊩ x refl)
+
+-- The lower and upper parts of an element.
+Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
+Lo x = lower (cutOf x)
+Up x = upper (cutOf x)
+
+-- Composing equivalences (stdlib's _⇔-∘_ in diagrammatic order).
+⇔-trans : ∀ {a b c} {A : Set a} {B : Set b} {C : Set c} → A ⇔ B → B ⇔ C → A ⇔ C
+⇔-trans f g = g ⇔-∘ f
 
 -- The element of a cut.
 fromCut : ∀ (c : Γ ⇒ PP) → S.IsCut isRationals (lower c) (upper c) → Γ ⇒ ℝᴰ

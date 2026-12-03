@@ -1,8 +1,9 @@
-{-# OPTIONS --without-K #-}
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
 -- Dedekind reals are terminal among Archimedean ordered fields
--- (Johnstone, Elephant D4.7; Troelstra–van Dalen 5.5).
+-- (Johnstone, Elephant D4.7; Troelstra–van Dalen 5.5; HoTT book
+-- §11.2).
 --
 -- For an Archimedean F and Dedekind reals R, x : Γ ⇒ F has an image
 -- v : Γ ⇒ R: the same rationals lie below (and above) x and v. The

@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K #-}
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
 -- ∣ x ∣ ≤ e as the two inequalities x ≤ e and - x ≤ e, and a distance

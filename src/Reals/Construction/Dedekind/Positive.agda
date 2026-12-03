@@ -46,7 +46,7 @@ open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting 
 open import Reals.Construction.Dedekind.Multiplication regular extensive pnno heyting isRationals PQ
   using (_·ᴰ_; lower-·)
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; Between; ⊩-<; between)
+  using (<ₛ; _<_; Between; ⊩-<; between; <-local; <-resp)
 
 open Category 𝒞
 open HomReasoning
@@ -66,22 +66,12 @@ private
   variable
     Γ Δ : Obj
 
-  Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
-  Lo x = lower (cutOf x)
-  Up x = upper (cutOf x)
-
-  0ᴰ : Γ ⇒ ℝᴰ
-  0ᴰ = ⌜ ℚ.0# ⌝ᴰ
-
   <-stable : ∀ {x y : Γ ⇒ ℝᴰ} (g : Δ ⇒ Γ) → x < y → x ∘ g < y ∘ g
   <-stable {x = x} {y} g p = ⊩-resp-≈ {φ = <ₛ} ⟨⟩∘ (⊩-stable {a = ⟨ x , y ⟩} {φ = <ₛ} g p)
 
-  <-local : ∀ {a b : Γ ⇒ ℝᴰ} (c : Cover Γ) → a ∘ cover c < b ∘ cover c → a < b
-  <-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = <ₛ} c (⊩-resp-≈ {φ = <ₛ} (⟺ ⟨⟩∘) p)
-
-  -- the elements of U 0 are the positive rationals
-  pos : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Up 0ᴰ → ℚ.0# ℚo.< q
-  pos g q u = ℚo.<-resp-≈ (ℚ.∘-0 g) refl (to (upper-⌜⌝ ℚ.0# g q) u)
+-- the elements of U 0 are the positive rationals
+pos : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Up 0ᴰ → ℚ.0# ℚo.< q
+pos g q u = ℚo.<-resp-≈ (ℚ.∘-0 g) refl (to (upper-⌜⌝ ℚ.0# g q) u)
 
 -- x < y seen at a stage g: locally, a rational above x and below y.
 between-at : ∀ {x y : Γ ⇒ ℝᴰ} {D} (g : D ⇒ Γ) → x < y →

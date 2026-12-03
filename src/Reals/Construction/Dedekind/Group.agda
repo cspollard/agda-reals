@@ -27,6 +27,7 @@ module Reals.Construction.Dedekind.Group
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Construct.Symmetry using (⇔-sym)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -42,7 +43,7 @@ open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting 
 open import Reals.Construction.Dedekind.Addition regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Negation regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; Between; ⊩-<; between)
+  using (<ₛ; _<_; Between; ⊩-<; between; <-local; <-resp)
 
 open Category 𝒞
 open HomReasoning
@@ -58,22 +59,6 @@ private
 
   variable
     Γ Δ : Obj
-
-  ⇔-trans : ∀ {a b c} {A : Set a} {B : Set b} {C : Set c} → A ⇔ B → B ⇔ C → A ⇔ C
-  ⇔-trans f g = mk⇔ (λ x → to g (to f x)) (λ z → from f (from g z))
-
-  ⇔-sym : ∀ {a b} {A : Set a} {B : Set b} → A ⇔ B → B ⇔ A
-  ⇔-sym f = mk⇔ (from f) (to f)
-
-  Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
-  Lo x = lower (cutOf x)
-  Up x = upper (cutOf x)
-
-  <-local : ∀ {a b : Γ ⇒ ℝᴰ} (c : Cover Γ) → a ∘ Cover.cover c < b ∘ Cover.cover c → a < b
-  <-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = <ₛ} c (⊩-resp-≈ {φ = <ₛ} (⟺ ⟨⟩∘) p)
-
-  0ᴰ : Γ ⇒ ℝᴰ
-  0ᴰ = ⌜ ℚ.0# ⌝ᴰ
 
   -- The cut of 0, as forcing clauses.
   lower-0 : ∀ (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → ⟨ g , r ⟩ ⊩ Lo (0ᴰ {Γ}) ⇔ r ℚo.< ℚ.0#

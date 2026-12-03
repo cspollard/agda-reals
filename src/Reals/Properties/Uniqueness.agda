@@ -1,7 +1,8 @@
-{-# OPTIONS --without-K #-}
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Universal properties of the reals objects (PLAN.md §3.3, M5).
+-- Universal properties of the reals objects (PLAN.md §3.3, M5; HoTT
+-- book §11.2–11.4; Johnstone, Elephant D4.7).
 --
 --   DedekindReals is terminal among Archimedean ordered fields:
 --     every Archimedean F has a unique OrderedField⇒ F ⇒ ℝᴰ
@@ -9,6 +10,8 @@
 --
 --   CauchyReals is initial among Archimedean Cauchy-complete ordered
 --   fields: a unique OrderedField⇒ ℝᶜ ⇒ F (extend ℚ ⇒ F by limits).
+--   It is enough that regular sequences of rationals converge in F
+--   (IsRationallyCauchyComplete).
 --
 -- Hence each is unique up to unique isomorphism, and
 -- Archimedean + Dedekind complete ⇒ Cauchy complete gives the canonical
@@ -219,7 +222,9 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     isArchimedean : IsArchimedean R.orderedField
     isArchimedean = approximable⇒archimedean R.orderedField R.isRationallyApproximable
 
-    fromCauchy : ∀ F → IsArchimedean F → IsCauchyComplete F → OrderedField⇒ R.orderedField F
+    -- Only regular sequences of rationals need limits in F.
+    fromCauchy : ∀ F → IsArchimedean F → IsRationallyCauchyComplete isRationals F →
+                 OrderedField⇒ R.orderedField F
     fromCauchy F arch cc =
       Cauchy.fromCauchy isRationals R.orderedField isArchimedean R.isRationallyApproximable F arch cc
 
@@ -230,13 +235,13 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
   cauchy-unique : (R S : CauchyReals isRationals) →
                   CauchyReals.orderedField R ≅ᴼ CauchyReals.orderedField S
   cauchy-unique R S = record
-    { from = fromCauchy R S.orderedField S-arch S.isCauchyComplete
-    ; to   = fromCauchy S R.orderedField R-arch R.isCauchyComplete
+    { from = fromCauchy R S.orderedField S-arch S-cc
+    ; to   = fromCauchy S R.orderedField R-arch R-cc
     ; isoˡ = fromCauchy-unique R R.orderedField R-arch
-               (fromCauchy S R.orderedField R-arch R.isCauchyComplete ∘⇒ᴼ fromCauchy R S.orderedField S-arch S.isCauchyComplete)
+               (fromCauchy S R.orderedField R-arch R-cc ∘⇒ᴼ fromCauchy R S.orderedField S-arch S-cc)
                id⇒ᴼ
     ; isoʳ = fromCauchy-unique S S.orderedField S-arch
-               (fromCauchy R S.orderedField S-arch S.isCauchyComplete ∘⇒ᴼ fromCauchy S R.orderedField R-arch R.isCauchyComplete)
+               (fromCauchy R S.orderedField S-arch S-cc ∘⇒ᴼ fromCauchy S R.orderedField R-arch R-cc)
                id⇒ᴼ
     }
     where
@@ -244,6 +249,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     module S = CauchyReals S
     R-arch = isArchimedean R
     S-arch = isArchimedean S
+    R-cc = cauchy⇒rationally isRationals R.orderedField R.isCauchyComplete
+    S-cc = cauchy⇒rationally isRationals S.orderedField S.isCauchyComplete
 
   ----------------------------------------------------------------------
   -- The comparison map ℝᶜ ⇒ ℝᴰ

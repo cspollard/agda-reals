@@ -42,7 +42,7 @@ import Reals.Specification regular extensive pnno as S
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; ⊩-<; between)
+  using (<ₛ; _<_; ⊩-<; between; <-local; <-resp)
 open import Reals.Construction.Dedekind.CommRing regular extensive pnno heyting isRationals PQ
   using (⌜id⌝; ⌜⌝⇒)
 open import Reals.Construction.Dedekind.Field regular extensive pnno heyting isRationals PQ
@@ -64,12 +64,6 @@ private
 
   variable
     Γ Δ : Obj
-
-  <-resp : ∀ {x x′ y y′ : Γ ⇒ ℝᴰ} → x ≈ x′ → y ≈ y′ → x < y → x′ < y′
-  <-resp ex ey = ⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ ex ey)
-
-  <-local : ∀ {a b : Γ ⇒ ℝᴰ} (c : Cover Γ) → a ∘ cover c < b ∘ cover c → a < b
-  <-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = <ₛ} c (⊩-resp-≈ {φ = <ₛ} (⟺ ⟨⟩∘) p)
 
   -- the embedding of ℚ given by the specification is ⌜_⌝ᴰ
   ⌜⌝-spec : ∀ (q : Γ ⇒ Qᶜ) → S.⌜_⌝ isRationals orderedFieldᴰ q ≈ ⌜ q ⌝ᴰ
@@ -127,8 +121,6 @@ isDedekindCompleteᴰ = record { value = λ L U ic → idᶜ , make L U ic , val
     ; upper = λ g q → ⇔-trans (pb {φ = U} g q) (⇔-trans (value-upper ic g q) (resp⇔ refl (⟺ (⌜⌝-spec q))))
     }
     where
-    ⇔-trans : ∀ {a b c} {A : Set a} {B : Set b} {C : Set c} → A ⇔ B → B ⇔ C → A ⇔ C
-    ⇔-trans f h = mk⇔ (λ a → to h (to f a)) (λ c → from f (from h c))
     resp⇔ : ∀ {Δ} {x x′ y y′ : Δ ⇒ ℝᴰ} → x ≈ x′ → y ≈ y′ → x < y ⇔ x′ < y′
     resp⇔ ex ey = mk⇔ (<-resp ex ey) (<-resp (⟺ ex) (⟺ ey))
 

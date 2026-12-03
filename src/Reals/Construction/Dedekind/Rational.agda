@@ -275,3 +275,7 @@ opaque
   go : Between ⌜ p ⌝ᴰ ⌜ q ⌝ᴰ → p ℚo.< q
   go (c , m , u , l) = <ℚ-local c
     (ℚo.<-trans (to (upper-⌜⌝ p (cover c) m) u) (to (lower-⌜⌝ q (cover c) m) l))
+
+-- The zero cut.
+0ᴰ : Γ ⇒ ℝᴰ
+0ᴰ = ⌜ ℚ.0# ⌝ᴰ

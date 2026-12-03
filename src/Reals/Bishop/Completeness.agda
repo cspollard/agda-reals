@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K #-}
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
 -- Cauchy completeness of the Bishop reals (Bishop–Bridges, Ch. 2):

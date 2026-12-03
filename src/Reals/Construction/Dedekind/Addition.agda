@@ -27,6 +27,7 @@ module Reals.Construction.Dedekind.Addition
   where
 
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Construct.Symmetry using (⇔-sym)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -52,16 +53,6 @@ private
 
   variable
     Γ Δ : Obj
-
-  ⇔-trans : ∀ {a b c} {A : Set a} {B : Set b} {C : Set c} → A ⇔ B → B ⇔ C → A ⇔ C
-  ⇔-trans f g = mk⇔ (λ x → to g (to f x)) (λ z → from f (from g z))
-
-  ⇔-sym : ∀ {a b} {A : Set a} {B : Set b} → A ⇔ B → B ⇔ A
-  ⇔-sym f = mk⇔ (from f) (to f)
-
-  Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
-  Lo x = lower (cutOf x)
-  Up x = upper (cutOf x)
 
 ------------------------------------------------------------------------
 -- The sum

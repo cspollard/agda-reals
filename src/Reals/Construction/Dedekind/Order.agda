@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the order on the Dedekind reals.
+-- M7: the order on the Dedekind reals (HoTT book §11.2.1, Def. 11.2.7).
 --
 -- x < y when some rational lies above x and below y:
 --   <ₛ = ∃ q. q ∈ U x ∧ q ∈ L y.
@@ -87,6 +87,13 @@ private
 infix 4 _<_
 _<_ : Γ ⇒ ℝᴰ → Γ ⇒ ℝᴰ → Set (ℓ ⊔ e)
 x < y = ⟨ x , y ⟩ ⊩ <ₛ
+
+<-resp : ∀ {x x′ y y′ : Γ ⇒ ℝᴰ} → x ≈ x′ → y ≈ y′ → x < y → x′ < y′
+<-resp ex ey = ⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ ex ey)
+
+-- < is local: it descends along covers.
+<-local : ∀ {a b : Γ ⇒ ℝᴰ} (c : Cover Γ) → a ∘ cover c < b ∘ cover c → a < b
+<-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = <ₛ} c (⊩-resp-≈ {φ = <ₛ} (⟺ ⟨⟩∘) p)
 
 -- Locally, a rational above x and below y.
 Between : Γ ⇒ ℝᴰ → Γ ⇒ ℝᴰ → Set (o ⊔ ℓ ⊔ e)

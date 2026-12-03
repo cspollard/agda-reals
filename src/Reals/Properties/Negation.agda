@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The negation of a cut (M7): L₋ = { q | −q ∈ U }, U₋ = { q | −q ∈ L }.
+-- The negation of a cut (M7; HoTT book §11.2.1): L₋ = { q | −q ∈ U }, U₋ = { q | −q ∈ L }.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)

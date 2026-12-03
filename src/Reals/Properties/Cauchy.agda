@@ -1,10 +1,11 @@
-{-# OPTIONS --without-K #-}
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Cauchy reals map into every Archimedean, Cauchy-complete field.
+-- Cauchy reals map into every Archimedean, Cauchy-complete field
+-- (cf. HoTT book §11.3–11.4; Bishop–Bridges ch. 2).
 --
 -- Let C be Archimedean and rationally approximable, and F Archimedean
--- and Cauchy complete. Each x : C is locally the limit of a regular
+-- with limits of regular rational sequences (IsRationallyCauchyComplete). Each x : C is locally the limit of a regular
 -- sequence of rationals q; the same sequence is regular in F, so it has
 -- a limit l there. A rational lies below x iff it lies below l (shared
 -- limits, `lim-below`), so l is the image of x (Images.agda), and the
@@ -240,7 +241,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
 
   module _ (C : OrderedField) (archC : IsArchimedean C)
            (approx : IsRationallyApproximable isRationals C)
-           (F : OrderedField) (archF : IsArchimedean F) (cc : IsCauchyComplete F) where
+           (F : OrderedField) (archF : IsArchimedean F)
+           (cc : IsRationallyCauchyComplete isRationals F) where
     private
       module C = OrderedField C
       module F = OrderedField F
@@ -254,7 +256,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         go : Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ×ᶜ N ⇒ Qᶜ ]
                (IsRegular C (emb C q) × IsLimit C (emb C q) (x ∘ cover c)) →
              Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ F.Carrier ] IsImage (x ∘ cover c) v
-        go (c , q , reg , lim) = go₂ (IsCauchyComplete.limit cc (emb F q) (regular-transfer C F reg))
+        go (c , q , reg , lim) = go₂ (IsRationallyCauchyComplete.limitℚ cc q (regular-transfer C F reg))
           where
           go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ l ∈ Γ′ d ⇒ F.Carrier ] IsLimit F (emb F q ∘ (cover d ⁂ id)) l →
                 Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ F.Carrier ] IsImage (x ∘ cover c) v

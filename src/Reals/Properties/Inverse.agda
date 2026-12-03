@@ -1,7 +1,8 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The inverse of a positive cut (M7). For a cut (L, U) whose upper
+-- The inverse of a positive cut (M7; the standard formula, cf.
+-- Troelstra–van Dalen §5.5). For a cut (L, U) whose upper
 -- elements are positive and with a positive lower element,
 --
 --   Lᵢ = { q | ∃ u ∈ U. q · u < 1 },   Uᵢ = { q | ∃ l ∈ L. 0 < l ∧ 1 < q · l }

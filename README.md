@@ -20,7 +20,7 @@ are instances of it.
 | M5 | Specification of the reals; uniqueness theorems | done |
 | M6 | Setoids model: Bishop reals are `CauchyReals` (`Reals.Instance.Setoids.Cauchy`) | done |
 | M7 | Dedekind reals in a regular extensive category with ∀, ⇒ and a power object of ℚ: `DedekindReals` (`Reals.Construction.Dedekind.Reals.dedekindReals`) | done (deriving the assumptions from `Topos` is a stretch goal) |
-| M8 | Cauchy reals; comparison `R_C ⇒ R_D` (stretch) | planned |
+| M8 | Cauchy reals beyond Setoids (Π-pretopos); the comparison `R_C ⇒ R_D` is already M5's `compare` (stretch) | planned |
 
 In M5, the following are proved:
 

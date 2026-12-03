@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The sum of two cuts (M7):
+-- The sum of two cuts (M7; HoTT book §11.2.1):
 --
 --   L₊ = { q | ∃ r. r ∈ L₁ ∧ q − r ∈ L₂ },   U₊ = { q | ∃ r. r ∈ U₁ ∧ q − r ∈ U₂ }
 --

@@ -1,7 +1,8 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The product formula for cuts (M7):
+-- The product formula for cuts (M7; HoTT book §11.2.1, the box/corner
+-- form of multiplication):
 --
 --   L× = { q | ∃ a b c d. a ∈ L₁, b ∈ U₁, c ∈ L₂, d ∈ U₂,
 --                         q < ac, q < ad, q < bc, q < bd }

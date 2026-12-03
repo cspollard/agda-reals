@@ -10,10 +10,20 @@
 --   IsCauchyComplete    every regular Cauchy sequence has a limit
 --   IsDedekindComplete  every two-sided cut of ℚ has a value
 --
--- They are independent (ℝ((ε)) realises every cut of ℚ but is not
--- Archimedean; the Levi-Civita field is Cauchy complete but not
--- Archimedean), and Cauchy and Dedekind completeness coincide only in
--- some toposes (Johnstone, Elephant D4.7; Mac Lane–Moerdijk VI.8).
+-- (and IsRationallyCauchyComplete, for regular sequences of rationals
+-- only: all that the initiality of the Cauchy reals uses).
+--
+-- They are independent: ℝ((ε)) realises every cut of ℚ but is not
+-- Archimedean, and a non-Archimedean field can be sequentially Cauchy
+-- complete (e.g. an ℵ₁-saturated ultrapower of ℝ, where every Cauchy
+-- sequence is eventually constant). For Archimedean fields Dedekind
+-- completeness implies Cauchy completeness; the converse holds under
+-- countable choice or excluded middle but fails in general, e.g. in
+-- sheaves on a space (Johnstone, Elephant D4.7; Mac Lane–Moerdijk VI.8;
+-- Lubarsky, MLQ 53 (2007); Lubarsky–Rathjen, Logic and Analysis 1 (2008)).
+-- The axioms follow the HoTT book (Univalent Foundations Program 2013),
+-- ch. 11: Def. 11.2.1 (cuts), §11.2 (Dedekind reals, terminal among
+-- Archimedean ordered fields), §11.3–11.4 (Cauchy reals, comparison).
 --
 -- Each axiom is the Kripke–Joyal reading at a stage Γ (Logic): ∃ and ∨
 -- hold on a cover of Γ, and ∀ ranges over all stages Δ ⇒ Γ. Sequences
@@ -138,7 +148,8 @@ module _ (F : OrderedField) where
     field
       converges : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → Within 1/[1+ n ] (x ∘ ⟨ g , n ⟩) (l ∘ g)
 
-  -- Limits exist locally (internal ∃); being unique, they descend.
+  -- Limits exist locally (internal ∃). In an Archimedean field they are
+  -- unique, so they descend to Γ.
   record IsCauchyComplete : Set (o ⊔ ℓ ⊔ e) where
     field
       limit : ∀ {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) → IsRegular x →
@@ -154,7 +165,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     Qᶜ = ℚ.Carrier
 
   ----------------------------------------------------------------------
-  -- Cuts: a pair of subobjects L, U of Γ × ℚ (Bridges–Richman, Elephant D4.7)
+  -- Cuts: a pair of subobjects L, U of Γ × ℚ (HoTT book Def. 11.2.1;
+  -- Troelstra–van Dalen, Constructivism in Mathematics §5.5; Elephant D4.7)
 
   record IsCut {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) : Set (o ⊔ ℓ ⊔ e) where
     field
@@ -206,6 +218,20 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
         approximate : ∀ {Γ} (x : Γ ⇒ F.Carrier) →
                       Σ[ c ∈ Cover Γ ] Σ[ q ∈ Γ′ c ×ᶜ N ⇒ Qᶜ ]
                         (IsRegular F (arr embed ∘ q) × IsLimit F (arr embed ∘ q) (x ∘ cover c))
+
+    --------------------------------------------------------------------
+    -- Rational Cauchy completeness: regular sequences of rationals have
+    -- limits. Weaker than IsCauchyComplete, and all that initiality of
+    -- the Cauchy reals needs of the target field.
+
+    record IsRationallyCauchyComplete : Set (o ⊔ ℓ ⊔ e) where
+      field
+        limitℚ : ∀ {Γ} (q : Γ ×ᶜ N ⇒ Qᶜ) → IsRegular F (arr embed ∘ q) →
+                 Σ[ c ∈ Cover Γ ] Σ[ l ∈ Γ′ c ⇒ F.Carrier ]
+                   IsLimit F ((arr embed ∘ q) ∘ (cover c ⁂ id)) l
+
+    cauchy⇒rationally : IsCauchyComplete F → IsRationallyCauchyComplete
+    cauchy⇒rationally cc = record { limitℚ = λ q → IsCauchyComplete.limit cc (arr embed ∘ q) }
 
   ----------------------------------------------------------------------
   -- The bundles

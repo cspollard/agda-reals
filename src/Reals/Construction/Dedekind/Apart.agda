@@ -73,13 +73,6 @@ private
   variable
     Γ Δ : Obj
 
-  Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
-  Lo x = lower (cutOf x)
-  Up x = upper (cutOf x)
-
-  0ᴰ : Γ ⇒ ℝᴰ
-  0ᴰ = ⌜ ℚ.0# ⌝ᴰ
-
   -- 0 < p · q survives a change of stage
   pos-lift : ∀ {D E} {p q : D ⇒ Qᶜ} (h : E ⇒ D) → ℚ.0# ℚo.< p ℚ.· q → ℚ.0# ℚo.< (p ∘ h) ℚ.· (q ∘ h)
   pos-lift {p = p} {q} h m = ℚo.<-resp-≈ (ℚ.∘-0 h) (ℚ.∘-· p q h) (ℚo.<-stable h m)

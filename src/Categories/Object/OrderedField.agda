@@ -4,7 +4,9 @@
 -- Ordered (Heyting) field objects in a coherent category: a commutative
 -- ring object with a strict pseudo-order, in the sense of Troelstra–van
 -- Dalen (Constructivism in Mathematics, ch. 5) and the HoTT book
--- (Def. 11.2.7); externally this is stdlib's HeytingField.
+-- (Def. 11.2.7), cf. Bridges, TCS 219 (1999) and Bridges–Vîță,
+-- Techniques of Constructive Analysis (2006); externally this is
+-- stdlib's HeytingField.
 --
 -- The order is a subobject <ₛ ↣ R × R. Its axioms are the Kripke–Joyal
 -- readings, over generalised elements x y : Γ ⇒ R, of

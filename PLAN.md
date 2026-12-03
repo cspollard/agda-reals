@@ -113,8 +113,8 @@ ambient structure:
 | C. Dedekind reals | pairs of subobjects `(L, U)` of `Q`, i.e. a subobject of `PQ × PQ` | elementary topos + NNO |
 
 Recommendation: do **A first, then C for toposes, and B concretely in `Setoids`**
-(where Cauchy and Dedekind reals coincide only under countable choice, which
-Setoids has – `Properties.Setoids.Choice`). Route B in general (Π-pretopos) is
+(where Cauchy and Dedekind reals coincide, e.g. under countable choice, which
+Setoids has – `Properties.Setoids.Choice`; they need not coincide in general). Route B in general (Π-pretopos) is
 a later stretch goal.
 
 ### 3.2 How axioms are stated internally
@@ -142,11 +142,13 @@ ordered field object (M3), not one bundled `IsRealsObject`:
 
 - Archimedean is independent of both completeness properties. ℝ((ε)) realises every
   Dedekind cut of ℚ (by √2, but also √2 + ε), so cut completeness without Archimedes does
-  not determine the field; the Levi-Civita field is Cauchy complete but not Archimedean.
-- Cauchy and Dedekind reals coincide only in some toposes (e.g. under countable choice). In
-  general the Dedekind reals are Cauchy complete and contain the Cauchy reals, but in
-  sheaves on a space they are the continuous real functions while the Cauchy reals can be
-  much smaller (Johnstone D4.7; Mac Lane–Moerdijk VI.8).
+  not determine the field; conversely a non-Archimedean field can be sequentially Cauchy
+  complete (an ℵ₁-saturated ultrapower of ℝ, where Cauchy sequences are eventually constant).
+- Cauchy and Dedekind reals coincide in some toposes (e.g. under countable choice or
+  excluded middle) but not in general. The Dedekind reals are always Cauchy complete and
+  contain the Cauchy reals, but in sheaves on a space they are the continuous real
+  functions while the Cauchy reals can be much smaller (Johnstone D4.7; Mac Lane–Moerdijk
+  VI.8; Lubarsky 2007; Lubarsky–Rathjen 2008).
 
 The setting is the M4 one: regular + extensive + PNNO, and a rationals object `ℚ`
 (`IsRationals`, any one), with its order transported from the concrete Q (M4). An ordered
@@ -164,8 +166,8 @@ embedding `ℚ ⇒ F`, written q ↦ q̂. Each axiom is the Kripke–Joyal readi
    power objects makes this meaningful in a regular category; in a topos it is the internal
    statement.
 
-Existence in (2) and (3) is local, as the internal ∃ says; values are unique, so they
-descend along the cover to global ones (as `inverse` does in M3).
+Existence in (2) and (3) is local, as the internal ∃ says. In an Archimedean field the
+values are unique, so they descend along the cover to global ones (as `inverse` does in M3).
 
 Bundles and theorems:
 - `DedekindReals` = ordered field + Archimedean + Dedekind complete. It is **terminal among
@@ -174,10 +176,11 @@ Bundles and theorems:
   element is (locally) the limit of a regular sequence of rationals. Without that, an
   Archimedean Cauchy-complete field need not be minimal (the Dedekind reals are one). It is
   **initial among Archimedean Cauchy-complete ordered fields** (send lim qₙ to lim q̂ₙ), so
-  any two are isomorphic. Archimedes follows from approximability.
+  any two are isomorphic. Initiality only uses limits of regular sequences of *rationals* in
+  the target (`IsRationallyCauchyComplete`, implied by `IsCauchyComplete`). Archimedes follows from approximability.
 - Archimedean + Dedekind ⇒ Cauchy complete, in general.
-- Whether a Cauchy-reals object exists without countable choice, and the comparison
-  `R_C ⇒ R_D`, are M8 questions, not part of the specification.
+- The comparison `R_C ⇒ R_D` is proved abstractly in M5 (`compare`, from initiality).
+  Whether a Cauchy-reals object *exists* without countable choice is an M8 question.
 
 ## 4. Module layout
 
@@ -208,6 +211,7 @@ src/
     Rationals/Ordered.agda             -- any rationals object is an ordered field
     OrderedField.agda                  -- pseudo-order, apartness, Heyting field object
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
+    OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
   Reals/
     Specification.agda                 -- IsArchimedean, IsCauchyComplete, IsDedekindComplete; bundles
     Properties/Density.agda            -- ℚ dense in an Archimedean field
@@ -245,10 +249,13 @@ src/
     Construction/Dedekind/Reals.agda   -- M7: Dedekind complete; dedekindReals
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
-    Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
+    Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
+    Bishop/Properties/{Equality,Order,Abs,Distance,Ring,Field,Rational}.agda -- M1 laws
+    Bishop/Completeness.agda           -- M1: regular sequences of reals converge
     Rational.agda                      -- ℚ estimates for M1
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
+    Ring.agda                          -- M6: a stdlib commutative ring as a ring object
     OrderedField.agda                  -- M6: Bishop reals as an ordered field object
     Cauchy.agda                        -- M6: … and a CauchyReals (cauchyReals)
   Reals/Rational/Represent.agda        -- p = (a − b) · 1/(d+1), for naming ℚ in Q
@@ -260,8 +267,8 @@ Each milestone ends with everything type-checking under `--without-K --safe`
 and no holes.
 
 **M0 – Scaffolding.** `.agda-lib`, `Everything.agda`, Makefile target
-`agda src/Everything.agda`, CI-less local check. A `Reals.Prelude` that re-exports
-the commonly used agda-categories reasoning modules.
+`agda src/Everything.agda`, CI-less local check. (A planned `Reals.Prelude` re-exporting
+reasoning modules was not needed; modules open agda-categories directly.)
 
 **M1 – Setoid reals (external).** Using only stdlib: Bishop reals as regular
 sequences `ℕ → ℚ` with `|xₘ − xₙ| ≤ 1/m + 1/n`; equality, `<`, `#`, ring ops,
@@ -358,8 +365,8 @@ about 1.7 GB).
   `pos? ∘ (a ⊖ b) = b <? a`, so `x < y ⇔ a + d < c + b` for any representatives (`<-diff`).
   `≟-split` gives `x # y` on the second piece (`#ₛ` as in `OrderedField`): the earlier `⊎`
   version is not provable internally.
-- `Rationals`: fractions `Frac = Z × N` (p / (q + 1)); `divmod` and Euclid's `gcd` by bounded
-  recursion; `reduce`; `Q` = equaliser of `reduce` and `id`, with `norm : Frac ⇒ Q`,
+- `Rationals`: fractions `Frac = Z × N` (p / (q + 1)); `reduce` puts a fraction over its
+  least denominator (`Division.lden`, a bounded search; no gcd is needed); `Q` = equaliser of `reduce` and `id`, with `norm : Frac ⇒ Q`,
   `norm ∘ ι = id`, `norm-≈` (cross-multiplication); `ℚ : OrderedField`; discreteness
   (`≟-split`, `compare`), global inverses (`invQ`), `fromℤ` a ring map, Archimedean.
 - `NumberObjects` (cartesian + PNNO): the integers and the rationals *defined* by universal
@@ -388,8 +395,8 @@ Design decisions:
   the normal-form constructions are instances. Downstream code should take *any* integers /
   rationals object, not the concrete Z / Q. The order is not part of the universal property:
   it is defined on the concrete Q and carried to any rationals object along the unique ring
-  isomorphism (`rationals-unique`). Q's own gcd theory is still needed, because it proves that
-  a rationals object exists.
+  isomorphism (`rationals-unique`). The concrete Q (with `lden`) is still needed, because it
+  proves that a rationals object exists.
 
 **M5 – Specification and uniqueness.** The three predicates and two bundles of §3.3, and
 the uniqueness theorems.
@@ -468,7 +475,8 @@ subobjects (`HeytingSubobjects`: ∀ and ⇒), and a power object of Q
 three, so deriving them from agda-categories' `Topos` is a separate step, and a
 stretch goal: that `Topos` has only exponentials, a subobject classifier and equalizers,
 and getting finite colimits (hence regularity and extensivity) from these is Paré's
-theorem (Ω^op is monadic), a substantial development in its own right. The power object
+theorem (the power-object functor P = Ω^(−) : 𝒞^op → 𝒞 is monadic, so 𝒞^op has finite
+limits; Paré 1974), a substantial development in its own right. The power object
 and Heyting structure come more directly.
 *Done:* the object of cuts `ℝᴰ = domₛ Cutₛ` (`Construction/Dedekind/Cut`): `Cutₛ` is one
 formula on PQ × PQ whose forcing clause is `IsCut` (`cut-⇔`), so elements of ℝᴰ at a stage
@@ -522,12 +530,13 @@ binary cover on which x is negative or positive, hence `#⇒invertible` on a cov
 below some n · 1 in ℚ; ⌜_⌝ᴰ commutes with n ↦ n·1 by `fromℕᴿ-natural`). `Reals` (11 s):
 Dedekind completeness needs no cover, as a cut (L, U) is itself the element `make L U`,
 and its value property is roundedness; so `dedekindReals : DedekindReals isRationals`.
-The whole build checks in about 25 s once dependencies are built.
+The M7 modules check in about 25 s once their dependencies are built (warm cache).
 *Status: done* (under the assumptions above).
 *Stretch:* deriving the assumptions from `Topos` (Paré's theorem for finite colimits).
 
-**M8 (stretch).** Cauchy reals in a Π-pretopos / exact LCCC with PNNO; comparison map
-`R_C ⇒ R_D` (mono in general, iso under countable choice); continuity of
+**M8 (stretch).** Existence of Cauchy reals in a Π-pretopos / exact LCCC with PNNO (the
+comparison `R_C ⇒ R_D` is M5's abstract `compare`; it is mono in general and an iso
+under countable choice); continuity of
 operations; locales/formal-topology reals for the point-free setting.
 
 ## 6. Risks and open questions
@@ -540,16 +549,42 @@ operations; locales/formal-topology reals for the point-free setting.
   presheaves) would be needed to exercise M7 concretely.
 - **Performance.** agda-categories proofs are slow to check; keep modules small and
   use `--lossy-unification` only where required.
-- **Choice of minimal ambient structure** for the specification (regular + distributive
-  + PNNO is proposed); a weaker setting (arithmetic universe) would need ∀ restated.
+- **Choice of minimal ambient structure.** The specification and M5–M6 use regular +
+  extensive + PNNO; M7 adds Heyting subobjects and a power object of ℚ; a weaker setting (arithmetic universe) would need ∀ restated.
 - **Upstreaming.** `Categories.Internal.*`, ring objects, the Setoids NNO are natural
   contributions back to agda-categories; the M1 reals to stdlib.
 
 ## 7. References
 
-- E. Bishop & D. Bridges, *Constructive Analysis* (regular-sequence reals).
-- A. S. Troelstra & D. van Dalen, *Constructivism in Mathematics* vol. 1, ch. 5.
-- P. T. Johnstone, *Sketches of an Elephant*, D4.7 (reals objects in a topos) and D1
-  (internal logic).
-- S. Mac Lane & I. Moerdijk, *Sheaves in Geometry and Logic*, VI.8.
-- The HoTT Book, ch. 11; Lean `mathlib`/Coq `CoRN` for proof engineering patterns.
+- E. Bishop & D. Bridges, *Constructive Analysis*, Grundlehren 279, Springer, 1985, ch. 2
+  (regular-sequence reals; M1).
+- D. S. Bridges, Constructive mathematics: a foundation for computable analysis,
+  *Theoret. Comput. Sci.* 219 (1999) 95–109; D. S. Bridges & L. S. Vîță, *Techniques of
+  Constructive Analysis*, Springer, 2006 (pseudo-ordered / Heyting fields; M3).
+- A. S. Troelstra & D. van Dalen, *Constructivism in Mathematics* vol. 1, North-Holland,
+  1988, ch. 5 (§5.5 Dedekind reals).
+- P. T. Johnstone, *Sketches of an Elephant*, OUP, 2002, D4.7 (reals objects in a topos)
+  and D1 (internal logic).
+- S. Mac Lane & I. Moerdijk, *Sheaves in Geometry and Logic*, Springer, 1992, VI.8.
+- The Univalent Foundations Program, *Homotopy Type Theory* (the HoTT book), 2013, ch. 11:
+  Def. 11.2.1 (cuts), §11.2.1 (operations, incl. the product of cuts via the four corners),
+  Def. 11.2.7 (ordered field axioms), §11.2.2–11.2.3 (Dedekind reals are Cauchy and
+  Dedekind complete, terminal among Archimedean ordered fields), §11.3–11.4 (Cauchy
+  reals; comparison with the Dedekind reals).
+- C. J. Mulvey, Intuitionistic algebra and representations of rings, *Mem. AMS* 148
+  (1974); L. N. Stout, Topological properties of the real numbers object in a topos,
+  *Cahiers Top. Géom. Diff.* 17 (1976); M. P. Fourman & J. M. E. Hyland, Sheaf models
+  for analysis, LNM 753 (1979) (reals in sheaf toposes).
+- R. S. Lubarsky, On the Cauchy completeness of the constructive Cauchy reals, *MLQ* 53
+  (2007) 396–414; R. S. Lubarsky & M. Rathjen, On the constructive Dedekind reals,
+  *Logic and Analysis* 1 (2008) 131–152 (Cauchy ≠ Dedekind without choice).
+- R. Paré, Colimits in topoi, *Bull. AMS* 80 (1974) 556–561 (finite colimits in a topos).
+- F. Borceux, *Handbook of Categorical Algebra* vol. 2, CUP, 1994 (regular categories,
+  ch. 2); A. Carboni, S. Lack & R. F. C. Walters, Introduction to extensive and
+  distributive categories, *JPAA* 84 (1993) 145–158; L. Román, Cartesian categories with
+  natural numbers object, *JPAA* 58 (1989) 267–278 (parametrised NNOs); J. Lambek &
+  P. J. Scott, *Introduction to Higher Order Categorical Logic*, CUP, 1986 (NNOs,
+  Kripke–Joyal semantics).
+- The inverse of a positive cut (L⁻¹ = {q | ∃ u ∈ U. q u < 1}, U⁻¹ = {q | ∃ l ∈ L. 0 < l ∧ 1 < q l}) is folklore; see
+  Troelstra–van Dalen §5.5 and the HoTT book §11.2.1.
+- Lean `mathlib` and Coq `CoRN` for proof engineering patterns.

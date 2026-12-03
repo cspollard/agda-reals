@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K #-}
+{-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
 -- Bishop reals form a commutative ring (Bishop–Bridges, Ch. 2, 2.7).

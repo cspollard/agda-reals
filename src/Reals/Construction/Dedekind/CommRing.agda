@@ -70,10 +70,6 @@ private
   variable
     Γ Δ : Obj
 
-  Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
-  Lo x = lower (cutOf x)
-  Up x = upper (cutOf x)
-
 ------------------------------------------------------------------------
 -- Equality from one pair of inclusions
 
