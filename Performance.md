@@ -132,6 +132,21 @@ fractions inside Setoid maps.
   a single `mk⇔` (two lemmas instead), and `where`-abbreviations in implicit positions.
 - Bisect with holes: replace a body by `{!!}` and time each run under `timeout 40`.
 
+### M7: Dedekind cuts (Cut.agda 15 s, Order.agda 12 s)
+
+- **`where`-bound abbreviations of formulas.** `T₂ = InhUₛ ∧ₛ T₃` etc. as `where`
+  bindings inside `cut-⇔` made it time out: the bound `∧ₛ` terms were unfolded (to
+  pullbacks) when compared with the top-level `Cutₛ`. Fix: define the conjuncts at top
+  level and build `Cutₛ` from them, so the terms are syntactically equal.
+- **Hidden binders in λs.** `λ g q → …` for a field `∀ {Δ} (g : Δ ⇒ Γ) …` creates the
+  meta for `Δ` outside the λ ("Cannot instantiate metavariable … not in scope"). Write
+  `λ {Δ} g q →`, in both branches of `mk⇔` too.
+- **A record whose field mentions a forcing formula.** `record _≤_ x y` with field
+  `refute : … → y ∘ g < x ∘ g → IsInitial Δ` (where `_<_` is `⊩ <ₛ`, `<ₛ = ∃ₛ …`) ran
+  out of 2 GB on the record declaration alone: the positivity checker unfolds `<ₛ` into its
+  image and pullback constructions. In `OrderedField` the same record is fine because
+  `<ₛ` is a field there. Fix: make `_≤_` a function (a Π type), or keep the formula abstract.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.
@@ -161,3 +176,5 @@ fractions inside Setoid maps.
   at a concrete instance; pass records (`IsRationals`) instead.
 - Categorical layer: keep limit/image constructions `opaque`, and pass subobjects and
   generalised elements explicitly to forcing lemmas.
+- Don't declare records whose field types mention concrete formulas (`∃ₛ`, `∧ₛ`, …): the
+  positivity check unfolds them. Use a function, or a record over an abstract `Sub`.

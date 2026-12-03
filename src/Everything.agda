@@ -6,11 +6,13 @@ import Reals.Bishop
 import Categories.Internal
 import Categories.Internal.PowerObject
 import Reals.Construction.Dedekind.Cut
+import Reals.Construction.Dedekind.Order
 import Categories.Object.Algebra
 import Categories.Object.Numbers
 import Reals.Instance.Setoids.NaturalNumbers
 import Reals.Instance.Setoids.OrderedField
 import Reals.Instance.Setoids.Cauchy
+import Reals.Properties.Cuts
 import Reals.Properties.Dedekind
 import Reals.Properties.Density
 import Reals.Properties.Images

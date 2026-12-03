@@ -195,7 +195,7 @@ src/
     Logic.agda                         -- formulas, Kripke–Joyal, descent along covers
     Induction.agda                     -- induction on subobjects of a PNNO
     Instance/Setoids.agda              -- sanity check: the logic of Setoids is pointwise
-    PowerObject.agda                   -- (planned, M7) P X = Ω^X, ∈, comprehension
+    PowerObject.agda                   -- M7: power objects in Kripke–Joyal form (name, ∈, ext)
   Categories/Object/                   -- internal algebra
     Boolean.agda                       -- 𝟚 = 1 + 1, decidable predicates
     NumberObjects.agda, Numbers.agda   -- PNNO bundle, re-exports
@@ -215,7 +215,10 @@ src/
     Properties/Dedekind.agda           -- Dedekind reals terminal (toDedekind)
     Properties/Cauchy.agda             -- Cauchy reals initial (fromCauchy); Dedekind ⇒ Cauchy
     Properties/Uniqueness.agda         -- up-to-iso theorems
-    Construction/Dedekind.agda         -- (planned, M7) in Topos + NNO
+    Properties/Cuts.agda               -- U upward closed, L downward closed, L < U
+    Construction/Dedekind/Cut.agda     -- M7: ℝᴰ ⊆ PQ × PQ, the object of cuts (cut-⇔)
+    Construction/Dedekind/Order.agda   -- M7: <ₛ on ℝᴰ; asymmetry, cotransitivity, ≤-antisym
+    Construction/Dedekind/…            -- (planned, M7) ring operations, field, completeness
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
     Rational.agda                      -- ℚ estimates for M1
@@ -434,6 +437,21 @@ instance (countable choice) is not done. Timing: Cauchy 10 s under `+RTS -M2G`.
 **M7 – Dedekind reals in a topos.** Given `Topos 𝒞` and an NNO, construct `R_D` as the
 subobject of `PQ × PQ` of two-sided cuts, define operations via the internal logic,
 prove it is a `DedekindReals`.
+*Assumptions used instead of `Topos`:* a regular extensive category with a PNNO, Heyting
+subobjects (`HeytingSubobjects`: ∀ and ⇒), and a power object of Q
+(`Categories.Internal.PowerObject`, stated by its Kripke–Joyal clauses). A topos has all
+three, so deriving them from agda-categories' `Topos` is a separate step.
+*Done:* the object of cuts `ℝᴰ = domₛ Cutₛ` (`Construction/Dedekind/Cut`): `Cutₛ` is one
+formula on PQ × PQ whose forcing clause is `IsCut` (`cut-⇔`), so elements of ℝᴰ at a stage
+are exactly cuts there (`cutOf`, `fromCut`, `cut-ext`); the order (`Construction/Dedekind/
+Order`): `<ₛ = ∃q. q ∈ U x ∧ q ∈ L y`, with asymmetry, cotransitivity and ≤-antisymmetry;
+generic cut lemmas in `Properties/Cuts`. Timings: Cut 15 s, Order 12 s.
+*Remaining:* the rational cuts ⌜q⌝ and 0 < 1; addition and negation (L_{x+y} =
+∃ r s. r ∈ L x ∧ s ∈ L y ∧ q < r + s), the ring laws; multiplication (by cases on signs, or
+via max/min of the four products) and its laws; inverses of apart elements; the field
+axioms (+-mono-<, ·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
+and U); Dedekind completeness (a cut of cuts is a cut: union of lowers); the
+`DedekindReals isRationals` bundle. Deriving the assumptions from `Topos`.
 
 **M8 (stretch).** Cauchy reals in a Π-pretopos / exact LCCC with PNNO; comparison map
 `R_C ⇒ R_D` (mono in general, iso under countable choice); continuity of
