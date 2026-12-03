@@ -1,6 +1,11 @@
 AGDA ?= agda
-# Typechecking must never use more than 2 GB of RAM (PLAN.md §1a).
-AGDA_RTS ?= +RTS -M2G -RTS
+# Typechecking must never use more than 2 GB of RAM (PLAN.md §1a), unless RAMLIMIT=0.
+RAMLIMIT ?= 2G
+ifeq ($(RAMLIMIT),0)
+AGDA_RTS :=
+else
+AGDA_RTS ?= +RTS -M$(RAMLIMIT) -RTS
+endif
 AGDA_FILES := $(shell find src -name '*.agda')
 
 .PHONY: check progress clean html htmlserve

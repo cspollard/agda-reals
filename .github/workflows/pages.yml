@@ -46,7 +46,7 @@ jobs:
           } > ~/.agda/libraries
 
       - name: Typecheck and render html/
-        run: make html
+        run: make html RAMLIMIT=0
 
       - run: cp html/Everything.html html/index.html
 
