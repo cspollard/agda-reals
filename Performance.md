@@ -173,6 +173,18 @@ fractions inside Setoid maps.
 - **Forcing lemmas with formula implicits** (`⊩-∧`, `⊩-^*`, …): pass `{φ = …}`
   explicitly; and use typed local functions instead of `with`.
 
+### M7: the field (CommRing 13 s, Positive 8 s, Apart 7 s, Witness 14 s, Properties/Inverse 9 s, Dedekind/Inverse 14 s, Field 7 s, Reals 11 s)
+
+- **Implicit stage-change arguments.** A helper `S< : x₀ ∘ h ≈ x′ → y₀ ∘ h ≈ y′ → x₀ < y₀ →
+  x′ < y′` with `x₀ y₀` implicit left them unsolved whenever an equation was `refl` or
+  `∘-1`: `_<_` on ℚ is a forcing clause, not injective, so the hypothesis does not fix
+  them. Pass `x₀ y₀` explicitly.
+- **Box eliminations** stay fast as typed `go` helpers (one per Σ to destructure), as in
+  the product laws; no `with`.
+- **Generic witness formulas.** The inverse cut is two instances of one formula
+  `Witₛ φ ρ` (∃ a witness in φ related by ρ), with roundedness proved once from two
+  hypotheses (`shrink`, `closed`) — the same trick as `Properties/SumLaws`.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.

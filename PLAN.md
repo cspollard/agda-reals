@@ -237,7 +237,12 @@ src/
     Properties/ProductPoints.agda      -- witnesses s, t, u for a point below (x·y)·z
     Properties/ProductAssoc.agda       -- lower (x·y)·z and upper x·(y·z) are disjoint
     Construction/Dedekind/Ring.agda    -- M7: 1 · x ≈ x, x·(y + z) ≈ x·y + x·z, associativity
-    Construction/Dedekind/…            -- (planned, M7) field, completeness
+    Construction/Dedekind/CommRing.agda -- M7: ringᴰ, the ring object; ⌜_⌝ᴰ a ring map
+    Construction/Dedekind/{Positive,Apart}.agda -- M7: ·-pos; invertible ⇒ apart from 0
+    Properties/{Witness,Inverse}.agda  -- the inverse of a positive cut is a cut
+    Construction/Dedekind/Inverse.agda -- M7: x # 0 ⇒ x invertible on a cover
+    Construction/Dedekind/Field.agda   -- M7: orderedFieldᴰ, Archimedean
+    Construction/Dedekind/Reals.agda   -- M7: Dedekind complete; dedekindReals
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
@@ -504,10 +509,21 @@ part of (x·y)·z and the upper part of x·(y·z) gives, after three box elimina
 rationals s ∈ L x, t ∈ L y, u ∈ L z (and points above them) with q < (s·t)·u and
 s·(t·u) < q (`ProductPoints.lowPt`, `ProductAssoc.highPt`, `clash`); the other
 disjointness follows by commutativity. Timings: ProductPoints 28 s, ProductAssoc 23 s.
-*Remaining:* inverses of apart elements; the field
-axioms (·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
-and U); Dedekind completeness (a cut of cuts is a cut: union of lowers); the
-`DedekindReals isRationals` bundle.
+The field (`CommRing`, 13 s): ℝᴰ is a commutative ring object `ringᴰ` (the element laws
+transported to `addᴰ`, `mulᴰ`, `negᴰ`), and `⌜_⌝ᴰ` is a ring map `⌜⌝⇒`. `Positive`
+(8 s): 0 < x, 0 < y ⇒ 0 < x·y (a rational under the corner a·c of a positive box).
+`Apart` (7 s): x·y = 1 ⇒ x # 0 (0 lies under all corners of a box; split on the signs of
+a and b). Inverses: for 0 < x the inverse cut (`Properties/Witness`, 14 s;
+`Properties/Inverse`, 9 s) is L = {q | ∃u ∈ U x. q·u < 1}, U = {q | ∃l ∈ L x. 0 < l ∧
+1 < q·l}, written once for any witness formula (`Witₛ φ ρ`); x·x⁻¹ = 1 by
+cross-disjointness (`Dedekind/Inverse`, 14 s); for x < 0 use −(−x)⁻¹; and x # 0 gives a
+binary cover on which x is negative or positive, hence `#⇒invertible` on a cover.
+`Field` (7 s): `isOrderedFieldᴰ`, and Archimedean (x is below some q ∈ U x, which is
+below some n · 1 in ℚ; ⌜_⌝ᴰ commutes with n ↦ n·1 by `fromℕᴿ-natural`). `Reals` (11 s):
+Dedekind completeness needs no cover, as a cut (L, U) is itself the element `make L U`,
+and its value property is roundedness; so `dedekindReals : DedekindReals isRationals`.
+The whole build checks in about 25 s once dependencies are built.
+*Status: done* (under the assumptions above).
 *Stretch:* deriving the assumptions from `Topos` (Paré's theorem for finite colimits).
 
 **M8 (stretch).** Cauchy reals in a Π-pretopos / exact LCCC with PNNO; comparison map
