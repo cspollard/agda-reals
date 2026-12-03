@@ -23,6 +23,8 @@ import Reals.Construction.Dedekind.Negation
 import Reals.Properties.SumLaws
 import Categories.Object.OrderedField.Bounds
 import Reals.Properties.Product
+import Reals.Properties.ProductCut
+import Reals.Properties.ProductLocated
 import Reals.Construction.Dedekind.Group
 import Reals.Properties.Dedekind
 import Reals.Properties.Density

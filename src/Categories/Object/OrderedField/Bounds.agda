@@ -306,6 +306,20 @@ squeeze {Γ} {a} {hi} {lo} {ε} {K} a<hi lo<aε ε<1 hi<K 1lo<K =
   where open RS Γ
 
 ------------------------------------------------------------------------
+-- Shifting a strict bound by a small deviation
+
+private
+  lo-shift : ∀ {q p p′ e δ : Γ ⇒ Carrier} → 0# < δ + e → q + δ < p → p′ ≈ p + e → q < p′
+  lo-shift {Γ} {q} {p} {p′} {e} {δ} l h eq = by (pos-+ (<⇒0<- F h) l)
+    (solve 4 (λ Q P D E → (P :- (Q :+ D)) :+ (D :+ E) := (P :+ E) :- Q) refl q p δ e ○ H.+-congʳ Γ (H.sym Γ eq))
+    where open RS Γ
+
+  hi-shift : ∀ {r p p′ e δ : Γ ⇒ Carrier} → 0# < δ - e → p < r - δ → p′ ≈ p + e → p′ < r
+  hi-shift {Γ} {r} {p} {p′} {e} {δ} u h eq = by (pos-+ (<⇒0<- F h) u)
+    (solve 4 (λ R P D E → ((R :- D) :- P) :+ (D :- E) := R :- (P :+ E)) refl r p δ e ○ H.+-congˡ Γ (H.-‿cong Γ (H.sym Γ eq)))
+    where open RS Γ
+
+------------------------------------------------------------------------
 -- The corners of a small box near a · c
 
 module _ {Ka Kc a c ε δ : Γ ⇒ Carrier}
@@ -322,7 +336,6 @@ module _ {Ka Kc a c ε δ : Γ ⇒ Carrier}
     0<1-ε = <⇒0<- F ε<1
     pε : ∀ {x} → 0# < x → 0# < x · ε
     pε p = ·-pos p 0<ε
-    open RS Γ
 
     -- the corners as a · c plus a deviation
     dv₁ dv₂ dv₃ : Γ ⇒ Carrier
@@ -330,55 +343,89 @@ module _ {Ka Kc a c ε δ : Γ ⇒ Carrier}
     dv₂ = ε · c
     dv₃ = (a · ε + ε · c) + ε · ε
 
-    k₀ : a · c ≈ a · c + 0#
-    k₀ = solve 2 (λ A C → A :* C := A :* C :+ con (+ 0)) refl a c
-    k₁ : a · (c + ε) ≈ a · c + dv₁
-    k₁ = solve 3 (λ A C E → A :* (C :+ E) := A :* C :+ A :* E) refl a c ε
-    k₂ : (a + ε) · c ≈ a · c + dv₂
-    k₂ = solve 3 (λ A C E → (A :+ E) :* C := A :* C :+ E :* C) refl a c ε
-    k₃ : (a + ε) · (c + ε) ≈ a · c + dv₃
-    k₃ = solve 3 (λ A C E → (A :+ E) :* (C :+ E) := A :* C :+ ((A :* E :+ E :* C) :+ E :* E)) refl a c ε
-
     -- −δ < eᵢ < δ
     l₀ : 0# < δ + 0#
     l₀ = <-resp-≈ refl (solve 4 (λ A C E D → (D :- E :* ((A :+ C) :+ con (+ 1))) :+ ((A :* E :+ C :* E) :+ E) := D :+ con (+ 0)) refl Ka Kc ε δ)
            (pos-+ 0<g (pos-+ (pos-+ (pε 0<Ka) (pε 0<Kc)) 0<ε))
+      where open RS Γ
     l₁ : 0# < δ + dv₁
     l₁ = <-resp-≈ refl (solve 5 (λ A C E D X → (D :- E :* ((A :+ C) :+ con (+ 1))) :+ (((X :+ A) :* E :+ C :* E) :+ E) := D :+ X :* E) refl Ka Kc ε δ a)
            (pos-+ 0<g (pos-+ (pos-+ (pε a⁻) (pε 0<Kc)) 0<ε))
+      where open RS Γ
     l₂ : 0# < δ + dv₂
     l₂ = <-resp-≈ refl (solve 5 (λ A C E D Y → (D :- E :* ((A :+ C) :+ con (+ 1))) :+ ((A :* E :+ (Y :+ C) :* E) :+ E) := D :+ E :* Y) refl Ka Kc ε δ c)
            (pos-+ 0<g (pos-+ (pos-+ (pε 0<Ka) (pε c⁻)) 0<ε))
+      where open RS Γ
     l₃ : 0# < δ + dv₃
     l₃ = <-resp-≈ refl (solve 6 (λ A C E D X Y → (D :- E :* ((A :+ C) :+ con (+ 1))) :+ (((X :+ A) :* E :+ (Y :+ C) :* E) :+ (E :* E :+ E))
                                       := D :+ ((X :* E :+ E :* Y) :+ E :* E)) refl Ka Kc ε δ a c)
            (pos-+ 0<g (pos-+ (pos-+ (pε a⁻) (pε c⁻)) (pos-+ (·-pos 0<ε 0<ε) 0<ε)))
+      where open RS Γ
     u₀ : 0# < δ - 0#
     u₀ = <-resp-≈ refl (solve 4 (λ A C E D → (D :- E :* ((A :+ C) :+ con (+ 1))) :+ ((A :* E :+ C :* E) :+ E) := D :- con (+ 0)) refl Ka Kc ε δ)
            (pos-+ 0<g (pos-+ (pos-+ (pε 0<Ka) (pε 0<Kc)) 0<ε))
+      where open RS Γ
     u₁ : 0# < δ - dv₁
     u₁ = <-resp-≈ refl (solve 5 (λ A C E D X → (D :- E :* ((A :+ C) :+ con (+ 1))) :+ (((A :- X) :* E :+ C :* E) :+ E) := D :- X :* E) refl Ka Kc ε δ a)
            (pos-+ 0<g (pos-+ (pos-+ (pε a⁺) (pε 0<Kc)) 0<ε))
+      where open RS Γ
     u₂ : 0# < δ - dv₂
     u₂ = <-resp-≈ refl (solve 5 (λ A C E D Y → (D :- E :* ((A :+ C) :+ con (+ 1))) :+ ((A :* E :+ (C :- Y) :* E) :+ E) := D :- E :* Y) refl Ka Kc ε δ c)
            (pos-+ 0<g (pos-+ (pos-+ (pε 0<Ka) (pε c⁺)) 0<ε))
+      where open RS Γ
     u₃ : 0# < δ - dv₃
     u₃ = <-resp-≈ refl (solve 6 (λ A C E D X Y → (D :- E :* ((A :+ C) :+ con (+ 1))) :+ (((A :- X) :* E :+ (C :- Y) :* E) :+ (con (+ 1) :- E) :* E)
                                       := D :- ((X :* E :+ E :* Y) :+ E :* E)) refl Ka Kc ε δ a c)
            (pos-+ 0<g (pos-+ (pos-+ (pε a⁺) (pε c⁺)) (·-pos 0<1-ε 0<ε)))
+      where open RS Γ
 
-    lo-shift : ∀ {q p p′ e : Γ ⇒ Carrier} → 0# < δ + e → q + δ < p → p′ ≈ p + e → q < p′
-    lo-shift {q} {p} {p′} {e} l h eq = by (pos-+ (<⇒0<- F h) l)
-      (solve 4 (λ Q P D E → (P :- (Q :+ D)) :+ (D :+ E) := (P :+ E) :- Q) refl q p δ e ○ H.+-congʳ Γ (H.sym Γ eq))
+  -- The same at any later stage: δ, a, c, ε are moved along k.
+  module _ {E} (k : E ⇒ Γ) where
+    private
+      open RS E
+      a′ c′ ε′ δ′ : E ⇒ Carrier
+      a′ = a ∘ k
+      c′ = c ∘ k
+      ε′ = ε ∘ k
+      δ′ = δ ∘ k
 
-    hi-shift : ∀ {r p p′ e : Γ ⇒ Carrier} → 0# < δ - e → p < r - δ → p′ ≈ p + e → p′ < r
-    hi-shift {r} {p} {p′} {e} u h eq = by (pos-+ (<⇒0<- F h) u)
-      (solve 4 (λ R P D E → ((R :- D) :- P) :+ (D :- E) := R :- (P :+ E)) refl r p δ e ○ H.+-congˡ Γ (H.-‿cong Γ (H.sym Γ eq)))
+      pos∘ : ∀ {x : Γ ⇒ Carrier} → 0# < x → 0# < x ∘ k
+      pos∘ p = <-resp-≈ (∘-0 k) refl (<-stable k p)
 
-  near-lo : ∀ {q : Γ ⇒ Carrier} → q + δ < a · c →
-            (q < a · c × q < a · (c + ε)) × (q < (a + ε) · c × q < (a + ε) · (c + ε))
-  near-lo h = (lo-shift l₀ h k₀ , lo-shift l₁ h k₁) , (lo-shift l₂ h k₂ , lo-shift l₃ h k₃)
+      L : ∀ {x : Γ ⇒ Carrier} {x′ : E ⇒ Carrier} → 0# < δ + x → x ∘ k ≈ x′ → 0# < δ′ + x′
+      L {x} p eq = <-resp-≈ refl (∘-+ δ x k ○ H.+-congˡ E eq) (pos∘ p)
 
-  near-hi : ∀ {r : Γ ⇒ Carrier} → a · c < r - δ →
-            (a · c < r × a · (c + ε) < r) × ((a + ε) · c < r × (a + ε) · (c + ε) < r)
-  near-hi h = (hi-shift u₀ h k₀ , hi-shift u₁ h k₁) , (hi-shift u₂ h k₂ , hi-shift u₃ h k₃)
+      U : ∀ {x : Γ ⇒ Carrier} {x′ : E ⇒ Carrier} → 0# < δ - x → x ∘ k ≈ x′ → 0# < δ′ - x′
+      U {x} p eq = <-resp-≈ refl (∘-+ δ (- x) k ○ H.+-congˡ E (∘-- x k ○ H.-‿cong E eq)) (pos∘ p)
+
+      m₀ : 0# ∘ k ≈ 0#
+      m₀ = ∘-0 k
+      m₁ : dv₁ ∘ k ≈ a′ · ε′
+      m₁ = ∘-· a ε k
+      m₂ : dv₂ ∘ k ≈ ε′ · c′
+      m₂ = ∘-· ε c k
+      m₃ : dv₃ ∘ k ≈ (a′ · ε′ + ε′ · c′) + ε′ · ε′
+      m₃ = ∘-+ _ _ k ○ H.+-cong E (∘-+ _ _ k ○ H.+-cong E (∘-· a ε k) (∘-· ε c k)) (∘-· ε ε k)
+
+      j₀ : a′ · c′ ≈ a′ · c′ + 0#
+      j₀ = solve 2 (λ A C → A :* C := A :* C :+ con (+ 0)) refl a′ c′
+      j₁ : a′ · (c′ + ε′) ≈ a′ · c′ + a′ · ε′
+      j₁ = solve 3 (λ A C X → A :* (C :+ X) := A :* C :+ A :* X) refl a′ c′ ε′
+      j₂ : (a′ + ε′) · c′ ≈ a′ · c′ + ε′ · c′
+      j₂ = solve 3 (λ A C X → (A :+ X) :* C := A :* C :+ X :* C) refl a′ c′ ε′
+      j₃ : (a′ + ε′) · (c′ + ε′) ≈ a′ · c′ + ((a′ · ε′ + ε′ · c′) + ε′ · ε′)
+      j₃ = solve 3 (λ A C X → (A :+ X) :* (C :+ X) := A :* C :+ ((A :* X :+ X :* C) :+ X :* X)) refl a′ c′ ε′
+
+    near-lo : ∀ {q : E ⇒ Carrier} → q + δ′ < a′ · c′ →
+              (q < a′ · c′ × q < a′ · (c′ + ε′)) × (q < (a′ + ε′) · c′ × q < (a′ + ε′) · (c′ + ε′))
+    near-lo h = (lo-shift (L l₀ m₀) h j₀ , lo-shift (L l₁ m₁) h j₁)
+              , (lo-shift (L l₂ m₂) h j₂ , lo-shift (L l₃ m₃) h j₃)
+
+    near-hi : ∀ {r : E ⇒ Carrier} → a′ · c′ < r - δ′ →
+              (a′ · c′ < r × a′ · (c′ + ε′) < r) × ((a′ + ε′) · c′ < r × (a′ + ε′) · (c′ + ε′) < r)
+    near-hi h = (hi-shift (U u₀ m₀) h j₀ , hi-shift (U u₁ m₁) h j₁)
+              , (hi-shift (U u₂ m₂) h j₂ , hi-shift (U u₃ m₃) h j₃)
+
+-- A sum of positives is positive.
+pos-sum : ∀ {a b : Γ ⇒ Carrier} → 0# < a → 0# < b → 0# < a + b
+pos-sum = pos-+
