@@ -35,7 +35,9 @@ open OF regular extensive using (cartesian; module CommutativeRing; module IsOrd
 import Reals.Specification regular extensive pnno as S
 open import Reals.Properties.Product regular extensive pnno isRationals using (MulLₛ; MulUₛ)
 open import Reals.Properties.ProductLocated regular extensive pnno isRationals using (IsCut-·)
-open import Reals.Properties.CutIncl regular extensive pnno isRationals using (incl-L; incl-U)
+open import Reals.Properties.CutIncl regular extensive pnno isRationals using (incl-L; incl-U; cross-L; cross-U)
+open import Reals.Properties.ProductAssoc regular extensive pnno isRationals using (clash)
+open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Reals.Properties.ProductLaws regular extensive pnno isRationals using (oneL; oneU)
 open import Reals.Properties.ProductDistrib regular extensive pnno isRationals using (distL; distU)
 open import Reals.Properties.Sum regular extensive pnno isRationals using (Sumₛ; IsCut-+; Sum-cong)
@@ -43,7 +45,7 @@ import Reals.Properties.ProductShift regular extensive pnno isRationals as Shift
 open import Reals.Construction.Dedekind.Addition regular extensive pnno heyting isRationals PQ
   using (_+ᴰ_; lower-+; upper-+)
 open import Reals.Construction.Dedekind.Multiplication regular extensive pnno heyting isRationals PQ
-  using (_·ᴰ_; lower-·; upper-·)
+  using (_·ᴰ_; lower-·; upper-·; ·ᴰ-comm; ·ᴰ-cong)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
@@ -118,3 +120,45 @@ private
         ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ ⇔ ⟨ id ∘ g , s ⟩ ⊩ ψ
   ≅id {ψ = ψ} e g s = mk⇔ (λ m → ⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ (⟺ identityˡ) refl) (to (e g s) m))
                          (λ m → from (e g s) (⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ identityˡ refl) m))
+
+------------------------------------------------------------------------
+-- (x · y) · z ≈ x · (y · z), from cross-disjointness of the two cuts
+
+private
+  lo : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Lo a ⇔ ⟨ g , s ⟩ ⊩ Lo b
+  lo e g s = mk⇔ (lower-resp (refl⟩∘⟨ e) g s) (lower-resp (refl⟩∘⟨ ⟺ e) g s)
+  hi : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Up a ⇔ ⟨ g , s ⟩ ⊩ Up b
+  hi e g s = mk⇔ (upper-resp (refl⟩∘⟨ e) g s) (upper-resp (refl⟩∘⟨ ⟺ e) g s)
+
+  ≅id : ∀ {Γ} {φ ψ : Sub (Γ ×ᶜ Qᶜ)} → (∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ ⇔ ⟨ g , s ⟩ ⊩ ψ) →
+        ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ ⇔ ⟨ id ∘ g , s ⟩ ⊩ ψ
+  ≅id {ψ = ψ} e g s = mk⇔ (λ m → ⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ (⟺ identityˡ) refl) (to (e g s) m))
+                         (λ m → from (e g s) (⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ identityˡ refl) m))
+
+  refl⇔ : ∀ {Γ} {χ : Sub (Γ ×ᶜ Qᶜ)} {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ χ ⇔ ⟨ g , s ⟩ ⊩ χ
+  refl⇔ g s = mk⇔ (λ m → m) (λ m → m)
+
+  disj : ∀ (x y z : Γ ⇒ ℝᴰ) {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) →
+         ⟨ g , s ⟩ ⊩ Lo ((x ·ᴰ y) ·ᴰ z) → ⟨ g , s ⟩ ⊩ Up (x ·ᴰ (y ·ᴰ z)) → IsInitial D
+  disj x y z g s m n = clash (isCut x) (isCut y) (isCut z) g s
+    (to (Shift.Lo.cong (≅id (lower-· x y)) (≅id (upper-· x y)) (≅id refl⇔) (≅id refl⇔) g s)
+        (to (lower-· (x ·ᴰ y) z g s) m))
+    (to (Shift.Up.cong (≅id refl⇔) (≅id refl⇔) (≅id (lower-· y z)) (≅id (upper-· y z)) g s)
+        (to (upper-· x (y ·ᴰ z) g s) n))
+
+  disj′ : ∀ (x y z : Γ ⇒ ℝᴰ) {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) →
+          ⟨ g , s ⟩ ⊩ Lo (x ·ᴰ (y ·ᴰ z)) → ⟨ g , s ⟩ ⊩ Up ((x ·ᴰ y) ·ᴰ z) → IsInitial D
+  disj′ x y z g s m n = disj z y x g s (to (lo e₁ g s) m) (to (hi e₂ g s) n)
+    where
+    e₁ : x ·ᴰ (y ·ᴰ z) ≈ (z ·ᴰ y) ·ᴰ x
+    e₁ = ·ᴰ-comm x (y ·ᴰ z) ○ ·ᴰ-cong (·ᴰ-comm y z) refl
+    e₂ : (x ·ᴰ y) ·ᴰ z ≈ z ·ᴰ (y ·ᴰ x)
+    e₂ = ·ᴰ-comm (x ·ᴰ y) z ○ ·ᴰ-cong refl (·ᴰ-comm x y)
+
+·ᴰ-assoc : ∀ (x y z : Γ ⇒ ℝᴰ) → (x ·ᴰ y) ·ᴰ z ≈ x ·ᴰ (y ·ᴰ z)
+·ᴰ-assoc x y z = ℝᴰ-ext
+  (λ g s → mk⇔ (cross-L icA icB (disj x y z) g s) (cross-L icB icA (disj′ x y z) g s))
+  (λ g s → mk⇔ (cross-U icA icB (disj′ x y z) g s) (cross-U icB icA (disj x y z) g s))
+  where
+  icA = isCut ((x ·ᴰ y) ·ᴰ z)
+  icB = isCut (x ·ᴰ (y ·ᴰ z))

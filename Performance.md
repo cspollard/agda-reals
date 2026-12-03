@@ -157,6 +157,10 @@ fractions inside Setoid maps.
 - **Addition and negation together** took 44 s in one module; split into
   `Dedekind/Addition` (30 s) and `Dedekind/Negation` (19 s). Split a module once it
   nears 45 s.
+- **Associativity of the product** in one module took 56 s and 1.5 GB, mostly in the
+  DeadCode and Coverage passes over large nested `where` blocks. Moving the
+  lower-witness lemma (`lowPt`) to its own module (`ProductPoints`, 28 s) left
+  `ProductAssoc` at 23 s.
 - **The stdlib ring solver (`Algebra.Solver.Ring.NonReflective`)** over
   `fromCommutativeRing … (λ _ → nothing)` can't cancel `x − x` (no zero test), so the
   two normal forms differ and the proof fails. Fixed by `Reals.RingSolver`: use ℤ as the

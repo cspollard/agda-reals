@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K --allow-unsolved-metas #-}  -- WIP: has open holes
+{-# OPTIONS --without-K #-}
 
 ------------------------------------------------------------------------
 -- Universal properties of the reals objects (PLAN.md §3.3, M5).

@@ -27,6 +27,7 @@ open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
+open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
@@ -92,3 +93,39 @@ module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
 
   incl-U : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ U ⇔ ⟨ g , s ⟩ ⊩ U′
   incl-U g s = mk⇔ (u⊆ g s) (U′⊆U g s)
+
+------------------------------------------------------------------------
+-- An inclusion from cross-disjointness: if L ∩ U′ = ∅ then L ⊆ L′, and
+-- if L′ ∩ U = ∅ then U ⊆ U′ (round, then locate in the other cut).
+
+module _ {Γ} {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
+  (ic : S.IsCut isRationals L U) (ic′ : S.IsCut isRationals L′ U′) where
+
+  cross-L : (∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ L → ⟨ g , s ⟩ ⊩ U′ → IsInitial Δ) → L ⊆ L′
+  cross-L dis {Δ} g s m = go (to (roundedL ic g s) m)
+    where
+    go : Σ[ d ∈ Cover Δ ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ] (s ∘ cover d ℚo.< r × ⟨ g ∘ cover d , r ⟩ ⊩ L) →
+         ⟨ g , s ⟩ ⊩ L′
+    go (d , r , s<r , rL) =
+      ⊩-local {a = ⟨ g , s ⟩} {φ = L′} d (⊩-resp-≈ {φ = L′} (⟺ ⟨⟩∘) (split (located ic′ (g ∘ cover d) s<r)))
+      where
+      split : Σ[ b ∈ BinaryCover (Γ′ d) ]
+                (⟨ (g ∘ cover d) ∘ e₁ b , (s ∘ cover d) ∘ e₁ b ⟩ ⊩ L′ × ⟨ (g ∘ cover d) ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U′) →
+              ⟨ g ∘ cover d , s ∘ cover d ⟩ ⊩ L′
+      split (b , sL′ , rU′) = Cuts.glue⟨⟩ {φ = L′} b sL′
+        (⊩-initial (dis ((g ∘ cover d) ∘ e₂ b) (r ∘ e₂ b) (Cuts.⊩-later {φ = L} (e₂ b) rL) rU′))
+
+  cross-U : (∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ L′ → ⟨ g , s ⟩ ⊩ U → IsInitial Δ) → U ⊆ U′
+  cross-U dis {Δ} g s m = go (to (roundedU ic g s) m)
+    where
+    go : Σ[ d ∈ Cover Δ ] Σ[ r ∈ Γ′ d ⇒ Qᶜ ] (r ℚo.< s ∘ cover d × ⟨ g ∘ cover d , r ⟩ ⊩ U) →
+         ⟨ g , s ⟩ ⊩ U′
+    go (d , r , r<s , rU) =
+      ⊩-local {a = ⟨ g , s ⟩} {φ = U′} d (⊩-resp-≈ {φ = U′} (⟺ ⟨⟩∘) (split (located ic′ (g ∘ cover d) r<s)))
+      where
+      split : Σ[ b ∈ BinaryCover (Γ′ d) ]
+                (⟨ (g ∘ cover d) ∘ e₁ b , r ∘ e₁ b ⟩ ⊩ L′ × ⟨ (g ∘ cover d) ∘ e₂ b , (s ∘ cover d) ∘ e₂ b ⟩ ⊩ U′) →
+              ⟨ g ∘ cover d , s ∘ cover d ⟩ ⊩ U′
+      split (b , rL′ , sU′) = Cuts.glue⟨⟩ {φ = U′} b
+        (⊩-initial (dis ((g ∘ cover d) ∘ e₁ b) (r ∘ e₁ b) rL′ (Cuts.⊩-later {φ = U} (e₁ b) rU)))
+        sU′

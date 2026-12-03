@@ -234,8 +234,10 @@ src/
     Properties/CutIncl.agda            -- cuts are equal once L ⊆ L′ and U ⊆ U′
     Properties/ProductLaws.agda        -- 1 · x ⊆ x (lower and upper parts)
     Properties/ProductDistrib.agda     -- x·y + x·z ⊆ x·(y + z) (lower and upper parts)
-    Construction/Dedekind/Ring.agda    -- M7: 1 · x ≈ x, x·(y + z) ≈ x·y + x·z
-    Construction/Dedekind/…            -- (planned, M7) associativity, field, completeness
+    Properties/ProductPoints.agda      -- witnesses s, t, u for a point below (x·y)·z
+    Properties/ProductAssoc.agda       -- lower (x·y)·z and upper x·(y·z) are disjoint
+    Construction/Dedekind/Ring.agda    -- M7: 1 · x ≈ x, x·(y + z) ≈ x·y + x·z, associativity
+    Construction/Dedekind/…            -- (planned, M7) field, completeness
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
@@ -492,7 +494,13 @@ another is equal to it, by locatedness and disjointness). `1 · x ≈ x`
 given boxes for r and s, choose one interval for x inside both, so convexity puts r + s
 below the corners of the joined box). Timings: CutIncl 4 s, ProductLaws 6 s,
 ProductDistrib 18 s, Ring under 1 min with its dependencies.
-*Remaining:* associativity of the product; inverses of apart elements; the field
+Associativity uses cross-disjointness instead (`CutIncl.cross-L/U`: two cuts are equal
+when each lower part is disjoint from the other's upper part). A point q in the lower
+part of (x·y)·z and the upper part of x·(y·z) gives, after three box eliminations,
+rationals s ∈ L x, t ∈ L y, u ∈ L z (and points above them) with q < (s·t)·u and
+s·(t·u) < q (`ProductPoints.lowPt`, `ProductAssoc.highPt`, `clash`); the other
+disjointness follows by commutativity. Timings: ProductPoints 28 s, ProductAssoc 23 s.
+*Remaining:* inverses of apart elements; the field
 axioms (·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
 and U); Dedekind completeness (a cut of cuts is a cut: union of lowers); the
 `DedekindReals isRationals` bundle. Deriving the assumptions from `Topos`.
