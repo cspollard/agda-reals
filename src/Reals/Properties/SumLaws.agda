@@ -67,6 +67,10 @@ private
           ⟨ g ∘ cover c , s ∘ cover c ⟩ ⊩ φ → ⟨ g , s ⟩ ⊩ φ
   local {φ = φ} {g} {s} c m = ⊩-local {a = ⟨ g , s ⟩} {φ = φ} c (⊩-resp-≈ {φ = φ} (⟺ ⟨⟩∘) m)
 
+  at : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} {g : Δ ⇒ Γ} {t : Δ ⇒ Qᶜ} → ⟨ g , t ⟩ ⊩ φ →
+       ∀ {E} (h : E ⇒ Δ) → ⟨ g ∘ h , t ∘ h ⟩ ⊩ φ
+  at {φ = φ} m h = ⊩-resp-≈ {φ = φ} ⟨⟩∘ (⊩-stable {φ = φ} h m)
+
   <-local : ∀ {a b : Δ ⇒ Qᶜ} (c : Cover Δ) → a ∘ cover c ℚo.< b ∘ cover c → a ℚo.< b
   <-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = ℚo.<ₛ} c (⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ ⟨⟩∘) p)
 
@@ -87,6 +91,19 @@ private
 
   cancelʳ : ∀ {D} (y x : D ⇒ Qᶜ) → (y ℚ.- x) ℚ.+ x ≈ y
   cancelʳ {D} y x = QH.+-assoc D y (ℚ.- x) x ○ QH.+-congˡ D (QH.-‿inverseˡ D x) ○ QH.+-identityʳ D y
+
+  ∘-− : ∀ {D E} (x y : D ⇒ Qᶜ) (h : E ⇒ D) → (x ℚ.- y) ∘ h ≈ x ∘ h ℚ.- y ∘ h
+  ∘-− {E = E} x y h = ℚ.∘-+ x (ℚ.- y) h ○ QH.+-congˡ E (ℚ.∘-- y h)
+
+  -- (r − a) + (S − r) ≈ S − a
+  telescope : ∀ {D} (r a S : D ⇒ Qᶜ) → (r ℚ.- a) ℚ.+ (S ℚ.- r) ≈ S ℚ.- a
+  telescope {D} r a S = QH.+-comm D (r ℚ.- a) (S ℚ.- r) ○ QH.+-assoc D S (ℚ.- r) (r ℚ.- a)
+    ○ QH.+-congˡ D (QH.sym D (QH.+-assoc D (ℚ.- r) r (ℚ.- a)) ○ QH.+-congʳ D (QH.-‿inverseˡ D r)
+                   ○ QH.+-identityˡ D (ℚ.- a))
+
+  -- (A + b) + (T − b) ≈ A + T
+  regroup : ∀ {D} (A b T : D ⇒ Qᶜ) → (A ℚ.+ b) ℚ.+ (T ℚ.- b) ≈ A ℚ.+ T
+  regroup {D} A b T = QH.+-assoc D A b (T ℚ.- b) ○ QH.+-congˡ D (shift b T)
 
   -- −(a − b) ≈ b − a
   negdiff : ∀ {D} (a b : D ⇒ Qᶜ) → ℚ.- (a ℚ.- b) ≈ b ℚ.- a
@@ -200,3 +217,45 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
         (from (n (g ∘ cover c) (s ∘ cover c ℚ.- (a ℚ.+ s ∘ cover c)))
           (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ refl
             (QH.sym _ (negdiff (s ∘ cover c) (a ℚ.+ s ∘ cover c) ○ diff (QH.+-comm _ (s ∘ cover c) a)))) l)))
+
+------------------------------------------------------------------------
+-- Associativity, for formulas φ₁₂, φ₂₃ forced exactly where the sums are.
+
+module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
+  (e₁₂ : ∀ {Δ} (g : Δ ⇒ Γ) (t : Δ ⇒ Qᶜ) → ⟨ g , t ⟩ ⊩ φ₁₂ ⇔ ⟨ g , t ⟩ ⊩ Sumₛ φ₁ φ₂)
+  (e₂₃ : ∀ {Δ} (g : Δ ⇒ Γ) (t : Δ ⇒ Qᶜ) → ⟨ g , t ⟩ ⊩ φ₂₃ ⇔ ⟨ g , t ⟩ ⊩ Sumₛ φ₂ φ₃) where
+
+  Sum-assoc : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃ ⇔ ⟨ g , s ⟩ ⊩ Sumₛ φ₁ φ₂₃
+  Sum-assoc {Δ} g s = mk⇔ (λ m → fwd (Sum-elim φ₁₂ φ₃ g s m)) (λ m → bwd (Sum-elim φ₁ φ₂₃ g s m))
+    where
+    fwd : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ]
+            (⟨ g ∘ cover c , r ⟩ ⊩ φ₁₂ × ⟨ g ∘ cover c , s ∘ cover c ℚ.- r ⟩ ⊩ φ₃) →
+          ⟨ g , s ⟩ ⊩ Sumₛ φ₁ φ₂₃
+    fwd (c , r , m₁₂ , m₃) = local {φ = Sumₛ φ₁ φ₂₃} c
+      (go (Sum-elim φ₁ φ₂ (g ∘ cover c) r (to (e₁₂ (g ∘ cover c) r) m₁₂)))
+      where
+      go : Σ[ d ∈ Cover (Γ′ c) ] Σ[ a ∈ Γ′ d ⇒ Qᶜ ]
+             (⟨ (g ∘ cover c) ∘ cover d , a ⟩ ⊩ φ₁ × ⟨ (g ∘ cover c) ∘ cover d , r ∘ cover d ℚ.- a ⟩ ⊩ φ₂) →
+           ⟨ g ∘ cover c , s ∘ cover c ⟩ ⊩ Sumₛ φ₁ φ₂₃
+      go (d , a , m₁ , m₂) = local {φ = Sumₛ φ₁ φ₂₃} d
+        (Sum-intro φ₁ φ₂₃ ((g ∘ cover c) ∘ cover d) ((s ∘ cover c) ∘ cover d) a m₁
+          (from (e₂₃ ((g ∘ cover c) ∘ cover d) ((s ∘ cover c) ∘ cover d ℚ.- a))
+            (Sum-intro′ φ₂ φ₃ ((g ∘ cover c) ∘ cover d) m₂ (at {φ = φ₃} m₃ (cover d))
+              (QH.+-congˡ _ (∘-− (s ∘ cover c) r (cover d)) ○ telescope (r ∘ cover d) a ((s ∘ cover c) ∘ cover d)))))
+    bwd : Σ[ c ∈ Cover Δ ] Σ[ a ∈ Γ′ c ⇒ Qᶜ ]
+            (⟨ g ∘ cover c , a ⟩ ⊩ φ₁ × ⟨ g ∘ cover c , s ∘ cover c ℚ.- a ⟩ ⊩ φ₂₃) →
+          ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃
+    bwd (c , a , m₁ , m₂₃) = local {φ = Sumₛ φ₁₂ φ₃} c
+      (go (Sum-elim φ₂ φ₃ (g ∘ cover c) (s ∘ cover c ℚ.- a) (to (e₂₃ (g ∘ cover c) (s ∘ cover c ℚ.- a)) m₂₃)))
+      where
+      go : Σ[ d ∈ Cover (Γ′ c) ] Σ[ b ∈ Γ′ d ⇒ Qᶜ ]
+             (⟨ (g ∘ cover c) ∘ cover d , b ⟩ ⊩ φ₂ ×
+              ⟨ (g ∘ cover c) ∘ cover d , (s ∘ cover c ℚ.- a) ∘ cover d ℚ.- b ⟩ ⊩ φ₃) →
+           ⟨ g ∘ cover c , s ∘ cover c ⟩ ⊩ Sumₛ φ₁₂ φ₃
+      go (d , b , m₂ , m₃) = local {φ = Sumₛ φ₁₂ φ₃} d
+        (Sum-intro′ φ₁₂ φ₃ ((g ∘ cover c) ∘ cover d)
+          (from (e₁₂ ((g ∘ cover c) ∘ cover d) (a ∘ cover d ℚ.+ b))
+            (Sum-intro′ φ₁ φ₂ ((g ∘ cover c) ∘ cover d) (at {φ = φ₁} m₁ (cover d)) m₂ (QH.refl _)))
+          m₃
+          (regroup (a ∘ cover d) b ((s ∘ cover c ℚ.- a) ∘ cover d)
+            ○ QH.+-congˡ _ (∘-− (s ∘ cover c) a (cover d)) ○ shift (a ∘ cover d) ((s ∘ cover c) ∘ cover d)))

@@ -2,7 +2,8 @@
 
 ------------------------------------------------------------------------
 -- M7: the additive group laws of Dedekind reals that need cut
--- arithmetic: 0 + x ≈ x and x + (−x) ≈ 0 (Reals.Properties.SumLaws).
+-- arithmetic: 0 + x ≈ x, x + (−x) ≈ 0 and associativity
+-- (Reals.Properties.SumLaws).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -33,7 +34,7 @@ open Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 open import Reals.Properties.SumLaws regular extensive pnno isRationals
-  using (Sum-zeroˡ-L; Sum-zeroˡ-U; Sum-invL; Sum-invU)
+  using (Sum-zeroˡ-L; Sum-zeroˡ-U; Sum-invL; Sum-invU; Sum-assoc)
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Addition regular extensive pnno heyting isRationals PQ
@@ -93,3 +94,12 @@ private
 
 +ᴰ-inverseˡ : ∀ (x : Γ ⇒ ℝᴰ) → (-ᴰ x) +ᴰ x ≈ ⌜ ℚ.0# ⌝ᴰ
 +ᴰ-inverseˡ x = +ᴰ-comm (-ᴰ x) x ○ +ᴰ-inverseʳ x
+
++ᴰ-assoc : ∀ (x y z : Γ ⇒ ℝᴰ) → (x +ᴰ y) +ᴰ z ≈ x +ᴰ (y +ᴰ z)
++ᴰ-assoc x y z = ℝᴰ-ext
+  (λ g s → ⇔-trans (lower-+ (x +ᴰ y) z g s)
+             (⇔-trans (Sum-assoc {φ₁₂ = Lo (x +ᴰ y)} {φ₂₃ = Lo (y +ᴰ z)} (lower-+ x y) (lower-+ y z) g s)
+                      (⇔-sym (lower-+ x (y +ᴰ z) g s))))
+  (λ g s → ⇔-trans (upper-+ (x +ᴰ y) z g s)
+             (⇔-trans (Sum-assoc {φ₁₂ = Up (x +ᴰ y)} {φ₂₃ = Up (y +ᴰ z)} (upper-+ x y) (upper-+ y z) g s)
+                      (⇔-sym (upper-+ x (y +ᴰ z) g s))))
