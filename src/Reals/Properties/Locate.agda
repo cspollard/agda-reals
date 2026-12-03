@@ -29,19 +29,19 @@ module Reals.Properties.Locate
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (module Equivalence)
 open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊩)
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩; _⊚_)
 import Categories.Internal.Formula as Formula
-open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
+open Formula regular extensive
+  using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∨ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound; Env; _⊨_; _⟨_⟩ᵗ; ⟪_⟫; ρ⟪_⟫; ⟪⟫-holds; ⟪⟫-intro; ⟪⟫-β)
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
   using (N; ∘-suc) renaming (zero to zeroᴺ; suc to sucᴺ)
 open NO cartesian pnno using (fromℕᴿ; fromℕᴿ-zero; fromℕᴿ-suc)
@@ -55,8 +55,8 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open Cover using (cover)
 open BinaryCover using (e₁; e₂)
 
 private
@@ -106,54 +106,50 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   private
     module IC = S.IsCut ic
 
-    -- parameters ((γ , δ) , (σ , a₀))
-    X : Obj
-    X = (Γ ×ᶜ Qᶜ) ×ᶜ (Qᶜ ×ᶜ Qᶜ)
-    γX : X ⇒ Γ
-    γX = π₁ ∘ π₁
-    δX σX aX : X ⇒ Qᶜ
-    δX = π₂ ∘ π₁
-    σX = π₁ ∘ π₂
-    aX = π₂ ∘ π₂
+    -- The parameters (γ, δ, σ, a₀) with a₀ ∈ L and σ < δ, as a named
+    -- context: A = ⟪ Hypᶠ ⟫, and γ, δᴬ, σ, a₀ are its variables.
+    γᵛ : Var 0
+    γᵛ = var 0
+    δᵛ : Var 1
+    δᵛ = var 1
+    σᵛ : Var 2
+    σᵛ = var 2
+    aᵛ : Var 3
+    aᵛ = var 3
 
-    -- a₀ ∈ L and σ < δ
-    HypL HypS : Sub X
-    HypL = ⟨ γX , aX ⟩ ^* L
-    HypS = ⟨ σX , δX ⟩ ^* ℚo.<ₛ
-
-    Hyp : Sub X
-    Hyp = HypL ∧ₛ HypS
+    Hypᶠ : Fm (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+    Hypᶠ = ‵⟨ γᵛ , aᵛ ⟩ ∈ᶠ L ∧ᶠ σᵛ ℚo.‵< δᵛ
 
     A : Obj
-    A = domₛ Hyp
+    A = ⟪ Hypᶠ ⟫
     γ : A ⇒ Γ
-    γ = γX ∘ ιₛ Hyp
+    γ = γᵛ ⟨ ρ⟪ Hypᶠ ⟫ ⟩ᵗ
     δᴬ σ a₀ : A ⇒ Qᶜ
-    δᴬ  = δX ∘ ιₛ Hyp
-    σ  = σX ∘ ιₛ Hyp
-    a₀ = aX ∘ ιₛ Hyp
+    δᴬ = δᵛ ⟨ ρ⟪ Hypᶠ ⟫ ⟩ᵗ
+    σ  = σᵛ ⟨ ρ⟪ Hypᶠ ⟫ ⟩ᵗ
+    a₀ = aᵛ ⟨ ρ⟪ Hypᶠ ⟫ ⟩ᵗ
 
     -- a₀ + n σ
     pt : ∀ {D} (k : D ⇒ A) (n : D ⇒ N) → D ⇒ Qᶜ
     pt k n = a₀ ∘ k ℚ.+ (fromℕ ∘ n) ℚ.· (σ ∘ k)
 
-    PG PM Pₛ : Sub (A ×ᶜ N)
-    PG = ⟨ γ ∘ π₁ , δᴬ ∘ π₁ ⟩ ^* Gapₛ L U
-    PM = ⟨ γ ∘ π₁ , pt π₁ π₂ ⟩ ^* L
-    Pₛ = PG ∨ₛ PM
+    -- "done ∨ a₀ + n σ ∈ L", in the context (k : A) (n : N).
+    kᵛ : Var 0
+    kᵛ = var 0
+    nᵛ : Var 1
+    nᵛ = var 1
+
+    PGᶠ PMᶠ Pᶠ : Fm (∙ ▹ A ▹ N)
+    PGᶠ = ‵⟨ γ ⊚ kᵛ , δᴬ ⊚ kᵛ ⟩ ∈ᶠ Gapₛ L U
+    PMᶠ = ‵⟨ γ ⊚ kᵛ , (a₀ ⊚ kᵛ) ℚ.‵+ (fromℕ ⊚ nᵛ) ℚ.‵· (σ ⊚ kᵛ) ⟩ ∈ᶠ L
+    Pᶠ  = PGᶠ ∨ᶠ PMᶠ
+
+    Pₛ : Sub (A ×ᶜ N)
+    Pₛ = ⟦ Pᶠ ⟧ᶠ
 
     -- the hypotheses at a stage
     hyp : ∀ {D} (k : D ⇒ A) → ⟨ γ ∘ k , a₀ ∘ k ⟩ ⊩ L × σ ∘ k ℚo.< δᴬ ∘ k
-    hyp k =
-        ⊩-resp-≈ {φ = L} eq₁ (to (⊩-^* {a = ιₛ Hyp ∘ k} ⟨ γX , aX ⟩ {L}) (proj₁ ls))
-      , ⊩-resp-≈ {φ = ℚo.<ₛ} eq₂ (to (⊩-^* {a = ιₛ Hyp ∘ k} ⟨ σX , δX ⟩ {ℚo.<ₛ}) (proj₂ ls))
-      where
-      ls : ιₛ Hyp ∘ k ⊩ HypL × ιₛ Hyp ∘ k ⊩ HypS
-      ls = to (⊩-∧ {a = ιₛ Hyp ∘ k} {φ = HypL} {ψ = HypS}) (⊩-stable {φ = Hyp} k (⊩-ι Hyp))
-      eq₁ : ⟨ γX , aX ⟩ ∘ (ιₛ Hyp ∘ k) ≈ ⟨ γ ∘ k , a₀ ∘ k ⟩
-      eq₁ = ⟨⟩∘ ○ ⟨⟩-cong₂ sym-assoc sym-assoc
-      eq₂ : ⟨ σX , δX ⟩ ∘ (ιₛ Hyp ∘ k) ≈ ⟨ σ ∘ k , δᴬ ∘ k ⟩
-      eq₂ = ⟨⟩∘ ○ ⟨⟩-cong₂ sym-assoc sym-assoc
+    hyp k = ⟪⟫-holds Hypᶠ k
 
     pt-∘ : ∀ {D E} (k : D ⇒ A) (n : D ⇒ N) (h : E ⇒ D) → pt k n ∘ h ≈ pt (k ∘ h) (n ∘ h)
     pt-∘ k n h = ℚ.∘-+ _ _ h ○ QH.+-cong _ assoc (ℚ.∘-· _ _ h ○ QH.*-cong _ assoc assoc)
@@ -170,42 +166,16 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
       ○ QH.sym D (QH.+-assoc D (a₀ ∘ k) ((fromℕ ∘ n) ℚ.· (σ ∘ k)) (σ ∘ k))
 
     P-gap : ∀ {D} (k : D ⇒ A) (n : D ⇒ N) → ⟨ γ ∘ k , δᴬ ∘ k ⟩ ⊩ Gapₛ L U → ⟨ k , n ⟩ ⊩ Pₛ
-    P-gap k n p = ⊩-∨₁ {a = ⟨ k , n ⟩} {φ = PG} {ψ = PM}
-      (from (⊩-^* {a = ⟨ k , n ⟩} ⟨ γ ∘ π₁ , δᴬ ∘ π₁ ⟩ {Gapₛ L U}) (⊩-resp-≈ {φ = Gapₛ L U} (⟺ eq) p))
-      where
-      eq : ⟨ γ ∘ π₁ , δᴬ ∘ π₁ ⟩ ∘ ⟨ k , n ⟩ ≈ ⟨ γ ∘ k , δᴬ ∘ k ⟩
-      eq = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁) (pullʳ project₁)
+    P-gap k n p = ⊩-∨₁ {a = ⟨ k , n ⟩} {φ = ⟦ PGᶠ ⟧ᶠ} {ψ = ⟦ PMᶠ ⟧ᶠ} (from (sound PGᶠ ((tt , k) , n)) p)
 
     P-mem : ∀ {D} (k : D ⇒ A) (n : D ⇒ N) → ⟨ γ ∘ k , pt k n ⟩ ⊩ L → ⟨ k , n ⟩ ⊩ Pₛ
-    P-mem k n p = ⊩-∨₂ {a = ⟨ k , n ⟩} {φ = PG} {ψ = PM}
-      (from (⊩-^* {a = ⟨ k , n ⟩} ⟨ γ ∘ π₁ , pt π₁ π₂ ⟩ {L}) (⊩-resp-≈ {φ = L} (⟺ eq) p))
-      where
-      eq : ⟨ γ ∘ π₁ , pt π₁ π₂ ⟩ ∘ ⟨ k , n ⟩ ≈ ⟨ γ ∘ k , pt k n ⟩
-      eq = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁)
-             (pt-∘ π₁ π₂ ⟨ k , n ⟩ ○ QH.+-cong _ (refl⟩∘⟨ project₁)
-               (QH.*-cong _ (refl⟩∘⟨ project₂) (refl⟩∘⟨ project₁)))
+    P-mem k n p = ⊩-∨₂ {a = ⟨ k , n ⟩} {φ = ⟦ PGᶠ ⟧ᶠ} {ψ = ⟦ PMᶠ ⟧ᶠ} (from (sound PMᶠ ((tt , k) , n)) p)
 
     P-elim : ∀ {D} (k : D ⇒ A) (n : D ⇒ N) → ⟨ k , n ⟩ ⊩ Pₛ →
              Σ[ b ∈ BinaryCover D ]
                (⟨ γ ∘ (k ∘ e₁ b) , δᴬ ∘ (k ∘ e₁ b) ⟩ ⊩ Gapₛ L U ×
                 ⟨ γ ∘ (k ∘ e₂ b) , pt (k ∘ e₂ b) (n ∘ e₂ b) ⟩ ⊩ L)
-    P-elim {D} k n p = go (to (⊩-∨ {a = ⟨ k , n ⟩} {φ = PG} {ψ = PM}) p)
-      where
-      eqG : ∀ b → ⟨ γ ∘ π₁ , δᴬ ∘ π₁ ⟩ ∘ ⟨ k ∘ e₁ b , n ∘ e₁ b ⟩ ≈ ⟨ γ ∘ (k ∘ e₁ b) , δᴬ ∘ (k ∘ e₁ b) ⟩
-      eqG b = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁) (pullʳ project₁)
-      eqM : ∀ b → ⟨ γ ∘ π₁ , pt π₁ π₂ ⟩ ∘ ⟨ k ∘ e₂ b , n ∘ e₂ b ⟩ ≈ ⟨ γ ∘ (k ∘ e₂ b) , pt (k ∘ e₂ b) (n ∘ e₂ b) ⟩
-      eqM b = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁)
-             (pt-∘ π₁ π₂ _ ○ QH.+-cong _ (refl⟩∘⟨ project₁)
-               (QH.*-cong _ (refl⟩∘⟨ project₂) (refl⟩∘⟨ project₁)))
-      go : (Σ[ b ∈ BinaryCover D ] (⟨ k , n ⟩ ∘ e₁ b ⊩ PG × ⟨ k , n ⟩ ∘ e₂ b ⊩ PM)) →
-           Σ[ b ∈ BinaryCover D ]
-             (⟨ γ ∘ (k ∘ e₁ b) , δᴬ ∘ (k ∘ e₁ b) ⟩ ⊩ Gapₛ L U ×
-              ⟨ γ ∘ (k ∘ e₂ b) , pt (k ∘ e₂ b) (n ∘ e₂ b) ⟩ ⊩ L)
-      go (b , l , r) = b
-        , ⊩-resp-≈ {φ = Gapₛ L U} (refl⟩∘⟨ ⟨⟩∘ ○ eqG b)
-            (to (⊩-^* {a = ⟨ k , n ⟩ ∘ e₁ b} ⟨ γ ∘ π₁ , δᴬ ∘ π₁ ⟩ {Gapₛ L U}) l)
-        , ⊩-resp-≈ {φ = L} (refl⟩∘⟨ ⟨⟩∘ ○ eqM b)
-            (to (⊩-^* {a = ⟨ k , n ⟩ ∘ e₂ b} ⟨ γ ∘ π₁ , pt π₁ π₂ ⟩ {L}) r)
+    P-elim k n p = to (sound Pᶠ ((tt , k) , n)) p
 
     base : ∀ {D} (k : D ⇒ A) → ⟨ k , zeroᴺ ⟩ ⊩ Pₛ
     base k = P-mem k zeroᴺ (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ refl (⟺ (pt-zero k))) (proj₁ (hyp k)))
@@ -258,28 +228,20 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
       go₂ : Σ[ s ∈ D ⇒ Qᶜ ] σ′ ℚ.· s ≈ ℚ.1# → ⟨ g , δ′ ⟩ ⊩ Gapₛ L U
       go₂ (s , σs) = go₃ (Ordered.archimedean isRationals ((b ℚ.- a) ℚ.· s))
         where
-        u₀ : D ⇒ X
-        u₀ = ⟨ ⟨ g , δ′ ⟩ , ⟨ σ′ , a ⟩ ⟩
-        eL : ⟨ γX , aX ⟩ ∘ u₀ ≈ ⟨ g , a ⟩
-        eL = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁ ○ project₁) (pullʳ project₂ ○ project₂)
-        eS : ⟨ σX , δX ⟩ ∘ u₀ ≈ ⟨ σ′ , δ′ ⟩
-        eS = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₂ ○ project₁) (pullʳ project₁ ○ project₂)
-        hyp₀ : u₀ ⊩ Hyp
-        hyp₀ = from (⊩-∧ {a = u₀} {φ = HypL} {ψ = HypS})
-          ( from (⊩-^* {a = u₀} ⟨ γX , aX ⟩ {L}) (⊩-resp-≈ {φ = L} (⟺ eL) l)
-          , from (⊩-^* {a = u₀} ⟨ σX , δX ⟩ {ℚo.<ₛ}) (⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ eS) σ<δ))
+        ρ₀ : Env D (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+        ρ₀ = (((tt , g) , δ′) , σ′) , a
+        h₀ : ρ₀ ⊨ Hypᶠ
+        h₀ = l , σ<δ
         k : D ⇒ A
-        k = witness hyp₀
-        on : ∀ {Y} (f : X ⇒ Y) → (f ∘ ιₛ Hyp) ∘ k ≈ f ∘ u₀
-        on f = pullʳ (factors hyp₀)
+        k = ⟪⟫-intro Hypᶠ ρ₀ h₀
         eγ : γ ∘ k ≈ g
-        eγ = on γX ○ pullʳ project₁ ○ project₁
+        eγ = ⟪⟫-β Hypᶠ ρ₀ h₀ γᵛ
         eσ : σ ∘ k ≈ σ′
-        eσ = on σX ○ pullʳ project₂ ○ project₁
+        eσ = ⟪⟫-β Hypᶠ ρ₀ h₀ σᵛ
         ea : a₀ ∘ k ≈ a
-        ea = on aX ○ pullʳ project₂ ○ project₂
+        ea = ⟪⟫-β Hypᶠ ρ₀ h₀ aᵛ
         eδ : δᴬ ∘ k ≈ δ′
-        eδ = on δX ○ pullʳ project₁ ○ project₂
+        eδ = ⟪⟫-β Hypᶠ ρ₀ h₀ δᵛ
         go₃ : Σ[ n ∈ D ⇒ N ] (b ℚ.- a) ℚ.· s ℚo.< fromℕ ∘ n → ⟨ g , δ′ ⟩ ⊩ Gapₛ L U
         go₃ (n , arch) = go₄ (P-elim k n (walk k n))
           where

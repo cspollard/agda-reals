@@ -458,3 +458,46 @@ private
 
 ⊨-∀-now : ∀ {H} (φ : Fmᴴ H (Γ ▹ X)) {ρ : Env Δ Γ} → ρ ⊨ ∀ᶠ X φ → (b : Δ ⇒ X) → (ρ , b) ⊨ φ
 ⊨-∀-now φ {ρ} h b = ⊨-resp φ (∘ᵉ-identity ρ , Equiv.refl) (h id b)
+
+------------------------------------------------------------------------
+-- Comprehension: ⟪ φ ⟫ is the object of environments satisfying φ,
+-- the domain of ⟦ φ ⟧ᶠ. A map k into it is a named context with a
+-- hypothesis: each variable is a term at ρ⟪ φ ⟫ ∘ᵉ k, and φ holds there
+-- (⟪⟫-holds). An environment satisfying φ gives such a map (⟪⟫-intro),
+-- and the terms at ρ⟪ φ ⟫ restrict along it to the terms at ρ (⟪⟫-β).
+
+⟦idᵉ⟧ᵉ : ⟦ idᵉ {Γ} ⟧ᵉ ≈ id
+⟦idᵉ⟧ᵉ {∙}     = !-unique₂
+⟦idᵉ⟧ᵉ {Γ ▹ X} = begin
+  pair Γ ⟦ idᵉ {Γ} ∘ᵉ wk {X = X} Γ ⟧ᵉ (top Γ)   ≈⟨ pair-cong Γ (⟺ (env-∘ (idᵉ {Γ}) (wk Γ)) ○ (⟦idᵉ⟧ᵉ {Γ} ⟩∘⟨refl) ○ identityˡ ○ ⟺ identityʳ)
+                                                  (⟺ identityʳ) ⟩
+  pair Γ (wk Γ ∘ id) (top Γ ∘ id)   ≈⟨ pair-η Γ ⟩
+  id                                ∎
+
+-- The generic environment restricted along m is m.
+⟦idᵉ∘ᵉ⟧ᵉ : ∀ Γ (m : Δ ⇒ ⟦ Γ ⟧ᶜ) → ⟦ idᵉ {Γ} ∘ᵉ m ⟧ᵉ ≈ m
+⟦idᵉ∘ᵉ⟧ᵉ Γ m = ⟺ (env-∘ (idᵉ {Γ}) m) ○ (⟦idᵉ⟧ᵉ {Γ} ⟩∘⟨refl) ○ identityˡ
+
+⟪_⟫ : Formula fr Γ → Obj
+⟪ φ ⟫ = domₛ ⟦ φ ⟧ᶠ
+
+ρ⟪_⟫ : (φ : Formula fr Γ) → Env ⟪ φ ⟫ Γ
+ρ⟪_⟫ {Γ = Γ} φ = idᵉ {Γ} ∘ᵉ ιₛ ⟦ φ ⟧ᶠ
+
+⟪⟫-holds : (φ : Formula fr Γ) (k : Δ ⇒ ⟪ φ ⟫) → ρ⟪ φ ⟫ ∘ᵉ k ⊨ φ
+⟪⟫-holds {Γ = Γ} φ k = to (sound φ (ρ⟪ φ ⟫ ∘ᵉ k))
+  (⊩-resp-≈ ((⟺ (⟦idᵉ∘ᵉ⟧ᵉ Γ (ιₛ ⟦ φ ⟧ᶠ)) ⟩∘⟨refl) ○ env-∘ ρ⟪ φ ⟫ k) (⊩-stable k (⊩-ι ⟦ φ ⟧ᶠ)))
+
+⟪⟫-intro : (φ : Formula fr Γ) (ρ : Env Δ Γ) → ρ ⊨ φ → Δ ⇒ ⟪ φ ⟫
+⟪⟫-intro φ ρ p = _⊩_.witness (from (sound φ ρ) p)
+
+⟪⟫-β : (φ : Formula fr Γ) (ρ : Env Δ Γ) (p : ρ ⊨ φ) (t : Tmᶠ Γ X) →
+       t ⟨ ρ⟪ φ ⟫ ⟩ᵗ ∘ ⟪⟫-intro φ ρ p ≈ t ⟨ ρ ⟩ᵗ
+⟪⟫-β {Γ = Γ} φ ρ p t = begin
+  t ⟨ idᵉ {Γ} ∘ᵉ ιₛ ⟦ φ ⟧ᶠ ⟩ᵗ ∘ w     ≈⟨ ⟺ (⟨⟩ᵗ-∘ t (idᵉ {Γ}) (ιₛ ⟦ φ ⟧ᶠ)) ⟩∘⟨refl ⟩
+  (⟦ t ⟧ᵗ ∘ ιₛ ⟦ φ ⟧ᶠ) ∘ w        ≈⟨ assoc ○ (refl⟩∘⟨ _⊩_.factors h) ⟩
+  ⟦ t ⟧ᵗ ∘ ⟦ ρ ⟧ᵉ                 ≈⟨ ⟦⟧ᵗ-env t ρ ⟩
+  t ⟨ ρ ⟩ᵗ                        ∎
+  where
+  h = from (sound φ ρ) p
+  w = _⊩_.witness h

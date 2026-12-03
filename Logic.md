@@ -277,6 +277,22 @@ Two Agda snags, each with a local workaround:
 - `_≈ᵉ_` is defined by projections, not by pattern matching on pairs, so that it reduces
   on environments still containing metavariables.
 
+- **Named contexts with hypotheses.** `⟪ φ ⟫` (Formula) is the object of environments
+  satisfying φ, the domain of `⟦ φ ⟧ᶠ`. A map `k` into it is a named context with a
+  hypothesis:
+  - each variable is the term at `ρ⟪ φ ⟫ ∘ᵉ k`, which computes to a map composed with k;
+  - `⟪⟫-holds φ k` gives φ there, read through `⊨`;
+  - `⟪⟫-intro φ ρ p` maps a satisfying environment in, and `⟪⟫-β` says each variable
+    restricts along it to its value in ρ.
+
+  Pilot: Locate's walk runs over `A = ⟪ a₀ ∈ L ∧ σ < δ ⟫` in the context (γ, δ, σ, a₀),
+  and its induction formula `PGᶠ ∨ᶠ PMᶠ` is in the context (k : A) (n : N). The
+  hand-built `Hyp`/`Pₛ` subobjects, the `π₁ ∘ π₁` projections and the ten `⟨⟩∘`/`project`
+  equations (`eq₁`, `eq₂`, `eqG`, `eqM`, `eL`, `eS`, `on`, …) are gone; `P-elim` is
+  `to (sound Pᶠ ρ)`. The module is 49 lines shorter and checks in 6.5 s (0.88 GB). Product
+  keeps one `Q⁴` witness with named projections: four `∃` binders would put four nested
+  covers in `Mul-elim`.
+
 - **Shared atoms.** `Reals.Specification` provides the term formers `‵⌜_⌝` (ℚ ⇒ F),
   `‵⌜_⌝ℕ` and `‵1/[1+_]` beside `⌜_⌝`, `⌜_⌝ℕ` and `1/[1+_]`; each interprets
   definitionally as its map. Cauchy's `‵ε` and `‵⌜_⌝F` are short names for them.
@@ -345,10 +361,6 @@ Two Agda snags, each with a local workaround:
       Addition grew from 30 s to 76 s and Negation from 18 s to 60 s. Making `Cutₛ` opaque,
       with only `cut-⇔` unfolding it, brings them to 22 s and 14 s.
 
-### Possible further improvements (not done)
-
-- **Named contexts** instead of `π₁ ∘ π₁` chains.
-
 ## 5. Where to look
 
 | Module | Contents |
@@ -359,7 +371,7 @@ Two Agda snags, each with a local workaround:
 | `Categories/Internal/Cover.agda` | `idᶜ`, `_⊙_`, `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend`, `cover-epi` |
 | `Categories/Internal/Local.agda` | gluing (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`); `Stable`; `Locally`; `Descends`; `Refute` |
 | `Categories/Internal/Term.agda` | terms `Term V X` with variables `V`; over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
-| `Categories/Internal/Formula.agda` | contexts, `Formula`/`Fm`/`Fmᴴ`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-resp`, `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now` |
+| `Categories/Internal/Formula.agda` | contexts, `Formula`/`Fm`/`Fmᴴ`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-resp`, `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now`; comprehension `⟪_⟫`, `ρ⟪_⟫`, `⟪⟫-holds`, `⟪⟫-intro`, `⟪⟫-β` |
 | `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬` |
 | `Categories/Internal/Induction.agda` | induction on subobjects of N |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |
