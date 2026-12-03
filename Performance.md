@@ -132,7 +132,7 @@ fractions inside Setoid maps.
   a single `mk⇔` (two lemmas instead), and `where`-abbreviations in implicit positions.
 - Bisect with holes: replace a body by `{!!}` and time each run under `timeout 40`.
 
-### M7: Dedekind cuts (Cut.agda 15 s, Order.agda 12 s, Rational.agda 20 s)
+### M7: Dedekind cuts (Cut 15 s, Order 12 s, Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s, Dedekind/Negation 19 s)
 
 - **`where`-bound abbreviations of formulas.** `T₂ = InhUₛ ∧ₛ T₃` etc. as `where`
   bindings inside `cut-⇔` made it time out: the bound `∧ₛ` terms were unfolded (to
@@ -152,6 +152,15 @@ fractions inside Setoid maps.
 - **Elements built by `make`.** Lemmas mentioning `⌜ q ⌝ᴰ ∘ h` and `⌜ q ∘ h ⌝ᴰ` (naturality,
   order embedding) took over 200 s while `⌜_⌝ᴰ` was transparent; making `⌜_⌝ᴰ` `opaque`,
   together with its two membership lemmas, brought the module to 20 s.
+- **Addition and negation together** took 44 s in one module; split into
+  `Dedekind/Addition` (30 s) and `Dedekind/Negation` (19 s). Split a module once it
+  nears 45 s.
+- **The stdlib ring solver (`Algebra.Solver.Ring.NonReflective`)** over
+  `fromCommutativeRing … (λ _ → nothing)` can't cancel `x − x` (no zero test), so the
+  two normal forms differ and the proof fails. Prove ring identities by hand from the
+  `CommutativeRing` lemmas, or restructure the argument to avoid them.
+- **Forcing lemmas with formula implicits** (`⊩-∧`, `⊩-^*`, …): pass `{φ = …}`
+  explicitly; and use typed local functions instead of `with`.
 
 ## Rules of thumb
 

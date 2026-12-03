@@ -219,7 +219,12 @@ src/
     Construction/Dedekind/Cut.agda     -- M7: ℝᴰ ⊆ PQ × PQ, the object of cuts (cut-⇔)
     Construction/Dedekind/Order.agda   -- M7: <ₛ on ℝᴰ; asymmetry, cotransitivity, ≤-antisym
     Construction/Dedekind/Rational.agda -- M7: make (cut ↦ element), ⌜q⌝ᴰ, order embedding
-    Construction/Dedekind/…            -- (planned, M7) ring operations, field, completeness
+    Properties/Locate.agda             -- cuts are arbitrarily narrow (locate)
+    Properties/Sum.agda                -- the sum of two cuts is a cut (IsCut-+)
+    Properties/Negation.agda           -- the negation of a cut is a cut (IsCut-neg)
+    Construction/Dedekind/Addition.agda -- M7: _+ᴰ_, addᴰ; naturality, congruence, commutativity
+    Construction/Dedekind/Negation.agda -- M7: -ᴰ_, negᴰ; 0 < 1
+    Construction/Dedekind/…            -- (planned, M7) ring laws, multiplication, field, completeness
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
     Rational.agda                      -- ℚ estimates for M1
@@ -450,9 +455,15 @@ generic cut lemmas in `Properties/Cuts` (including `IsCut-resp`: being a cut dep
 on forcing clauses); density of ordered fields (`OrderedField.Properties.dense`); the
 rational cuts (`Construction/Dedekind/Rational`): `make` builds an element of ℝᴰ from any
 cut, `⌜q⌝ᴰ` with L = {r < q}, U = {q < r}, natural in the stage, preserving and
-reflecting <. Timings: Cut 15 s, Order 12 s, Rational 20 s.
-*Remaining:* 0 < 1 (from `⌜⌝-mono-<`); addition and negation (L_{x+y} =
-∃ r s. r ∈ L x ∧ s ∈ L y ∧ q < r + s), the ring laws; multiplication (by cases on signs, or
+reflecting <; cuts are arbitrarily narrow (`Properties/Locate`: for 0 < ε there are
+covering stages with q ∈ L, q + ε ∈ U); the sum of cuts (`Properties/Sum`:
+L = {q | ∃r. r ∈ L x ∧ q − r ∈ L y}, likewise U, is a cut) and `_+ᴰ_`
+(`Construction/Dedekind/Addition`), natural in the stage, so an internal map `addᴰ`,
+congruent and commutative; negation (`Properties/Negation`, `Construction/Dedekind/
+Negation`: L₋ₓ = −U x, U₋ₓ = −L x) with `negᴰ`; `0<1ᴰ`. Timings: Cut 15 s, Order 12 s,
+Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s,
+Dedekind/Negation 19 s.
+*Remaining:* the ring laws (0 + x ≈ x, x + (−x) ≈ 0, associativity); multiplication (by cases on signs, or
 via max/min of the four products) and its laws; inverses of apart elements; the field
 axioms (+-mono-<, ·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
 and U); Dedekind completeness (a cut of cuts is a cut: union of lowers); the
