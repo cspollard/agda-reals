@@ -4,6 +4,8 @@ module Everything where
 
 import Reals.Bishop
 import Categories.Internal
+import Categories.Internal.PowerObject
+import Reals.Construction.Dedekind.Cut
 import Categories.Object.Algebra
 import Categories.Object.Numbers
 import Reals.Instance.Setoids.NaturalNumbers
