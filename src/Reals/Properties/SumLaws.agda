@@ -259,3 +259,35 @@ module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
           m₃
           (regroup (a ∘ cover d) b ((s ∘ cover c ℚ.- a) ∘ cover d)
             ○ QH.+-congˡ _ (∘-− (s ∘ cover c) a (cover d)) ○ shift (a ∘ cover d) ((s ∘ cover c) ∘ cover d)))
+
+------------------------------------------------------------------------
+-- Translation: a rational in U₁ ∩ φ₂ gives, locally, one in
+-- Sumₛ U₁ U₃ ∩ Sumₛ φ₂ L₃ (used for x < y ⇒ x + z < y + z).
+
+module _ {Γ} {L₁ U₁ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
+  (ic₁ : S.IsCut isRationals L₁ U₁) (ic₃ : S.IsCut isRationals L₃ U₃) {φ₂ : Sub (Γ ×ᶜ Qᶜ)} where
+
+  Sum-between : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U₁ → ⟨ g , q ⟩ ⊩ φ₂ →
+                Σ[ c ∈ Cover Δ ] Σ[ d ∈ Cover (Γ′ c) ] Σ[ p ∈ Γ′ d ⇒ Qᶜ ]
+                  (⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ φ₂ L₃)
+  Sum-between {Δ} g q u m = go (to (roundedU ic₁ g q) u)
+    where
+    go : Σ[ c ∈ Cover Δ ] Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (r ℚo.< q ∘ cover c × ⟨ g ∘ cover c , r ⟩ ⊩ U₁) →
+         Σ[ c ∈ Cover Δ ] Σ[ d ∈ Cover (Γ′ c) ] Σ[ p ∈ Γ′ d ⇒ Qᶜ ]
+           (⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ φ₂ L₃)
+    go (c , r , r<q , u′) =
+      go₂ (Gap-elim L₃ U₃ (g ∘ cover c) (q ∘ cover c ℚ.- r) (locate ic₃ (g ∘ cover c) (OFP.<⇒0<- Qf r<q)))
+      where
+      go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ a ∈ Γ′ d ⇒ Qᶜ ]
+              (⟨ (g ∘ cover c) ∘ cover d , a ⟩ ⊩ L₃ ×
+               ⟨ (g ∘ cover c) ∘ cover d , a ℚ.+ (q ∘ cover c ℚ.- r) ∘ cover d ⟩ ⊩ U₃) →
+            Σ[ c ∈ Cover Δ ] Σ[ d ∈ Cover (Γ′ c) ] Σ[ p ∈ Γ′ d ⇒ Qᶜ ]
+              (⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ cover c) ∘ cover d , p ⟩ ⊩ Sumₛ φ₂ L₃)
+      go₂ (d , a , l₃ , u₃) = c , d , (q ∘ cover c) ∘ cover d ℚ.+ a
+        , Sum-intro′ U₁ U₃ ((g ∘ cover c) ∘ cover d) (at {φ = U₁} u′ (cover d)) u₃
+            (QH.+-congˡ _ (QH.+-congˡ _ (∘-− (q ∘ cover c) r (cover d))
+              ○ QH.+-comm _ a ((q ∘ cover c) ∘ cover d ℚ.- r ∘ cover d))
+            ○ QH.sym _ (QH.+-assoc _ (r ∘ cover d) ((q ∘ cover c) ∘ cover d ℚ.- r ∘ cover d) a)
+            ○ QH.+-congʳ _ (shift (r ∘ cover d) ((q ∘ cover c) ∘ cover d)))
+        , Sum-intro′ φ₂ L₃ ((g ∘ cover c) ∘ cover d) (at {φ = φ₂} (at {φ = φ₂} m (cover c)) (cover d)) l₃
+            (QH.refl _)

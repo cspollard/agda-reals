@@ -25,6 +25,7 @@ module Reals.Construction.Dedekind.Group
   (PQ : PO.PowerObject regular extensive (OF.CommutativeRing.Carrier {regular = regular} {extensive = extensive} ℚ))
   where
 
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -33,19 +34,22 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
+open import Reals.Properties.Sum regular extensive pnno isRationals using (Sumₛ)
 open import Reals.Properties.SumLaws regular extensive pnno isRationals
-  using (Sum-zeroˡ-L; Sum-zeroˡ-U; Sum-invL; Sum-invU; Sum-assoc)
+  using (Sum-zeroˡ-L; Sum-zeroˡ-U; Sum-invL; Sum-invU; Sum-assoc; Sum-between)
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Addition regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Negation regular extensive pnno heyting isRationals PQ
+open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
+  using (<ₛ; _<_; Between; ⊩-<; between)
 
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 
 private
   module ℚ = CommutativeRing ℚ
@@ -64,6 +68,9 @@ private
   Lo Up : Γ ⇒ ℝᴰ → Sub (Γ ×ᶜ Qᶜ)
   Lo x = lower (cutOf x)
   Up x = upper (cutOf x)
+
+  <-local : ∀ {a b : Γ ⇒ ℝᴰ} (c : Cover Γ) → a ∘ Cover.cover c < b ∘ Cover.cover c → a < b
+  <-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = <ₛ} c (⊩-resp-≈ {φ = <ₛ} (⟺ ⟨⟩∘) p)
 
   0ᴰ : Γ ⇒ ℝᴰ
   0ᴰ = ⌜ ℚ.0# ⌝ᴰ
@@ -103,3 +110,27 @@ private
   (λ g s → ⇔-trans (upper-+ (x +ᴰ y) z g s)
              (⇔-trans (Sum-assoc {φ₁₂ = Up (x +ᴰ y)} {φ₂₃ = Up (y +ᴰ z)} (upper-+ x y) (upper-+ y z) g s)
                       (⇔-sym (upper-+ x (y +ᴰ z) g s))))
+
+------------------------------------------------------------------------
+-- Addition preserves the order
+
++ᴰ-mono-< : ∀ {x y : Γ ⇒ ℝᴰ} (z : Γ ⇒ ℝᴰ) → x < y → x +ᴰ z < y +ᴰ z
++ᴰ-mono-< {Γ} {x} {y} z p = go (to ⊩-< p)
+  where
+  open Cover using (Γ′; cover)
+  go : Between x y → x +ᴰ z < y +ᴰ z
+  go (c , q , u , l) = go₂ (Sum-between (isCut x) (isCut z) {φ₂ = Lo y} (cover c) q u l)
+    where
+    go₂ : Σ[ d ∈ Cover (Γ′ c) ] Σ[ d′ ∈ Cover (Γ′ d) ] Σ[ r ∈ Γ′ d′ ⇒ Qᶜ ]
+            (⟨ (cover c ∘ cover d) ∘ cover d′ , r ⟩ ⊩ Sumₛ (Up x) (Up z) ×
+             ⟨ (cover c ∘ cover d) ∘ cover d′ , r ⟩ ⊩ Sumₛ (Lo y) (Lo z)) →
+          x +ᴰ z < y +ᴰ z
+    go₂ (d , d′ , r , su , sl) =
+      <-local {a = x +ᴰ z} {y +ᴰ z} c (<-local {a = (x +ᴰ z) ∘ cover c} {(y +ᴰ z) ∘ cover c} d
+        (<-local {a = ((x +ᴰ z) ∘ cover c) ∘ cover d} {((y +ᴰ z) ∘ cover c) ∘ cover d} d′
+          (⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ E E)
+            (between (x +ᴰ z) (y +ᴰ z) ((cover c ∘ cover d) ∘ cover d′) r
+              (from (upper-+ x z _ r) su) (from (lower-+ y z _ r) sl)))))
+      where
+      E : ∀ {w : Γ ⇒ ℝᴰ} → w ∘ ((cover c ∘ cover d) ∘ cover d′) ≈ ((w ∘ cover c) ∘ cover d) ∘ cover d′
+      E = sym-assoc ○ (sym-assoc ⟩∘⟨refl)
