@@ -224,8 +224,11 @@ src/
     Properties/Negation.agda           -- the negation of a cut is a cut (IsCut-neg)
     Construction/Dedekind/Addition.agda -- M7: _+ᴰ_, addᴰ; naturality, congruence, commutativity
     Construction/Dedekind/Negation.agda -- M7: -ᴰ_, negᴰ; 0 < 1
-    Construction/Dedekind/…            -- (planned, M7) ring laws, multiplication, field, completeness
+    Properties/SumLaws.agda            -- identity, inverse, associativity of cut sums
+    Construction/Dedekind/Group.agda   -- M7: additive group laws of ℝᴰ; + preserves <
+    Construction/Dedekind/…            -- (planned, M7) multiplication, field, completeness
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
+    RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/…              -- M1: Bishop reals over stdlib
     Rational.agda                      -- ℚ estimates for M1
   Reals/Instance/Setoids/
@@ -462,10 +465,13 @@ L = {q | ∃r. r ∈ L x ∧ q − r ∈ L y}, likewise U, is a cut) and `_+ᴰ_
 congruent and commutative; negation (`Properties/Negation`, `Construction/Dedekind/
 Negation`: L₋ₓ = −U x, U₋ₓ = −L x) with `negᴰ`; `0<1ᴰ`. Timings: Cut 15 s, Order 12 s,
 Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s,
-Dedekind/Negation 19 s.
-*Remaining:* the ring laws (0 + x ≈ x, x + (−x) ≈ 0, associativity); multiplication (by cases on signs, or
+Dedekind/Negation 19 s. The additive group laws (`Properties/SumLaws`, 6 s;
+`Construction/Dedekind/Group`, 11 s): 0 + x ≈ x, x + (−x) ≈ 0, associativity, and
+x < y ⇒ x + z < y + z. `Reals.RingSolver` (3 s) is a complete solver for any commutative
+ring, with ℤ coefficients.
+*Remaining:* multiplication (by cases on signs, or
 via max/min of the four products) and its laws; inverses of apart elements; the field
-axioms (+-mono-<, ·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
+axioms (·-pos, #⇒invertible); Archimedean property (from inhabitedness of L
 and U); Dedekind completeness (a cut of cuts is a cut: union of lowers); the
 `DedekindReals isRationals` bundle. Deriving the assumptions from `Topos`.
 

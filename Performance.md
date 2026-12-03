@@ -132,7 +132,7 @@ fractions inside Setoid maps.
   a single `mk⇔` (two lemmas instead), and `where`-abbreviations in implicit positions.
 - Bisect with holes: replace a body by `{!!}` and time each run under `timeout 40`.
 
-### M7: Dedekind cuts (Cut 15 s, Order 12 s, Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s, Dedekind/Negation 19 s)
+### M7: Dedekind cuts (Cut 15 s, Order 12 s, Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s, Dedekind/Negation 19 s, SumLaws 6 s, Group 11 s, RingSolver 3 s)
 
 - **`where`-bound abbreviations of formulas.** `T₂ = InhUₛ ∧ₛ T₃` etc. as `where`
   bindings inside `cut-⇔` made it time out: the bound `∧ₛ` terms were unfolded (to
@@ -157,8 +157,13 @@ fractions inside Setoid maps.
   nears 45 s.
 - **The stdlib ring solver (`Algebra.Solver.Ring.NonReflective`)** over
   `fromCommutativeRing … (λ _ → nothing)` can't cancel `x − x` (no zero test), so the
-  two normal forms differ and the proof fails. Prove ring identities by hand from the
-  `CommutativeRing` lemmas, or restructure the argument to avoid them.
+  two normal forms differ and the proof fails. Fixed by `Reals.RingSolver`: use ℤ as the
+  coefficient ring (n ↦ n × 1), whose equality is decidable; then `solve n (λ … → … := …)
+  refl` proves any commutative-ring identity in about a second.
+- **Generic cut lemmas with forcing hypotheses.** State laws such as `0 + x ≈ x` once,
+  for arbitrary formulas, with hypotheses like `⟨g,r⟩ ⊩ Z ⇔ r < 0`
+  (`Properties/SumLaws`), and wrap them in thin modules over ℝᴰ that use `ℝᴰ-ext`
+  (`Dedekind/Group`). The generic module never sees ℝᴰ's opaque structure, so both stay fast.
 - **Forcing lemmas with formula implicits** (`⊩-∧`, `⊩-^*`, …): pass `{φ = …}`
   explicitly; and use typed local functions instead of `with`.
 
