@@ -32,6 +32,8 @@ import Reals.Properties.ProductLaws
 import Reals.Properties.ProductDistrib
 import Reals.Properties.ProductPoints
 import Reals.Properties.ProductAssoc
+import Reals.Properties.Witness
+import Reals.Properties.Inverse
 import Reals.Construction.Dedekind.Ring
 import Reals.Construction.Dedekind.Group
 import Reals.Construction.Dedekind.CommRing
