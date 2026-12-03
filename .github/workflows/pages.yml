@@ -37,6 +37,7 @@ jobs:
           git clone --depth 1 --branch v2.3 https://github.com/agda/agda-stdlib.git ~/agda-stdlib
           git clone https://github.com/agda/agda-categories.git ~/agda-categories
           git -C ~/agda-categories checkout c2e7c13edfeb3536244777f760265f4cfe960960
+          sed -i 's/^depend: standard-library.*/depend: standard-library-2.3/' ~/agda-categories/agda-categories.agda-lib
           mkdir -p ~/.agda
           printf 'standard-library-2.3\nagda-categories\n' > ~/.agda/defaults
           {
