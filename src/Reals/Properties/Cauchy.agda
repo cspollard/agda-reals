@@ -33,6 +33,8 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
+open import Categories.Internal.Formula regular extensive
+  using (Fm; Tmᶠ; ∙; _▹_; _∈ᶠ_; ∃ᶠ; v₀; v₁; v₂; ⟦_⟧ᶠ; sound; ⊨-∃-intro)
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) renaming (zero to zeroᴺ)
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
@@ -297,77 +299,39 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
 
       -- ε and ⌜_⌝F as term formers (Categories.Internal.Term): restricting
       -- a term built from them, x ⊚ ‵⟨ _ , _ ⟩ and F.‵+ is one ⟦⟧-∘.
-      ‵ε : ∀ {Δ} → Tm Δ N → Tm Δ F.Carrier
+      ‵ε : ∀ {v} {V : Obj → Set v} → Term V N → Term V F.Carrier
       ‵ε n = proj₁ (positivesInvertible F) ⊚ n
 
-      ‵⌜_⌝ : ∀ {Δ} → Tm Δ Qᶜ → Tm Δ F.Carrier
+      ‵⌜_⌝ : ∀ {v} {V : Obj → Set v} → Term V Qᶜ → Term V F.Carrier
       ‵⌜ q ⌝ = arr E ⊚ q
+
+      infix 5 _‵<_
+      _‵<_ : ∀ {Γ} → Tmᶠ Γ F.Carrier → Tmᶠ Γ F.Carrier → Fm Γ
+      s ‵< t = ‵⟨ s , t ⟩ ∈ᶠ F.<ₛ
 
     -- The cut of a sequence.
     module Seq {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) where
-      private
-        P = (Γ ×ᶜ Qᶜ) ×ᶜ N
-        xₙ : P ⇒ F.Carrier
-        xₙ = x ∘ ⟨ π₁ ∘ π₁ , π₂ ⟩
-        qₙ : P ⇒ F.Carrier
-        qₙ = ⌜ π₂ ∘ π₁ ⌝F F.+ ε π₂
-        φL φU : Sub P
-        φL = ⟨ qₙ , xₙ F.+ F.0# ⟩ ^* F.<ₛ
-        φU = ⟨ xₙ F.+ ε π₂ , ⌜ π₂ ∘ π₁ ⌝F ⟩ ^* F.<ₛ
+      -- The cuts as formulas in context (g : Γ) (q : Qᶜ):
+      --   L = ∃ n. ⌜ q ⌝ + ε n < x (g , n),  U = ∃ n. x (g , n) + ε n < ⌜ q ⌝.
+      Lₙ Uₙ : Fm (∙ ▹ Γ ▹ Qᶜ ▹ N)
+      Lₙ = ‵⌜ v₁ ⌝ F.‵+ ‵ε v₀ ‵< x ⊚ ‵⟨ v₂ , v₀ ⟩
+      Uₙ = x ⊚ ‵⟨ v₂ , v₀ ⟩ F.‵+ ‵ε v₀ ‵< ‵⌜ v₁ ⌝
+
+      Lᶠ Uᶠ : Fm (∙ ▹ Γ ▹ Qᶜ)
+      Lᶠ = ∃ᶠ N Lₙ
+      Uᶠ = ∃ᶠ N Uₙ
 
       L U : Sub (Γ ×ᶜ Qᶜ)
-      L = ∃ₛ π₁ φL
-      U = ∃ₛ π₁ φU
-
-      private
-        eqx : ∀ {Δ} (b : Δ ⇒ P) → xₙ ∘ b ≈ x ∘ ⟨ π₁ ∘ π₁ ∘ b , π₂ ∘ b ⟩
-        eqx b = assoc ○ (refl⟩∘⟨ (⟨⟩∘ ○ ⟨⟩-cong₂ assoc refl))
-
-        eqq : ∀ {Δ} (b : Δ ⇒ P) → ⌜ π₂ ∘ π₁ ⌝F ∘ b ≈ ⌜ π₂ ∘ π₁ ∘ b ⌝F
-        eqq b = assoc ○ (refl⟩∘⟨ assoc)
-
-        φL-⇔ : ∀ {Δ} (b : Δ ⇒ P) →
-               b ⊩ φL ⇔ ⌜ π₂ ∘ π₁ ∘ b ⌝F F.+ ε (π₂ ∘ b) F.< x ∘ ⟨ π₁ ∘ π₁ ∘ b , π₂ ∘ b ⟩
-        φL-⇔ {Δ} b = mk⇔ (λ p → F.<-resp-≈ refl (FH.+-identityʳ Δ _) (⊩-resp-≈ eq (to (⊩-^* _ {F.<ₛ}) p)))
-                         (λ p → from (⊩-^* _ {F.<ₛ}) (⊩-resp-≈ (⟺ eq) (F.<-resp-≈ refl (⟺ (FH.+-identityʳ Δ _)) p)))
-          where
-          eq : ⟨ qₙ , xₙ F.+ F.0# ⟩ ∘ b ≈
-               ⟨ ⌜ π₂ ∘ π₁ ∘ b ⌝F F.+ ε (π₂ ∘ b) , x ∘ ⟨ π₁ ∘ π₁ ∘ b , π₂ ∘ b ⟩ F.+ F.0# ⟩
-          eq = ⟨⟩∘ ○ ⟨⟩-cong₂ (F.∘-+ _ _ b ○ FH.+-cong Δ (eqq b) assoc)
-                              (F.∘-+ _ _ b ○ FH.+-cong Δ (eqx b) (F.∘-0 b))
-
-        φU-⇔ : ∀ {Δ} (b : Δ ⇒ P) →
-               b ⊩ φU ⇔ x ∘ ⟨ π₁ ∘ π₁ ∘ b , π₂ ∘ b ⟩ F.+ ε (π₂ ∘ b) F.< ⌜ π₂ ∘ π₁ ∘ b ⌝F
-        φU-⇔ {Δ} b = mk⇔ (λ p → ⊩-resp-≈ eq (to (⊩-^* _ {F.<ₛ}) p))
-                         (λ p → from (⊩-^* _ {F.<ₛ}) (⊩-resp-≈ (⟺ eq) p))
-          where
-          eq : ⟨ xₙ F.+ ε π₂ , ⌜ π₂ ∘ π₁ ⌝F ⟩ ∘ b ≈
-               ⟨ x ∘ ⟨ π₁ ∘ π₁ ∘ b , π₂ ∘ b ⟩ F.+ ε (π₂ ∘ b) , ⌜ π₂ ∘ π₁ ∘ b ⌝F ⟩
-          eq = ⟨⟩∘ ○ ⟨⟩-cong₂ (F.∘-+ _ _ b ○ FH.+-cong Δ (eqx b) assoc) (eqq b)
-
-        -- Components of ⟨ ⟨ g , q ⟩ , n ⟩ and of b with π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ h.
-        pg : ∀ {Δ D} {g : D ⇒ Γ} {q : D ⇒ Qᶜ} {b : Δ ⇒ P} {h : Δ ⇒ D} →
-             π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ h → π₁ ∘ π₁ ∘ b ≈ g ∘ h
-        pg eq = (refl⟩∘⟨ (eq ○ ⟨⟩∘)) ○ project₁
-
-        pq : ∀ {Δ D} {g : D ⇒ Γ} {q : D ⇒ Qᶜ} {b : Δ ⇒ P} {h : Δ ⇒ D} →
-             π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ h → π₂ ∘ π₁ ∘ b ≈ q ∘ h
-        pq eq = (refl⟩∘⟨ (eq ○ ⟨⟩∘)) ○ project₂
-
-        p₁ : ∀ {D} {g : D ⇒ Γ} {q : D ⇒ Qᶜ} {n : D ⇒ N} → π₁ ∘ ⟨ ⟨ g , q ⟩ , n ⟩ ≈ ⟨ g , q ⟩ ∘ id
-        p₁ = project₁ ○ ⟺ identityʳ
+      L = ⟦ Lᶠ ⟧ᶠ
+      U = ⟦ Uᶠ ⟧ᶠ
 
       L-intro : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) (n : D ⇒ N) →
                 ⌜ q ⌝F F.+ ε n F.< x ∘ ⟨ g , n ⟩ → ⟨ g , q ⟩ ⊩ L
-      L-intro g q n p = ⊩-resp-≈ project₁ (⊩-∃-intro π₁ {φL} (from (φL-⇔ ⟨ ⟨ g , q ⟩ , n ⟩)
-        (F.<-resp-≈ (FH.+-cong _ (refl⟩∘⟨ ⟺ (pq p₁ ○ identityʳ)) (refl⟩∘⟨ ⟺ project₂))
-                    (refl⟩∘⟨ ⟨⟩-cong₂ (⟺ (pg p₁ ○ identityʳ)) (⟺ project₂)) p)))
+      L-intro g q n p = from (sound Lᶠ ((_ , g) , q)) (⊨-∃-intro Lₙ n p)
 
       U-intro : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) (n : D ⇒ N) →
                 x ∘ ⟨ g , n ⟩ F.+ ε n F.< ⌜ q ⌝F → ⟨ g , q ⟩ ⊩ U
-      U-intro g q n p = ⊩-resp-≈ project₁ (⊩-∃-intro π₁ {φU} (from (φU-⇔ ⟨ ⟨ g , q ⟩ , n ⟩)
-        (F.<-resp-≈ (FH.+-cong _ (refl⟩∘⟨ ⟨⟩-cong₂ (⟺ (pg p₁ ○ identityʳ)) (⟺ project₂)) (refl⟩∘⟨ ⟺ project₂))
-                    (refl⟩∘⟨ ⟺ (pq p₁ ○ identityʳ)) p)))
+      U-intro g q n p = from (sound Uᶠ ((_ , g) , q)) (⊨-∃-intro Uₙ n p)
 
       -- At stage k: a witness n that ⟨ g , q ⟩ is in L (resp. U).
       LAt UAt : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) {D′} → D′ ⇒ D → Set _
@@ -375,18 +339,10 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       UAt g q {D′} k = Σ[ n ∈ D′ ⇒ N ] x ∘ ⟨ g ∘ k , n ⟩ F.+ ε n F.< ⌜ q ∘ k ⌝F
 
       L-elim : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → Locally (LAt g q)
-      L-elim {D} g q p = mapᴸ go (⊩-∃-elim π₁ {φL} p)
-        where
-        go : ∀ {D′} (k : D′ ⇒ D) → Σ[ b ∈ D′ ⇒ P ] (π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ k × b ⊩ φL) → LAt g q k
-        go k (b , eq , bφ) = π₂ ∘ b ,
-          F.<-resp-≈ (FH.+-cong _ (refl⟩∘⟨ pq eq) refl) (refl⟩∘⟨ ⟨⟩-cong₂ (pg eq) refl) (to (φL-⇔ b) bφ)
+      L-elim g q = to (sound Lᶠ ((_ , g) , q))
 
       U-elim : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U → Locally (UAt g q)
-      U-elim {D} g q p = mapᴸ go (⊩-∃-elim π₁ {φU} p)
-        where
-        go : ∀ {D′} (k : D′ ⇒ D) → Σ[ b ∈ D′ ⇒ P ] (π₁ ∘ b ≈ ⟨ g , q ⟩ ∘ k × b ⊩ φU) → UAt g q k
-        go k (b , eq , bφ) = π₂ ∘ b ,
-          F.<-resp-≈ (FH.+-cong _ (refl⟩∘⟨ ⟨⟩-cong₂ (pg eq) refl) refl) (refl⟩∘⟨ pq eq) (to (φU-⇔ b) bφ)
+      U-elim g q = to (sound Uᶠ ((_ , g) , q))
 
     module _ {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) (reg : IsRegular F x) where
       open Seq x
@@ -475,16 +431,14 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
               (F.<-trans w (Ordered.hom-< isRationals F E (Qo.<-stable j r<q))))
 
         disj : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → ⟨ g , q ⟩ ⊩ U → IsInitial Δ
-        disj {Δ} g q pl pu = runᴸ initial-descends (L-elim g q pl >>=ᴸ step)
-          where
-          step : ∀ {D} (k : D ⇒ Δ) → LAt g q k → Locally (λ {D′} _ → IsInitial D′)
-          step k (n , wl) = mapᴸ fin (U-elim (g ∘ k) (q ∘ k) (⊩-later {φ = U} {x = g} {y = q} k pu))
-            where
-            fin : ∀ {D′} (j : D′ ⇒ _) → UAt (g ∘ k) (q ∘ k) j → IsInitial D′
-            fin j (m , wu) = clash F
-              (F.<-restrict (‵⌜ ‵ (q ∘ k) ⌝ F.‵+ ‵ε (‵ n)) (x ⊚ ‵⟨ ‵ (g ∘ k) , ‵ n ⟩) j wl)
-              wu
-              (Within.upper (modulus ((g ∘ k) ∘ j) (n ∘ j) m))
+        disj {Δ} g q pl pu = runᴸ initial-descends do
+          (k , n , wl) ← L-elim g q pl
+          (j , m , wu) ← U-elim (g ∘ k) (q ∘ k) (⊩-later {φ = U} {x = g} {y = q} k pu)
+          pureᴸ (clash F
+            (F.<-restrict (‵⌜ ‵ (q ∘ k) ⌝ F.‵+ ‵ε (‵ n)) (x ⊚ ‵⟨ ‵ (g ∘ k) , ‵ n ⟩) j wl)
+            wu
+            (Within.upper (modulus ((g ∘ k) ∘ j) (n ∘ j) m)))
+          where open Locally-do
 
         loc : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q Qo.< r →
               Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ L × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ U)

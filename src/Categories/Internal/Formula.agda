@@ -1,0 +1,303 @@
+{-# OPTIONS --without-K --safe #-}
+
+------------------------------------------------------------------------
+-- Formulas as syntax: the coherent fragment of the internal language
+-- (Johnstone, Elephant D1.1–D1.2; Mac Lane–Moerdijk VI.5–7).
+--
+-- A context is a list of objects, and a formula φ : Fm Γ is built from
+-- atoms t ∈ᶠ R (R a subobject), equations s ≐ t, ⊤ᶠ ⊥ᶠ ∧ᶠ ∨ᶠ and ∃ᶠ, over
+-- terms whose leaves are typed de Bruijn variables. It has two readings:
+--
+--   ⟦ φ ⟧ᶠ : Sub ⟦ Γ ⟧ᶜ          a subobject, built from ^* ∧ₛ ∨ₛ ∃ₛ …
+--   ρ ⊨ φ                       an Agda type, for an environment ρ of
+--                               generalised elements at a stage Δ: ×
+--                               for ∧, a binary cover for ∨, Locally Σ
+--                               for ∃ (Kripke–Joyal, unfolded)
+--
+-- and one theorem relates them, for every formula:
+--
+--   sound φ ρ : ⟦ ρ ⟧ᵉ ⊩ ⟦ φ ⟧ᶠ ⇔ ρ ⊨ φ
+--
+-- ⊨ computes on concrete formulas and environments: an atom at ρ is the
+-- forcing statement with the variables replaced by the elements of ρ,
+-- e.g. ⌜ q ⌝ + ε n < x ∘ ⟨ g , n ⟩, with no equations. So a predicate
+-- is written once, as a formula, and its forcing lemma (the φ-⇔ lemmas)
+-- is an instance of sound. Stability and descent along covers hold for
+-- every formula (⊨-stable, ⊨-local).
+--
+-- The context ∙ ▹ X is X itself, and Γ ▹ Y ▹ X is ⟦ Γ ▹ Y ⟧ᶜ × X, so the
+-- context ∙ ▹ A ▹ B is A × B and the environment ((tt , a) , b) is the
+-- pair ⟨ a , b ⟩, definitionally.
+------------------------------------------------------------------------
+
+open import Categories.Category.Core using (Category)
+open import Categories.Category.Regular using (Regular)
+open import Categories.Category.Extensive using (Extensive)
+
+module Categories.Internal.Formula
+  {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞) where
+
+open import Level using (Level; _⊔_) renaming (zero to 0ℓ)
+open import Data.Unit.Polymorphic.Base using (tt) renaming (⊤ to 𝟙)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+
+open import Categories.Category.Cartesian 𝒞 using (Cartesian)
+open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
+open import Categories.Category.Complete.Finitely 𝒞 using (FinitelyComplete)
+open import Categories.Object.Terminal 𝒞 using (module Terminal)
+open import Categories.Object.Initial 𝒞 using (IsInitial)
+
+open import Categories.Internal.Logic regular extensive
+
+private
+  cartesian : Cartesian
+  cartesian = FinitelyComplete.cartesian (Regular.finitely-complete regular)
+
+open import Categories.Internal.Term cartesian using (Term; ‵_; ‵!; _⊚_; ‵⟨_,_⟩; ⟦_⟧⟨_⟩; ⟦⟧⟨⟩-∘; ⟦⟧⟨⟩-cong)
+
+open Category 𝒞
+open HomReasoning
+open Equivalence using (to; from)
+open BinaryProducts (Cartesian.products cartesian)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; g-η) renaming (_×_ to _×ᶜ_)
+open Terminal (Cartesian.terminal cartesian) using (!; !-unique₂) renaming (⊤ to ⊤ᶜ)
+open Cover using (cover)
+open BinaryCover using (e₁; e₂)
+
+------------------------------------------------------------------------
+-- Contexts, variables, and their objects
+
+infixl 5 _▹_
+infix  4 _∋_
+
+data Ctx : Set o where
+  ∙   : Ctx
+  _▹_ : Ctx → Obj → Ctx
+
+data _∋_ : Ctx → Obj → Set o where
+  here  : ∀ {Γ X} → Γ ▹ X ∋ X
+  there : ∀ {Γ X Y} → Γ ∋ X → Γ ▹ Y ∋ X
+
+private
+  variable
+    Γ : Ctx
+    Δ Δ′ X Y : Obj
+
+-- Terms in context Γ.
+Tmᶠ : Ctx → Obj → Set (o ⊔ ℓ)
+Tmᶠ Γ = Term (Γ ∋_)
+
+-- The innermost variables.
+v₀ : Tmᶠ (Γ ▹ X) X
+v₀ = ‵ here
+
+v₁ : Tmᶠ (Γ ▹ X ▹ Y) X
+v₁ = ‵ there here
+
+v₂ : ∀ {Z} → Tmᶠ (Γ ▹ X ▹ Y ▹ Z) X
+v₂ = ‵ there (there here)
+
+⟦_⟧ᶜ : Ctx → Obj
+⟦ ∙ ⟧ᶜ         = ⊤ᶜ
+⟦ ∙ ▹ X ⟧ᶜ     = X
+⟦ Γ ▹ Y ▹ X ⟧ᶜ = ⟦ Γ ▹ Y ⟧ᶜ ×ᶜ X
+
+-- ⟦ Γ ▹ X ⟧ᶜ is a product of ⟦ Γ ⟧ᶜ and X. ⟦_⟧ᶜ is not injective, so
+-- the context is an explicit argument.
+wk : ∀ Γ → ⟦ Γ ▹ X ⟧ᶜ ⇒ ⟦ Γ ⟧ᶜ
+wk ∙       = !
+wk (Γ ▹ Y) = π₁
+
+top : ∀ Γ → ⟦ Γ ▹ X ⟧ᶜ ⇒ X
+top ∙       = id
+top (Γ ▹ Y) = π₂
+
+pair : ∀ Γ → Δ ⇒ ⟦ Γ ⟧ᶜ → Δ ⇒ X → Δ ⇒ ⟦ Γ ▹ X ⟧ᶜ
+pair ∙       a b = b
+pair (Γ ▹ Y) a b = ⟨ a , b ⟩
+
+private
+  wk-pair : ∀ Γ {a : Δ ⇒ ⟦ Γ ⟧ᶜ} {b : Δ ⇒ X} → wk Γ ∘ pair Γ a b ≈ a
+  wk-pair ∙       = !-unique₂
+  wk-pair (Γ ▹ Y) = project₁
+
+  top-pair : ∀ Γ {a : Δ ⇒ ⟦ Γ ⟧ᶜ} {b : Δ ⇒ X} → top Γ ∘ pair Γ a b ≈ b
+  top-pair ∙       = identityˡ
+  top-pair (Γ ▹ Y) = project₂
+
+  pair-η : ∀ Γ {c : Δ ⇒ ⟦ Γ ▹ X ⟧ᶜ} → pair Γ (wk Γ ∘ c) (top Γ ∘ c) ≈ c
+  pair-η ∙       = identityˡ
+  pair-η (Γ ▹ Y) = g-η
+
+  pair-cong : ∀ Γ {a a′ : Δ ⇒ ⟦ Γ ⟧ᶜ} {b b′ : Δ ⇒ X} → a ≈ a′ → b ≈ b′ → pair Γ a b ≈ pair Γ a′ b′
+  pair-cong ∙       p q = q
+  pair-cong (Γ ▹ Y) p q = ⟨⟩-cong₂ p q
+
+  pair∘ : ∀ Γ {a : Δ ⇒ ⟦ Γ ⟧ᶜ} {b : Δ ⇒ X} (k : Δ′ ⇒ Δ) → pair Γ a b ∘ k ≈ pair Γ (a ∘ k) (b ∘ k)
+  pair∘ ∙       k = Equiv.refl
+  pair∘ (Γ ▹ Y) k = ⟨⟩∘
+
+------------------------------------------------------------------------
+-- Environments: a generalised element at stage Δ for each variable.
+
+Env : Obj → Ctx → Set ℓ
+Env Δ ∙       = 𝟙
+Env Δ (Γ ▹ X) = Env Δ Γ × (Δ ⇒ X)
+
+lookup : Env Δ Γ → ∀ {X} → Γ ∋ X → Δ ⇒ X
+lookup (ρ , b) here      = b
+lookup (ρ , b) (there i) = lookup ρ i
+
+infixl 9 _∘ᵉ_
+_∘ᵉ_ : Env Δ Γ → Δ′ ⇒ Δ → Env Δ′ Γ
+_∘ᵉ_ {Γ = ∙}     _       k = tt
+_∘ᵉ_ {Γ = Γ ▹ X} (ρ , b) k = ρ ∘ᵉ k , b ∘ k
+
+-- The environment as one morphism into the context.
+⟦_⟧ᵉ : Env Δ Γ → Δ ⇒ ⟦ Γ ⟧ᶜ
+⟦_⟧ᵉ {Γ = ∙}     _       = !
+⟦_⟧ᵉ {Γ = Γ ▹ X} (ρ , b) = pair Γ ⟦ ρ ⟧ᵉ b
+
+-- The generic environment: the variables as projections.
+idᵉ : Env ⟦ Γ ⟧ᶜ Γ
+idᵉ {∙}     = tt
+idᵉ {Γ ▹ X} = idᵉ {Γ} ∘ᵉ wk Γ , top Γ
+
+-- A term as a morphism out of its context, and at an environment.
+⟦_⟧ᵗ : Tmᶠ Γ X → ⟦ Γ ⟧ᶜ ⇒ X
+⟦ t ⟧ᵗ = ⟦ t ⟧⟨ lookup idᵉ ⟩
+
+infix 10 _⟨_⟩ᵗ
+_⟨_⟩ᵗ : Tmᶠ Γ X → Env Δ Γ → Δ ⇒ X
+t ⟨ ρ ⟩ᵗ = ⟦ t ⟧⟨ lookup ρ ⟩
+
+private
+  lookup-∘ : (ρ : Env Δ Γ) (k : Δ′ ⇒ Δ) (i : Γ ∋ X) → lookup (ρ ∘ᵉ k) i ≈ lookup ρ i ∘ k
+  lookup-∘ (ρ , b) k here      = Equiv.refl
+  lookup-∘ (ρ , b) k (there i) = lookup-∘ ρ k i
+
+  env-∘ : (ρ : Env Δ Γ) (k : Δ′ ⇒ Δ) → ⟦ ρ ⟧ᵉ ∘ k ≈ ⟦ ρ ∘ᵉ k ⟧ᵉ
+  env-∘ {Γ = ∙}     _       k = !-unique₂
+  env-∘ {Γ = Γ ▹ X} (ρ , b) k = pair∘ Γ k ○ pair-cong Γ (env-∘ ρ k) Equiv.refl
+
+  lookup-id : (i : Γ ∋ X) (ρ : Env Δ Γ) → lookup idᵉ i ∘ ⟦ ρ ⟧ᵉ ≈ lookup ρ i
+  lookup-id {Γ ▹ X} here      (ρ , b) = top-pair Γ
+  lookup-id {Γ ▹ Y} (there i) (ρ , b) = begin
+    lookup (idᵉ ∘ᵉ wk Γ) i ∘ pair Γ ⟦ ρ ⟧ᵉ b   ≈⟨ lookup-∘ idᵉ (wk Γ) i ⟩∘⟨refl ⟩
+    (lookup idᵉ i ∘ wk Γ) ∘ pair Γ ⟦ ρ ⟧ᵉ b    ≈⟨ assoc ○ (refl⟩∘⟨ wk-pair Γ) ⟩
+    lookup idᵉ i ∘ ⟦ ρ ⟧ᵉ                  ≈⟨ lookup-id i ρ ⟩
+    lookup ρ i                             ∎
+
+-- Substitution: the term at the generic environment, composed with ρ,
+-- is the term at ρ.
+⟦⟧ᵗ-env : (t : Tmᶠ Γ X) (ρ : Env Δ Γ) → ⟦ t ⟧ᵗ ∘ ⟦ ρ ⟧ᵉ ≈ t ⟨ ρ ⟩ᵗ
+⟦⟧ᵗ-env t ρ = ⟦⟧⟨⟩-∘ t ⟦ ρ ⟧ᵉ ○ ⟦⟧⟨⟩-cong t (λ i → lookup-id i ρ)
+
+-- Restricting the environment restricts the term.
+⟨⟩ᵗ-∘ : (t : Tmᶠ Γ X) (ρ : Env Δ Γ) (k : Δ′ ⇒ Δ) → t ⟨ ρ ⟩ᵗ ∘ k ≈ t ⟨ ρ ∘ᵉ k ⟩ᵗ
+⟨⟩ᵗ-∘ t ρ k = ⟦⟧⟨⟩-∘ t k ○ ⟦⟧⟨⟩-cong t (λ i → Equiv.sym (lookup-∘ ρ k i))
+
+------------------------------------------------------------------------
+-- Formulas
+
+infix  5 _∈ᶠ_ _≐_
+infixr 4.5 _∧ᶠ_
+infixr 4 _∨ᶠ_
+
+data Fm : Ctx → Set (o ⊔ ℓ ⊔ e) where
+  _∈ᶠ_      : Tmᶠ Γ X → Sub X → Fm Γ
+  _≐_       : Tmᶠ Γ X → Tmᶠ Γ X → Fm Γ
+  ⊤ᶠ ⊥ᶠ     : Fm Γ
+  _∧ᶠ_ _∨ᶠ_ : Fm Γ → Fm Γ → Fm Γ
+  ∃ᶠ        : (X : Obj) → Fm (Γ ▹ X) → Fm Γ
+
+-- The subobject a formula denotes.
+⟦_⟧ᶠ : Fm Γ → Sub ⟦ Γ ⟧ᶜ
+⟦ t ∈ᶠ R ⟧ᶠ   = ⟦ t ⟧ᵗ ^* R
+⟦ s ≐ t ⟧ᶠ    = ⟨ ⟦ s ⟧ᵗ , ⟦ t ⟧ᵗ ⟩ ^* Eqₛ _
+⟦ ⊤ᶠ ⟧ᶠ       = ⊤ₛ
+⟦ ⊥ᶠ ⟧ᶠ       = ⊥ₛ
+⟦ φ ∧ᶠ ψ ⟧ᶠ   = ⟦ φ ⟧ᶠ ∧ₛ ⟦ ψ ⟧ᶠ
+⟦ φ ∨ᶠ ψ ⟧ᶠ   = ⟦ φ ⟧ᶠ ∨ₛ ⟦ ψ ⟧ᶠ
+⟦_⟧ᶠ {Γ} (∃ᶠ X φ) = ∃ₛ (wk Γ) ⟦ φ ⟧ᶠ
+
+-- The universe level of the Kripke reading, so that atoms need no Lift.
+lvl : Fm Γ → Level
+lvl (_ ∈ᶠ _) = ℓ ⊔ e
+lvl (_ ≐ _)  = e
+lvl ⊤ᶠ       = 0ℓ
+lvl ⊥ᶠ       = o ⊔ ℓ ⊔ e
+lvl (φ ∧ᶠ ψ) = lvl φ ⊔ lvl ψ
+lvl (φ ∨ᶠ ψ) = o ⊔ ℓ ⊔ e ⊔ lvl φ ⊔ lvl ψ
+lvl (∃ᶠ X φ) = o ⊔ ℓ ⊔ e ⊔ lvl φ
+
+-- The Kripke–Joyal reading at an environment.
+infix 3.5 _⊨_
+_⊨_ : Env Δ Γ → (φ : Fm Γ) → Set (lvl φ)
+ρ ⊨ t ∈ᶠ R           = t ⟨ ρ ⟩ᵗ ⊩ R
+ρ ⊨ s ≐ t            = s ⟨ ρ ⟩ᵗ ≈ t ⟨ ρ ⟩ᵗ
+ρ ⊨ ⊤ᶠ               = 𝟙
+_⊨_ {Δ} ρ ⊥ᶠ         = IsInitial Δ
+ρ ⊨ φ ∧ᶠ ψ           = (ρ ⊨ φ) × (ρ ⊨ ψ)
+_⊨_ {Δ} ρ (φ ∨ᶠ ψ)   = Σ[ c ∈ BinaryCover Δ ] ((ρ ∘ᵉ e₁ c ⊨ φ) × (ρ ∘ᵉ e₂ c ⊨ ψ))
+ρ ⊨ ∃ᶠ X φ           = Locally (λ {Δ′} k → Σ[ b ∈ Δ′ ⇒ X ] ((ρ ∘ᵉ k , b) ⊨ φ))
+
+------------------------------------------------------------------------
+-- Soundness: forcing the denotation is the Kripke reading.
+
+sound : (φ : Fm Γ) (ρ : Env Δ Γ) → ⟦ ρ ⟧ᵉ ⊩ ⟦ φ ⟧ᶠ ⇔ ρ ⊨ φ
+sound (t ∈ᶠ R) ρ = mk⇔
+  (λ p → ⊩-resp-≈ (⟦⟧ᵗ-env t ρ) (to (⊩-^* ⟦ t ⟧ᵗ {R}) p))
+  (λ p → from (⊩-^* ⟦ t ⟧ᵗ {R}) (⊩-resp-≈ (⟺ (⟦⟧ᵗ-env t ρ)) p))
+sound (s ≐ t) ρ = mk⇔
+  (λ p → to ⊩-Eq (⊩-resp-≈ eq (to (⊩-^* ⟨ ⟦ s ⟧ᵗ , ⟦ t ⟧ᵗ ⟩ {Eqₛ _}) p)))
+  (λ p → from (⊩-^* ⟨ ⟦ s ⟧ᵗ , ⟦ t ⟧ᵗ ⟩ {Eqₛ _}) (⊩-resp-≈ (⟺ eq) (from ⊩-Eq p)))
+  where
+  eq : ⟨ ⟦ s ⟧ᵗ , ⟦ t ⟧ᵗ ⟩ ∘ ⟦ ρ ⟧ᵉ ≈ ⟨ s ⟨ ρ ⟩ᵗ , t ⟨ ρ ⟩ᵗ ⟩
+  eq = ⟨⟩∘ ○ ⟨⟩-cong₂ (⟦⟧ᵗ-env s ρ) (⟦⟧ᵗ-env t ρ)
+sound ⊤ᶠ ρ = mk⇔ (λ _ → tt) (λ _ → ⊩-⊤)
+sound ⊥ᶠ ρ = ⊩-⊥
+sound (φ ∧ᶠ ψ) ρ = mk⇔
+  (λ p → let (a , b) = to (⊩-∧ {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ}) p in to (sound φ ρ) a , to (sound ψ ρ) b)
+  (λ (a , b) → from (⊩-∧ {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ}) (from (sound φ ρ) a , from (sound ψ ρ) b))
+sound (φ ∨ᶠ ψ) ρ = mk⇔
+  (λ p → let (c , l , r) = to (⊩-∨ {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ}) p
+         in c , to (sound φ (ρ ∘ᵉ e₁ c)) (⊩-resp-≈ (env-∘ ρ (e₁ c)) l)
+              , to (sound ψ (ρ ∘ᵉ e₂ c)) (⊩-resp-≈ (env-∘ ρ (e₂ c)) r))
+  (λ (c , l , r) → from (⊩-∨ {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ})
+         (c , ⊩-resp-≈ (⟺ (env-∘ ρ (e₁ c))) (from (sound φ (ρ ∘ᵉ e₁ c)) l)
+            , ⊩-resp-≈ (⟺ (env-∘ ρ (e₂ c))) (from (sound ψ (ρ ∘ᵉ e₂ c)) r)))
+sound {Γ} {Δ} (∃ᶠ X φ) ρ = mk⇔
+  (λ p → mapᴸ fwd (⊩-∃-elim (wk Γ) {⟦ φ ⟧ᶠ} p))
+  (λ p → ⊩-∃-introᴸ (wk Γ) {⟦ φ ⟧ᶠ} (mapᴸ bwd p))
+  where
+  fwd : ∀ {Δ′} (k : Δ′ ⇒ Δ) → Σ[ b ∈ Δ′ ⇒ ⟦ Γ ▹ X ⟧ᶜ ] (wk Γ ∘ b ≈ ⟦ ρ ⟧ᵉ ∘ k × b ⊩ ⟦ φ ⟧ᶠ) →
+        Σ[ b ∈ Δ′ ⇒ X ] ((ρ ∘ᵉ k , b) ⊨ φ)
+  fwd k (b , eq , bφ) = top Γ ∘ b , to (sound φ (ρ ∘ᵉ k , top Γ ∘ b)) (⊩-resp-≈ eq′ bφ)
+    where
+    eq′ : b ≈ pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ (top Γ ∘ b)
+    eq′ = ⟺ (pair-η Γ) ○ pair-cong Γ (eq ○ env-∘ ρ k) Equiv.refl
+  bwd : ∀ {Δ′} (k : Δ′ ⇒ Δ) → Σ[ b ∈ Δ′ ⇒ X ] ((ρ ∘ᵉ k , b) ⊨ φ) →
+        Σ[ b ∈ Δ′ ⇒ ⟦ Γ ▹ X ⟧ᶜ ] (wk Γ ∘ b ≈ ⟦ ρ ⟧ᵉ ∘ k × b ⊩ ⟦ φ ⟧ᶠ)
+  bwd k (b , p) = pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ b , (wk-pair Γ ○ ⟺ (env-∘ ρ k)) , from (sound φ (ρ ∘ᵉ k , b)) p
+
+------------------------------------------------------------------------
+-- Consequences for every formula
+
+-- The Kripke reading is stable under restriction and local.
+⊨-stable : (φ : Fm Γ) {ρ : Env Δ Γ} (k : Δ′ ⇒ Δ) → ρ ⊨ φ → ρ ∘ᵉ k ⊨ φ
+⊨-stable φ {ρ} k p =
+  to (sound φ (ρ ∘ᵉ k)) (⊩-resp-≈ (env-∘ ρ k) (⊩-stable {φ = ⟦ φ ⟧ᶠ} k (from (sound φ ρ) p)))
+
+⊨-local : (φ : Fm Γ) {ρ : Env Δ Γ} (c : Cover Δ) → ρ ∘ᵉ cover c ⊨ φ → ρ ⊨ φ
+⊨-local φ {ρ} c p =
+  to (sound φ ρ) (⊩-local {φ = ⟦ φ ⟧ᶠ} c (⊩-resp-≈ (⟺ (env-∘ ρ (cover c))) (from (sound φ (ρ ∘ᵉ cover c)) p)))
+
+⊨-descends : (φ : Fm Γ) {ρ : Env Δ Γ} → Descends (λ k → ρ ∘ᵉ k ⊨ φ) (ρ ⊨ φ)
+⊨-descends φ = ⊨-local φ
+
+-- Introducing ∃ with a witness at the stage itself.
+⊨-∃-intro : (φ : Fm (Γ ▹ X)) {ρ : Env Δ Γ} (b : Δ ⇒ X) → (ρ , b) ⊨ φ → ρ ⊨ ∃ᶠ X φ
+⊨-∃-intro {Γ} φ {ρ} b p = to (sound (∃ᶠ _ φ) ρ)
+  (⊩-resp-≈ (wk-pair Γ) (⊩-∃-intro (wk Γ) {⟦ φ ⟧ᶠ} (from (sound φ (ρ , b)) p)))

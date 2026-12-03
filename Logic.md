@@ -203,11 +203,45 @@ two `⊩-resp-≈ (⟨⟩-cong₂ assoc assoc)` wrappers go. The module is 8 lin
 time and memory (15.2 s, 1.55 GB cold). Call sites are not much shorter: the term must
 be written out, since `⟨_,_⟩` is not injective and Agda cannot recover it from a goal.
 
+- **Formulas as syntax** (pain point 4). `Categories.Internal.Formula` covers the coherent
+  fragment. A context `Γ : Ctx` is a list of objects. Terms `Tmᶠ Γ X = Term (Γ ∋_)` have
+  typed de Bruijn variables (`v₀ v₁ v₂`), and a formula `Fm Γ` is built from `t ∈ᶠ R`,
+  `s ≐ t`, `⊤ᶠ ⊥ᶠ ∧ᶠ ∨ᶠ` and `∃ᶠ`. A formula has two readings:
+  - `⟦ φ ⟧ᶠ : Sub ⟦ Γ ⟧ᶜ`, a subobject built from `^*`, `∧ₛ`, `∨ₛ` and `∃ₛ`;
+  - `ρ ⊨ φ`, an Agda type for an environment ρ of generalised elements. It is `×` for ∧, a
+    binary cover for ∨ and `Locally Σ` for ∃.
+
+  One theorem relates them for every formula: `sound φ ρ : ⟦ ρ ⟧ᵉ ⊩ ⟦ φ ⟧ᶠ ⇔ ρ ⊨ φ`.
+  `⊨` computes, so an atom at a concrete environment is the forcing statement as one
+  would write it, such as `⌜ q ⌝ + ε n < x ∘ ⟨ g , n ⟩`, with no equations. Every formula
+  is stable and local (`⊨-stable`, `⊨-local`). Contexts are arranged so that `∙ ▹ A ▹ B`
+  is `A × B`, and the environment `((_ , a) , b)` is `⟨ a , b ⟩`, definitionally.
+- **do-notation for `Locally`.** `open Locally-do` gives a bind that hands the stage and
+  the value over together, so `do (k , n , w) ← L-elim g q p ; …` reads like eliminating
+  an existential.
+
+Formula pilot: in Cauchy.agda the cuts are formulas,
+`Lᶠ = ∃ᶠ N (‵⌜ v₁ ⌝ ‵+ ‵ε v₀ ‵< x ⊚ ‵⟨ v₂ , v₀ ⟩)` (and dually `Uᶠ`), with `L = ⟦ Lᶠ ⟧ᶠ`.
+`L-elim` is `to (sound Lᶠ ((_ , g) , q))` and `L-intro` is `from (sound …)` with
+`⊨-∃-intro`. Its result type, `Locally (LAt g q)`, matches definitionally. The
+hand-written `φL`, `φU`, `φL-⇔`, `φU-⇔` and the component lemmas (`eqx`, `eqq`, `pg`, `pq`,
+`p₁`) are gone. `disj` is written in `do` style. The module is 46 lines shorter (626 to
+580) and faster, at 11.8 s and 1.48 GB against 15.2 s and 1.55 GB. `Formula.agda` itself
+is about 300 lines.
+
+What did not get easier:
+- Variables are de Bruijn (`v₂` for g, `v₀` for n). Named binders would need automatic
+  weakening, which the usual trick does with instance arguments.
+- `pureᴸ` needs the value at stage `id`. So `do` blocks are clean when the conclusion does
+  not depend on the stage (initiality, as in `disj`), and need an `identityʳ` step otherwise.
+
 ### Possible further improvements (not done)
 
-- **Formulas as syntax**: a small inductive type of formulas over a context with one
-  interpretation into `Sub` and one generic forcing lemma, replacing per-predicate lemmas
-  like `φL-⇔`.
+- **∀ and ⇒ in formulas**: the Heyting fragment, given `HeytingSubobjects`. ⊨ reads them
+  as Agda functions over later stages, using `⊩-∀` and `⊩-⇨`.
+- **Named variables** for formulas, if instance arguments are acceptable.
+- **The ordered-field atoms** (`_‵<_`, `‵ε`, `‵⌜_⌝`) in OrderedField and Specification,
+  rather than locally in Cauchy.
 - **Named contexts** instead of `π₁ ∘ π₁` chains.
 - **Migrating the axioms** (`<-cotrans`, `archimedean`, `located`, …) and the `Dense*`
   types to `Locally`, and `_≤_` to `Refute`.
@@ -221,7 +255,8 @@ be written out, since `⟨_,_⟩` is not injective and Agda cannot recover it fr
 | `Categories/Internal/Subobject/Heyting.agda` | `∀ₛ`, `⇨ₛ`, `¬ₛ` (given right adjoints) |
 | `Categories/Internal/Cover.agda` | `idᶜ`, `_⊙_`, `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend`, `cover-epi` |
 | `Categories/Internal/Local.agda` | gluing (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`); `Stable`; `Locally`; `Descends`; `Refute` |
-| `Categories/Internal/Term.agda` | terms over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
+| `Categories/Internal/Term.agda` | terms `Term V X` with variables `V`; over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
+| `Categories/Internal/Formula.agda` | contexts, `Fm`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-∃-intro` |
 | `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬` |
 | `Categories/Internal/Induction.agda` | induction on subobjects of N |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |

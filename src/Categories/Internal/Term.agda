@@ -18,6 +18,10 @@
 -- definitionally the restricted expression as one would write it, with
 -- composites nested to the right (g ∘ k ∘ j). For ring operations, which
 -- are add ∘ ⟨ _ , _ ⟩ and so on, see the term syntax in CommutativeRing.
+--
+-- Terms are generic in their leaves, Term V X for a family V of
+-- variables: Tm Δ = Term (Δ ⇒_) above, and the formulas of
+-- Categories.Internal.Formula use typed de Bruijn variables.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -26,7 +30,7 @@ open import Categories.Category.Cartesian using (Cartesian)
 module Categories.Internal.Term
   {o ℓ e} {𝒞 : Category o ℓ e} (cartesian : Cartesian 𝒞) where
 
-open import Level using (_⊔_)
+open import Level using (Level; _⊔_)
 
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
@@ -38,16 +42,47 @@ open Terminal (Cartesian.terminal cartesian) using (⊤; !; !-unique₂)
 
 private
   variable
+    v : Level
+    V : Obj → Set v
     Δ Δ′ Δ″ X Y : Obj
 
 infixr 9 _⊚_
 infixl 10 _[_]
 
-data Tm (Δ : Obj) : Obj → Set (o ⊔ ℓ) where
-  ‵_     : (m : Δ ⇒ X) → Tm Δ X                 -- a generalised element
-  ‵!     : (c : ⊤ ⇒ X) → Tm Δ X                 -- a global constant, c ∘ !
-  _⊚_    : (f : Y ⇒ X) → Tm Δ Y → Tm Δ X        -- f ∘ t
-  ‵⟨_,_⟩ : Tm Δ X → Tm Δ Y → Tm Δ (X × Y)      -- ⟨ s , t ⟩
+data Term (V : Obj → Set v) : Obj → Set (o ⊔ ℓ ⊔ v) where
+  ‵_     : (x : V X) → Term V X                   -- a variable
+  ‵!     : (c : ⊤ ⇒ X) → Term V X                 -- a global constant, c ∘ !
+  _⊚_    : (f : Y ⇒ X) → Term V Y → Term V X      -- f ∘ t
+  ‵⟨_,_⟩ : Term V X → Term V Y → Term V (X × Y)  -- ⟨ s , t ⟩
+
+-- Interpretation at a valuation of the variables.
+⟦_⟧⟨_⟩ : Term V X → (∀ {Y} → V Y → Δ ⇒ Y) → Δ ⇒ X
+⟦ ‵ x ⟧⟨ σ ⟩        = σ x
+⟦ ‵! c ⟧⟨ σ ⟩       = c ∘ !
+⟦ f ⊚ t ⟧⟨ σ ⟩      = f ∘ ⟦ t ⟧⟨ σ ⟩
+⟦ ‵⟨ s , t ⟩ ⟧⟨ σ ⟩ = ⟨ ⟦ s ⟧⟨ σ ⟩ , ⟦ t ⟧⟨ σ ⟩ ⟩
+
+-- Interpretation commutes with restricting the valuation.
+⟦⟧⟨⟩-∘ : (t : Term V X) {σ : ∀ {Y} → V Y → Δ ⇒ Y} (k : Δ′ ⇒ Δ) →
+         ⟦ t ⟧⟨ σ ⟩ ∘ k ≈ ⟦ t ⟧⟨ (λ x → σ x ∘ k) ⟩
+⟦⟧⟨⟩-∘ (‵ x)        k = Equiv.refl
+⟦⟧⟨⟩-∘ (‵! c)       k = assoc ○ (refl⟩∘⟨ !-unique₂)
+⟦⟧⟨⟩-∘ (f ⊚ t)      k = assoc ○ (refl⟩∘⟨ ⟦⟧⟨⟩-∘ t k)
+⟦⟧⟨⟩-∘ ‵⟨ s , t ⟩   k = ⟨⟩∘ ○ ⟨⟩-cong₂ (⟦⟧⟨⟩-∘ s k) (⟦⟧⟨⟩-∘ t k)
+
+-- Pointwise equal valuations interpret alike.
+⟦⟧⟨⟩-cong : (t : Term V X) {σ τ : ∀ {Y} → V Y → Δ ⇒ Y} →
+            (∀ {Y} (x : V Y) → σ x ≈ τ x) → ⟦ t ⟧⟨ σ ⟩ ≈ ⟦ t ⟧⟨ τ ⟩
+⟦⟧⟨⟩-cong (‵ x)      eq = eq x
+⟦⟧⟨⟩-cong (‵! c)     eq = Equiv.refl
+⟦⟧⟨⟩-cong (f ⊚ t)    eq = refl⟩∘⟨ ⟦⟧⟨⟩-cong t eq
+⟦⟧⟨⟩-cong ‵⟨ s , t ⟩ eq = ⟨⟩-cong₂ (⟦⟧⟨⟩-cong s eq) (⟦⟧⟨⟩-cong t eq)
+
+------------------------------------------------------------------------
+-- Terms over a stage: the leaves are generalised elements.
+
+Tm : Obj → Obj → Set (o ⊔ ℓ)
+Tm Δ = Term (Δ ⇒_)
 
 ⟦_⟧ : Tm Δ X → Δ ⇒ X
 ⟦ ‵ m ⟧        = m

@@ -29,7 +29,7 @@ open import Categories.Category.Cartesian.Monoidal using (module CartesianMonoid
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 open import Categories.Object.Monoid (CartesianMonoidal.monoidal cartesian) using (IsMonoid)
 open import Categories.Object.Group cartesian using (IsGroup)
-open import Categories.Internal.Term cartesian using (Tm; ‵!; _⊚_; ‵⟨_,_⟩)
+open import Categories.Internal.Term cartesian using (Term; ‵!; _⊚_; ‵⟨_,_⟩)
 
 open import Categories.Morphism.Reasoning 𝒞
 
@@ -154,15 +154,15 @@ record IsCommutativeRing (R : Obj) : Set (ℓ ⊔ e) where
   infixl 6 _‵+_ _‵-_
   infix  8 ‵-_
 
-  _‵+_ _‵·_ _‵-_ : (s t : Tm Γ R) → Tm Γ R
+  _‵+_ _‵·_ _‵-_ : ∀ {v} {V : Obj → Set v} (s t : Term V R) → Term V R
   s ‵+ t = add ⊚ ‵⟨ s , t ⟩
   s ‵· t = mul ⊚ ‵⟨ s , t ⟩
   s ‵- t = s ‵+ neg ⊚ t
 
-  ‵-_ : Tm Γ R → Tm Γ R
+  ‵-_ : ∀ {v} {V : Obj → Set v} → Term V R → Term V R
   ‵- t = neg ⊚ t
 
-  ‵0 ‵1 : Tm Γ R
+  ‵0 ‵1 : ∀ {v} {V : Obj → Set v} → Term V R
   ‵0 = ‵! zero
   ‵1 = ‵! one
 

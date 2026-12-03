@@ -31,7 +31,7 @@ module Categories.Internal.Local
   {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞) where
 
 open import Level using (Level; _⊔_)
-open import Data.Product.Base using (_,_; _×_; Σ-syntax)
+open import Data.Product.Base using (_,_; _×_; Σ-syntax; proj₁)
 open import Function.Bundles using (module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -139,6 +139,14 @@ module _ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} where
 
 joinᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} → Locally (λ k → Locally (λ j → P (k ∘ j))) → Locally P
 joinᴸ m = m >>=ᴸ λ _ x → x
+
+-- do-notation (open Locally-do): a bind takes the stage and the value
+-- together, so `do (k , x) ← m ; …` binds the map k into Γ and x : P k.
+module Locally-do where
+  infixl 1 _>>=_
+  _>>=_ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} {Q : ∀ {Δ} → Δ ⇒ Γ → Set q} → Locally P →
+          (∀ {Δ} (kx : Σ[ k ∈ Δ ⇒ Γ ] P k) → Locally (λ j → Q (proj₁ kx ∘ j))) → Locally Q
+  m >>= f = m >>=ᴸ λ k x → f (k , x)
 
 ------------------------------------------------------------------------
 -- Eliminating a local witness: into a statement that descends.
