@@ -827,6 +827,20 @@ compare : ∀ (x y : Γ ⇒ Q) →
           Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c < y ∘ e₁ c × y ∘ e₂ c ≤ x ∘ e₂ c)
 compare = compare′
 
+-- The order as a boolean test, for definitions by cases.
+lt? : Q ×ᶜ Q ⇒ 𝟚
+lt? = (ℤ.pos? ∘ ℤ.addᶻ ∘ ⟨ π₂ , ℤ.negᶻ ∘ π₁ ⟩) ∘ cross
+
+<?-correct : ∀ {x y : Γ ⇒ Q} → x < y ⇔ lt? ∘ ⟨ x , y ⟩ ≈ ℕ.true
+<?-correct {x = x} {y} = mk⇔
+  (λ p → assoc ○ to ℕ.⊩-true (to (⊩-^* {a = cross ∘ ⟨ x , y ⟩} T {ℕ.trueₛ})
+           (to (⊩-^* {a = ⟨ x , y ⟩} cross {ℤ.<ₛ}) p)))
+  (λ t → from (⊩-^* {a = ⟨ x , y ⟩} cross {ℤ.<ₛ})
+           (from (⊩-^* {a = cross ∘ ⟨ x , y ⟩} T {ℕ.trueₛ}) (from ℕ.⊩-true (sym-assoc ○ t))))
+  where
+  T : Z ×ᶜ Z ⇒ 𝟚
+  T = ℤ.pos? ∘ ℤ.addᶻ ∘ ⟨ π₂ , ℤ.negᶻ ∘ π₁ ⟩
+
 inv-correct : ∀ {x : Γ ⇒ Q} → x # 0# → x · (invQ ∘ x) ≈ 1#
 inv-correct = inv-correct′
 

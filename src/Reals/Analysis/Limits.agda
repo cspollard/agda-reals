@@ -15,7 +15,7 @@
 -- is written n = M + j, so no order on N is needed. M is a local
 -- element, not a function of ε: rates are not chosen (no countable
 -- choice). IsLimit (Specification) is the special case with the rate
--- 1/(n+1); see Reals.Analysis.Cauchy for the comparison.
+-- 1/(n+1); see Reals.Analysis.Bridge for the comparison.
 --
 -- Here: tails and their laws, uniqueness of limits, constants,
 -- restriction along stages, sums and negation. Products are in

@@ -13,7 +13,8 @@ use, add `-s` to the RTS flags (`+RTS -M2G -s -RTS`) and read "maximum residency
 The limit holds per module but not for one process checking the whole library: a cold
 `agda src/Everything.agda` holds onto memory from every module it has checked and ran out of
 heap at Integers. So `make check` runs `scripts/check-each.py`, which checks one module per
-Agda process in dependency order (cold: about 3 minutes, every module under 20s).
+Agda process in dependency order (cold: about 10 minutes for the whole library, every
+module under a minute).
 `make progress` still uses one process, so run it warm, or check modules one at a time.
 
 ## Diagnosing
@@ -209,6 +210,14 @@ fractions inside Setoid maps.
 - Express estimates for ring laws as `c * 1/[1+ n ]` and let `≃-by-bound` do the
   archimedean step. Each law is then one `≤-Reasoning` chain with a couple of `solve`
   calls, and the whole of Ring checks in under a second.
+- Keep a big formula reading (`Cutₛ = ⟦ Cutᶠ ⟧ᶠ`) `opaque`, and specialise a lemma to
+  `π₁`, `π₂` only after proving it for variables: see Logic.md §4 (Rollout to the Dedekind
+  modules, Gotchas) for the 30 s to 76 s and 4:42 cases.
+- A morphism obtained by descent (`proj₁` of a Σ built from `Locally` binds) should come from
+  an `opaque` Σ. In `Reals.Analysis.Exp`, `exp-converges = proj₂ (limit-descend …)` exhausted
+  2 GB in 48 s, because Agda unfolded the whole local construction to compare the two
+  sides. With the Σ `opaque` (`exp-sum`) the module checks in 9 s and 1.5 GB. Also pass
+  the sequence explicitly (`limit-descend {x = expS}`), so it is not inferred by unification.
 - Avoid `rewrite`. `with` is fine but can be slow. Prefer `subst`/`cong` with explicit
   motives, or equational reasoning.
 - If a module goes over the budget, split it, or use irrelevance, `abstract` or `opaque`.

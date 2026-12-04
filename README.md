@@ -21,6 +21,7 @@ are instances of it.
 | M6 | Setoids model: Bishop reals are `CauchyReals` (`Reals.Instance.Setoids.Cauchy`) | done |
 | M7 | Dedekind reals in a regular extensive category with ∀, ⇒ and a power object of ℚ: `DedekindReals` (`Reals.Construction.Dedekind.Reals.dedekindReals`) | done (deriving the assumptions from `Topos` is a stretch goal) |
 | M8 | Cauchy reals beyond Setoids (Π-pretopos); the comparison `R_C ⇒ R_D` is already M5's `compare` (stretch) | planned |
+| M9 | Analysis in any ordered field object (`Reals.Analysis.*`): limits, Cauchy moduli, continuity, approximate IVT and extreme values, series and the ratio test, `exp`; max for both constructions, sups of the Dedekind reals | done, except continuity of `exp`, exp (x + y) and exact sups of continuous functions |
 
 In M5, the following are proved:
 
@@ -36,7 +37,7 @@ In M5, the following are proved:
 - the comparison map from the Cauchy to the Dedekind reals
   (`Reals.Properties.Uniqueness.compare`).
 
-See [PLAN.md](PLAN.md) for the design, the module layout and milestone details, and
+See [PLAN.md](PLAN.md) for the design, the module layout and milestone details,
 [Performance.md](Performance.md) for typechecking-speed notes, and
 [Logic.md](Logic.md) for how the internal logic (forcing, covers, connectives) works.
 
@@ -46,7 +47,7 @@ Requires Agda 2.7.0.1, `standard-library-2.3` and `agda-categories`.
 
 ```bash
 make progress   # check src/Everything.agda; allows modules with open holes
-make check      # every module, one process each, hole-free and --safe
+make check      # every module, one process each, hole-free and --safe (about 10 minutes)
 make html       # browsable HTML in ./html
 ```
 

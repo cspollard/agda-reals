@@ -1,6 +1,6 @@
 # agda-reals: constructive real numbers objects in a category
 
-Plan, 2026-12-02. Targets Agda 2.7.0.1, `standard-library-2.3`, `agda-categories` 0.3.0
+Plan, 2026-12-04. Targets Agda 2.7.0.1, `standard-library-2.3`, `agda-categories` 0.3.0
 (the library versions the project is developed against).
 
 ## 1. Goal
@@ -189,13 +189,17 @@ Existing modules; `(planned)` marks files not yet written.
 ```
 agda-reals.agda-lib          depend: standard-library-2.3 agda-categories
 src/
-  Everything.agda                      -- imports every module (Makefile targets)
+  Everything.agda                      -- reaches every module through its imports (Makefile targets)
   Categories/Internal/                 -- general infrastructure, could be upstreamed
     Image.agda                         -- image factorisation, regular epis
     Subobject/Base.agda                -- Sub, forcing, covers, local character
     Subobject/Lattice.agda             -- ⊤ ⊥ ∧ ∨ ∃ and pullback, with forcing clauses
     Subobject/Heyting.agda             -- ⇒ and ∀ in Heyting categories
-    Logic.agda                         -- formulas, Kripke–Joyal, descent along covers
+    Cover.agda                         -- cover algebra: idᶜ, _⊙_, pullback-cover, descend
+    Local.agda                         -- gluing, Stable, Locally (the "locally" modality), Descends, Refute
+    Term.agda                          -- terms Tm over a stage, ⟦_⟧, restriction, ⟦⟧-∘
+    Formula.agda                       -- contexts, formulas Fm/Fmᴴ, ⟦_⟧ᶠ, ⊨, soundness, named variables, ⟪_⟫
+    Logic.agda                         -- re-exports the above; Eqₛ, ⊩-Eq, ⊩-¬
     Induction.agda                     -- induction on subobjects of a PNNO
     Instance/Setoids.agda              -- sanity check: the logic of Setoids is pointwise
     PowerObject.agda                   -- M7: power objects in Kripke–Joyal form (name, ∈, ext)
@@ -250,8 +254,9 @@ src/
     Construction/Dedekind/Reals.agda   -- M7: Dedekind complete; dedekindReals
     Properties/MaxDedekind.agda        -- M9: Dedekind reals have max (L_x ∪ L_y, U_x ∩ U_y)
     Properties/SupDedekind.agda        -- M9: sup of inhabited, bounded, upper-located sets
+    Properties/MaxCauchy.agda          -- M9: Cauchy reals have max (max of rational sequences)
     Analysis/Within.agda               -- M9: Within ε a b (|a − b| ≤ ε) as a metric; separation
-    Analysis/Limits.agda               -- M9: ε–N convergence; uniqueness, sums, scalings
+    Analysis/Limits.agda               -- M9: ε–N convergence; uniqueness, constants, sums, negation
     Analysis/{Estimates,Products}.agda -- M9: bounds 1 + a²; limits of products
     Analysis/Inverses.agda             -- M9: limits of inverses
     Analysis/Cauchy.agda               -- M9: Cauchy with a modulus; limits with a rate
@@ -259,6 +264,10 @@ src/
     Analysis/Bridge.agda               -- M9: IsLimit ⇔ ε–N limits with a rate
     Analysis/IVT.agda                  -- M9: approximate intermediate value theorem
     Analysis/Series.agda               -- M9: partial sums; comparison test; geometric series
+    Analysis/Extreme.agda              -- M9: approximate extreme value theorem
+    Analysis/Descent.agda              -- M9: local limits descend to a global morphism
+    Analysis/Ratio.agda                -- M9: Σ 2⁻ⁿ with a modulus; ratio test (ratio ½)
+    Analysis/Exp.agda                  -- M9: exp : F ⇒ F as the sum of Σ xⁿ/n!
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
@@ -564,7 +573,7 @@ and every "there is an N" is local (`Locally`).
   are equal (`within-all`); with max it is dist a b ≤ ε (`within⇔dist`).
 - `Analysis.Limits`: `Converges x l` for x : Γ × N ⇒ F, l : Γ ⇒ F (for every stage and
   ε > 0, locally an N past which x is within ε of l); limits are unique, and limits of
-  constants, sums, negations and scalings. `Products` and `Inverses`: limits of
+  constants, sums, differences and negations. `Products` and `Inverses`: limits of
   products (bounds |l| ≤ 1 + l², no max) and of inverses (l · m ≈ 1).
 - `Analysis.Cauchy`: `CauchyModulus x μ` (any modulus μ : Γ × N ⇒ N), the subsequence
   along μ is regular, so has a limit with a rate in a Cauchy-complete F (`cauchy-limit`);
@@ -591,11 +600,26 @@ and every "there is an N" is local (`Locally`).
   k ↦ μ (2k + 1). Geometric series (`geometric`): for 0 ≤ q < 1 in an Archimedean F,
   Σ qⁿ converges to ρ with (1 − q) ρ = 1, via (1 − q) Σ_{i<n} qⁱ = 1 − qⁿ
   (`geo-closed`) and Bernoulli qⁿ (1 + n (1 − q)) ≤ 1 (`bernoulli`).
-*Status: done* except: sup/inf of a continuous f on [a, b] and the approximate extreme
-value theorem (they need a finite max over the grid and a walk that tracks it); exp
-and its continuity (needs the ratio test, descent of locally chosen limits to a global
-morphism by uniqueness, and the Cauchy product); Cauchy-reals max. Each module checks
-in well under a minute.
+- `Analysis.Extreme`: approximate extreme value theorem (`approx-evt`). For continuous
+  f, a ≤ b and ε > 0, locally some x ∈ [a, b] has f y < f x + ε for all y ∈ [a, b]. The
+  running max M n over the clamped grid is a primitive recursion; two inductions on N
+  show it bounds f (`sweep`) and is nearly attained (`hit`).
+- `Analysis.Descent`: convergence is local (`limit-local`), so limits chosen on a cover
+  agree by uniqueness and descend to one morphism (`limit-descend`).
+- `Analysis.Ratio`: Σ 2⁻ⁿ has an explicit Cauchy modulus (`geo½-cauchy`), with no
+  Archimedes or completeness; the ratio test (`ratio-test`): if |a 0| ≤ 1 and
+  |a (n+1)| ≤ |a n|/2, Σ a has a Cauchy modulus (by `comparison`).
+- `Analysis.Exp`: term (x, n) = xⁿ/n! by primitive recursion and expS = Σ term. In a
+  Cauchy-complete Archimedean F, Archimedes gives locally K > 2(1 + x²) and
+  L > 1 + term (x, K)², the tail term (x, K + i)/(L + 1) passes the ratio test, and
+  shifting back (`limit-unshift`) gives a local limit of expS; these descend to
+  `exp : F ⇒ F` with `exp-converges : Converges expS exp`.
+- `Properties.MaxCauchy`: the Cauchy reals have max. On ℚ, max is a definition by
+  cases on the boolean test `lt?` (`Categories.Object.Rationals`); it is 1-Lipschitz,
+  so maxima of regular rational sequences are regular, and maxima pass to limits.
+*Status: done* except: continuity of exp and exp (x + y) = exp x · exp y (Cauchy
+products); the exact sup of a continuous f on [a, b] in a Cauchy-complete F (from
+`approx-evt` and descent). Each module checks in well under a minute.
 
 ## 6. Risks and open questions
 

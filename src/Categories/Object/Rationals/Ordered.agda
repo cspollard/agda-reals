@@ -194,6 +194,15 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     in n , from <⇔ᶜ (CQ.<-resp-≈ refl (⟺ (C.fromℕᴿ-Q n) ○ ⟺ (pullˡ (fromℕᴿ-natural (_≅ᴿ_.from toConcrete))))
                      p)
 
+  -- The order as a boolean test, for definitions by cases.
+  lt? : Q.Carrier ×ᶜ Q.Carrier ⇒ C.ℕ.𝟚
+  lt? = C.lt? ∘ (f ⁂ f)
+
+  <?-correct : ∀ {x y : Γ ⇒ Q.Carrier} → x Q.< y ⇔ lt? ∘ ⟨ x , y ⟩ ≈ C.ℕ.true
+  <?-correct = mk⇔
+    (λ p → pullʳ ⁂∘⟨⟩ ○ to C.<?-correct (to <⇔ᶜ p))
+    (λ t → from <⇔ᶜ (from C.<?-correct (⟺ (pullʳ ⁂∘⟨⟩) ○ t)))
+
   ----------------------------------------------------------------------
   -- Ring maps out of ℚ preserve the order
 

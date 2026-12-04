@@ -1,6 +1,6 @@
 # The internal logic
 
-How the logical connectives of M2 (`src/Categories/Internal/`) work, how M3–M5 use them,
+How the logical connectives of M2 (`src/Categories/Internal/`) work, how M3–M9 use them,
 and what it is like to prove things with them.
 
 ## 1. The picture
@@ -83,8 +83,8 @@ Beck–Chevalley, distributivity) can be proved by forcing.
   used by `archimedean`, `#⇒invertible`, the completeness fields, the cut fields
   `inhabitedL/U` and `roundedL/U`, and `Dense`, `Dense⁺`, `Dense⁺⁺`. "∨" (`<-cotrans`,
   `#-cotrans`, `located`) stays a `BinaryCover`: the two halves carry different
-  properties, and a binary cover is the case split consumers want. So most of M3–M5 uses the formulas `∨ₛ`, `∃ₛ` only where a *predicate* must
-  be an object: the cuts `L, U : Sub (Γ × ℚ)` in Dedekind completeness.
+  properties, and a binary cover is the case split consumers want. So M3–M5 use the
+  formulas `∨ₛ`, `∃ₛ` only where a *predicate* must be an object: the cuts `L, U : Sub (Γ × ℚ)` in Dedekind completeness.
 
 ## 3. What a proof looks like
 
@@ -104,7 +104,7 @@ nested steps use `c ⊙ d`. A case split on `<-cotrans` gives a `BinaryCover`, c
 `⊩-glue` (`glue⟨⟩` for a pair) or `initial-glue`.
 
 The same step through the `Locally` modality (`Categories.Internal.Local`), from
-`rL→` in Cauchy.agda: unpack a cut witness, pick a rational, and the covers compose
+`rL→` in `Reals/Properties/Cauchy.agda`: unpack a cut witness, pick a rational, and the covers compose
 themselves:
 
 ```agda
@@ -195,7 +195,7 @@ Where it hurts:
   right-nested (`g ∘ k ∘ j`), matching covers and `Locally`; the `⟨⟩-cong₂ assoc …`
   re-association steps disappear.
 
-Pilot: Cauchy.agda's cut proofs (`L-elim`, `U-elim`, `rL→`, `rL←`, `rU→`, `rU←`,
+Pilot: the cut proofs of `Reals/Properties/Cauchy.agda` (`L-elim`, `U-elim`, `rL→`, `rL←`, `rU→`, `rU←`,
 `disj`) use `Locally` now. The ad hoc `Lw`/`Uw` Σ types became stage families
 `LAt`/`UAt`, and the manual `c ⊙ d` and nested `⊩-glue` calls are gone. The module is 11
 lines shorter and typechecks in the same time and memory (14.7 s, 1.6 GB cold). (Since
@@ -232,7 +232,7 @@ Formula pilot: in Cauchy.agda the cuts are formulas,
 hand-written `φL`, `φU`, `φL-⇔`, `φU-⇔` and the component lemmas (`eqx`, `eqq`, `pg`, `pq`,
 `p₁`) are gone. `disj` is written in `do` style. The module is 46 lines shorter (626 to
 580) and faster, at 11.8 s and 1.48 GB against 15.2 s and 1.55 GB. `Formula.agda` itself
-is about 300 lines.
+was about 300 lines then; with the Heyting fragment and named variables it is about 500.
 
 What did not get easier:
 - Variables are de Bruijn (`v₂` for g, `v₀` for n). Named binders would need automatic
