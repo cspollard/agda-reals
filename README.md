@@ -21,7 +21,7 @@ are instances of it.
 | M6 | Setoids model: Bishop reals are `CauchyReals` (`Reals.Instance.Setoids.Cauchy`) | done |
 | M7 | Dedekind reals in a regular extensive category with ∀, ⇒ and a power object of ℚ: `DedekindReals` (`Reals.Construction.Dedekind.Reals.dedekindReals`) | done (deriving the assumptions from `Topos` is a stretch goal) |
 | M8 | Cauchy reals beyond Setoids (Π-pretopos); the comparison `R_C ⇒ R_D` is already M5's `compare` (stretch) | planned |
-| M9 | Analysis in any ordered field object (`Reals.Analysis.*`): limits, Cauchy moduli, continuity, approximate IVT and extreme values, series and the ratio test, `exp` and its continuity; max for both constructions, sups of the Dedekind reals | done, except exp (x + y) and exact sups of continuous functions |
+| M9 | Analysis in any ordered field object (`Reals.Analysis.*`): limits, Cauchy moduli, continuity, approximate IVT and extreme values, series and the ratio test, `exp`, its continuity and exp (x + y) = exp x · exp y; max for both constructions, sups of the Dedekind reals | done, except exact sups of continuous functions |
 
 In M5, the following are proved:
 

@@ -18,7 +18,8 @@
 -- 1/(n+1); see Reals.Analysis.Bridge for the comparison.
 --
 -- Here: tails and their laws, uniqueness of limits, constants,
--- restriction along stages, sums and negation. Products are in
+-- restriction along stages, sums and negation, order and closeness of
+-- limits, shifted and doubled subsequences. Products are in
 -- Reals.Analysis.Products, inverses in Reals.Analysis.Inverses.
 ------------------------------------------------------------------------
 
@@ -208,6 +209,19 @@ limit-shift {y = y} {l} K cy g ε p =
   eqy k M h j = (refl⟩∘⟨ ⟨⟩-cong₂ refl
                    (⟺ (ℕ.+-assoc _ _ _) ○ ℕ.+-cong (ℕ.+-comm _ _) refl ○ ℕ.+-assoc _ _ _))
     ○ ⟺ (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (ℕ.∘-+ _ _ _ ○ ℕ.+-cong (pullʳ project₁) project₂)))
+
+-- the subsequence at 2n
+limit-double : ∀ {y : Γ ×ᶜ N ⇒ Carrier} {l : Γ ⇒ Carrier} →
+               Converges y l → Converges (y ∘ ⟨ π₁ , π₂ ℕ.+ π₂ ⟩) l
+limit-double {y = y} {l} cy g ε p =
+  mapᴸ (λ k (M , t) → M , mkTail λ h j → within-resp refl (eqy k M h j) refl (tail t h (j ℕ.+ (M ∘ h ℕ.+ j))))
+       (cy g ε p)
+  where
+  eqy : ∀ {E D} (k : E ⇒ _) (M : E ⇒ N) (h : D ⇒ E) (j : D ⇒ N) →
+        y ∘ ⟨ (g ∘ k) ∘ h , M ∘ h ℕ.+ (j ℕ.+ (M ∘ h ℕ.+ j)) ⟩ ≈
+        (y ∘ ⟨ π₁ , π₂ ℕ.+ π₂ ⟩) ∘ ⟨ (g ∘ k) ∘ h , M ∘ h ℕ.+ j ⟩
+  eqy k M h j = (refl⟩∘⟨ ⟨⟩-cong₂ refl (⟺ (ℕ.+-assoc _ _ _)))
+    ○ ⟺ (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (ℕ.∘-+ _ _ _ ○ ℕ.+-cong project₂ project₂)))
 
 private
   diff∘ : ∀ (a b : Γ ⇒ Carrier) (h : Δ ⇒ Γ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h

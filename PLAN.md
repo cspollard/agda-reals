@@ -269,6 +269,9 @@ src/
     Analysis/Ratio.agda                -- M9: Σ 2⁻ⁿ with a modulus; ratio test (ratio ½)
     Analysis/Exp.agda                  -- M9: exp : F ⇒ F as the sum of Σ xⁿ/n!
     Analysis/ExpContinuity.agda        -- M9: exp is bounded, locally Lipschitz, continuous
+    Analysis/Sums.agda                 -- M9: finite-sum algebra: shift, split, scale, bounded ranges
+    Analysis/Binomial.agda             -- M9: binomial theorem for terms; product of partial sums
+    Analysis/ExpAdd.agda               -- M9: exp (x + y) = exp x · exp y
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
@@ -625,11 +628,21 @@ and every "there is an N" is local (`Locally`).
   pass to the limit (`Limits.limit-within`): |exp x| ≤ exp K (`exp-bound`) and
   |exp x − exp y| ≤ δ exp K (`exp-lipschitz`). `Continuity.lipschitz-cont` turns these
   into `exp-continuous`.
+- `Analysis.Sums`: laws of finite sums (congruence, +, scaling, shift, split, monotonicity,
+  domination) and `psum-bounded`, which lets a summand be changed only on i < n. The
+  indicator `isz` of zero writes the truncation [i ≤ n] without an order on N.
+- `Analysis.Binomial`: with tr (z, n, i) = [i ≤ n] term (z, n − i), facts proved by
+  `Order.by-diag` give the binomial theorem Σ_{i≤n} term (x, i) tr (y, n, i) =
+  term (x + y, n) (`Conv.binomial`), the triangle sum Σ_{i<n} term (x, i)
+  expS (y, n ∸ i) = expS (x + y, n), and the gap expS x · expS y − expS (x + y) as a
+  single sum (`Conv.gap`).
+- `Analysis.ExpAdd`: for |x|, |y| ≤ K the gap is dominated termwise by the gap at K, K,
+  which is at most expS (2K, 2n) − expS (2K, n); that tends to 0
+  (`Limits.limit-double`), so `exp-+ : exp (x + y) ≈ exp x · exp y`.
 - `Properties.MaxCauchy`: the Cauchy reals have max. On ℚ, max is a definition by
   cases on the boolean test `lt?` (`Categories.Object.Rationals`); it is 1-Lipschitz,
   so maxima of regular rational sequences are regular, and maxima pass to limits.
-*Status: done* except: exp (x + y) = exp x · exp y (Cauchy
-products); the exact sup of a continuous f on [a, b] in a Cauchy-complete F (from
+*Status: done* except: the exact sup of a continuous f on [a, b] in a Cauchy-complete F (from
 `approx-evt` and descent). Each module checks in well under a minute.
 
 ## 6. Risks and open questions

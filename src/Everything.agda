@@ -66,3 +66,6 @@ import Reals.Analysis.Descent
 import Reals.Analysis.Ratio
 import Reals.Analysis.Exp
 import Reals.Analysis.ExpContinuity
+import Reals.Analysis.Sums
+import Reals.Analysis.Binomial
+import Reals.Analysis.ExpAdd
