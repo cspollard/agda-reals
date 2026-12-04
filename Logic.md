@@ -108,10 +108,10 @@ The same step through the `Locally` modality (`Categories.Internal.Local`), from
 themselves:
 
 ```agda
-rL→ g q p = unpackᴸ (L-elim g q p >>=ᴸ step)
+rL→ g q p = L-elim g q p >>=ᴸ step
   where
   step : ∀ {D} (k : D ⇒ Δ) → LAt g q k → Locally (λ j → RL g q (k ∘ j))
-  step k (n , w) = mapᴸ (fin k n) (densityᴸ isRationals F arch (shiftR F w))
+  step k (n , w) = mapᴸ (fin k n) (density isRationals F arch (shiftR F w))
 ```
 
 `Locally P` holds P on some cover; P is indexed by the restriction map k into Γ, so
@@ -177,7 +177,7 @@ Where it hurts:
   eliminated, like propositional truncation (HoTT book §3.7), only into statements that
   descend along covers (`Descends P S`), with `runᴸ`/`recᴸ`; `unpackᴸ` gives the Σ form
   the axioms use. `⊩-∃-elim` and `⊩-∃-introᴸ` state the ∃ clause through it, and
-  `densityᴸ` (Density.agda) is `density` through it. Compare the modalities of HoTT §7.7
+  `density` (Density.agda) returns `Dense x y = Locally (Btw x y)`. Compare the modalities of HoTT §7.7
   and Rijke–Shulman–Spitters, *Modalities in HoTT*.
 - **`Stable P`** (pain point 1, in part): P is preserved by restriction along any k,
   given up to ≈. `⊩-Stable` and `⊩⟨⟩-Stable` are the instances for forcing.

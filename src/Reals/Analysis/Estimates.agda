@@ -33,7 +33,7 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField.Properties regular extensive
-  using (≤-resp-≈; +-mono-≤; +-mono-<-<; ≤⇒0≤-; 0≤-⇒≤; neg-pos; ·-#0ˡ; 0<1′)
+  using (≤-resp-≈; +-mono-≤; +-mono-<-<; ≤⇒0≤-; 0≤-⇒≤; neg-pos; ·-#0ˡ; 0<1′; inv-pos)
 open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F using (≤-stable)
 import Reals.RingSolver as RingSolver
@@ -86,6 +86,17 @@ private
 0≤-· : ∀ {a b : Γ ⇒ Carrier} → 0# ≤ a → 0# ≤ b → 0# ≤ a · b
 0≤-· {a = a} {b} pa pb = mk≤ λ g p →
   neg-prod (nn∘ g pa) (nn∘ g pb) (<-resp-≈ (∘-· a b g) (∘-0 g) p)
+
+-- Multiplying by a non-negative factor preserves ≤.
+·-monoʳ-≤ : ∀ {x y c : Γ ⇒ Carrier} → 0# ≤ c → x ≤ y → x · c ≤ y · c
+·-monoʳ-≤ {Γ} {x} {y} {c} q p = 0≤-⇒≤ F (≤-resp-≈ F refl
+  (solve 3 (λ x y c → (y :- x) :* c := y :* c :- x :* c) refl x y c) (0≤-· (≤⇒0≤- F p) q))
+  where open RS Γ
+
+·-monoˡ-≤ : ∀ {x y c : Γ ⇒ Carrier} → 0# ≤ c → x ≤ y → c · x ≤ c · y
+·-monoˡ-≤ {Γ} {x} {y} {c} q p = 0≤-⇒≤ F (≤-resp-≈ F refl
+  (solve 3 (λ x y c → c :* (y :- x) := c :* y :- c :* x) refl x y c) (0≤-· q (≤⇒0≤- F p)))
+  where open RS Γ
 
 -- Squares are not negative.
 0≤-sq : ∀ (a : Γ ⇒ Carrier) → 0# ≤ a · a
@@ -170,3 +181,41 @@ within-nonneg : ∀ {ε a b : Γ ⇒ Carrier} → W ε a b → 0# ≤ ε
 within-nonneg {Γ} {ε} {a} {b} (mkWithin u l) =
   0≤-half (≤-resp-≈ F (solve 2 (λ a b → (a :- b) :+ (b :- a) := con (+ 0)) refl a b) refl (+-mono-≤ F u l))
   where open RS Γ
+
+------------------------------------------------------------------------
+-- One half
+
+0<2 : ∀ {X} → 0# {X} < 1# + 1#
+0<2 {X} = <-resp-≈ (H.+-identityʳ X 0#) refl (+-mono-<-< F (0<1′ F) (0<1′ F))
+
+half : ∀ {X} → X ⇒ Carrier
+half = proj₁ (inverse (#-inr 0<2))
+
+two-half : ∀ {X} → (1# + 1#) · half {X} ≈ 1#
+two-half = proj₂ (inverse (#-inr 0<2))
+
+half-pos : ∀ {X} → 0# {X} < half
+half-pos = inv-pos F 0<2 two-half
+
+0≤half : ∀ {X} → 0# {X} ≤ half
+0≤half = <⇒≤ half-pos
+
+halves : ∀ {X} (ε : X ⇒ Carrier) → ε · half + ε · half ≈ ε
+halves {X} ε = solve 2 (λ ε h → ε :* h :+ ε :* h := ε :* ((con (+ 1) :+ con (+ 1)) :* h)) refl ε half
+             ○ H.*-congˡ X two-half ○ H.*-identityʳ X ε
+  where open RS X
+
+half-∘ : ∀ {X Y} (g : Y ⇒ X) → half ∘ g ≈ half
+half-∘ {X} {Y} g =
+  ⟺ (H.*-congˡ Y two-half ○ H.*-identityʳ Y (half ∘ g))
+  ○ solve 2 (λ u h → u :* ((con (+ 1) :+ con (+ 1)) :* h) := ((con (+ 1) :+ con (+ 1)) :* u) :* h) refl (half ∘ g) half
+  ○ H.*-congʳ Y two-u ○ H.*-identityˡ Y half
+  where
+  open RS Y
+  two-u : (1# + 1#) · (half ∘ g) ≈ 1#
+  two-u = H.*-congʳ Y (⟺ (∘-+ 1# 1# g ○ H.+-cong Y (∘-1 g) (∘-1 g))) ○ ⟺ (∘-· _ _ g)
+        ○ (two-half ⟩∘⟨refl) ○ ∘-1 g
+
+half<1 : ∀ {X} → half {X} < 1#
+half<1 {X} = <-resp-≈ (H.+-identityˡ X half) (H.+-cong X (⟺ (H.*-identityˡ X half)) (⟺ (H.*-identityˡ X half)) ○ halves 1#)
+               (+-mono-< half half-pos)

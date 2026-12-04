@@ -54,14 +54,14 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ)
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean; IsCauchyComplete)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; bound-·; 0≤-·)
+open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; bound-·; 0≤-·; ·-monoʳ-≤; half; two-half; half-pos)
 open import Reals.Analysis.Limits regular extensive pnno F
   using (Converges; Tail; mkTail; tail; limit-resp; limit-const; limit-+)
 open import Reals.Analysis.Products regular extensive pnno F using (limit-·)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (cauchy-limit; rate⇒converges)
-open import Reals.Analysis.Bridge regular extensive pnno F using (ι-suc; ι-mono; inv-at; r-pos)
-open import Reals.Analysis.Series regular extensive pnno F M using (psum; psum-zero; psum-suc; ≈-ind)
-open import Reals.Analysis.Ratio regular extensive pnno F M using (half; two-half; half-pos; ratio-test)
+open import Reals.Analysis.Bridge regular extensive pnno F using (ι-suc; ι-mono; ≈-ind)
+open import Reals.Analysis.Series regular extensive pnno F M using (psum; psum-zero; psum-suc)
+open import Reals.Analysis.Ratio regular extensive pnno F M using (ratio-test)
 open import Reals.Analysis.Descent regular extensive pnno F using (limit-descend)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
@@ -86,20 +86,6 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
 
-  ι : N ⇒ C
-  ι = fromℕᴿ commutativeRing
-
-  r : N ⇒ C
-  r = proj₁ (Spec.positivesInvertible F)
-
-  1/[1+_] : Γ ⇒ N → Γ ⇒ C
-  1/[1+ n ] = r ∘ n
-
-  ≤-·-nonneg : ∀ {x y z : Γ ⇒ C} → x ≤ y → 0# ≤ z → x · z ≤ y · z
-  ≤-·-nonneg {Γ} {x} {y} {z} p q = 0≤-⇒≤ F (≤-resp-≈ F refl
-    (solve 3 (λ x y z → (y :- x) :* z := y :* z :- x :* z) refl x y z) (0≤-· (≤⇒0≤- F p) q))
-    where open RS Γ
-
   -- |y| ≤ y for 0 ≤ y
   within-self : ∀ {y : Γ ⇒ C} → 0# ≤ y → W y y 0#
   within-self {Γ} {y} p = mkWithin (≤-resp-≈ F (⟺ y-0) refl (≤-refl {x = y}))
@@ -116,11 +102,11 @@ private
 
   -- Y ≤ n + 1 gives Y / (n + 1) ≤ 1
   scale : ∀ {Y : Γ ⇒ C} (m : Γ ⇒ N) → Y ≤ ι ∘ ℕ.suc m → Y · 1/[1+ m ] ≤ 1#
-  scale m p = ≤-resp-≈ F refl (inv-at m) (≤-·-nonneg p (<⇒≤ (r-pos m)))
+  scale m p = ≤-resp-≈ F refl (inv-at m) (·-monoʳ-≤ (<⇒≤ (r-pos m)) p)
 
   -- 2 Y ≤ n + 1 gives Y / (n + 1) ≤ ½
   small : ∀ {Y : Γ ⇒ C} (m : Γ ⇒ N) → (1# + 1#) · Y ≤ ι ∘ ℕ.suc m → Y · 1/[1+ m ] ≤ half
-  small {Γ} {Y} m p = ≤-resp-≈ F eq (H.*-identityˡ Γ half) (≤-·-nonneg (scale m p) (<⇒≤ half-pos))
+  small {Γ} {Y} m p = ≤-resp-≈ F eq (H.*-identityˡ Γ half) (·-monoʳ-≤ (<⇒≤ half-pos) (scale m p))
     where
     open RS Γ
     eq : (((1# + 1#) · Y) · 1/[1+ m ]) · half ≈ Y · 1/[1+ m ]
@@ -132,7 +118,7 @@ private
 -- The terms xⁿ/n! and the partial sums
 
 term : C ×ᶜ N ⇒ C
-term = ℕ.primrec 1# ((π₂ ∘ π₂ · π₁) · r ∘ (π₁ ∘ π₂))
+term = ℕ.primrec 1# ((π₂ ∘ π₂ · π₁) · 1/[1+ π₁ ∘ π₂ ])
 
 term-zero : ∀ (x : Δ ⇒ C) → term ∘ ⟨ x , ℕ.zero ⟩ ≈ 1#
 term-zero x = ℕ.primrec-zero x ○ ∘-1 x

@@ -15,7 +15,8 @@
 --
 -- Hence each is unique up to unique isomorphism, and
 -- Archimedean + Dedekind complete ⇒ Cauchy complete gives the canonical
--- comparison ℝᶜ ⇒ ℝᴰ (an iso exactly when ℝᴰ is a CauchyReals).
+-- comparison ℝᶜ ⇒ ℝᴰ (`compare`). That it is an iso exactly when ℝᴰ
+-- is a CauchyReals is not proved here.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)

@@ -9,9 +9,9 @@
 `agda-reals` is a highly disciplined, mathematically rigorous Agda codebase. Every module checks under `--without-K --safe`, typechecking performance is carefully engineered (and well-documented in [Performance.md](file:///Users/cspollard/Math/agda-reals/Performance.md)), and the separation between universal-property specifications, concrete constructions (Bishop reals in `Setoids`, Dedekind reals in a Heyting category with `PowerObject`), and constructive analysis is architecturally sound.
 
 The primary opportunities for improvement fall into four areas:
-1. **Cross-module duplication**: Small algebraic, order, and stage-restriction lemmas (`0<1′`, `∘-diff`, `sub-add`, `neg-anti`, `⌜_⌝ℕ`/`1/[1+_]`, `⊩-⁂`, `id-regular`) are re-proved in 3–6 places instead of being exported once from `OrderedField/Properties`, `Specification`, or `Categories/Internal`.
+1. **Cross-module duplication**: Small algebraic, order, and stage-restriction lemmas (`0<1′`, `sub-add`, `neg-anti`, `⊩-⁂`, `id-regular`) are re-proved in several places instead of being exported once from `OrderedField/Properties`, `Specification`, or `Categories/Internal`.
 2. **Downstream ergonomics**: `Reals.Bishop` has a clean barrel module, whereas `Reals.Analysis`, `Reals.Properties`, `Reals.Construction.Dedekind`, `Categories.Object.Algebra`, and `Categories.Object.Numbers` lack barrel re-exports. Module-parameter conventions also vary across `OrderedField/*`, `Reals.Properties/*`, and `Reals.Analysis/*`.
-3. **Documentation drift**: Several module headers (`Series.agda`, `Images.agda`, `Uniqueness.agda`, `Logic.md`, `PLAN.md`) reference stale symbol names, line counts, or unimplemented lemmas.
+3. **Documentation gaps**: `Logic.md`, `Performance.md` and `Categories/Internal.agda` omit newer modules.
 4. **Missing downstream lemmas**: Standard conveniences (e.g., `OrderedField` `·-nonneg`/`·-mono-≤`, `Lattice` `min-*` and `∣∣-·`, `Bishop` `⊔`/`⊓` order laws and `_/_`, `Dedekind` public `⌜⌝-spec`, `Analysis` squeeze/`cont-converges`/roots/calculus) are absent or kept `private`.
 
 ---
@@ -22,12 +22,7 @@ The primary opportunities for improvement fall into four areas:
 - **Ordered-field micro-lemmas** (already in or belonging in [OrderedField/Properties.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Object/OrderedField/Properties.agda)):
   - `0<1′` and `<+1` are re-proved privately in [OrderedField/Naturals.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Object/OrderedField/Naturals.agda#L73-L125) and [Density.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Density.agda#L59-L63).
   - `≤-resp-≈`, `+-cancelʳ-<`, `+-monoʳ-≤`, `+-monoˡ-<`, `+-mono-<-<`, `neg-<` are duplicated in [Properties/Cauchy.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Cauchy.agda#L64-L72), [Properties/Images.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Images.agda#L109-L110), [Properties/Negation.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Negation.agda#L59-L63), [Properties/SumLaws.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/SumLaws.agda#L112-L116), and [OrderedField/Bounds.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Object/OrderedField/Bounds.agda#L465-L467).
-  - `(a - b) ∘ h ≈ a ∘ h - b ∘ h` (`∘-diff` / `∘-sub` / `∘-−` / `sub-∘`) is defined **7 times** across [Density.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Density.agda#L68-L69), [Images.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Images.agda#L106-L107), [ProductLocated.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/ProductLocated.agda#L67-L68), [Sum.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Sum.agda#L71-L72), [SumLaws.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/SumLaws.agda#L95-L96), [Within.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Analysis/Within.agda#L61-L62), and [Series.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Analysis/Series.agda#L103-L104).
   - `sub-add` / `diff` / `cancelʳ` / `shift` are duplicated across `Density.agda`, `Sum.agda`, `SumLaws.agda`, `Images.agda`, and `Uniqueness.agda`.
-  - `0<2` and `half` are built inside `dense` in `OrderedField/Properties.agda` and re-implemented in [Continuity.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Analysis/Continuity.agda#L193-L209) and [Inverses.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Analysis/Inverses.agda#L127-L128).
-- **Naturals embedding & `1/[1+_]`**:
-  - [Specification.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Specification.agda#L97-L102) defines `⌜_⌝ℕ` and `1/[1+_]`, yet `Reals.Analysis.{Bridge, Cauchy, Series, IVT}` redefine private `ι`, `r`, `1/[1+_]`, `2/[1+_]`.
-  - `Bridge.agda` (`ind-≈`, L105–120) and `Series.agda` (`≈-ind`, L139–154) have identical `N`-induction-for-`≈` proofs.
 - **Stage & cover helpers**:
   - `⊩-⁂` is defined identically in [Dedekind.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Dedekind.agda#L172-L178), [MaxDedekind.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/MaxDedekind.agda#L300-L306), and [SupDedekind.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/SupDedekind.agda#L327-L333).
   - `Cover.agda` (`id-regular`, `cover-epi`) duplicates `Image.agda` (`id-coequalizer`, `IsIso⇒RegularEpi`) and `Categories.Morphism.Regular.RegularEpi⇒Epi`.
@@ -49,15 +44,8 @@ The primary opportunities for improvement fall into four areas:
 
 | File | Finding |
 |---|---|
-| [Logic.md](file:///Users/cspollard/Math/agda-reals/Logic.md) | Mentions non-existent `densityᴸ` (L114, L180), stale `unpackᴸ` in `rL→` (L111), and omits `Image`, `PowerObject`, `Instance.Setoids`, `Internal.agda` in §5. |
-| [PLAN.md](file:///Users/cspollard/Math/agda-reals/PLAN.md) | Claims `--lossy-unification` is used (L100, L657; 0 occurrences in `src/`). |
+| [Logic.md](file:///Users/cspollard/Math/agda-reals/Logic.md) | Omits `Image`, `PowerObject`, `Instance.Setoids`, `Internal.agda` in §5. |
 | [Performance.md](file:///Users/cspollard/Math/agda-reals/Performance.md) | Lacks M6 `Setoids/Ring.agda` `opaque` note and M9 `MaxDedekind` note. |
-| [Series.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Analysis/Series.agda#L13) | Header cites `tail-dom`; actual exported lemma is `block-dom` (L249). |
-| [Images.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Images.agda#L12-L13) | Header says Cauchy images are in `Uniqueness.agda`; they are in `Cauchy.agda` (`fromCauchy`). |
-| [Cauchy.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Cauchy.agda#L3-L13) | Header omits `dedekind⇒cauchy` (L280–578). |
-| [Uniqueness.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Properties/Uniqueness.agda#L18) | Header claims `compare` is "an iso exactly when ℝᴰ is a CauchyReals", but no `compare-iso` is proved. |
-| [OrderedField/Naturals.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Object/OrderedField/Naturals.agda#L3-L6) | Header omits `near-ℕ` (L109–225, over half the file). |
-| [Dedekind/Field.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Construction/Dedekind/Field.agda#L6-L8) | L79–80 has a dangling section comment. |
 | [Categories/Internal.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Internal.agda#L4-L16) | Omits `Cover`, `Local`, `Term`, `Formula`, `Induction`, `PowerObject`. |
 
 ---
@@ -84,13 +72,12 @@ The primary opportunities for improvement fall into four areas:
   - Deduplicate `elim!`, `intro-η`/`η-id`, `pushˡ′`, `glue-≈`/`cover-≈`, `q₁`/`q₂` (in `Integers.agda`), and `gf`/`cancel` (in `Rationals/Ordered.agda`).
   - Provide morphism-level `N-cases` / `by-cases₀` in `NaturalNumbers/Order.agda` to avoid `A = ⊤` + `identityʳ` boilerplate.
   - Export `OrderedField⇒` identity/composition (`id⇒ᶠ`, `_∘⇒ᶠ_`) from `OrderedField.agda`.
-  - Fix misnamed local helper `max-∘′` inside `min-≤ˡ` ([Lattice.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Object/OrderedField/Lattice.agda#L360)).
 - **Missing Lemmas**:
   - `Boolean`: `not-true`, `not-false`, `not-involutive`, `∘-not`, `⊩-not`.
   - `NaturalNumbers`: `suc-cong`, `pred-cong`, `<-resp-≈`, `<-asym`, `0<suc`, `n≤0⇒n≈0`, `∘-≤?`/`∘-<?`/`∘-≟`.
   - `Integers`: **`≤-trans`** (currently missing!), `+-mono-≤`, `neg-<`/`neg-≤`, `<⇒0<-`, `≤⇒0≤-`, `nonneg-·`, `·-mono-≤` for `0# ≤ c`, `#-irrefl`/`sym`/`stable`/`resp-≈`/`tight`, `abs-neg`/`abs-·`, `sgn-sq`.
-  - `OrderedField/Properties`: `·-nonneg`, `·-monoʳ-≤`, `·-monoˡ-≤`, `·-monoˡ-<`, `·-cancel-*`, `inv-neg`, `inv-antimono-<`, `+-cancelˡ-<`, `+-cancel-≤`.
-  - `OrderedField/Lattice`: full `min-*` suite (`min-unique`, `min-∘`, `min-cong`, `min-comm`, `min-assoc`, `min-idem`, `min-mono-≤`, `min-+`, `min≤max`, `min+max`), `max-·-nonneg`, **`∣∣-·`**, `∣1∣`, `reverse-triangle`, `dist-refl`/`∘`/`cong`/`nonneg`/`pos`.
+  - `OrderedField/Properties`: `·-nonneg` (`·-monoʳ-≤`/`·-monoˡ-≤` exist in `Analysis/Estimates`; could move down), `·-monoˡ-<`, `·-cancel-*`, `inv-neg`, `inv-antimono-<`, `+-cancelˡ-<`, `+-cancel-≤`.
+  - `OrderedField/Lattice`: remaining `min-*` suite (`min-unique`, `min-comm`, `min-assoc`, `min-idem`, `min-mono-≤`, `min-+`, `min≤max`, `min+max`), `max-·-nonneg`, **`∣∣-·`**, `∣1∣`, `reverse-triangle`, `dist-refl`/`∘`/`cong`/`nonneg`/`pos`.
   - `Rationals`: `invQ-cong`/`inv-neg`/`inv-·`/`inv-inv`, `maxQ : Max`, `hom-≤`, `hom-OrderedField⇒`.
 
 ### 4.3 `Reals.Bishop`, `Reals.Rational`, & `Reals.RingSolver` (13 files)
@@ -141,7 +128,6 @@ The primary opportunities for improvement fall into four areas:
 - **Simplicity & Ergonomics**:
   - Add a `Reals.Analysis` barrel module; move `max-within` from `Continuity.agda` to `Within.agda`.
   - Replace the unnamed 5-tuple returned by `Products.choose` with a small record.
-  - Reuse `Specification.⌜_⌝ℕ` / `1/[1+_]` and `Bridge.ind-≈` instead of redefining them across `Cauchy`, `Bridge`, `Series`, `IVT`.
 - **Missing Lemmas**:
   - `Limits`: `limit-bounds`, `limit-squeeze`, `limit-max`/`min`/`abs`.
   - `Cauchy` / `Bridge`: `rate⇒cauchy`, `regular⇒cauchy`, `cauchy-converges`, `ι-*`.

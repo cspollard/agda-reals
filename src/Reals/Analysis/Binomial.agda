@@ -52,8 +52,9 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open OF regular extensive using (cartesian)
 open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fromℕᴿ-zero)
-open import Reals.Analysis.Bridge regular extensive pnno F using (ι-+; inv-at)
-open import Reals.Analysis.Series regular extensive pnno F M using (psum; psum-zero; psum-suc; ≈-ind)
+open import Reals.Analysis.Within regular extensive pnno F using (ι; inv-at)
+open import Reals.Analysis.Bridge regular extensive pnno F using (ι-+; ≈-ind)
+open import Reals.Analysis.Series regular extensive pnno F M using (psum; psum-zero; psum-suc)
 open import Reals.Analysis.Sums regular extensive pnno F M
   using (psum-cong; psum-+; psum-scale; psum-shift; isz; isz-zero; isz-suc)
 open import Reals.Analysis.Exp regular extensive pnno F M using (term; term-zero; term-suc; expS)
@@ -76,9 +77,6 @@ private
 
   module H (Γ : Obj) = CommutativeRingᴬ (homRing Γ)
   module RS (Γ : Obj) = RingSolver (homRing Γ)
-
-  ι : N ⇒ C
-  ι = fromℕᴿ commutativeRing
 
 ------------------------------------------------------------------------
 -- Terms, partial sums and truncated terms at generalised elements
@@ -112,9 +110,6 @@ private
 
   suc-cong : ∀ {x y : Δ ⇒ N} → x ≈ y → ℕ.suc x ≈ ℕ.suc y
   suc-cong p = refl⟩∘⟨ p
-
-  diff∘ : ∀ (a b : Δ ⇒ C) (h : E ⇒ Δ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h
-  diff∘ {E = E} a b h = ∘-+ a (- b) h ○ H.+-congˡ E (∘-- b h)
 
   ι-zero : ι ∘ ℕ.zero {Δ} ≈ 0#
   ι-zero = fromℕᴿ-zero {commutativeRing}
@@ -385,7 +380,7 @@ module Conv {Γ} (x y : Γ ⇒ C) where
   Df-pt : ∀ (b : E ⇒ Γ ×ᶜ N) (i : E ⇒ N) →
           Df ∘ ⟨ b , i ⟩ ≈ tm (x ∘ π₁ ∘ b) i · (es (y ∘ π₁ ∘ b) (π₂ ∘ b) - es (y ∘ π₁ ∘ b) (π₂ ∘ b ℕ.∸ i))
   Df-pt {E} b i = ∘-· _ _ _ ○ H.*-cong E (tm∘ _ _ _ ○ tm-cong (𝑎-pt x) project₂)
-    (diff∘ _ _ _ ○ H.+-cong E (es∘ _ _ _ ○ es-cong (𝑎-pt y) 𝑛-pt)
+    (∘-− _ _ _ ○ H.+-cong E (es∘ _ _ _ ○ es-cong (𝑎-pt y) 𝑛-pt)
        (H.-‿cong E (es∘ _ _ _ ○ es-cong (𝑎-pt y) (ℕ.∘-∸ _ _ _ ○ ℕ.∸-cong 𝑛-pt project₂))))
 
   -- the product: E (x, n) E (y, n) = Σ_{i<n} E (y, n) t (x, i)

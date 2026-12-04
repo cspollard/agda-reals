@@ -236,6 +236,9 @@ record IsCommutativeRing (R : Obj) : Set (ℓ ⊔ e) where
   ∘-- : ∀ (x : Γ ⇒ R) (g : Δ ⇒ Γ) → (- x) ∘ g ≈ - (x ∘ g)
   ∘-- x g = assoc
 
+  ∘-− : ∀ (x y : Γ ⇒ R) (g : Δ ⇒ Γ) → (x - y) ∘ g ≈ x ∘ g - y ∘ g
+  ∘-− x y g = ∘-+ x (- y) g ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl (∘-- y g))
+
   ∘-0 : ∀ (g : Δ ⇒ Γ) → 0# ∘ g ≈ 0#
   ∘-0 = +.∘-ε
 

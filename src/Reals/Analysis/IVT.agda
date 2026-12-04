@@ -62,7 +62,7 @@ open Spec using (Within; mkWithin; IsArchimedean)
 open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; within-nonneg; 0≤-·)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc)
-open import Reals.Analysis.Continuity regular extensive pnno F M using (Continuous; modulus; modulus-pos; continuous; pt; max-within)
+open import Reals.Analysis.Continuity regular extensive pnno F M using (Continuous; modulus; modulus-pos; continuous; pt; min-within)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -75,7 +75,7 @@ open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open BinaryCover using (e₁; e₂)
 open OF.OrderedField F
-open Lattice.Lattice regular extensive F M using (max; min; min-def; min-≤ˡ; min-≤ʳ; ≤-min)
+open Lattice.Lattice regular extensive F M using (max; min; min-≤ˡ; min-≤ʳ; ≤-min; min-cong; min-left; min-right)
 
 private
   variable
@@ -189,30 +189,6 @@ module _ {A : Obj} (y : A ×ᶜ N ⇒ C) (lo hi : A ⇒ C) where
 -- Small facts
 
 private
-  ι : N ⇒ C
-  ι = fromℕᴿ commutativeRing
-
-  min-cong : ∀ {x x′ y y′ : Γ ⇒ C} → x ≈ x′ → y ≈ y′ → min x y ≈ min x′ y′
-  min-cong p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
-
-  min-left : ∀ {x y : Γ ⇒ C} → x ≤ y → min x y ≈ x
-  min-left {x = x} {y} p = ≤-antisym (min-≤ˡ x y) (from ≤-min (≤-refl , p))
-
-  min-right : ∀ {x y : Γ ⇒ C} → y ≤ x → min x y ≈ y
-  min-right {x = x} {y} p = ≤-antisym (min-≤ʳ x y) (from ≤-min (p , ≤-refl))
-
-  -- min is 1-Lipschitz in its second argument
-  min-within : ∀ {δ b u v : Γ ⇒ C} → 0# ≤ δ → W δ u v → W δ (min b u) (min b v)
-  min-within {b = b} {u} {v} p w = within-resp refl (⟺ (min-def b u)) (⟺ (min-def b v))
-    (within-neg (max-within (within-refl p) (within-neg w)))
-
-  within-step : ∀ {δ u : Γ ⇒ C} → 0# ≤ δ → W δ u (u + δ)
-  within-step {Γ} {δ} {u} p = mkWithin
-    (≤-resp-≈ F (solve 2 (λ u δ → :- δ := u :- (u :+ δ)) refl u δ) refl
-      (≤-trans (≤-resp-≈ F refl (solve 0 (:- con (+ 0) := con (+ 0)) refl) (neg-≤ F p)) p))
-    (≤-resp-≈ F (solve 2 (λ u δ → δ := (u :+ δ) :- u) refl u δ) refl ≤-refl)
-    where open RS Γ
-
   -- strictly between −ε and ε
   within-between : ∀ {ε z : Γ ⇒ C} → - ε < z → z < ε → W ε z 0#
   within-between {Γ} {ε} {z} l u = mkWithin

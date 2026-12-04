@@ -97,7 +97,7 @@ structures, ℤ/ℚ objects.
 agda-categories is compiled with `--without-K --safe`; stdlib with
 `--cubical-compatible`. A `--cubical-compatible` module cannot import a
 `--without-K` one, so **this library uses `{-# OPTIONS --without-K --safe #-}`**
-throughout (plus `--lossy-unification` locally where agda-categories needs it).
+throughout (no `--lossy-unification`).
 
 ## 3. Mathematical design
 
@@ -653,8 +653,8 @@ and every "there is an N" is local (`Locally`).
 - **Universe levels.** `Setoids o ℓ` is not a topos without raising levels, so the
   Dedekind construction is not instantiated in `Setoids`; a topos instance (e.g.
   presheaves) would be needed to exercise M7 concretely.
-- **Performance.** agda-categories proofs are slow to check; keep modules small and
-  use `--lossy-unification` only where required.
+- **Performance.** agda-categories proofs are slow to check; keep modules small (see
+  Performance.md); `--lossy-unification` is not used.
 - **Choice of minimal ambient structure.** The specification and M5–M6 use regular +
   extensive + PNNO; M7 adds Heyting subobjects and a power object of ℚ; a weaker setting (arithmetic universe) would need ∀ restated.
 - **Upstreaming.** `Categories.Internal.*`, ring objects, the Setoids NNO are natural

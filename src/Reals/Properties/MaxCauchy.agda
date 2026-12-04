@@ -48,7 +48,7 @@ open import Categories.Object.NaturalNumbers.Division regular extensive pnno usi
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 open import Reals.Specification regular extensive pnno
-open import Reals.Properties.Density regular extensive pnno using (add-sub; sub-add; sub-∘)
+open import Reals.Properties.Density regular extensive pnno using (add-sub; sub-add)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Reals.Properties.Cauchy regular extensive pnno as PC
 import Reals.Properties.Uniqueness regular extensive pnno as Uniq
@@ -193,8 +193,8 @@ module _ (K : OrderedField) where
         go {D} k n le = K.<-resp-≈ (KH.+-comm D _ _) refl (PC.shiftL K t)
           where
           t : r (ℕ.suc (n ℕ.+ n)) K.+ r (ℕ.suc (n ℕ.+ n)) K.< z ∘ k K.- u ∘ k
-          t = K.<-resp-≈ (⟺ (Br.r-odd K n)) (sub-∘ K z u k)
-                (K.<-≤-trans (PC.<-add K (r n) (Br.r-pos K n)) le)
+          t = K.<-resp-≈ (⟺ (Br.r-odd K n)) (K.∘-− z u k)
+                (K.<-≤-trans (PC.<-add K (r n) (Wi.r-pos K n)) le)
 
       -- A later index leaves no less room.
       shrink : ∀ {Δ} {a z : Δ ⇒ C} (m i : Δ ⇒ N) →

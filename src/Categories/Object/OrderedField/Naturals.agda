@@ -3,6 +3,8 @@
 ------------------------------------------------------------------------
 -- The naturals in an ordered field object: n + 1 > 0, so every n + 1 is
 -- invertible (the field is a PositivesInvertible ring, NumberObjects).
+-- `near-ℕ`: a positive z below some natural lies, locally, within 1 of
+-- a natural k (k < z + 1 and z < k + 1).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)

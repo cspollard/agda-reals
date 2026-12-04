@@ -48,9 +48,9 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ)
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·)
+open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·; ·-monoʳ-≤; 0<2; half; two-half; half-pos; halves; half-∘; half<1; 0≤half)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; mkCauchy)
-open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-+; inv-at; r-pos)
+open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-+)
 open import Reals.Analysis.Series regular extensive pnno F M
   using (psum; pow; pow-zero; pow-suc; pow-nonneg; bernoulli; geo-closed; ≤-ind; comparison)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
@@ -78,66 +78,13 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
 
-  ι : N ⇒ C
-  ι = fromℕᴿ commutativeRing
-
-  r : N ⇒ C
-  r = proj₁ (Spec.positivesInvertible F)
-
-  1/[1+_] : Γ ⇒ N → Γ ⇒ C
-  1/[1+ n ] = r ∘ n
-
   ≤-reflexive : ∀ {x y : Γ ⇒ C} → x ≈ y → x ≤ y
   ≤-reflexive p = ≤-resp-≈ F refl p ≤-refl
-
-  -- x ≤ y and 0 ≤ z give x z ≤ y z
-  ≤-·-nonneg : ∀ {x y z : Γ ⇒ C} → x ≤ y → 0# ≤ z → x · z ≤ y · z
-  ≤-·-nonneg {Γ} {x} {y} {z} p q = 0≤-⇒≤ F (≤-resp-≈ F refl
-    (solve 3 (λ x y z → (y :- x) :* z := y :* z :- x :* z) refl x y z) (0≤-· (≤⇒0≤- F p) q))
-    where open RS Γ
 
   -- y − x ≤ y when 0 ≤ x
   sub-≤ : ∀ {x y : Γ ⇒ C} → 0# ≤ x → y - x ≤ y
   sub-≤ {Γ} {x} {y} p = 0≤-⇒≤ F (≤-resp-≈ F refl (solve 2 (λ x y → x := y :- (y :- x)) refl x y) p)
     where open RS Γ
-
-------------------------------------------------------------------------
--- One half
-
-0<2 : ∀ {X} → 0# {X} < 1# + 1#
-0<2 {X} = <-resp-≈ (H.+-identityʳ X 0#) refl (+-mono-<-< F (0<1′ F) (0<1′ F))
-
-half : ∀ {X} → X ⇒ C
-half = proj₁ (inverse (#-inr 0<2))
-
-two-half : ∀ {X} → (1# + 1#) · half {X} ≈ 1#
-two-half = proj₂ (inverse (#-inr 0<2))
-
-half-pos : ∀ {X} → 0# {X} < half
-half-pos = inv-pos F 0<2 two-half
-
-halves : ∀ {X} (ε : X ⇒ C) → ε · half + ε · half ≈ ε
-halves {X} ε = solve 2 (λ ε h → ε :* h :+ ε :* h := ε :* ((con (+ 1) :+ con (+ 1)) :* h)) refl ε half
-             ○ H.*-congˡ X two-half ○ H.*-identityʳ X ε
-  where open RS X
-
-half-∘ : ∀ {X Y} (g : Y ⇒ X) → half ∘ g ≈ half
-half-∘ {X} {Y} g =
-  ⟺ (H.*-congˡ Y two-half ○ H.*-identityʳ Y (half ∘ g))
-  ○ solve 2 (λ u h → u :* ((con (+ 1) :+ con (+ 1)) :* h) := ((con (+ 1) :+ con (+ 1)) :* u) :* h) refl (half ∘ g) half
-  ○ H.*-congʳ Y two-u ○ H.*-identityˡ Y half
-  where
-  open RS Y
-  two-u : (1# + 1#) · (half ∘ g) ≈ 1#
-  two-u = H.*-congʳ Y (⟺ (∘-+ 1# 1# g ○ H.+-cong Y (∘-1 g) (∘-1 g))) ○ ⟺ (∘-· _ _ g)
-        ○ (two-half ⟩∘⟨refl) ○ ∘-1 g
-
-half<1 : ∀ {X} → half {X} < 1#
-half<1 {X} = <-resp-≈ (H.+-identityˡ X half) (H.+-cong X (⟺ (H.*-identityˡ X half)) (⟺ (H.*-identityˡ X half)) ○ halves 1#)
-               (+-mono-< half half-pos)
-
-0≤half : ∀ {X} → 0# {X} ≤ half
-0≤half = <⇒≤ half-pos
 
 ------------------------------------------------------------------------
 -- The series Σ 2⁻ⁿ
@@ -162,7 +109,7 @@ module _ {Γ : Obj} where
 
   private
     shrink : ∀ {Δ} {x : Δ ⇒ C} → 0# ≤ x → x · half ≤ x
-    shrink {Δ} p = ≤-resp-≈ F (H.*-comm Δ _ _) (H.*-identityˡ Δ _) (≤-·-nonneg (<⇒≤ half<1) p)
+    shrink {Δ} p = ≤-resp-≈ F (H.*-comm Δ _ _) (H.*-identityˡ Δ _) (·-monoʳ-≤ p (<⇒≤ half<1))
 
     -- P (m + i) ≤ P m
     P-anti : ∀ {Δ} (g : Δ ⇒ Γ) (m i : Δ ⇒ N) → P ∘ ⟨ g , m ℕ.+ i ⟩ ≤ P ∘ ⟨ g , m ⟩
@@ -225,7 +172,7 @@ module _ {Γ : Obj} where
               ≤ 1/[1+ k ]
     two-P {Δ} g k =
       ≤-resp-≈ F eqL (H.*-identityˡ Δ _)
-        (≤-·-nonneg (≤-resp-≈ F (H.*-congˡ Δ E) refl (bernoulli half 0≤half half<1 g n)) (<⇒≤ (r-pos k)))
+        (·-monoʳ-≤ (<⇒≤ (r-pos k)) (≤-resp-≈ F (H.*-congˡ Δ E) refl (bernoulli half 0≤half half<1 g n)))
       where
       open RS Δ
       n : Δ ⇒ N

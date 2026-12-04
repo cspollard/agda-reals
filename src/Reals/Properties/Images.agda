@@ -10,7 +10,7 @@
 -- into a map of ordered fields F ⇒ G (`fromImages`).
 --
 -- Instances: Dedekind reals (images are values of cuts, Dedekind.agda)
--- and Cauchy reals (images are limits, Uniqueness.agda).
+-- and Cauchy reals (images are limits, Cauchy.agda).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -103,9 +103,6 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     E2 {Δ} b r = +-congˡ (+-comm b (H.- r)) ○ ⟺ (+-assoc r (H.- r) b) ○ +-congʳ (-‿inverseʳ r) ○ +-identityˡ b
       where open HH Δ
 
-    ∘-sub : ∀ {Δ Δ′} (a b : Δ ⇒ H.Carrier) (g : Δ′ ⇒ Δ) → (a H.- b) ∘ g ≈ a ∘ g H.- b ∘ g
-    ∘-sub {Δ′ = Δ′} a b g = H.∘-+ a (H.- b) g ○ HH.+-congˡ Δ′ (H.∘-- b g)
-
     +-mono-<ˡ : ∀ {Δ} (z : Δ ⇒ H.Carrier) {x y} → x H.< y → z H.+ x H.< z H.+ y
     +-mono-<ˡ {Δ} z p = H.<-resp-≈ (HH.+-comm Δ _ z) (HH.+-comm Δ _ z) (H.+-mono-< z p)
 
@@ -144,7 +141,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       go (c ▸ (r , l , m)) = c ▸ (r , m ,
         H.<-resp-≈ (E1 H _ _ _ ○ ⟺ (e-sub H (q ∘ cover c) r)) (E2 H _ _)
           (H.+-mono-< (Y ∘ cover c H.- emb H r)
-            (H.<-resp-≈ (∘-sub H (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) refl l)))
+            (H.<-resp-≈ (H.∘-− (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) refl l)))
 
     split-above : ∀ {Δ} (q : Δ ⇒ Qᶜ) {X Y : Δ ⇒ H.Carrier} → X H.+ Y H.< emb H q →
                   Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (X ∘ k H.< emb H r × Y ∘ k H.< emb H (q ∘ k ℚ.- r)))
@@ -157,7 +154,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       go (c ▸ (r , l , m)) = c ▸ (r , l ,
         H.<-resp-≈ (E2 H _ _) (E1 H _ _ _ ○ ⟺ (e-sub H (q ∘ cover c) r))
           (H.+-mono-< (Y ∘ cover c H.- emb H r)
-            (H.<-resp-≈ refl (∘-sub H (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) m)))
+            (H.<-resp-≈ refl (H.∘-− (emb H q) Y (cover c) ○ HH.+-cong _ assoc refl) m)))
 
   -- Sums of images: rationals below (above) a sum transfer along maps
   -- that transfer them below (above) each summand.

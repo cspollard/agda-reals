@@ -77,7 +77,6 @@ private
   variable
     Γ : Obj
 
-  -- moving between the ring's constants and the rational cuts
 ------------------------------------------------------------------------
 -- The ordered field
 

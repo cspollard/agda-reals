@@ -34,9 +34,14 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField.Properties regular extensive
-  using (≤-resp-≈; +-mono-≤; <⇒0<-; dense)
+  using (≤-resp-≈; +-mono-≤; <⇒0<-; dense; neg-≤; inv-pos)
 import Categories.Object.OrderedField.Lattice regular extensive F as Lattice
 open import Reals.Specification regular extensive pnno using (Within; mkWithin)
+import Reals.Specification regular extensive pnno as Spec
+open OF regular extensive using (cartesian)
+open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ)
+import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
 open Category 𝒞
@@ -57,9 +62,23 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ Carrier) → Set _
   W = Within F
 
-  -- a − b moved along h
-  ∘-diff : ∀ (a b : Γ ⇒ Carrier) (h : Δ ⇒ Γ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h
-  ∘-diff {Δ = Δ} a b h = ∘-+ a (- b) h ○ H.+-congˡ Δ (∘-- b h)
+
+------------------------------------------------------------------------
+-- The naturals in F and the reciprocals 1/(n+1), as in Specification
+
+ι : N ⇒ Carrier
+ι = fromℕᴿ commutativeRing
+
+1/[1+_] 2/[1+_] : Γ ⇒ N → Γ ⇒ Carrier
+1/[1+ n ] = Spec.1/[1+_] F n
+2/[1+ n ] = 1/[1+ n ] + 1/[1+ n ]
+
+inv-at : ∀ (n : Γ ⇒ N) → (ι ∘ ℕ.suc n) · 1/[1+ n ] ≈ 1#
+inv-at {Γ} n = H.*-congʳ Γ sym-assoc ○ ⟺ (∘-· (ι ∘ ℕ.s) (proj₁ (Spec.positivesInvertible F)) n)
+             ○ (proj₂ (Spec.positivesInvertible F) ⟩∘⟨refl) ○ ∘-1 n
+
+r-pos : ∀ (n : Γ ⇒ N) → 0# < 1/[1+ n ]
+r-pos n = inv-pos F (Spec.fromℕ-suc-pos F n) (inv-at n)
 
 ------------------------------------------------------------------------
 -- ≤ along stages and covers
@@ -91,13 +110,13 @@ module _ {Γ} {ε a b : Γ ⇒ Carrier} where
 
   within-stable : (h : Δ ⇒ Γ) → W ε a b → W (ε ∘ h) (a ∘ h) (b ∘ h)
   within-stable h (mkWithin u l) = mkWithin
-    (≤-resp-≈ F (∘-diff a b h) refl (≤-stable h u))
-    (≤-resp-≈ F (∘-diff b a h) refl (≤-stable h l))
+    (≤-resp-≈ F (∘-− a b h) refl (≤-stable h u))
+    (≤-resp-≈ F (∘-− b a h) refl (≤-stable h l))
 
   within-local : (c : Cover Γ) → W (ε ∘ cover c) (a ∘ cover c) (b ∘ cover c) → W ε a b
   within-local c (mkWithin u l) = mkWithin
-    (≤-local c (≤-resp-≈ F (⟺ (∘-diff a b (cover c))) refl u))
-    (≤-local c (≤-resp-≈ F (⟺ (∘-diff b a (cover c))) refl l))
+    (≤-local c (≤-resp-≈ F (⟺ (∘-− a b (cover c))) refl u))
+    (≤-local c (≤-resp-≈ F (⟺ (∘-− b a (cover c))) refl l))
 
   within-mono : ∀ {δ} → ε ≤ δ → W ε a b → W δ a b
   within-mono p (mkWithin u l) = mkWithin (≤-trans u p) (≤-trans l p)
@@ -158,12 +177,20 @@ close-≤ {Γ} {a} {b} h = mk≤ λ {Δ} g p →
   go : ∀ {Δ} (g : Δ ⇒ Γ) (m : Δ ⇒ Carrier) → m < a ∘ g - b ∘ g →
        Locally (λ k → W (m ∘ k) (a ∘ g ∘ k) (b ∘ g ∘ k)) → IsInitial Δ
   go g m m<t (c ▸ w) = initial-local c (<-irrefl (<-≤-trans
-    (<-resp-≈ refl (∘-diff (a ∘ g) (b ∘ g) (cover c) ○ H.+-cong _ assoc (H.-‿cong _ assoc))
+    (<-resp-≈ refl (∘-− (a ∘ g) (b ∘ g) (cover c) ○ H.+-cong _ assoc (H.-‿cong _ assoc))
       (<-stable (cover c) m<t))
     (Within.upper w)))
 
 within-all : ∀ {a b : Γ ⇒ Carrier} → Close a b → a ≈ b
 within-all h = ≤-antisym (close-≤ h) (close-≤ (close-sym h))
+
+-- u + δ is within δ of u, for δ ≥ 0
+within-step : ∀ {δ u : Γ ⇒ Carrier} → 0# ≤ δ → W δ u (u + δ)
+within-step {Γ} {δ} {u} p = mkWithin
+  (≤-resp-≈ F (solve 2 (λ u δ → :- δ := u :- (u :+ δ)) refl u δ) refl
+    (≤-trans (≤-resp-≈ F refl (solve 0 (:- con (+ 0) := con (+ 0)) refl) (neg-≤ F p)) p))
+  (≤-resp-≈ F (solve 2 (λ u δ → δ := (u :+ δ) :- u) refl u δ) refl ≤-refl)
+  where open RS Γ
 
 ------------------------------------------------------------------------
 -- With maxima, Within is a bound on the distance.

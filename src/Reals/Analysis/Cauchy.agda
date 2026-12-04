@@ -69,20 +69,6 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ Carrier) → Set _
   W = Within F
 
-  ι : N ⇒ Carrier
-  ι = fromℕᴿ commutativeRing
-
-  -- 1 / (n + 1)
-  r : N ⇒ Carrier
-  r = proj₁ (positivesInvertible F)
-
-  1/[1+_] : Γ ⇒ N → Γ ⇒ Carrier
-  1/[1+ n ] = r ∘ n
-
-  -- 2 / (n + 1)
-  2/[1+_] : Γ ⇒ N → Γ ⇒ Carrier
-  2/[1+ n ] = 1/[1+ n ] + 1/[1+ n ]
-
   ⁂-pt : ∀ {A B C} (k : A ⇒ B) (g : C ⇒ A) (n : C ⇒ N) → (k ⁂ id) ∘ ⟨ g , n ⟩ ≈ ⟨ k ∘ g , n ⟩
   ⁂-pt k g n = ⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ
 
@@ -162,7 +148,7 @@ small {Γ} arch {ε} p =
     0<sn : 0# < sn
     0<sn = fromℕ-suc-pos F n
     hs : sn · h ≈ 1#
-    hs = H.*-congʳ D sym-assoc ○ ⟺ (∘-· (ι ∘ ℕ.s) r n) ○ (proj₂ (positivesInvertible F) ⟩∘⟨refl) ○ ∘-1 n
+    hs = inv-at n
     eρ : ε′ · (ρ ∘ k) ≈ 1#
     eρ = ⟺ (∘-· ε ρ k) ○ (proj₂ inv ⟩∘⟨refl) ○ ∘-1 k
     t<sn : t ∘ k < sn

@@ -40,7 +40,7 @@ open import Categories.Object.OrderedField.Properties regular extensive
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean; IsCauchyComplete)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (bound-·; 0≤-·)
+open import Reals.Analysis.Estimates regular extensive pnno F using (bound-·; 0≤-·; ·-monoˡ-≤)
 open import Reals.Analysis.Limits regular extensive pnno F
   using (Converges; limit-stable; limit-double; limit-neg; limit-−; limit-≤)
 open import Reals.Analysis.Products regular extensive pnno F using (limit-·)
@@ -76,9 +76,6 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
 
-  diff∘ : ∀ (a b : Δ ⇒ C) (h : E ⇒ Δ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h
-  diff∘ {E = E} a b h = ∘-+ a (- b) h ○ H.+-congˡ E (∘-- b h)
-
 ------------------------------------------------------------------------
 -- Estimates
 
@@ -108,11 +105,6 @@ private
   from-gap : ∀ {p s : Δ ⇒ C} → p - s ≈ 0# → s ≈ p
   from-gap {Δ} {p} {s} e = solve 2 (λ p s → s := p :- (p :- s)) refl p s
     ○ H.+-congˡ Δ (H.-‿cong Δ e) ○ minus0 p
-    where open RS Δ
-
-  ≤-·-nonneg : ∀ {p q z : Δ ⇒ C} → p ≤ q → 0# ≤ z → z · p ≤ z · q
-  ≤-·-nonneg {Δ} {p} {q} {z} le nz = 0≤-⇒≤ F (≤-resp-≈ F refl
-    (solve 3 (λ p q z → z :* (q :- p) := z :* q :- z :* p) refl p q z) (0≤-· nz (≤⇒0≤- F le)))
     where open RS Δ
 
   -- |E (y, m + j) − E (y, m)| ≤ E (K, m + j) − E (K, m) for |y| ≤ K
@@ -182,7 +174,7 @@ private
 
     mono : ∀ {D} (h : D ⇒ Δ) (i : D ⇒ N) → Pf ∘ ⟨ Q ∘ h , i ⟩ ≤ Gf ∘ ⟨ Q ∘ h , i ⟩
     mono {D} h i = ≤-resp-≈ F (H.*-comm D _ _ ○ ⟺ (Conv.Pf-pt K K _ i)) (⟺ (Gf-pt _ i))
-      (≤-·-nonneg (expS-mono p (π₁ ∘ Q ∘ h) (π₂ ∘ Q ∘ h) (π₂ ∘ Q ∘ h ℕ.∸ i)) (tm-nn _ i))
+      (·-monoˡ-≤ (tm-nn _ i) (expS-mono p (π₁ ∘ Q ∘ h) (π₂ ∘ Q ∘ h) (π₂ ∘ Q ∘ h ℕ.∸ i)))
 
     eqb : ∀ {D} (b : D ⇒ Γ) (i k : D ⇒ N) →
           Gf ∘ ⟨ ⟨ b , ℕ.suc k ℕ.+ i ⟩ , i ⟩ ≈ Hf ∘ ⟨ ⟨ b , ℕ.suc k ℕ.+ i ⟩ , i ⟩
@@ -254,14 +246,14 @@ module _ (cc : IsCauchyComplete F) (arch : IsArchimedean F) where
     cG = limit-− (limit-double (S-conv K₂)) (S-conv K₂)
 
     D-pt : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → seqD ∘ ⟨ g , n ⟩ ≈ psum (Conv.Df x y) ∘ ⟨ ⟨ g , n ⟩ , n ⟩
-    D-pt {Δ} g n = diff∘ _ _ _
+    D-pt {Δ} g n = ∘-− _ _ _
       ○ H.+-cong Δ (∘-· _ _ _ ○ H.*-cong Δ (S-pt x g n) (S-pt y g n))
                    (H.-‿cong Δ (S-pt (x + y) g n ○ es-cong (∘-+ _ _ _) refl))
       ○ ⟺ (Conv.gap x y g n)
 
     G-pt : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) →
            seqG ∘ ⟨ g , n ⟩ ≈ es (K ∘ g + K ∘ g) (n ℕ.+ n) - es (K ∘ g + K ∘ g) n
-    G-pt {Δ} g n = diff∘ _ _ _
+    G-pt {Δ} g n = ∘-− _ _ _
       ○ H.+-cong Δ (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (ℕ.∘-+ _ _ _ ○ ℕ.+-cong project₂ project₂))
                      ○ S-pt K₂ g _ ○ es-cong (∘-+ _ _ _) refl)
                    (H.-‿cong Δ (S-pt K₂ g n ○ es-cong (∘-+ _ _ _) refl))

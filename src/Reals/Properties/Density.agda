@@ -65,9 +65,6 @@ module _ (F : OrderedField) where
     +1-∘ : ∀ {Δ Δ′} (u : Δ ⇒ F.Carrier) (g : Δ′ ⇒ Δ) → (u F.+ F.1#) ∘ g ≈ u ∘ g F.+ F.1#
     +1-∘ {Δ′ = Δ′} u g = F.∘-+ u F.1# g ○ H.+-congˡ Δ′ (F.∘-1 g)
 
-  sub-∘ : ∀ {Δ Δ′} (u v : Δ ⇒ F.Carrier) (g : Δ′ ⇒ Δ) → (u F.- v) ∘ g ≈ u ∘ g F.- v ∘ g
-  sub-∘ {Δ′ = Δ′} u v g = F.∘-+ u (F.- v) g ○ H.+-congˡ Δ′ (F.∘-- v g)
-
   -- (u + a) − a = u
   add-sub : ∀ {Δ} (u a : Δ ⇒ F.Carrier) → (u F.+ a) F.- a ≈ u
   add-sub {Δ} u a = H.+-assoc Δ u a (F.- a) ○ H.+-congˡ Δ (H.-‿inverseʳ Δ a) ○ H.+-identityʳ Δ u
@@ -283,7 +280,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
     reindex⁺⁺ c (d ▸ (q , m , l , r)) = c ⊙ d ▸ (q , m , F.<-resp-≈ assoc refl l , F.<-resp-≈ refl assoc r)
 
     sub1-∘ : ∀ {Δ Δ′} (w : Δ ⇒ F.Carrier) (h : Δ′ ⇒ Δ) → (w F.- F.1#) ∘ h ≈ w ∘ h F.- F.1#
-    sub1-∘ w h = sub-∘ F w F.1# h ○ H.+-congˡ _ (H.-‿cong _ (F.∘-1 h))
+    sub1-∘ w h = F.∘-− w F.1# h ○ H.+-congˡ _ (H.-‿cong _ (F.∘-1 h))
 
     -- After the scaling: x M + 4 < y M with M = m + 1.
     scaled : IsArchimedean F → ∀ {Δ} (x y : Δ ⇒ F.Carrier) (m : Δ ⇒ N) →
@@ -321,7 +318,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
         where
         g = cover c
         dt′ : (y ∘ g F.- x ∘ g) F.· (t ∘ g) ≈ F.1#
-        dt′ = H.*-congʳ _ (⟺ (sub-∘ F y x g)) ○ ⟺ (F.∘-· (y F.- x) t g) ○ (dt ⟩∘⟨refl) ○ F.∘-1 g
+        dt′ = H.*-congʳ _ (⟺ (F.∘-− y x g)) ○ ⟺ (F.∘-· (y F.- x) t g) ○ (dt ⟩∘⟨refl) ○ F.∘-1 g
         tttt∘ : (t F.+ t F.+ t F.+ t) ∘ g ≈ t ∘ g F.+ t ∘ g F.+ t ∘ g F.+ t ∘ g
         tttt∘ = F.∘-+ (t F.+ t F.+ t) t g ○ H.+-congʳ _ (F.∘-+ (t F.+ t) t g ○ H.+-congʳ _ (F.∘-+ t t g))
 

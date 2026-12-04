@@ -10,6 +10,9 @@
 -- a limit l there. A rational lies below x iff it lies below l (shared
 -- limits, `lim-below`), so l is the image of x (Images.agda), and the
 -- images assemble into a map C ⇒ F (`fromCauchy`).
+--
+-- Also: an Archimedean, Dedekind-complete field is Cauchy complete
+-- (`dedekind⇒cauchy`): a regular sequence cuts out its limit.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -39,7 +42,7 @@ open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) 
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno
-  using (Dense; density; Btw; Dense⁺⁺; density⁺⁺; invℚ; ⌜invℚ⌝; 1/[1+]-pos; add-sub; sub-add; sub-∘)
+  using (Dense; density; Btw; Dense⁺⁺; density⁺⁺; invℚ; ⌜invℚ⌝; 1/[1+]-pos; add-sub; sub-add)
 open import Reals.Properties.Images regular extensive pnno using (<-local; module Sum; module Map)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
@@ -99,7 +102,7 @@ module _ (K : OrderedField) where
   ≤-intro : ∀ {Δ} {a b e : Δ ⇒ K.Carrier} →
             (∀ {D} (h : D ⇒ Δ) → b ∘ h K.+ e ∘ h K.< a ∘ h → IsInitial D) → a K.- b K.≤ e
   ≤-intro {a = a} {b} k = K.mk≤ λ {D} h p →
-    k h (K.<-resp-≈ (KH.+-comm D _ _) refl (shiftL (K.<-resp-≈ refl (sub-∘ K a b h) p)))
+    k h (K.<-resp-≈ (KH.+-comm D _ _) refl (shiftL (K.<-resp-≈ refl (K.∘-− a b h) p)))
 
   -- a + e₁ < b, c + e₂ < a and b − c ≤ e₁ + e₂ are incompatible.
   clash : ∀ {Δ} {a b c e₁ e₂ : Δ ⇒ K.Carrier} →

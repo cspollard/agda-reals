@@ -50,8 +50,9 @@ open import Categories.Object.OrderedField.Properties regular extensive using (�
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within)
 open import Reals.Analysis.Within regular extensive pnno F using (within-resp)
+open import Reals.Analysis.Bridge regular extensive pnno F using (≈-ind)
 open import Reals.Analysis.Series regular extensive pnno F M
-  using (psum; psum-zero; psum-suc; ≤-ind; ≈-ind; dominate)
+  using (psum; psum-zero; psum-suc; ≤-ind; dominate)
 import Categories.Object.NaturalNumbers.Order regular extensive pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver

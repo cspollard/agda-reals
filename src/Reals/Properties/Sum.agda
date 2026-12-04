@@ -68,9 +68,6 @@ private
   ----------------------------------------------------------------------
   -- Ring facts
 
-  ∘-− : ∀ {D E} (x y : D ⇒ Qᶜ) (h : E ⇒ D) → (x ℚ.- y) ∘ h ≈ x ∘ h ℚ.- y ∘ h
-  ∘-− {E = E} x y h = ℚ.∘-+ x (ℚ.- y) h ○ QH.+-congˡ E (ℚ.∘-- y h)
-
   -- a + (b − a) ≈ b
   shift : ∀ {D} (a b : D ⇒ Qᶜ) → a ℚ.+ (b ℚ.- a) ≈ b
   shift {D} a b = QH.+-congˡ D (QH.+-comm D b (ℚ.- a)) ○ QH.sym D (QH.+-assoc D a (ℚ.- a) b)
@@ -155,7 +152,7 @@ module _ {Γ} {φ ψ : Sub (Γ ×ᶜ Qᶜ)}
           where
           D = cover d
           eq : r ∘ D ℚ.+ (q ∘ C ℚ.- r) ∘ D ≈ q ∘ (C ∘ D)
-          eq = QH.+-congˡ _ (∘-− (q ∘ C) r D) ○ shift (r ∘ D) ((q ∘ C) ∘ D) ○ assoc
+          eq = QH.+-congˡ _ (ℚ.∘-− (q ∘ C) r D) ○ shift (r ∘ D) ((q ∘ C) ∘ D) ○ assoc
 
     down : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → Rnd g q → ⟨ g , q ⟩ ⊩ Sumₛ φ ψ
     down {Δ} g q (c ▸ (q′ , lt , m)) =
@@ -225,7 +222,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
           lt₂ : (q ∘ C ℚ.- r) ∘ D ℚo.< (q ∘ C) ∘ D ℚ.- r′
           lt₂ = Cuts.L<U ic₂ ((g ∘ C) ∘ D) (⊩-later {φ = L₂} D l₂) u₂
           eq₁ : r ∘ D ℚ.+ (q ∘ C ℚ.- r) ∘ D ≈ (q ∘ C) ∘ D
-          eq₁ = QH.+-congˡ _ (∘-− (q ∘ C) r D) ○ shift (r ∘ D) ((q ∘ C) ∘ D)
+          eq₁ = QH.+-congˡ _ (ℚ.∘-− (q ∘ C) r D) ○ shift (r ∘ D) ((q ∘ C) ∘ D)
           eq₂ : r′ ℚ.+ ((q ∘ C) ∘ D ℚ.- r′) ≈ (q ∘ C) ∘ D
           eq₂ = shift r′ ((q ∘ C) ∘ D)
 
@@ -250,7 +247,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
           x<y-ε : x ℚo.< y ℚ.- ε′
           x<y-ε = ℚo.<-resp-≈ (diff refl) refl (ℚo.+-mono-< (ℚ.- ε′)
                     (ℚo.<-resp-≈ refl (cancelʳ y x) (ℚo.+-mono-< x
-                      (ℚo.<-resp-≈ refl (∘-− r q C) (ℚo.<-stable C ε<)))))
+                      (ℚo.<-resp-≈ refl (ℚ.∘-− r q C) (ℚo.<-stable C ε<)))))
           lt : x ℚ.- a ℚo.< (y ℚ.- ε′) ℚ.- a
           lt = ℚo.+-mono-< (ℚ.- a) x<y-ε
           -- (a + ε) + ((y − ε) − a) ≈ y
@@ -266,7 +263,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
             , ⊩-resp-≈ {φ = L₊} (⟨⟩-cong₂ assoc assoc)
                 (Sum-intro L₁ L₂ ((g ∘ C) ∘ e₁ b) (x ∘ e₁ b) (a ∘ e₁ b)
                   (⊩-later {φ = L₁} (e₁ b) l₁)
-                  (⊩-resp-≈ {φ = L₂} (⟨⟩-cong₂ refl (∘-− x a (e₁ b))) l₂))
+                  (⊩-resp-≈ {φ = L₂} (⟨⟩-cong₂ refl (ℚ.∘-− x a (e₁ b))) l₂))
             , ⊩-resp-≈ {φ = U₊} (⟨⟩-cong₂ assoc assoc)
                 (Sum-intro′ U₁ U₂ ((g ∘ C) ∘ e₂ b)
                   (⊩-later {φ = U₁} (e₂ b) u₁) u₂

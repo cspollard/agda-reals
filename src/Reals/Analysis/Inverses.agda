@@ -124,8 +124,6 @@ inv-step {Ξ} {a} {b} {l} {m} {η} {ε} {K} wa ab lm bm D1 Dε =
             refl K η a l m
         ○ H.+-congˡ Ξ (H.+-congˡ Ξ (H.-‿cong Ξ (H.+-cong Ξ lm lm)) ○ H.-‿inverseʳ Ξ _)
         ○ H.+-identityʳ Ξ _
-  0<2 : 0# < 1# + 1#
-  0<2 = <-resp-≈ (H.+-identityʳ Ξ 0#) refl (+-mono-<-< F (0<1′ F) (0<1′ F))
   0<w : 0# < w
   0<w = pos-cancel F 0<2 (<-resp-≈ refl (solve 1 (λ w → w :+ w := w :* (con (+ 1) :+ con (+ 1))) refl w)
           (<-≤-trans (0<1′ F) two))
@@ -167,7 +165,7 @@ limit-⁻¹ : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} →
            Converges x l → x · y ≈ 1# → l · m ≈ 1# → Converges y m
 limit-⁻¹ {Γ} {x} {y} {l} {m} cx xy lm {Δ} g ε p =
   mapᴸ (λ k (M , t) → M , mkTail λ h j →
-         inv-step (tail t h j) (inv-at x y xy _) (inv-at l m lm _) (bnd k h)
+         inv-step (tail t h j) (inverse-∘ x y xy _) (inverse-∘ l m lm _) (bnd k h)
            (≤-resp-≈ F (D-at k h) ((∘-1 k ⟩∘⟨refl) ○ ∘-1 h) (≤-stable h (≤-stable k Dη≤1)))
            (≤-resp-≈ F (D-at k h) refl (≤-stable h (≤-stable k Dη≤ε))))
        (cx g η 0<η)
@@ -191,8 +189,8 @@ limit-⁻¹ {Γ} {x} {y} {l} {m} cx xy lm {Δ} g ε p =
   Dη≤1 : D · η ≤ 1#
   Dη≤1 = proj₂ (proj₂ (proj₂ (proj₂ ch)))
 
-  inv-at : ∀ {A} (a b : A ⇒ Carrier) → a · b ≈ 1# → ∀ {E} (f : E ⇒ A) → (a ∘ f) · (b ∘ f) ≈ 1#
-  inv-at a b ab f = ⟺ (∘-· a b f) ○ (ab ⟩∘⟨refl) ○ ∘-1 f
+  inverse-∘ : ∀ {A} (a b : A ⇒ Carrier) → a · b ≈ 1# → ∀ {E} (f : E ⇒ A) → (a ∘ f) · (b ∘ f) ≈ 1#
+  inverse-∘ a b ab f = ⟺ (∘-· a b f) ○ (ab ⟩∘⟨refl) ○ ∘-1 f
 
   mQ : ∀ {P E} (k : P ⇒ Δ) (h : E ⇒ P) → (m′ ∘ k) ∘ h ≈ m ∘ (g ∘ k) ∘ h
   mQ k h = assoc ○ assoc ○ (refl⟩∘⟨ sym-assoc)

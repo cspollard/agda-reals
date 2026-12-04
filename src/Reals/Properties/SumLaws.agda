@@ -92,9 +92,6 @@ private
   cancelʳ : ∀ {D} (y x : D ⇒ Qᶜ) → (y ℚ.- x) ℚ.+ x ≈ y
   cancelʳ {D} y x = QH.+-assoc D y (ℚ.- x) x ○ QH.+-congˡ D (QH.-‿inverseˡ D x) ○ QH.+-identityʳ D y
 
-  ∘-− : ∀ {D E} (x y : D ⇒ Qᶜ) (h : E ⇒ D) → (x ℚ.- y) ∘ h ≈ x ∘ h ℚ.- y ∘ h
-  ∘-− {E = E} x y h = ℚ.∘-+ x (ℚ.- y) h ○ QH.+-congˡ E (ℚ.∘-- y h)
-
   -- (r − a) + (S − r) ≈ S − a
   telescope : ∀ {D} (r a S : D ⇒ Qᶜ) → (r ℚ.- a) ℚ.+ (S ℚ.- r) ≈ S ℚ.- a
   telescope {D} r a S = QH.+-comm D (r ℚ.- a) (S ℚ.- r) ○ QH.+-assoc D S (ℚ.- r) (r ℚ.- a)
@@ -233,7 +230,7 @@ module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
         (Sum-intro φ₁ φ₂₃ ((g ∘ cover c) ∘ cover d) ((s ∘ cover c) ∘ cover d) a m₁
           (from (e₂₃ ((g ∘ cover c) ∘ cover d) ((s ∘ cover c) ∘ cover d ℚ.- a))
             (Sum-intro′ φ₂ φ₃ ((g ∘ cover c) ∘ cover d) m₂ (at {φ = φ₃} m₃ (cover d))
-              (QH.+-congˡ _ (∘-− (s ∘ cover c) r (cover d)) ○ telescope (r ∘ cover d) a ((s ∘ cover c) ∘ cover d)))))
+              (QH.+-congˡ _ (ℚ.∘-− (s ∘ cover c) r (cover d)) ○ telescope (r ∘ cover d) a ((s ∘ cover c) ∘ cover d)))))
     bwd : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ φ₁ × ⟨ g ∘ k , s ∘ k ℚ.- a ⟩ ⊩ φ₂₃)) →
           ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃
     bwd (c ▸ (a , m₁ , m₂₃)) = local {φ = Sumₛ φ₁₂ φ₃} c
@@ -248,7 +245,7 @@ module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
             (Sum-intro′ φ₁ φ₂ ((g ∘ cover c) ∘ cover d) (at {φ = φ₁} m₁ (cover d)) m₂ (QH.refl _)))
           m₃
           (regroup (a ∘ cover d) b ((s ∘ cover c ℚ.- a) ∘ cover d)
-            ○ QH.+-congˡ _ (∘-− (s ∘ cover c) a (cover d)) ○ shift (a ∘ cover d) ((s ∘ cover c) ∘ cover d)))
+            ○ QH.+-congˡ _ (ℚ.∘-− (s ∘ cover c) a (cover d)) ○ shift (a ∘ cover d) ((s ∘ cover c) ∘ cover d)))
 
 ------------------------------------------------------------------------
 -- Translation: a rational in U₁ ∩ φ₂ gives, locally, one in
@@ -271,7 +268,7 @@ module _ {Γ} {L₁ U₁ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
             Locally (λ k → Locally (λ j → Σ[ p ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ φ₂ L₃)))
       go₂ (d ▸ (a , l₃ , u₃)) = c ▸ (d ▸ ((q ∘ cover c) ∘ cover d ℚ.+ a
         , Sum-intro′ U₁ U₃ ((g ∘ cover c) ∘ cover d) (at {φ = U₁} u′ (cover d)) u₃
-            (QH.+-congˡ _ (QH.+-congˡ _ (∘-− (q ∘ cover c) r (cover d))
+            (QH.+-congˡ _ (QH.+-congˡ _ (ℚ.∘-− (q ∘ cover c) r (cover d))
               ○ QH.+-comm _ a ((q ∘ cover c) ∘ cover d ℚ.- r ∘ cover d))
             ○ QH.sym _ (QH.+-assoc _ (r ∘ cover d) ((q ∘ cover c) ∘ cover d ℚ.- r ∘ cover d) a)
             ○ QH.+-congʳ _ (shift (r ∘ cover d) ((q ∘ cover c) ∘ cover d)))

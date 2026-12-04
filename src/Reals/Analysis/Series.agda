@@ -10,7 +10,7 @@
 --
 -- Comparison test (comparison): if |a n| ≤ b n and the partial sums of
 -- b have a Cauchy modulus μ, those of a have the modulus
--- k ↦ μ (2k + 1). Through tail-dom: |Σ_{m ≤ n < m+i} a n| ≤ Σ b n.
+-- k ↦ μ (2k + 1). Through block-dom: |Σ_{m ≤ n < m+i} a n| ≤ Σ b n.
 --
 -- Geometric series (geometric): for 0 ≤ q < 1 in an Archimedean field,
 -- Σ qⁿ converges to 1/(1 − q). The rate comes from Bernoulli's
@@ -54,7 +54,7 @@ open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·)
 open import Reals.Analysis.Limits regular extensive pnno F using (Converges; Tail; mkTail)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; mkCauchy; cauchy)
-open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-mono; r-odd)
+open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-mono; r-odd; ≈-ind)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -66,7 +66,7 @@ open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; g-η) renaming (_×_ to _×ᶜ_)
 open OF.OrderedField F
-open Lattice.Lattice regular extensive F M using (max; max-∘; max-≤; ≤-maxˡ; ≤-maxʳ)
+open Lattice.Lattice regular extensive F M using (max; max-∘; max-≤; ≤-maxˡ; ≤-maxʳ; max-right)
 
 private
   variable
@@ -80,17 +80,8 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
 
-  ι : N ⇒ C
-  ι = fromℕᴿ commutativeRing
-
   suc∘ : ∀ {Δ E} (m : Δ ⇒ N) (h : E ⇒ Δ) → ℕ.suc m ∘ h ≈ ℕ.suc (m ∘ h)
   suc∘ m h = assoc
-
-  r : N ⇒ C
-  r = proj₁ (Spec.positivesInvertible F)
-
-  1/[1+_] : Γ ⇒ N → Γ ⇒ C
-  1/[1+ n ] = r ∘ n
 
   minus0 : ∀ (x : Γ ⇒ C) → x - 0# ≈ x
   minus0 {Γ} x = solve 1 (λ z → z :- con (+ 0) := z) refl x
@@ -100,9 +91,6 @@ private
   zero-minus {Γ} x = solve 1 (λ z → con (+ 0) :- z := :- z) refl x
     where open RS Γ
 
-  ∘-diff : ∀ (a b : Γ ⇒ C) (h : Δ ⇒ Γ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h
-  ∘-diff {Δ = Δ} a b h = ∘-+ a (- b) h ○ H.+-congˡ Δ (∘-- b h)
-
   -- evaluation at a pair
   at₁ : ∀ {A B X} (f : A ⇒ X) (p : Δ ⇒ A) (n : Δ ⇒ B) → (f ∘ π₁) ∘ ⟨ p , n ⟩ ≈ f ∘ p
   at₁ f p n = pullʳ project₁
@@ -111,9 +99,6 @@ private
 -- Induction on N for ≤ and ≈
 
 private
-  le⇒max : ∀ {x y : Γ ⇒ C} → x ≤ y → max x y ≈ y
-  le⇒max {y = y} p = ≤-antisym (from max-≤ (p , ≤-refl)) (≤-maxʳ _ y)
-
   max⇒le : ∀ {x y : Γ ⇒ C} → max x y ≈ y → x ≤ y
   max⇒le {x = x} {y} eq = ≤-resp-≈ F refl eq (≤-maxˡ x y)
 
@@ -132,26 +117,10 @@ private
   φ : Sub (A ×ᶜ N)
   φ = ⟨ w , v ⟩ ^* E
   into : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → u ∘ ⟨ b , m ⟩ ≤ v ∘ ⟨ b , m ⟩ → ⟨ b , m ⟩ ⊩ φ
-  into b m p = from (⊩-^* ⟨ w , v ⟩ {E}) (⊩-resp-≈ {φ = E} (⟺ ⟨⟩∘) (from ⊩-Eq (max-∘ u v _ ○ le⇒max p)))
+  into b m p = from (⊩-^* ⟨ w , v ⟩ {E}) (⊩-resp-≈ {φ = E} (⟺ ⟨⟩∘) (from ⊩-Eq (max-∘ u v _ ○ max-right p)))
   out : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ φ → u ∘ ⟨ b , m ⟩ ≤ v ∘ ⟨ b , m ⟩
   out b m q = max⇒le (⟺ (max-∘ u v _) ○ to ⊩-Eq (⊩-resp-≈ {φ = E} ⟨⟩∘ (to (⊩-^* ⟨ w , v ⟩ {E}) q)))
 
-≈-ind : ∀ {A} (u v : A ×ᶜ N ⇒ C) →
-        (∀ {Δ} (a : Δ ⇒ A) → u ∘ ⟨ a , ℕ.zero ⟩ ≈ v ∘ ⟨ a , ℕ.zero ⟩) →
-        (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩ →
-           u ∘ ⟨ a , ℕ.suc n ⟩ ≈ v ∘ ⟨ a , ℕ.suc n ⟩) →
-        ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩
-≈-ind {A} u v base step a n =
-  out a n (N-ind-⊩ φ (λ b → into b ℕ.zero (base b))
-                     (λ b m q → into b (ℕ.suc m) (step b m (out b m q))) a n)
-  where
-  E = Eqₛ C
-  φ : Sub (A ×ᶜ N)
-  φ = ⟨ u , v ⟩ ^* E
-  into : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → u ∘ ⟨ b , m ⟩ ≈ v ∘ ⟨ b , m ⟩ → ⟨ b , m ⟩ ⊩ φ
-  into b m p = from (⊩-^* ⟨ u , v ⟩ {E}) (⊩-resp-≈ {φ = E} (⟺ ⟨⟩∘) (from ⊩-Eq p))
-  out : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ φ → u ∘ ⟨ b , m ⟩ ≈ v ∘ ⟨ b , m ⟩
-  out b m q = to ⊩-Eq (⊩-resp-≈ {φ = E} ⟨⟩∘ (to (⊩-^* ⟨ u , v ⟩ {E}) q))
 
 ------------------------------------------------------------------------
 -- Domination: if x and y start at 0 and grow by c and d with |c| ≤ d,
@@ -227,7 +196,7 @@ module _ {Γ} {a b : Γ ×ᶜ N ⇒ C}
 
     blk-at : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) (n : Δ ⇒ N) →
              blk s ∘ ⟨ p , n ⟩ ≈ psum s ∘ ⟨ π₁ ∘ p , (π₂ ∘ p) ℕ.+ n ⟩ - psum s ∘ p
-    blk-at s {Δ} p n = ∘-diff _ _ _ ○ H.+-cong Δ (sh-at (psum s) p n) (H.-‿cong Δ (at₁ (psum s) p n))
+    blk-at s {Δ} p n = ∘-− _ _ _ ○ H.+-cong Δ (sh-at (psum s) p n) (H.-‿cong Δ (at₁ (psum s) p n))
 
     blk-zero : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) → blk s ∘ ⟨ p , ℕ.zero ⟩ ≈ 0#
     blk-zero s {Δ} p = blk-at s p ℕ.zero
@@ -326,9 +295,9 @@ module _ {Γ} (q : Γ ⇒ C) where
     u = (1# - q ∘ π₁) · psum pow
     v = 1# - pow
     u-at : ∀ {Δ} (a : Δ ⇒ Γ) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ (1# - q ∘ a) · psum pow ∘ ⟨ a , n ⟩
-    u-at {Δ} a n = ∘-· _ _ _ ○ H.*-congʳ Δ (∘-diff _ _ _ ○ H.+-cong Δ (∘-1 _) (H.-‿cong Δ (at₁ q a n)))
+    u-at {Δ} a n = ∘-· _ _ _ ○ H.*-congʳ Δ (∘-− _ _ _ ○ H.+-cong Δ (∘-1 _) (H.-‿cong Δ (at₁ q a n)))
     v-at : ∀ {Δ} (a : Δ ⇒ Γ) (n : Δ ⇒ N) → v ∘ ⟨ a , n ⟩ ≈ 1# - pow ∘ ⟨ a , n ⟩
-    v-at {Δ} a n = ∘-diff _ _ _ ○ H.+-congʳ Δ (∘-1 _)
+    v-at {Δ} a n = ∘-− _ _ _ ○ H.+-congʳ Δ (∘-1 _)
     base : ∀ {Δ} (a : Δ ⇒ Γ) → u ∘ ⟨ a , ℕ.zero ⟩ ≈ v ∘ ⟨ a , ℕ.zero ⟩
     base {Δ} a = u-at a ℕ.zero ○ H.*-congˡ Δ (psum-zero pow a)
       ○ solve 1 (λ q → (con (+ 1) :- q) :* con (+ 0) := con (+ 1) :- con (+ 1)) refl (q ∘ a)
@@ -370,7 +339,7 @@ module _ {Γ} (q : Γ ⇒ C) where
              u ∘ ⟨ a , n ⟩ ≈ pow ∘ ⟨ a , n ⟩ · (1# + ι ∘ n · (1# - q ∘ a))
       u-at {Δ} a n = ∘-· _ _ _ ○ H.*-congˡ Δ (∘-+ _ _ _ ○ H.+-cong Δ (∘-1 _)
         (∘-· _ _ _ ○ H.*-cong Δ (pullʳ project₂)
-          (∘-diff _ _ _ ○ H.+-cong Δ (∘-1 _) (H.-‿cong Δ (at₁ q a n)))))
+          (∘-− _ _ _ ○ H.+-cong Δ (∘-1 _) (H.-‿cong Δ (at₁ q a n)))))
       base : ∀ {Δ} (a : Δ ⇒ Γ) → u ∘ ⟨ a , ℕ.zero ⟩ ≤ 1# ∘ ⟨ a , ℕ.zero ⟩
       base {Δ} a = ≤-resp-≈ F e₀ (⟺ (∘-1 _)) ≤-refl
         where
@@ -418,7 +387,7 @@ module _ {Γ} (q : Γ ⇒ C) where
         0≤ρ = <⇒≤ (inv-pos F 0<t inv)
 
         t-at : ∀ {Δ} (g : Δ ⇒ Γ) → t ∘ g ≈ 1# - q ∘ g
-        t-at {Δ} g = ∘-diff _ _ _ ○ H.+-congʳ Δ (∘-1 g)
+        t-at {Δ} g = ∘-− _ _ _ ○ H.+-congʳ Δ (∘-1 g)
 
       geo-tail : ∀ {Δ} (g : Δ ⇒ Γ) (η : Δ ⇒ C) (n : Δ ⇒ N) → 0# ≤ η →
                  1# ≤ (η · (t ∘ g · t ∘ g)) · ι ∘ n →

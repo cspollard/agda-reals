@@ -64,10 +64,10 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fr
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; within-nonneg; 0≤-·)
+open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; within-nonneg; 0≤-·; half; half-pos; halves)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc)
 open import Reals.Analysis.Continuity regular extensive pnno F M
-  using (Continuous; modulus; modulus-pos; continuous; pt; max-within)
+  using (Continuous; modulus; modulus-pos; continuous; pt; max-within; min-within)
 open import Reals.Analysis.Series regular extensive pnno F M using (≤-ind)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
@@ -82,7 +82,7 @@ open BinaryProducts (Cartesian.products cartesian)
 open BinaryCover using (e₁; e₂)
 open OF.OrderedField F
 open Lattice.Lattice regular extensive F M
-  using (max; max-∘; max-cong; max-<; ≤-maxˡ; ≤-maxʳ; max-≤; max-comm; min; min-def; min-≤ˡ; min-≤ʳ; ≤-min)
+  using (max; max-∘; max-cong; max-<; ≤-maxˡ; ≤-maxʳ; max-≤; max-comm; max-right; min; min-def; min-≤ˡ; min-≤ʳ; ≤-min; min-cong; min-left; min-right)
 
 private
   variable
@@ -95,9 +95,6 @@ private
 
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
-
-  ι : N ⇒ C
-  ι = fromℕᴿ commutativeRing
 
   suc∘ : ∀ {Δ E} (m : Δ ⇒ N) (h : E ⇒ Δ) → ℕ.suc m ∘ h ≈ ℕ.suc (m ∘ h)
   suc∘ m h = assoc
@@ -113,30 +110,6 @@ private
   cancel : ∀ {x y c : Γ ⇒ C} → x + c < y + c → x < y
   cancel {Γ} {x} {y} {c} p =
     0<-⇒< F (<-resp-≈ refl (solve 3 (λ x y c → (y :+ c) :- (x :+ c) := y :- x) refl x y c) (<⇒0<- F p))
-    where open RS Γ
-
-  le⇒max : ∀ {x y : Γ ⇒ C} → x ≤ y → max x y ≈ y
-  le⇒max {y = y} p = ≤-antisym (from max-≤ (p , ≤-refl)) (≤-maxʳ _ y)
-
-  min-cong : ∀ {x x′ y y′ : Γ ⇒ C} → x ≈ x′ → y ≈ y′ → min x y ≈ min x′ y′
-  min-cong p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
-
-  min-left : ∀ {x y : Γ ⇒ C} → x ≤ y → min x y ≈ x
-  min-left {x = x} {y} p = ≤-antisym (min-≤ˡ x y) (from ≤-min (≤-refl , p))
-
-  min-right : ∀ {x y : Γ ⇒ C} → y ≤ x → min x y ≈ y
-  min-right {x = x} {y} p = ≤-antisym (min-≤ʳ x y) (from ≤-min (p , ≤-refl))
-
-  -- min is 1-Lipschitz in its second argument
-  min-within : ∀ {dd b u v : Γ ⇒ C} → 0# ≤ dd → W dd u v → W dd (min b u) (min b v)
-  min-within {b = b} {u} {v} p w = within-resp refl (⟺ (min-def b u)) (⟺ (min-def b v))
-    (within-neg (max-within (within-refl p) (within-neg w)))
-
-  within-step : ∀ {dd u : Γ ⇒ C} → 0# ≤ dd → W dd u (u + dd)
-  within-step {Γ} {dd} {u} p = mkWithin
-    (≤-resp-≈ F (solve 2 (λ u dd → :- dd := u :- (u :+ dd)) refl u dd) refl
-      (≤-trans (≤-resp-≈ F refl (solve 0 (:- con (+ 0) := con (+ 0)) refl) (neg-≤ F p)) p))
-    (≤-resp-≈ F (solve 2 (λ u dd → dd := (u :+ dd) :- u) refl u dd) refl ≤-refl)
     where open RS Γ
 
   -- a point of [a, b] is bounded by bounds of a and b
@@ -477,7 +450,7 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
       q = ⟨ j , y ⟩
       ŷq : ŷ ∘ q ≈ y
       ŷq = ŷ-at q ○ min-cong (refl⟩∘⟨ project₁) (max-cong (refl⟩∘⟨ project₁) project₂)
-         ○ min-cong refl (le⇒max lo) ○ min-right hi
+         ○ min-cong refl (max-right lo) ○ min-right hi
       reach-j : b ∘ j ≤ u j (m ∘ j)
       reach-j = ≤-resp-≈ F refl (∘-+ _ _ j ○ H.+-congˡ E (∘-· _ _ j ○ H.*-congʳ E assoc)) (≤-stable j reach)
       pre : ŷ ∘ q ≤ Gs ∘ ⟨ q , m ∘ j ⟩
@@ -531,7 +504,7 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
         stay : ∀ {D} (k : D ⇒ D′) →
                Mx ∘ ⟨ (j ∘ e₂ c) ∘ k , (n ∘ e₂ c) ∘ k ⟩ ≈ Mx ∘ ⟨ (j ∘ e₂ c) ∘ k , (ℕ.suc n ∘ e₂ c) ∘ k ⟩
         stay k = ⟺ (Mx-cong assoc assoc ○ Xs-eq (e₂ c ∘ k) ○ max-comm _ _
-                    ○ le⇒max (≤-resp-≈ F assoc assoc (≤-stable k Z≤X))
+                    ○ max-right (≤-resp-≈ F assoc assoc (≤-stable k Z≤X))
                     ○ pullʳ ⟨⟩∘ ○ Mx-cong (⟺ assoc) (⟺ assoc))
 
     attained : Locally (λ {E} (k : E ⇒ Δ) → Σ[ x ∈ E ⇒ C ]
@@ -548,20 +521,6 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
 -- The approximate extreme value theorem
 
 private
-  0<2 : ∀ {X} → 0# {X} < 1# + 1#
-  0<2 {X} = <-resp-≈ (H.+-identityʳ X 0#) refl (+-mono-<-< F (0<1′ F) (0<1′ F))
-
-  half : ∀ {X} → X ⇒ C
-  half = proj₁ (inverse (#-inr 0<2))
-
-  half-pos : ∀ {X} → 0# {X} < half
-  half-pos = inv-pos F 0<2 (proj₂ (inverse (#-inr 0<2)))
-
-  halves : ∀ {X} (ε : X ⇒ C) → ε · half + ε · half ≈ ε
-  halves {X} ε = solve 2 (λ ε h → ε :* h :+ ε :* h := ε :* ((con (+ 1) :+ con (+ 1)) :* h)) refl ε half
-               ○ H.*-congˡ X (proj₂ (inverse (#-inr 0<2))) ○ H.*-identityʳ X ε
-    where open RS X
-
   -- f y < s + 2e and s < f x + e give f y < f x + 4e
   combine : ∀ {Fy S Fx e ε′ : Γ ⇒ C} → 0# < e → (e + e) + (e + e) ≈ ε′ →
             Fy < S + (e + e) → S < Fx + e → Fy < Fx + ε′

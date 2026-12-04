@@ -67,15 +67,6 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ Carrier) → Set _
   W = Spec.Within F
 
-  ι : N ⇒ Carrier
-  ι = fromℕᴿ commutativeRing
-
-  r : N ⇒ Carrier
-  r = proj₁ (positivesInvertible F)
-
-  1/[1+_] 2/[1+_] : Γ ⇒ N → Γ ⇒ Carrier
-  1/[1+ n ] = r ∘ n
-  2/[1+ n ] = 1/[1+ n ] + 1/[1+ n ]
 
 ------------------------------------------------------------------------
 -- Two inductions on N
@@ -101,23 +92,23 @@ private
     out : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ φ → x ∘ b < u ∘ ⟨ b , m ⟩
     out b m q = ⊩-resp-≈ {φ = <ₛ} (ψ-at b m) (to (⊩-^* ψ {<ₛ}) q)
 
-  -- two sequences with the same start and the same steps are equal
-  ind-≈ : ∀ {A} (u v : A ×ᶜ N ⇒ Carrier) →
-          (∀ {Δ} (a : Δ ⇒ A) → u ∘ ⟨ a , ℕ.zero ⟩ ≈ v ∘ ⟨ a , ℕ.zero ⟩) →
-          (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩ →
-             u ∘ ⟨ a , ℕ.suc n ⟩ ≈ v ∘ ⟨ a , ℕ.suc n ⟩) →
-          ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩
-  ind-≈ {A} u v base step a n =
-    out a n (N-ind-⊩ φ (λ b → into b ℕ.zero (base b))
-                       (λ b m q → into b (ℕ.suc m) (step b m (out b m q))) a n)
-    where
-    E = Eqₛ Carrier
-    φ : Sub (A ×ᶜ N)
-    φ = ⟨ u , v ⟩ ^* E
-    into : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → u ∘ ⟨ b , m ⟩ ≈ v ∘ ⟨ b , m ⟩ → ⟨ b , m ⟩ ⊩ φ
-    into b m p = from (⊩-^* ⟨ u , v ⟩ {E}) (⊩-resp-≈ {φ = E} (⟺ ⟨⟩∘) (from ⊩-Eq p))
-    out : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ φ → u ∘ ⟨ b , m ⟩ ≈ v ∘ ⟨ b , m ⟩
-    out b m q = to ⊩-Eq (⊩-resp-≈ {φ = E} ⟨⟩∘ (to (⊩-^* ⟨ u , v ⟩ {E}) q))
+-- two sequences with the same start and the same steps are equal
+≈-ind : ∀ {A} (u v : A ×ᶜ N ⇒ Carrier) →
+        (∀ {Δ} (a : Δ ⇒ A) → u ∘ ⟨ a , ℕ.zero ⟩ ≈ v ∘ ⟨ a , ℕ.zero ⟩) →
+        (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩ →
+           u ∘ ⟨ a , ℕ.suc n ⟩ ≈ v ∘ ⟨ a , ℕ.suc n ⟩) →
+        ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩
+≈-ind {A} u v base step a n =
+  out a n (N-ind-⊩ φ (λ b → into b ℕ.zero (base b))
+                     (λ b m q → into b (ℕ.suc m) (step b m (out b m q))) a n)
+  where
+  E = Eqₛ Carrier
+  φ : Sub (A ×ᶜ N)
+  φ = ⟨ u , v ⟩ ^* E
+  into : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → u ∘ ⟨ b , m ⟩ ≈ v ∘ ⟨ b , m ⟩ → ⟨ b , m ⟩ ⊩ φ
+  into b m p = from (⊩-^* ⟨ u , v ⟩ {E}) (⊩-resp-≈ {φ = E} (⟺ ⟨⟩∘) (from ⊩-Eq p))
+  out : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ φ → u ∘ ⟨ b , m ⟩ ≈ v ∘ ⟨ b , m ⟩
+  out b m q = to ⊩-Eq (⊩-resp-≈ {φ = E} ⟨⟩∘ (to (⊩-^* ⟨ u , v ⟩ {E}) q))
 
 ------------------------------------------------------------------------
 -- The naturals in F
@@ -148,7 +139,7 @@ private
 ι-nonneg n = ≤-resp-≈ F (fromℕᴿ-zero {commutativeRing}) (refl⟩∘⟨ ℕ.+-identityˡ n) (ι-mono ℕ.zero n)
 
 ι-+ : ∀ (m n : Γ ⇒ N) → ι ∘ (m ℕ.+ n) ≈ ι ∘ m + ι ∘ n
-ι-+ m n = ⟺ (u-at m n) ○ ind-≈ u v base step m n ○ v-at m n
+ι-+ m n = ⟺ (u-at m n) ○ ≈-ind u v base step m n ○ v-at m n
   where
   u v : N ×ᶜ N ⇒ Carrier
   u = ι ∘ (π₁ ℕ.+ π₂)
@@ -167,12 +158,6 @@ private
 
 ------------------------------------------------------------------------
 -- 1/(n+1)
-
-inv-at : ∀ (n : Γ ⇒ N) → (ι ∘ ℕ.suc n) · 1/[1+ n ] ≈ 1#
-inv-at {Γ} n = H.*-congʳ Γ sym-assoc ○ ⟺ (∘-· (ι ∘ ℕ.s) r n) ○ (proj₂ (positivesInvertible F) ⟩∘⟨refl) ○ ∘-1 n
-
-r-pos : ∀ (n : Γ ⇒ N) → 0# < 1/[1+ n ]
-r-pos n = inv-pos F (fromℕ-suc-pos F n) (inv-at n)
 
 r-anti : ∀ (m i : Γ ⇒ N) → 1/[1+ m ℕ.+ i ] ≤ 1/[1+ m ]
 r-anti {Γ} m i = 0≤-⇒≤ F (≤-resp-≈ F refl (⟺ eq)

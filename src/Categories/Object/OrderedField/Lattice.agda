@@ -286,6 +286,12 @@ module Lattice (M : Max) where
   max-idem : ∀ (x : Γ ⇒ Carrier) → max x x ≈ x
   max-idem x = ≤-antisym (from max-≤ (≤-refl , ≤-refl)) (≤-maxˡ x x)
 
+  max-left : ∀ {x y : Γ ⇒ Carrier} → y ≤ x → max x y ≈ x
+  max-left {x = x} p = ≤-antisym (from max-≤ (≤-refl , p)) (≤-maxˡ x _)
+
+  max-right : ∀ {x y : Γ ⇒ Carrier} → x ≤ y → max x y ≈ y
+  max-right {y = y} p = ≤-antisym (from max-≤ (p , ≤-refl)) (≤-maxʳ _ y)
+
   max-mono-≤ : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≤ x′ → y ≤ y′ → max x y ≤ max x′ y′
   max-mono-≤ {x′ = x′} {y′ = y′} p q =
     from max-≤ (≤-trans p (≤-maxˡ x′ y′) , ≤-trans q (≤-maxʳ x′ y′))
@@ -317,6 +323,12 @@ module Lattice (M : Max) where
 
   min-def : ∀ (x y : Γ ⇒ Carrier) → min x y ≈ - max (- x) (- y)
   min-def x y = pullʳ (pullʳ ⁂∘⟨⟩)
+
+  min-∘ : ∀ (x y : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → min x y ∘ g ≈ min (x ∘ g) (y ∘ g)
+  min-∘ x y g = pullʳ ⟨⟩∘
+
+  min-cong : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≈ x′ → y ≈ y′ → min x y ≈ min x′ y′
+  min-cong p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
 
   private
     -- a < − b ⇔ b < − a, and − a < b ⇔ − b < a
@@ -355,13 +367,10 @@ module Lattice (M : Max) where
     }
 
   min-≤ˡ : ∀ (x y : Γ ⇒ Carrier) → min x y ≤ x
-  min-≤ˡ x y = mk≤ λ g p → <-irrefl (proj₁ (to (IsMin.<-min isMin) (<-resp-≈ refl (max-∘′ x y g) p)))
-    where
-    max-∘′ : ∀ {Γ Δ} (x y : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → min x y ∘ g ≈ min (x ∘ g) (y ∘ g)
-    max-∘′ x y g = pullʳ ⟨⟩∘
+  min-≤ˡ x y = mk≤ λ g p → <-irrefl (proj₁ (to (IsMin.<-min isMin) (<-resp-≈ refl (min-∘ x y g) p)))
 
   min-≤ʳ : ∀ (x y : Γ ⇒ Carrier) → min x y ≤ y
-  min-≤ʳ x y = mk≤ λ g p → <-irrefl (proj₂ (to (IsMin.<-min isMin) (<-resp-≈ refl (pullʳ ⟨⟩∘) p)))
+  min-≤ʳ x y = mk≤ λ g p → <-irrefl (proj₂ (to (IsMin.<-min isMin) (<-resp-≈ refl (min-∘ x y g) p)))
 
   ≤-min : ∀ {x y z : Γ ⇒ Carrier} → z ≤ min x y ⇔ (z ≤ x × z ≤ y)
   ≤-min {x = x} {y} {z} = mk⇔
@@ -369,6 +378,12 @@ module Lattice (M : Max) where
     (λ (mk≤ f , mk≤ h) → mk≤ λ g p →
       let (c , l , r) = to (IsMin.min-< isMin) (<-resp-≈ (pullʳ ⟨⟩∘) refl p)
       in initial-glue c (f (g ∘ e₁ c) (<-assoc l)) (h (g ∘ e₂ c) (<-assoc r)))
+
+  min-left : ∀ {x y : Γ ⇒ Carrier} → x ≤ y → min x y ≈ x
+  min-left {x = x} {y} p = ≤-antisym (min-≤ˡ x y) (from ≤-min (≤-refl , p))
+
+  min-right : ∀ {x y : Γ ⇒ Carrier} → y ≤ x → min x y ≈ y
+  min-right {x = x} {y} p = ≤-antisym (min-≤ʳ x y) (from ≤-min (p , ≤-refl))
 
   ----------------------------------------------------------------------
   -- Absolute value and distance

@@ -223,10 +223,6 @@ limit-double {y = y} {l} cy g ε p =
   eqy k M h j = (refl⟩∘⟨ ⟨⟩-cong₂ refl (⟺ (ℕ.+-assoc _ _ _)))
     ○ ⟺ (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (ℕ.∘-+ _ _ _ ○ ℕ.+-cong project₂ project₂)))
 
-private
-  diff∘ : ∀ (a b : Γ ⇒ Carrier) (h : Δ ⇒ Γ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h
-  diff∘ {Δ = Δ} a b h = ∘-+ a (- b) h ○ H.+-congˡ Δ (∘-- b h)
-
 limit-nonneg : ∀ {x : Γ ×ᶜ N ⇒ Carrier} {l : Γ ⇒ Carrier} → Converges x l →
                (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → 0# ≤ x ∘ ⟨ g , n ⟩) → 0# ≤ l
 limit-nonneg {Γ} {x} {l} cx nn = mk≤ λ {Δ} g p →
@@ -254,12 +250,12 @@ limit-nonneg {Γ} {x} {l} cx nn = mk≤ λ {Δ} g p →
 limit-≤ : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
           (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → x ∘ ⟨ g , n ⟩ ≤ y ∘ ⟨ g , n ⟩) → l ≤ m
 limit-≤ {x = x} {y} cx cy le =
-  0≤-⇒≤ F (limit-nonneg (limit-− cy cx) λ g n → ≤-resp-≈ F refl (⟺ (diff∘ y x _)) (≤⇒0≤- F (le g n)))
+  0≤-⇒≤ F (limit-nonneg (limit-− cy cx) λ g n → ≤-resp-≈ F refl (⟺ (∘-− y x _)) (≤⇒0≤- F (le g n)))
 
 limit-within : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m ε : Γ ⇒ Carrier} → Converges x l → Converges y m →
                (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → W (ε ∘ g) (x ∘ ⟨ g , n ⟩) (y ∘ ⟨ g , n ⟩)) → W ε l m
 limit-within {x = x} {y} {ε = ε} cx cy w = mkWithin
   (limit-≤ (limit-− cx cy) (limit-const ε) λ g n →
-     ≤-resp-≈ F (⟺ (diff∘ x y _)) (⟺ (pullʳ project₁)) (Within.upper (w g n)))
+     ≤-resp-≈ F (⟺ (∘-− x y _)) (⟺ (pullʳ project₁)) (Within.upper (w g n)))
   (limit-≤ (limit-− cy cx) (limit-const ε) λ g n →
-     ≤-resp-≈ F (⟺ (diff∘ y x _)) (⟺ (pullʳ project₁)) (Within.lower (w g n)))
+     ≤-resp-≈ F (⟺ (∘-− y x _)) (⟺ (pullʳ project₁)) (Within.lower (w g n)))

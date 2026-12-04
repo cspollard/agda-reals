@@ -63,12 +63,9 @@ open import Categories.Object.OrderedField.Bounds regular extensive Qf
   using (ub₂; margin; small-step; squeeze; near-lo; near-hi; pos-sum)
 
 private
-  -- moving ring expressions along a morphism
-  ∘-sub : ∀ {X Y} (x y : X ⇒ Qᶜ) (k : Y ⇒ X) → (x ℚ.- y) ∘ k ≈ x ∘ k ℚ.- y ∘ k
-  ∘-sub {Y = Y} x y k = ℚ.∘-+ x (ℚ.- y) k ○ QH.+-congˡ Y (ℚ.∘-- y k)
 
   ∘-1- : ∀ {X Y} (x : X ⇒ Qᶜ) (k : Y ⇒ X) → (ℚ.1# ℚ.- x) ∘ k ≈ ℚ.1# ℚ.- x ∘ k
-  ∘-1- {Y = Y} x k = ∘-sub ℚ.1# x k ○ QH.+-congʳ Y (ℚ.∘-1 k)
+  ∘-1- {Y = Y} x k = ℚ.∘-− ℚ.1# x k ○ QH.+-congʳ Y (ℚ.∘-1 k)
 
   ∘-M : ∀ {X Y} (ε A B : X ⇒ Qᶜ) (k : Y ⇒ X) →
         (ε ℚ.· ((A ℚ.+ B) ℚ.+ ℚ.1#)) ∘ k ≈ (ε ∘ k) ℚ.· ((A ∘ k ℚ.+ B ∘ k) ℚ.+ ℚ.1#)
@@ -135,7 +132,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
         , Up.Mul-intro (h ∘ e₂ bc) (r ∘ e₂ bc) (Bat (e₂ bc))
             (near-hi 0<Ka 0<Kc (sa .Data.Product.Base.proj₁) (sa .Data.Product.Base.proj₂)
                      (sc .Data.Product.Base.proj₁) (sc .Data.Product.Base.proj₂) 0<ε ε<1 gap (e₂ bc)
-              (ℚo.<-resp-≈ (ℚ.∘-· a c (e₂ bc)) (∘-sub r δ (e₂ bc)) hi))
+              (ℚo.<-resp-≈ (ℚ.∘-· a c (e₂ bc)) (ℚ.∘-− r δ (e₂ bc)) hi))
 
   located-× : ∀ {D} (g : D ⇒ Γ) {q r : D ⇒ Qᶜ} → q ℚo.< r →
               Σ[ bc ∈ BinaryCover D ] (⟨ g ∘ e₁ bc , q ∘ e₁ bc ⟩ ⊩ ML × ⟨ g ∘ e₂ bc , r ∘ e₂ bc ⟩ ⊩ MU)
@@ -190,7 +187,7 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
                     (R2 (Z ⟩∘⟨refl ○ ℚ.∘-0 C₄) refl 0<ε) (R2 refl (ℚ.∘-1 C₃ ⟩∘⟨refl ○ ℚ.∘-1 C₄) ε<1)
                     (R2 (∘-M ε Ka Kc C₃ ⟩∘⟨refl ○ ∘-M (ε ∘ C₃) (Ka ∘ C₃) (Kc ∘ C₃) C₄) refl gap)
                     (R2 (ℚ.∘-+ q₀ δ C₃ ⟩∘⟨refl ○ ℚ.∘-+ (q₀ ∘ C₃) (δ ∘ C₃) C₄)
-                        (∘-sub r₀ δ C₃ ⟩∘⟨refl ○ ∘-sub (r₀ ∘ C₃) (δ ∘ C₃) C₄) qr)
+                        (ℚ.∘-− r₀ δ C₃ ⟩∘⟨refl ○ ℚ.∘-− (r₀ ∘ C₃) (δ ∘ C₃) C₄) qr)
                     (⊩-later {φ = L₁} C₄ a∈)
                     (⊩-resp-≈ {φ = U₁} (⟨⟩-cong₂ refl (ℚ.∘-+ a (ε ∘ C₃) C₄)) (⊩-later {φ = U₁} C₄ aε∈))
                     x∈ xε∈)

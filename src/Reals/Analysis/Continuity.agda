@@ -51,7 +51,7 @@ open import Categories.Object.OrderedField.Properties regular extensive
   using (≤-resp-≈; +-mono-≤; +-mono-<-<; +-mono-<-≤; inv-pos; 0<1′; ≤⇒0≤-; 0≤-⇒≤; neg-≤)
 open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; bound-·; 0≤-·; 0≤-sq)
+open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; bound-·; 0≤-·; 0≤-sq; half; half-∘; half-pos; halves)
 import Reals.RingSolver as RingSolver
 
 open Category 𝒞
@@ -61,7 +61,7 @@ open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open OF.OrderedField F
-open Lattice.Lattice regular extensive F M using (maxᶜ; max; minᶜ; min-≤ˡ; min-≤ʳ; isMin; max-≤; ≤-maxˡ; ≤-maxʳ; max-+; max-idem)
+open Lattice.Lattice regular extensive F M using (maxᶜ; max; minᶜ; min; min-def; min-∘; max-∘; min-cong; min-≤ˡ; min-≤ʳ; isMin; max-≤; ≤-maxˡ; ≤-maxʳ; max-+; max-idem)
 open Lattice.IsMin isMin using (<-min)
 
 private
@@ -190,35 +190,10 @@ neg-cont {Γ} {f} cf = record
 -- Sums
 
 private
-  0<2 : ∀ {X} → 0# {X} < 1# + 1#
-  0<2 {X} = <-resp-≈ (H.+-identityʳ X 0#) refl (+-mono-<-< F (0<1′ F) (0<1′ F))
-
-  half : ∀ {X} → X ⇒ C
-  half = proj₁ (inverse (#-inr 0<2))
-
-  half-∘ : ∀ {X} (q : Δ ⇒ X) → (1# + 1#) · (half ∘ q) ≈ 1#
-  half-∘ {Δ} q = H.*-congʳ Δ (⟺ (∘-+ _ _ q ○ H.+-cong Δ (∘-1 q) (∘-1 q))) ○ ⟺ (∘-· _ _ q)
-               ○ (proj₂ (inverse (#-inr 0<2)) ⟩∘⟨refl) ○ ∘-1 q
-
-  half-pos : ∀ {X} (q : Δ ⇒ X) → 0# < half ∘ q
-  half-pos q = inv-pos F 0<2 (half-∘ q)
-
-  halves : ∀ {X} (q : Δ ⇒ X) (ε : Δ ⇒ C) → ε · (half ∘ q) + ε · (half ∘ q) ≈ ε
-  halves {Δ} q ε = solve 2 (λ ε h → ε :* h :+ ε :* h := ε :* ((con (+ 1) :+ con (+ 1)) :* h)) refl ε (half ∘ q)
-                 ○ H.*-congˡ Δ (half-∘ q) ○ H.*-identityʳ Δ ε
-    where open RS Δ
-
-  min-∘ : ∀ {X} {a b : X ⇒ C} (q : Δ ⇒ X) → (minᶜ ∘ ⟨ a , b ⟩) ∘ q ≈ minᶜ ∘ ⟨ a ∘ q , b ∘ q ⟩
-  min-∘ q = pullʳ ⟨⟩∘
-
-  max-∘′ : ∀ {X} {a b : X ⇒ C} (q : Δ ⇒ X) → (maxᶜ ∘ ⟨ a , b ⟩) ∘ q ≈ maxᶜ ∘ ⟨ a ∘ q , b ∘ q ⟩
-  max-∘′ q = pullʳ ⟨⟩∘
 
   min-pos : ∀ {a b : Δ ⇒ C} → 0# < a → 0# < b → 0# < minᶜ ∘ ⟨ a , b ⟩
   min-pos p q = from <-min (p , q)
 
-  ⟨⟩-cong₂′ : ∀ {X} {a a′ b b′ : X ⇒ C} → a ≈ a′ → b ≈ b′ → minᶜ ∘ ⟨ a , b ⟩ ≈ minᶜ ∘ ⟨ a′ , b′ ⟩
-  ⟨⟩-cong₂′ p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
 
 sum-cont : ∀ {f h : Γ ×ᶜ C ⇒ C} → Continuous f → Continuous h → Continuous (f + h)
 sum-cont {Γ} {f} {h} cf ch = record
@@ -226,13 +201,13 @@ sum-cont {Γ} {f} {h} cf ch = record
   ; modulus     = minᶜ ∘ ⟨ ωf , ωh ⟩
   ; bounded     = λ g w → within-resp (⟺ (∘-+ _ _ _)) (⟺ (∘-+ f h _)) (H.+-identityʳ _ 0#)
                             (within-+ (bounded cf g w) (bounded ch g w))
-  ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (min-∘ _ ○ ⟨⟩-cong₂′ (ωf-pt g) (ωh-pt g)))
-                              (min-pos (modulus-pos cf g K (ε½-pos g p)) (modulus-pos ch g K (ε½-pos g p)))
+  ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (min-∘ _ _ _ ○ min-cong (ωf-pt g) (ωh-pt g)))
+                              (min-pos (modulus-pos cf g K (ε½-pos g {K} p)) (modulus-pos ch g K (ε½-pos g {K} p)))
   ; continuous  = λ g {K} {ε} p wx wy w →
-      let w′ = within-resp (min-∘ _ ○ ⟨⟩-cong₂′ (ωf-pt g) (ωh-pt g)) refl refl w
-      in within-resp (halves (pt g K ε) ε) (⟺ (∘-+ f h _)) (⟺ (∘-+ f h _))
-           (within-+ (continuous cf g (ε½-pos g p) wx wy (within-mono (min-≤ˡ _ _) w′))
-                     (continuous ch g (ε½-pos g p) wx wy (within-mono (min-≤ʳ _ _) w′)))
+      let w′ = within-resp (min-∘ _ _ _ ○ min-cong (ωf-pt g) (ωh-pt g)) refl refl w
+      in within-resp (halves ε) (⟺ (∘-+ f h _)) (⟺ (∘-+ f h _))
+           (within-+ (continuous cf g (ε½-pos g {K} p) wx wy (within-mono (min-≤ˡ _ _) w′))
+                     (continuous ch g (ε½-pos g {K} p) wx wy (within-mono (min-≤ʳ _ _) w′)))
   }
   where
   ε½ : Γ ×ᶜ (C ×ᶜ C) ⇒ C
@@ -240,13 +215,13 @@ sum-cont {Γ} {f} {h} cf ch = record
   ωf ωh : Γ ×ᶜ (C ×ᶜ C) ⇒ C
   ωf = modulus cf ∘ ⟨ π₁ , ⟨ K̂ , ε½ ⟩ ⟩
   ωh = modulus ch ∘ ⟨ π₁ , ⟨ K̂ , ε½ ⟩ ⟩
-  ε½-pt : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → ε½ ∘ pt g K ε ≈ ε · (half ∘ pt g K ε)
-  ε½-pt {Δ} g = ∘-· _ _ _ ○ H.*-congʳ Δ ε̂-pt
-  ε½-pos : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → 0# < ε → 0# < ε · (half ∘ pt g K ε)
-  ε½-pos g p = ·-pos p (half-pos _)
-  ωf-pt : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → ωf ∘ pt g K ε ≈ modulus cf ∘ pt g K (ε · (half ∘ pt g K ε))
+  ε½-pt : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → ε½ ∘ pt g K ε ≈ ε · half
+  ε½-pt {Δ} g = ∘-· _ _ _ ○ H.*-cong Δ ε̂-pt (half-∘ _)
+  ε½-pos : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → 0# < ε → 0# < ε · half
+  ε½-pos g p = ·-pos p half-pos
+  ωf-pt : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → ωf ∘ pt g K ε ≈ modulus cf ∘ pt g K (ε · half)
   ωf-pt g = rep-pt (modulus cf) project₁ K̂-pt (ε½-pt g)
-  ωh-pt : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → ωh ∘ pt g K ε ≈ modulus ch ∘ pt g K (ε · (half ∘ pt g K ε))
+  ωh-pt : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → ωh ∘ pt g K ε ≈ modulus ch ∘ pt g K (ε · half)
   ωh-pt g = rep-pt (modulus ch) project₁ K̂-pt (ε½-pt g)
 
 ------------------------------------------------------------------------
@@ -271,17 +246,22 @@ private
 max-within : ∀ {ε a b c d : Δ ⇒ C} → W ε a c → W ε b d → W ε (max a b) (max c d)
 max-within (mkWithin u₁ l₁) (mkWithin u₂ l₂) = mkWithin (max-upper u₁ u₂) (max-upper l₁ l₂)
 
+-- min is 1-Lipschitz in its second argument
+min-within : ∀ {δ b u v : Δ ⇒ C} → 0# ≤ δ → W δ u v → W δ (min b u) (min b v)
+min-within {b = b} {u} {v} p w = within-resp refl (⟺ (min-def b u)) (⟺ (min-def b v))
+  (within-neg (max-within (within-refl p) (within-neg w)))
+
 max-cont : ∀ {f h : Γ ×ᶜ C ⇒ C} → Continuous f → Continuous h → Continuous (maxᶜ ∘ ⟨ f , h ⟩)
 max-cont {Γ} {f} {h} cf ch = record
   { bound       = maxᶜ ∘ ⟨ bound cf , bound ch ⟩
   ; modulus     = minᶜ ∘ ⟨ modulus cf , modulus ch ⟩
-  ; bounded     = λ g w → within-resp (⟺ (max-∘′ _)) (⟺ (max-∘′ _)) (max-idem 0#)
+  ; bounded     = λ g w → within-resp (⟺ (max-∘ _ _ _)) (⟺ (max-∘ _ _ _)) (max-idem 0#)
                             (max-within (within-mono (≤-maxˡ _ _) (bounded cf g w))
                                         (within-mono (≤-maxʳ _ _) (bounded ch g w)))
-  ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (min-∘ _)) (min-pos (modulus-pos cf g K p) (modulus-pos ch g K p))
+  ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (min-∘ _ _ _)) (min-pos (modulus-pos cf g K p) (modulus-pos ch g K p))
   ; continuous  = λ g p wx wy w →
-      let w′ = within-resp (min-∘ _) refl refl w
-      in within-resp refl (⟺ (max-∘′ _)) (⟺ (max-∘′ _))
+      let w′ = within-resp (min-∘ _ _ _) refl refl w
+      in within-resp refl (⟺ (max-∘ _ _ _)) (⟺ (max-∘ _ _ _))
            (max-within (continuous cf g p wx wy (within-mono (min-≤ˡ _ _) w′))
                        (continuous ch g p wx wy (within-mono (min-≤ʳ _ _) w′)))
   }
@@ -309,10 +289,10 @@ prod-cont {Γ} {f} {h} cf ch = record
   ; modulus     = minᶜ ∘ ⟨ ωf , ωh ⟩
   ; bounded     = λ g w → within-resp (⟺ (∘-· _ _ _)) (⟺ (∘-· f h _)) refl
                             (bound-· (bounded ch g w) (bounded cf g w))
-  ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (min-∘ _ ○ ⟨⟩-cong₂′ (ωf-pt g) (ωh-pt g)))
+  ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (min-∘ _ _ _ ○ min-cong (ωf-pt g) (ωh-pt g)))
                               (min-pos (modulus-pos cf g K (εr-pos g p)) (modulus-pos ch g K (εr-pos g p)))
   ; continuous  = λ g {K} {ε} {x} {y} p wx wy w →
-      let w′ = within-resp (min-∘ _ ○ ⟨⟩-cong₂′ (ωf-pt g) (ωh-pt g)) refl refl w
+      let w′ = within-resp (min-∘ _ _ _ ○ min-cong (ωf-pt g) (ωh-pt g)) refl refl w
           df = continuous cf g (εr-pos g p) wx wy (within-mono (min-≤ˡ _ _) w′)
           dh = continuous ch g (εr-pos g p) wx wy (within-mono (min-≤ʳ _ _) w′)
       in step g p (bnd g {K} {ε} cf wx) (bnd g {K} {ε} ch wy) df dh

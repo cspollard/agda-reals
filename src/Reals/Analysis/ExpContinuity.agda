@@ -59,11 +59,11 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fr
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean; IsCauchyComplete)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (bound-·; 0≤-·; within-nonneg)
+open import Reals.Analysis.Estimates regular extensive pnno F using (bound-·; 0≤-·; within-nonneg; ·-monoˡ-≤)
 open import Reals.Analysis.Limits regular extensive pnno F
   using (Converges; limit-resp; limit-const; limit-stable; limit-shift; limit-≤; limit-within)
-open import Reals.Analysis.Bridge regular extensive pnno F using (ι-suc; inv-at; r-pos)
-open import Reals.Analysis.Series regular extensive pnno F M using (psum; psum-zero; psum-suc; ≤-ind; ≈-ind; dominate)
+open import Reals.Analysis.Bridge regular extensive pnno F using (ι-suc; ≈-ind)
+open import Reals.Analysis.Series regular extensive pnno F M using (psum; psum-zero; psum-suc; ≤-ind; dominate)
 open import Reals.Analysis.Continuity regular extensive pnno F M using (Continuous; lipschitz-cont)
 open import Reals.Analysis.Exp regular extensive pnno F M using (term; term-zero; term-suc; expS; exp; exp-converges)
 open Lattice.Lattice regular extensive F M using (∣_∣; ∣∣-∘; ∣∣-cong)
@@ -91,25 +91,8 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
 
-  ι : N ⇒ C
-  ι = fromℕᴿ commutativeRing
-
-  r : N ⇒ C
-  r = proj₁ (Spec.positivesInvertible F)
-
-  1/[1+_] : Γ ⇒ N → Γ ⇒ C
-  1/[1+ n ] = r ∘ n
-
   minus0 : ∀ (u : Γ ⇒ C) → u - 0# ≈ u
   minus0 {Γ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Γ
-
-  diff∘ : ∀ (a b : Γ ⇒ C) (h : Δ ⇒ Γ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h
-  diff∘ {Δ = Δ} a b h = ∘-+ a (- b) h ○ H.+-congˡ Δ (∘-- b h)
-
-  ≤-·-nonneg : ∀ {x y z : Γ ⇒ C} → x ≤ y → 0# ≤ z → z · x ≤ z · y
-  ≤-·-nonneg {Γ} {x} {y} {z} p q = 0≤-⇒≤ F (≤-resp-≈ F refl
-    (solve 3 (λ x y z → z :* (y :- x) := z :* y :- z :* x) refl x y z) (0≤-· q (≤⇒0≤- F p)))
     where open RS Γ
 
   -- |y| ≤ y for 0 ≤ y
@@ -288,7 +271,7 @@ term-diff {Δ} {K} {δ} {x} {y} hx hy hxy g n =
   ε-pt : ∀ {E} (a : E ⇒ Δ) (m : E ⇒ N) → ε ∘ ⟨ a , m ⟩ ≈ (δ ∘ a) · U ∘ ⟨ K ∘ a , m ⟩
   ε-pt {E} a m = ∘-· _ _ _ ○ H.*-cong E (pullʳ project₁) (at-pt U K a m)
   u-pt : ∀ {E} (a : E ⇒ Δ) (m : E ⇒ N) → u ∘ ⟨ a , m ⟩ ≈ term ∘ ⟨ x ∘ a , m ⟩ - term ∘ ⟨ y ∘ a , m ⟩
-  u-pt {E} a m = diff∘ _ _ _ ○ H.+-cong E (at-pt term x a m) (H.-‿cong E (at-pt term y a m))
+  u-pt {E} a m = ∘-− _ _ _ ○ H.+-cong E (at-pt term x a m) (H.-‿cong E (at-pt term y a m))
   base : ∀ {E} (a : E ⇒ Δ) → W (ε ∘ ⟨ a , ℕ.zero ⟩) (u ∘ ⟨ a , ℕ.zero ⟩) 0#
   base {E} a = within-resp (⟺ (ε-pt a ℕ.zero ○ H.*-congˡ E (U-zero _) ○ H.zeroʳ E _))
     (⟺ (u-pt a ℕ.zero ○ H.+-cong E (term-zero _) (H.-‿cong E (term-zero _)) ○ H.-‿inverseʳ E 1#)) refl
@@ -363,12 +346,12 @@ expS-diff : ∀ {K δ x y : Δ ⇒ C} → W K x 0# → W K y 0# → W δ x y →
             ∀ {E} (g : E ⇒ Δ) (n : E ⇒ N) →
             W ((δ ∘ g) · expS ∘ ⟨ K ∘ g , n ⟩) (expS ∘ ⟨ x ∘ g , n ⟩) (expS ∘ ⟨ y ∘ g , n ⟩)
 expS-diff {Δ} {K} {δ} {x} {y} hx hy hxy {E} g n =
-  from within-0 (within-mono (≤-·-nonneg (psumU≤ (within-nonneg hx) g n) (nonneg∘ (δ-nonneg hxy) g))
+  from within-0 (within-mono (·-monoˡ-≤ (nonneg∘ (δ-nonneg hxy) g) (psumU≤ (within-nonneg hx) g n))
     (within-resp (sc-pt (psum U) g n) (d-pt expS g n) refl (dominate xs ys cs ds x0 y0 xS yS cd g n)))
   where
   d-pt : ∀ (f : C ×ᶜ N ⇒ C) {D} (a : D ⇒ Δ) (m : D ⇒ N) →
          (at f x - at f y) ∘ ⟨ a , m ⟩ ≈ f ∘ ⟨ x ∘ a , m ⟩ - f ∘ ⟨ y ∘ a , m ⟩
-  d-pt f {D} a m = diff∘ _ _ _ ○ H.+-cong D (at-pt f x a m) (H.-‿cong D (at-pt f y a m))
+  d-pt f {D} a m = ∘-− _ _ _ ○ H.+-cong D (at-pt f x a m) (H.-‿cong D (at-pt f y a m))
   sc-pt : ∀ (f : C ×ᶜ N ⇒ C) {D} (a : D ⇒ Δ) (m : D ⇒ N) →
           ((δ ∘ π₁) · at f K) ∘ ⟨ a , m ⟩ ≈ (δ ∘ a) · f ∘ ⟨ K ∘ a , m ⟩
   sc-pt f {D} a m = ∘-· _ _ _ ○ H.*-cong D (pullʳ project₁) (at-pt f K a m)
@@ -378,11 +361,11 @@ expS-diff {Δ} {K} {δ} {x} {y} hx hy hxy {E} g n =
   cs = at term x - at term y
   ds = (δ ∘ π₁) · at U K
   x0 : ∀ {D} (a : D ⇒ Δ) → xs ∘ ⟨ a , ℕ.zero ⟩ ≈ 0#
-  x0 {D} a = diff∘ _ _ _ ○ H.+-cong D (at-psum0 term x a) (H.-‿cong D (at-psum0 term y a)) ○ H.-‿inverseʳ D 0#
+  x0 {D} a = ∘-− _ _ _ ○ H.+-cong D (at-psum0 term x a) (H.-‿cong D (at-psum0 term y a)) ○ H.-‿inverseʳ D 0#
   y0 : ∀ {D} (a : D ⇒ Δ) → ys ∘ ⟨ a , ℕ.zero ⟩ ≈ 0#
   y0 {D} a = ∘-· _ _ _ ○ H.*-congˡ D (at-psum0 U K a) ○ H.zeroʳ D _
   xS : ∀ {D} (a : D ⇒ Δ) (m : D ⇒ N) → xs ∘ ⟨ a , ℕ.suc m ⟩ ≈ xs ∘ ⟨ a , m ⟩ + cs ∘ ⟨ a , m ⟩
-  xS {D} a m = diff∘ _ _ _ ○ H.+-cong D (at-psumS term x a m) (H.-‿cong D (at-psumS term y a m))
+  xS {D} a m = ∘-− _ _ _ ○ H.+-cong D (at-psumS term x a m) (H.-‿cong D (at-psumS term y a m))
     ○ solve 4 (λ Sx tx Sy ty → (Sx :+ tx) :- (Sy :+ ty) := (Sx :- Sy) :+ (tx :- ty)) refl _ _ _ _
     ○ ⟺ (H.+-cong D (d-pt expS a m) (d-pt term a m))
     where open RS D
@@ -430,7 +413,7 @@ module _ (cc : IsCauchyComplete F) (arch : IsArchimedean F) where
   exp-lipschitz : ∀ {K δ x y : Δ ⇒ C} → W K x 0# → W K y 0# → W δ x y → W (δ · ex ∘ K) (ex ∘ x) (ex ∘ y)
   exp-lipschitz {Δ} {K} {δ} {x} {y} hx hy hxy = limit-within (conv-at x) (conv-at y) λ {E} g n →
     within-resp (H.*-congˡ E sym-assoc ○ ⟺ (∘-· _ _ _)) (⟺ (at⁂ x g n)) (⟺ (at⁂ y g n))
-      (within-mono (≤-·-nonneg (expS≤exp (nonneg∘ (within-nonneg hx) g) n) (nonneg∘ (δ-nonneg hxy) g))
+      (within-mono (·-monoˡ-≤ (nonneg∘ (δ-nonneg hxy) g) (expS≤exp (nonneg∘ (within-nonneg hx) g) n))
         (expS-diff hx hy hxy g n))
 
   exp-continuous : Continuous {Γ} (ex ∘ π₂)
