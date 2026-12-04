@@ -69,3 +69,4 @@ import Reals.Analysis.ExpContinuity
 import Reals.Analysis.Sums
 import Reals.Analysis.Binomial
 import Reals.Analysis.ExpAdd
+import Reals.Analysis.Sup

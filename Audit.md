@@ -130,7 +130,7 @@ The primary opportunities for improvement fall into four areas:
   - Replace the unnamed 5-tuple returned by `Products.choose` with a small record.
 - **Missing Lemmas**:
   - `Limits`: `limit-bounds`, `limit-squeeze`, `limit-max`/`min`/`abs`.
-  - `Cauchy` / `Bridge`: `rate⇒cauchy`, `regular⇒cauchy`, `cauchy-converges`, `ι-*`.
+  - `Cauchy` / `Bridge`: `rate⇒cauchy`, `regular⇒cauchy`, `cauchy-converges`.
   - `Continuity`: `cont-converges`, `cont-rate`, `min-cont`, `abs-cont`, `div-cont`, `cont-stable`, `pow-cont`, and continuity on closed intervals `[a, b]` (for `1/x`).
   - `IVT`: reversed signs (`f b < 0 < f a`), non-strict endpoint signs (`f a ≤ 0 ≤ f b`), unstaged `g = id` wrapper.
   - `Series`: `series-+`/`scale`/`vanish`, `LimitRate`/`CauchyModulus` for `geometric`, `Converges` wrapper for `comparison`, alternating series test.

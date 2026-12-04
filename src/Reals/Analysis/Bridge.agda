@@ -156,6 +156,26 @@ private
                  ○ H.+-congʳ Δ (⟺ (u-at a k) ○ h ○ v-at a k) ○ H.+-assoc Δ _ _ _
                  ○ H.+-congˡ Δ (⟺ (ι-suc k)) ○ ⟺ (v-at a (ℕ.suc k))
 
+ι-· : ∀ (m n : Γ ⇒ N) → ι ∘ (m ℕ.· n) ≈ ι ∘ m · ι ∘ n
+ι-· m n = ⟺ (u-at m n) ○ ≈-ind u v base step m n ○ v-at m n
+  where
+  u v : N ×ᶜ N ⇒ Carrier
+  u = ι ∘ (π₁ ℕ.· π₂)
+  v = ι ∘ π₁ · ι ∘ π₂
+  u-at : ∀ {Δ} (a k : Δ ⇒ N) → u ∘ ⟨ a , k ⟩ ≈ ι ∘ (a ℕ.· k)
+  u-at a k = pullʳ (ℕ.∘-· _ _ _ ○ ℕ.·-cong project₁ project₂)
+  v-at : ∀ {Δ} (a k : Δ ⇒ N) → v ∘ ⟨ a , k ⟩ ≈ ι ∘ a · ι ∘ k
+  v-at {Δ} a k = ∘-· _ _ _ ○ H.*-cong Δ (pullʳ project₁) (pullʳ project₂)
+  base : ∀ {Δ} (a : Δ ⇒ N) → u ∘ ⟨ a , ℕ.zero ⟩ ≈ v ∘ ⟨ a , ℕ.zero ⟩
+  base {Δ} a = u-at a ℕ.zero ○ (refl⟩∘⟨ ℕ.·-zeroʳ a) ○ fromℕᴿ-zero {commutativeRing}
+             ○ ⟺ (H.zeroʳ Δ _) ○ H.*-congˡ Δ (⟺ (fromℕᴿ-zero {commutativeRing})) ○ ⟺ (v-at a ℕ.zero)
+  step : ∀ {Δ} (a k : Δ ⇒ N) → u ∘ ⟨ a , k ⟩ ≈ v ∘ ⟨ a , k ⟩ → u ∘ ⟨ a , ℕ.suc k ⟩ ≈ v ∘ ⟨ a , ℕ.suc k ⟩
+  step {Δ} a k h = u-at a (ℕ.suc k) ○ (refl⟩∘⟨ ℕ.·-sucʳ a k) ○ ι-+ _ _
+                 ○ H.+-congʳ Δ (⟺ (u-at a k) ○ h ○ v-at a k)
+                 ○ solve 2 (λ x y → x :* y :+ x := x :* (y :+ con (+ 1))) refl (ι ∘ a) (ι ∘ k)
+                 ○ H.*-congˡ Δ (⟺ (ι-suc k)) ○ ⟺ (v-at a (ℕ.suc k))
+    where open RS Δ
+
 ------------------------------------------------------------------------
 -- 1/(n+1)
 

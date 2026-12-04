@@ -272,6 +272,7 @@ src/
     Analysis/Sums.agda                 -- M9: finite-sum algebra: shift, split, scale, bounded ranges
     Analysis/Binomial.agda             -- M9: binomial theorem for terms; product of partial sums
     Analysis/ExpAdd.agda               -- M9: exp (x + y) = exp x · exp y
+    Analysis/Sup.agda                  -- M9: exact sup on [a, b] for a uniform ℕ-modulus
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
@@ -639,11 +640,17 @@ and every "there is an N" is local (`Locally`).
 - `Analysis.ExpAdd`: for |x|, |y| ≤ K the gap is dominated termwise by the gap at K, K,
   which is at most expS (2K, 2n) − expS (2K, n); that tends to 0
   (`Limits.limit-double`), so `exp-+ : exp (x + y) ≈ exp x · exp y`.
+- `Analysis.Sup`: the exact sup of f on [a, b] (`IsSup`: an upper bound, approached
+  within every ε > 0), in a Cauchy-complete Archimedean F. Cauchy completeness takes
+  sequences indexed by N, and without countable choice a real modulus of continuity
+  gives no N-indexed mesh, so the modulus is Bishop's ω : Γ × N ⇒ N (`UniformModulus`),
+  possibly only local; a Lipschitz f has one (`lipschitz-modulus`). On Γ × N the
+  `evt-core` grid max s n at the mesh fixed by ω (2n + 1) is regular, its limit is the
+  sup, and sups are unique (`sup-unique`), so local sups descend (`sup-exists`).
 - `Properties.MaxCauchy`: the Cauchy reals have max. On ℚ, max is a definition by
   cases on the boolean test `lt?` (`Categories.Object.Rationals`); it is 1-Lipschitz,
   so maxima of regular rational sequences are regular, and maxima pass to limits.
-*Status: done* except: the exact sup of a continuous f on [a, b] in a Cauchy-complete F (from
-`approx-evt` and descent). Each module checks in well under a minute.
+*Status: done.* Each module checks in well under a minute.
 
 ## 6. Risks and open questions
 
