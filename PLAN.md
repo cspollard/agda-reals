@@ -662,6 +662,10 @@ and every "there is an N" is local (`Locally`).
 - **Cleanup: consolidate `glue⟨⟩`.** Done: the gluing lemmas are defined once in
   `Categories.Internal.Local` and the cover algebra in `Categories.Internal.Cover`, both
   re-exported by Logic (see Logic.md §4).
+- **Cleanup: work through `Audit.md`.** Open. The audit lists duplicated helpers to
+  consolidate (e.g. `diff∘`, `1/[1+_]`, `≤-·-nonneg`, `⊩-⁂`), stale doc headers, and
+  missing convenience lemmas per subsystem. Stale and rejected points have been pruned;
+  the rest is still to be addressed.
 
 ## 7. References
 
