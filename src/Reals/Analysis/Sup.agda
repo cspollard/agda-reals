@@ -54,7 +54,7 @@ import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean; IsCauchyComplete; IsRegular; IsLimit)
 open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F using (·-monoˡ-≤)
-open import Reals.Analysis.Bridge regular extensive pnno F using (ι-·; ι-+; ι-suc; ι-nonneg; ι-mono; r-odd)
+open import Reals.Analysis.Bridge regular extensive pnno F using (ι-·; ι-+; ι-suc; ι-nonneg; ι-mono; r-odd; r-scale)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (small)
 open import Reals.Analysis.Extreme regular extensive pnno F M using (evt-core)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
@@ -461,19 +461,8 @@ module _ {f : Γ ×ᶜ C ⇒ C} {a b : Γ ⇒ C} where
         Ω = (P ℕ.· ℕ.suc n) ℕ.+ n
         Ωeq : (((L′ ∘ π₁) ℕ.· ℕ.suc π₂) ℕ.+ π₂) ∘ ⟨ g , n ⟩ ≈ Ω
         Ωeq = ℕ.∘-+ _ _ _ ○ ℕ.+-cong (ℕ.∘-· _ _ _ ○ ℕ.·-cong (pullʳ project₁) (pullʳ project₂)) project₂
-        -- ι (Ω + 1) = ι (P + 1) ι (n + 1)
-        mult : ι ∘ ℕ.suc Ω ≈ ι ∘ ℕ.suc P · ι ∘ ℕ.suc n
-        mult = ι-suc Ω ○ H.+-congʳ E (ι-+ _ _ ○ H.+-congʳ E (ι-· P (ℕ.suc n) ○ H.*-congˡ E (ι-suc n)))
-             ○ solve 2 (λ p q → (p :* (q :+ con (+ 1)) :+ q) :+ con (+ 1) := (p :+ con (+ 1)) :* (q :+ con (+ 1)))
-                     refl (ι ∘ P) (ι ∘ n)
-             ○ ⟺ (H.*-cong E (ι-suc P) (ι-suc n))
-        r = 1/[1+ Ω ]
-        δp : r · ι ∘ ℕ.suc P ≈ 1/[1+ n ]
-        δp = ⟺ (H.*-identityʳ E _) ○ H.*-congˡ E (⟺ (inv-at n))
-           ○ solve 4 (λ d p q r → (d :* p) :* (q :* r) := ((p :* q) :* d) :* r) refl r (ι ∘ ℕ.suc P) (ι ∘ ℕ.suc n) 1/[1+ n ]
-           ○ H.*-congʳ E (H.*-congʳ E (⟺ mult) ○ inv-at Ω) ○ H.*-identityˡ E _
         L≤ : L ∘ (k ∘ g) ≤ ι ∘ ℕ.suc P
         L≤ = ≤-trans (≤-resp-≈ F assoc assoc (<⇒≤ (<-stable g lt)))
                      (≤-resp-≈ F refl (refl⟩∘⟨ (ℕ.+-sucʳ P ℕ.zero ○ (refl⟩∘⟨ ℕ.+-zeroʳ P))) (ι-mono P (ℕ.suc ℕ.zero)))
         key : 1/[1+ Ω ] · L ∘ (k ∘ g) ≤ 1/[1+ n ]
-        key = ≤-resp-≈ F refl δp (·-monoˡ-≤ (<⇒≤ (r-pos Ω)) L≤)
+        key = r-scale P n L≤

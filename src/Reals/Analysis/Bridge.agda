@@ -32,19 +32,20 @@ open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRin
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
+open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊩)
 open OF regular extensive using (cartesian)
 open import Categories.Object.OrderedField.Properties regular extensive
-  using (≤-resp-≈; +-mono-≤; ≤⇒0≤-; 0≤-⇒≤; <+1; inv-pos)
+  using (≤-resp-≈; +-mono-≤; ≤⇒0≤-; 0≤-⇒≤; <+1; inv-pos; <⇒0<-)
 open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fromℕᴿ-suc; fromℕᴿ-zero)
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (IsLimit; IsArchimedean; fromℕ-suc-pos; positivesInvertible)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·)
+open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·; ·-monoˡ-≤)
 open import Reals.Analysis.Limits regular extensive pnno F using (Converges)
-open import Reals.Analysis.Cauchy regular extensive pnno F using (LimitRate; mkRate; rate; rate⇒converges)
+open import Reals.Analysis.Cauchy regular extensive pnno F using (LimitRate; mkRate; rate; rate⇒converges; small)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -196,6 +197,26 @@ r-anti {Γ} m i = 0≤-⇒≤ F (≤-resp-≈ F refl (⟺ eq)
          ○ H.+-cong Γ (H.*-congʳ Γ (inv-at (m ℕ.+ i)) ○ H.*-identityˡ Γ ra)
                       (H.-‿cong Γ (H.*-congʳ Γ (inv-at m) ○ H.*-identityˡ Γ rb)))
 
+-- 1/(P (n + 1) + n + 1) · L ≤ 1/(n + 1) when L ≤ P + 1: rescaling the
+-- index by P + 1 absorbs a factor L.
+r-scale : ∀ (P n : Γ ⇒ N) {L : Γ ⇒ Carrier} → L ≤ ι ∘ ℕ.suc P →
+          1/[1+ (P ℕ.· ℕ.suc n) ℕ.+ n ] · L ≤ 1/[1+ n ]
+r-scale {Γ} P n L≤ = ≤-resp-≈ F refl δp (·-monoˡ-≤ (<⇒≤ (r-pos Ω)) L≤)
+  where
+  open RS Γ
+  Ω = (P ℕ.· ℕ.suc n) ℕ.+ n
+  -- ι (Ω + 1) = ι (P + 1) ι (n + 1)
+  mult : ι ∘ ℕ.suc Ω ≈ ι ∘ ℕ.suc P · ι ∘ ℕ.suc n
+  mult = ι-suc Ω ○ H.+-congʳ Γ (ι-+ _ _ ○ H.+-congʳ Γ (ι-· P (ℕ.suc n) ○ H.*-congˡ Γ (ι-suc n)))
+       ○ solve 2 (λ p q → (p :* (q :+ con (+ 1)) :+ q) :+ con (+ 1) := (p :+ con (+ 1)) :* (q :+ con (+ 1)))
+               refl (ι ∘ P) (ι ∘ n)
+       ○ ⟺ (H.*-cong Γ (ι-suc P) (ι-suc n))
+  r = 1/[1+ Ω ]
+  δp : r · ι ∘ ℕ.suc P ≈ 1/[1+ n ]
+  δp = ⟺ (H.*-identityʳ Γ _) ○ H.*-congˡ Γ (⟺ (inv-at n))
+     ○ solve 4 (λ d p q r → (d :* p) :* (q :* r) := ((p :* q) :* d) :* r) refl r (ι ∘ ℕ.suc P) (ι ∘ ℕ.suc n) 1/[1+ n ]
+     ○ H.*-congʳ Γ (H.*-congʳ Γ (⟺ mult) ○ inv-at Ω) ○ H.*-identityˡ Γ _
+
 r≤2r : ∀ (n : Γ ⇒ N) → 1/[1+ n ] ≤ 2/[1+ n ]
 r≤2r {Γ} n = ≤-resp-≈ F (H.+-identityˡ Γ _) refl (+-mono-≤ F (<⇒≤ (r-pos n)) ≤-refl)
 
@@ -242,3 +263,34 @@ rate⇒limit {x = x} {l} {μ} L = record { converges = λ g n →
           ⟨ π₁ , μ ∘ ⟨ π₁ , ℕ.suc (π₂ ℕ.+ π₂) ⟩ ⟩ ∘ ⟨ g , n ⟩ ≈ ⟨ g , μ ∘ ⟨ g , ℕ.suc (n ℕ.+ n) ⟩ ℕ.+ ℕ.zero ⟩
   inner g n = ⟨⟩∘ ○ ⟨⟩-cong₂ project₁
     (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (pullʳ (ℕ.∘-+ π₂ π₂ _ ○ ℕ.+-cong project₂ project₂))) ○ ⟺ (ℕ.+-zeroʳ _))
+
+------------------------------------------------------------------------
+-- Slack: in an Archimedean field, a bound that holds up to every
+-- 1/(j+1) holds exactly.
+
+≤-slack : IsArchimedean F → ∀ {a b : Γ ⇒ Carrier} →
+          (∀ {Δ} (h : Δ ⇒ Γ) (j : Δ ⇒ N) → a ∘ h ≤ b ∘ h + 1/[1+ j ]) → a ≤ b
+≤-slack arch {a} {b} bd = mk≤ λ g lt →
+  runᴸ initial-descends (mapᴸ (λ k (j , le) → go g k j le (bd (g ∘ k) j)) (small arch (<⇒0<- F lt)))
+  where
+  go : ∀ {Δ D} (g : Δ ⇒ _) (k : D ⇒ Δ) (j : D ⇒ N) → 2/[1+ j ] ≤ (a ∘ g - b ∘ g) ∘ k →
+       a ∘ g ∘ k ≤ b ∘ g ∘ k + 1/[1+ j ] → IsInitial D
+  go {D = D} g k j le up = <-irrefl (≤-<-trans up (<-≤-trans lt₁ le₂))
+    where
+    open RS D
+    B = b ∘ g ∘ k
+    r<2r : 1/[1+ j ] < 2/[1+ j ]
+    r<2r = <-resp-≈ (H.+-identityˡ D _) refl (+-mono-< 1/[1+ j ] (r-pos j))
+    lt₁ : B + 1/[1+ j ] < B + 2/[1+ j ]
+    lt₁ = <-resp-≈ (H.+-comm D _ _) (H.+-comm D _ _) (+-mono-< B r<2r)
+    eq : B + (a ∘ g - b ∘ g) ∘ k ≈ a ∘ g ∘ k
+    eq = H.+-congˡ D (∘-− (a ∘ g) (b ∘ g) k ○ H.+-cong D assoc (H.-‿cong D assoc))
+       ○ solve 2 (λ A B → B :+ (A :- B) := A) refl (a ∘ g ∘ k) B
+    le₂ : B + 2/[1+ j ] ≤ a ∘ g ∘ k
+    le₂ = ≤-resp-≈ F refl eq (+-mono-≤ F ≤-refl le)
+
+within-slack : IsArchimedean F → ∀ {ε a b : Γ ⇒ Carrier} →
+               (∀ {Δ} (h : Δ ⇒ Γ) (j : Δ ⇒ N) → W (ε ∘ h + 1/[1+ j ]) (a ∘ h) (b ∘ h)) → W ε a b
+within-slack arch {ε} {a} {b} w = Spec.mkWithin
+  (≤-slack arch λ h j → ≤-resp-≈ F (⟺ (∘-− a b h)) refl (Spec.Within.upper (w h j)))
+  (≤-slack arch λ h j → ≤-resp-≈ F (⟺ (∘-− b a h)) refl (Spec.Within.lower (w h j)))

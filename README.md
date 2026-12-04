@@ -2,44 +2,74 @@
 
 Constructive real numbers objects in a category, in Agda.
 
-For a regular, extensive category `𝒞` with a parametrised natural numbers object, the
-library states what it means for an object of `𝒞` to be an object of real numbers. It
-proves that such objects are unique up to isomorphism. All of this is phrased in `𝒞`'s
-internal logic, using Kripke–Joyal forcing over generalised elements. The integers,
-rationals and reals are each specified by a universal property; concrete constructions
-are instances of it.
+The usual way to formalise the reals is to pick one construction in one foundation. This
+library instead works inside an arbitrary category `𝒞`, which only needs to be regular
+and extensive and to have a parametrised natural numbers object. It does four things:
 
-## Status
+- states what it means for an object of `𝒞` to be an object of real numbers;
+- proves that such objects are unique up to isomorphism;
+- constructs them from whatever extra structure `𝒞` has;
+- develops elementary analysis that works in every such setting.
 
-| Milestone | Content | State |
-|---|---|---|
-| M1 | Bishop reals over stdlib (`Reals.Bishop`) | done |
-| M2 | Internal logic of a regular extensive category (`Categories.Internal`) | done |
-| M3 | Commutative ring and ordered field objects | done |
-| M4 | Natural numbers, integers and rationals objects, with universal properties | done |
-| M5 | Specification of the reals; uniqueness theorems | done |
-| M6 | Setoids model: Bishop reals are `CauchyReals` (`Reals.Instance.Setoids.Cauchy`) | done |
-| M7 | Dedekind reals in a regular extensive category with ∀, ⇒ and a power object of ℚ: `DedekindReals` (`Reals.Construction.Dedekind.Reals.dedekindReals`) | done (deriving the assumptions from `Topos` is a stretch goal) |
-| M8 | Cauchy reals beyond Setoids (Π-pretopos); the comparison `R_C ⇒ R_D` is already M5's `compare` (stretch) | planned |
-| M9 | Analysis in any ordered field object (`Reals.Analysis.*`): limits, Cauchy moduli, continuity, approximate IVT and extreme values, series and the ratio test, `exp`, its continuity and exp (x + y) = exp x · exp y; max for both constructions, sups of the Dedekind reals | done, except exact sups of continuous functions |
+Everything is phrased in `𝒞`'s internal logic, using Kripke–Joyal forcing over
+generalised elements. The same theorems therefore hold in Setoids, in a topos of sheaves,
+in a realizability topos, or in any other model with enough structure.
 
-In M5, the following are proved:
+## Headlines
 
-- the three predicates `IsArchimedean`, `IsCauchyComplete` and `IsDedekindComplete`;
-- density of ℚ in an Archimedean field;
-- uniqueness of maps into an Archimedean field;
-- **Dedekind reals are terminal among Archimedean ordered fields**
-  (`Reals.Properties.Dedekind.toDedekind`), so any two are isomorphic;
-- **Cauchy reals are initial among Archimedean, Cauchy-complete ordered fields**
-  (`Reals.Properties.Cauchy.fromCauchy`), so any two are isomorphic;
-- **Archimedean + Dedekind complete ⇒ Cauchy complete**
-  (`Reals.Properties.Cauchy.dedekind⇒cauchy`), so the Dedekind reals are Cauchy complete;
-- the comparison map from the Cauchy to the Dedekind reals
-  (`Reals.Properties.Uniqueness.compare`).
+- **The specification is a universal property.** ℕ, ℤ, ℚ and ℝ are each defined by a
+  universal property (`IsIntegers`, `IsRationals`, `CauchyReals`, `DedekindReals`).
+  Concrete constructions are instances of it, and downstream code accepts any object
+  that satisfies it.
+- **Two kinds of reals, both unique.**
+  - The Dedekind reals are terminal among Archimedean ordered fields.
+  - The Cauchy reals are initial among Archimedean, Cauchy-complete ordered fields.
+  - So any two Dedekind reals objects are isomorphic, and so are any two Cauchy reals
+    objects. A canonical comparison map runs from the Cauchy reals to the Dedekind reals.
+- **Constructions in general categories:**
+  - The Dedekind reals are built as two-sided cuts. This needs ∀, ⇒ and a power object
+    of ℚ, which any topos with an NNO has.
+  - The Cauchy reals are built as regular rational sequences modulo convergence to 0.
+    This needs a sequence object ℚ^N and effective quotients, which any Π-pretopos has.
+    Without choice, the result is an Archimedean ordered field in which every regular
+    sequence of rationals has a limit. With countable choice, it is fully Cauchy complete.
+- **Analysis for any ordered field object:**
+  - limits, Cauchy moduli and continuity;
+  - an approximate intermediate value theorem and approximate extreme values;
+  - series and the ratio test;
+  - `exp`, with its continuity and `exp (x + y) = exp x · exp y`;
+  - exact sups on `[a, b]` for a uniform modulus of continuity.
+- **A concrete model.** In Setoids, Bishop's regular-sequence reals over stdlib's ℚ form
+  a `CauchyReals` object. They are also usable on their own as a setoid-level real-number
+  library.
+- **Fully checked:** `--without-K --safe`, no postulates, no holes.
 
-See [PLAN.md](PLAN.md) for the design, the module layout and milestone details,
-[Performance.md](Performance.md) for typechecking-speed notes, and
-[Logic.md](Logic.md) for how the internal logic (forcing, covers, connectives) works.
+## A short tour
+
+| Where | What |
+|---|---|
+| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, induction over a PNNO. See [Logic.md](Logic.md). |
+| `Categories.Object.{NumberObjects,OrderedField,Rationals.*}` | Ring and ordered-field objects; ℕ, ℤ and ℚ objects with their universal properties and arithmetic. |
+| `Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |
+| `Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, the comparison map, and countable choice ⇒ Cauchy completeness. |
+| `Reals.Construction.Dedekind.*` | The Dedekind reals in a category with ∀, ⇒ and a power object of ℚ (`dedekindReals`). |
+| `Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
+| `Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |
+| `Reals.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. |
+| `Reals.RingSolver` | A complete solver for commutative rings, used throughout. |
+
+As a taste, here are the headline results of `Reals.Construction.Cauchy`. They are
+proved for any category with the required structure:
+
+```agda
+orderedField         : OrderedField                     -- ℝᶜ = R / Null
+isArchimedean        : IsArchimedean orderedField
+isApproximable       : IsRationallyApproximable isRationals orderedField
+isRationallyComplete : IsRationallyCauchyComplete isRationals orderedField
+fromCauchyᶜ          : ∀ F → IsArchimedean F → IsRationallyCauchyComplete isRationals F →
+                       OrderedField⇒ orderedField F    -- initiality
+cauchyReals          : CountableChoice → CauchyReals isRationals
+```
 
 ## Building
 
@@ -51,12 +81,14 @@ make check      # every module, one process each, hole-free and --safe (about 10
 make html       # browsable HTML in ./html
 ```
 
-Typechecking is capped at 2 GB of RAM (`+RTS -M2G`). Each module checks in under a
+Typechecking is capped at 2 GB of RAM (`+RTS -M2G`), and each module checks in under a
 minute.
 
-## Conventions
+## Further reading
 
-- Universal properties first: `IsIntegers`, `IsRationals`, `DedekindReals`, … are
-  predicates; downstream code takes any object satisfying them.
-- Reuse agda-categories and stdlib; follow their naming and record layout.
-- No instance arguments in our own APIs; no `rewrite`.
+- [PLAN.md](PLAN.md): design decisions, references and the module layout.
+- [Logic.md](Logic.md): how the internal logic works (forcing, covers, connectives).
+- [Performance.md](Performance.md): notes on keeping typechecking fast.
+
+Conventions: universal properties first, reuse agda-categories and stdlib, no instance
+arguments in our own APIs, and no `rewrite`.

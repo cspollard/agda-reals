@@ -202,6 +202,7 @@ src/
     Logic.agda                         -- re-exports the above; Eqₛ, ⊩-Eq, ⊩-¬
     Induction.agda                     -- induction on subobjects of a PNNO
     Instance/Setoids.agda              -- sanity check: the logic of Setoids is pointwise
+    Sequence.agda                      -- M8: sequence objects X^N, effective quotients, CountableChoice
     PowerObject.agda                   -- M7: power objects in Kripke–Joyal form (name, ∈, ext)
   Categories/Object/                   -- internal algebra
     Boolean.agda                       -- 𝟚 = 1 + 1, decidable predicates
@@ -224,6 +225,7 @@ src/
     Properties/Dedekind.agda           -- Dedekind reals terminal (toDedekind)
     Properties/Cauchy.agda             -- Cauchy reals initial (fromCauchy); Dedekind ⇒ Cauchy
     Properties/Uniqueness.agda         -- up-to-iso theorems
+    Properties/CountableChoice.agda    -- M8: countable choice + rationally complete ⇒ Cauchy complete
     Properties/Cuts.agda               -- U upward closed, L downward closed, L < U
     Construction/Dedekind/Cut.agda     -- M7: ℝᴰ ⊆ PQ × PQ, the object of cuts (cut-⇔)
     Construction/Dedekind/Order.agda   -- M7: <ₛ on ℝᴰ; asymmetry, cotransitivity, ≤-antisym
@@ -273,7 +275,15 @@ src/
     Analysis/Binomial.agda             -- M9: binomial theorem for terms; product of partial sums
     Analysis/ExpAdd.agda               -- M9: exp (x + y) = exp x · exp y
     Analysis/Sup.agda                  -- M9: exact sup on [a, b] for a uniform ℕ-modulus
-    Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
+    Construction/Cauchy.agda           -- M8: Cauchy reals ℝᶜ = R/Null from ℚ^N + effective quotients;
+                                       --     Archimedean, approximable, rationally complete, initial;
+                                       --     Cauchy complete under countable choice
+    Construction/Cauchy/Sequences.agda -- M8: linearly regular sequences, Null, bounds
+    Construction/Cauchy/Positive.agda  -- M8: eventually positive sequences, inverses
+    Construction/Cauchy/Formulas.agda  -- M8: Regₛ, Nullₛ, Ltₛ as formulas over ℚ^N
+    Construction/Cauchy/Quotient.agda  -- M8: ℝ = R/Null and its ring structure
+    Construction/Cauchy/Order.agda     -- M8: the order; ℝ is an ordered field
+    Construction/Cauchy/Embedding.agda -- M8: ℚ ⇒ ℝ, classes of regular sequences, limits
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
     Bishop/Properties/{Equality,Order,Abs,Distance,Ring,Field,Rational}.agda -- M1 laws
@@ -564,6 +574,17 @@ The M7 modules check in about 25 s once their dependencies are built (warm cache
 comparison `R_C ⇒ R_D` is M5's abstract `compare`; it is mono in general and an iso
 under countable choice); continuity of
 operations; locales/formal-topology reals for the point-free setting.
+
+**Cauchy reals done** (`Reals/Construction/Cauchy.agda`). Given regular + extensive + PNNO,
+∀ (HeytingSubobjects), the object ℚ^N and effective quotients: ℝᶜ = R/Null, where R ⊆ ℚ^N
+is the linearly regular sequences and Null is "x − y → 0". Without choice, ℝᶜ is an
+Archimedean ordered field, rationally approximable and rationally Cauchy complete, so
+initial among such fields (`fromCauchyᶜ`). Under `CountableChoice` (a cover of Γ × N
+splits on a cover of Γ), it is Cauchy complete and a `CauchyReals`. That step is
+field-generic (`Properties/CountableChoice.agda`, `choice⇒cauchy`), using `within-slack`
+(Bridge): in an Archimedean field, a bound that holds up to every 1/(j+1) holds exactly.
+Open: the comparison with the Dedekind reals, and an instance of the construction
+(e.g. Setoids, which satisfies countable choice in MLTT).
 
 **M9 – Analysis.** Elementary analysis for any ordered field object F (Bishop–Bridges
 ch. 2), over generalised elements, with no countable choice: moduli are morphisms
