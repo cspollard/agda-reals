@@ -369,6 +369,17 @@ Two Agda snags, each with a local workaround:
       is compared. 14 s. An opaque `Lmax`/`Umax` (with an `unfolding` block for the cut
       lemmas) was worse: it exhausted the 2 GB heap.
 
+- **Analysis by induction on N (M9).** Two patterns recur.
+  - *Search by walking.* "Some grid point has |f| small" is not a subobject one can
+    search, but the disjunction "found one so far ∨ the current value is still negative"
+    is. `IVT.walk` proves it at every n by `N-ind-⊩`, splitting each step by
+    cotransitivity of <; at the end, "still negative" contradicts f b > 0 (`⊩-initial`
+    via `<-irrefl`). No choice is used, and the found point exists locally.
+  - *Inequalities through equations.* `≤` is not a subobject, so `N-ind-⊩` does not apply
+    to it directly. With `Max`, x ≤ y iff max x y = y, an equation, i.e. the pullback of
+    `Eqₛ`. `Series.≤-ind` proves u ≤ v at every n this way; Bernoulli's inequality and the
+    comparison test are instances.
+
 ## 5. Where to look
 
 | Module | Contents |

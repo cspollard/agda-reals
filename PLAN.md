@@ -249,12 +249,16 @@ src/
     Construction/Dedekind/Field.agda   -- M7: orderedFieldᴰ, Archimedean
     Construction/Dedekind/Reals.agda   -- M7: Dedekind complete; dedekindReals
     Properties/MaxDedekind.agda        -- M9: Dedekind reals have max (L_x ∪ L_y, U_x ∩ U_y)
+    Properties/SupDedekind.agda        -- M9: sup of inhabited, bounded, upper-located sets
     Analysis/Within.agda               -- M9: Within ε a b (|a − b| ≤ ε) as a metric; separation
     Analysis/Limits.agda               -- M9: ε–N convergence; uniqueness, sums, scalings
     Analysis/{Estimates,Products}.agda -- M9: bounds 1 + a²; limits of products
     Analysis/Inverses.agda             -- M9: limits of inverses
     Analysis/Cauchy.agda               -- M9: Cauchy with a modulus; limits with a rate
     Analysis/Continuity.agda           -- M9: uniform continuity on bounded sets; +, ·, max, ⁻¹
+    Analysis/Bridge.agda               -- M9: IsLimit ⇔ ε–N limits with a rate
+    Analysis/IVT.agda                  -- M9: approximate intermediate value theorem
+    Analysis/Series.agda               -- M9: partial sums; comparison test; geometric series
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
@@ -570,8 +574,28 @@ and every "there is an N" is local (`Locally`).
   stage. Constants, the identity, composition, −, +, · and max are continuous, and
   so are inverses of functions bounded below by a positive c; hence polynomials
   (`poly-example`). Continuity of min of moduli needs `Max`.
-*Status: done* except approximate IVT and sup/inf (which need located sets) and
-Cauchy-reals max. Each module checks in well under a minute.
+- `Analysis.Bridge`: the specification's `IsLimit` (|x n − l| ≤ 1/(n+1)) is an ε–N
+  limit with rate μ = π₂ (`limit⇒rate`, `limit⇒converges`); a limit with any rate μ is
+  an `IsLimit` of n ↦ x (μ (2n + 1)) (`rate⇒limit`).
+- `Properties.SupDedekind`: in the Dedekind reals (with Heyting subobjects) an
+  inhabited, bounded-above, upper-located set S ⊆ Γ × R has a sup, the value of the
+  cut L = {q | ∃u > q. ∃s ∈ S. u < s}, U = {q | ∃u < q. ¬∃s ∈ S. u < s}; no countable
+  choice.
+- `Analysis.IVT`: approximate IVT (`approx-ivt`). For continuous f in an Archimedean F,
+  a ≤ b, f a < 0 < f b and ε > 0, locally some x ∈ [a, b] has |f x| ≤ ε. The proof
+  walks the clamped grid min b (a + iδ), δ the modulus for ε, by induction on N over
+  a disjunction (`walk`): no choice and no division by the number of steps.
+- `Analysis.Series`: partial sums by primitive recursion (`psum`); induction on N for
+  ≤ via the equation max u v = v (`≤-ind`), and for ≈ (`≈-ind`). Comparison test
+  (`comparison`): if |a n| ≤ b n and Σ b has a Cauchy modulus μ, Σ a has the modulus
+  k ↦ μ (2k + 1). Geometric series (`geometric`): for 0 ≤ q < 1 in an Archimedean F,
+  Σ qⁿ converges to ρ with (1 − q) ρ = 1, via (1 − q) Σ_{i<n} qⁱ = 1 − qⁿ
+  (`geo-closed`) and Bernoulli qⁿ (1 + n (1 − q)) ≤ 1 (`bernoulli`).
+*Status: done* except: sup/inf of a continuous f on [a, b] and the approximate extreme
+value theorem (they need a finite max over the grid and a walk that tracks it); exp
+and its continuity (needs the ratio test, descent of locally chosen limits to a global
+morphism by uniqueness, and the Cauchy product); Cauchy-reals max. Each module checks
+in well under a minute.
 
 ## 6. Risks and open questions
 

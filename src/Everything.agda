@@ -36,6 +36,7 @@ import Reals.Properties.ProductAssoc
 import Reals.Properties.Witness
 import Reals.Properties.Inverse
 import Reals.Properties.MaxDedekind
+import Reals.Properties.SupDedekind
 import Reals.Construction.Dedekind.Ring
 import Reals.Construction.Dedekind.Group
 import Reals.Construction.Dedekind.CommRing
@@ -55,4 +56,7 @@ import Reals.Analysis.Estimates
 import Reals.Analysis.Products
 import Reals.Analysis.Inverses
 import Reals.Analysis.Cauchy
+import Reals.Analysis.Bridge
 import Reals.Analysis.Continuity
+import Reals.Analysis.IVT
+import Reals.Analysis.Series
