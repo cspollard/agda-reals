@@ -469,3 +469,56 @@ inv-cont {Γ} {f} {u} c 0<c c≤f fu cf = record
 
 poly-example : ∀ (c : Γ ⇒ C) → Continuous ((c ∘ π₁) · (π₂ · π₂) + π₂)
 poly-example c = sum-cont (prod-cont (const-cont c) (prod-cont id-cont id-cont)) id-cont
+
+------------------------------------------------------------------------
+-- Lipschitz on bounded sets: if |x|, |y| ≤ K and |x − y| ≤ δ give
+-- |f x − f y| ≤ δ L(K), then f is continuous, with modulus
+-- ω(K, ε) = ε / (1 + L(K)²).
+
+lipschitz-cont : ∀ {f : Γ ×ᶜ C ⇒ C} (β L : Γ ×ᶜ C ⇒ C) →
+  (∀ {Δ} (g : Δ ⇒ Γ) {K x : Δ ⇒ C} → W K x 0# → W (β ∘ ⟨ g , K ⟩) (f ∘ ⟨ g , x ⟩) 0#) →
+  (∀ {Δ} (g : Δ ⇒ Γ) {K δ x y : Δ ⇒ C} → W K x 0# → W K y 0# → W δ x y →
+     W (δ · (L ∘ ⟨ g , K ⟩)) (f ∘ ⟨ g , x ⟩) (f ∘ ⟨ g , y ⟩)) →
+  Continuous f
+lipschitz-cont {Γ} {f} β L bnd lip = record
+  { bound       = β
+  ; modulus     = ε̂ · r
+  ; bounded     = bnd
+  ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (ω-pt g)) (ωpos g p)
+  ; continuous  = λ g {K} {ε} p wx wy w →
+      within-mono (ωL≤ε g (ωpos g p)) (lip g wx wy (within-resp (ω-pt g) refl refl w))
+  }
+  where
+  L̂ : Γ ×ᶜ (C ×ᶜ C) ⇒ C
+  L̂ = L ∘ ⟨ π₁ , K̂ ⟩
+  S : Γ ×ᶜ (C ×ᶜ C) ⇒ C
+  S = 1# + L̂ · L̂
+  0<S : 0# < S
+  0<S = 0<1+sq L̂
+  r : Γ ×ᶜ (C ×ᶜ C) ⇒ C
+  r = proj₁ (inverse (#-inr 0<S))
+
+  module _ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} where
+    P = pt g K ε
+    Lg : Δ ⇒ C
+    Lg = L ∘ ⟨ g , K ⟩
+    S-pt : S ∘ P ≈ 1# + Lg · Lg
+    S-pt = sq∘ L̂ P ○ H.+-congˡ Δ (H.*-cong Δ eL eL)
+      where
+      eL : L̂ ∘ P ≈ Lg
+      eL = rep₁-pt L project₁ K̂-pt
+    Sr : (1# + Lg · Lg) · (r ∘ P) ≈ 1#
+    Sr = H.*-congʳ Δ (⟺ S-pt) ○ ⟺ (∘-· S r P) ○ (proj₂ (inverse (#-inr 0<S)) ⟩∘⟨refl) ○ ∘-1 P
+    ω-pt : (ε̂ · r) ∘ P ≈ ε · (r ∘ P)
+    ω-pt = ∘-· _ _ _ ○ H.*-congʳ Δ ε̂-pt
+    ωpos : 0# < ε → 0# < ε · (r ∘ P)
+    ωpos p = ·-pos p (inv-pos F (<-resp-≈ (∘-0 P) S-pt (<-stable P 0<S)) Sr)
+    ωL≤ε : 0# < ε · (r ∘ P) → (ε · (r ∘ P)) · Lg ≤ ε
+    ωL≤ε q = ≤-resp-≈ F refl eq
+      (0≤-⇒≤ F (≤-resp-≈ F refl (dist′ (ε · (r ∘ P))) (0≤-· (<⇒≤ q) (≤⇒0≤- F (≤-1+sq Lg)))))
+      where
+      open RS Δ
+      dist′ : ∀ ω → ω · ((1# + Lg · Lg) - Lg) ≈ ω · (1# + Lg · Lg) - ω · Lg
+      dist′ ω = solve 2 (λ ω l → ω :* ((con (+ 1) :+ l :* l) :- l) := ω :* (con (+ 1) :+ l :* l) :- ω :* l) refl ω Lg
+      eq : (ε · (r ∘ P)) · (1# + Lg · Lg) ≈ ε
+      eq = H.*-assoc Δ _ _ _ ○ H.*-congˡ Δ (H.*-comm Δ _ _ ○ Sr) ○ H.*-identityʳ Δ ε

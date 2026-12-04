@@ -42,11 +42,14 @@ open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRin
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
+open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian)
-open import Categories.Object.OrderedField.Properties regular extensive using (<⇒0<-; dense)
-open import Reals.Specification regular extensive pnno using (Within)
+open import Categories.Object.OrderedField.Properties regular extensive
+  using (<⇒0<-; dense; neg-pos; +-cancelʳ-<; ≤⇒0≤-; 0≤-⇒≤; ≤-resp-≈)
+open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
@@ -188,3 +191,61 @@ limit-+ {x = x} {y} {l} {m} cx cy g ε p =
 limit-− : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
           Converges (x - y) (l - m)
 limit-− cx cy = limit-+ cx (limit-neg cy)
+
+------------------------------------------------------------------------
+-- Order passes to limits
+
+-- dropping the first K terms
+limit-shift : ∀ {y : Γ ×ᶜ N ⇒ Carrier} {l : Γ ⇒ Carrier} (K : Γ ⇒ N) →
+              Converges y l → Converges (y ∘ ⟨ π₁ , (K ∘ π₁) ℕ.+ π₂ ⟩) l
+limit-shift {y = y} {l} K cy g ε p =
+  mapᴸ (λ k (M , t) → M , mkTail λ h j → within-resp refl (eqy k M h j) refl (tail t h (K ∘ ((g ∘ k) ∘ h) ℕ.+ j)))
+       (cy g ε p)
+  where
+  eqy : ∀ {E D} (k : E ⇒ _) (M : E ⇒ N) (h : D ⇒ E) (j : D ⇒ N) →
+        y ∘ ⟨ (g ∘ k) ∘ h , M ∘ h ℕ.+ (K ∘ ((g ∘ k) ∘ h) ℕ.+ j) ⟩ ≈
+        (y ∘ ⟨ π₁ , (K ∘ π₁) ℕ.+ π₂ ⟩) ∘ ⟨ (g ∘ k) ∘ h , M ∘ h ℕ.+ j ⟩
+  eqy k M h j = (refl⟩∘⟨ ⟨⟩-cong₂ refl
+                   (⟺ (ℕ.+-assoc _ _ _) ○ ℕ.+-cong (ℕ.+-comm _ _) refl ○ ℕ.+-assoc _ _ _))
+    ○ ⟺ (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (ℕ.∘-+ _ _ _ ○ ℕ.+-cong (pullʳ project₁) project₂)))
+
+private
+  diff∘ : ∀ (a b : Γ ⇒ Carrier) (h : Δ ⇒ Γ) → (a - b) ∘ h ≈ a ∘ h - b ∘ h
+  diff∘ {Δ = Δ} a b h = ∘-+ a (- b) h ○ H.+-congˡ Δ (∘-- b h)
+
+limit-nonneg : ∀ {x : Γ ×ᶜ N ⇒ Carrier} {l : Γ ⇒ Carrier} → Converges x l →
+               (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → 0# ≤ x ∘ ⟨ g , n ⟩) → 0# ≤ l
+limit-nonneg {Γ} {x} {l} cx nn = mk≤ λ {Δ} g p →
+  let e-pos = neg-pos F (<-resp-≈ refl (∘-0 g) p)
+      (d , 0<d , d<e) = dense F e-pos
+  in go g d d<e (cx g d 0<d)
+  where
+  go : ∀ {Δ} (g : Δ ⇒ Γ) (d : Δ ⇒ Carrier) → d < - (l ∘ g) →
+       Locally (λ k → Σ[ M ∈ _ ⇒ N ] Tail x l (g ∘ k) (d ∘ k) M) → IsInitial Δ
+  go {Δ} g d d<e (c ▸ (M , t)) =
+    initial-local c (<-irrefl (≤-<-trans (nn (g ∘ k) M) xM<0))
+    where
+    k = Cover.cover c
+    D = Cover.Γ′ c
+    L xM : D ⇒ Carrier
+    L = l ∘ (g ∘ k)
+    xM = x ∘ ⟨ g ∘ k , M ⟩
+    up : xM - L ≤ d ∘ k
+    up = ≤-resp-≈ F (H.+-congʳ D (refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-zeroʳ M))) refl (Within.upper (tail-at t ℕ.zero))
+    lt : d ∘ k < - L
+    lt = <-resp-≈ refl (∘-- (l ∘ g) k ○ H.-‿cong D assoc) (<-stable k d<e)
+    xM<0 : xM < 0#
+    xM<0 = +-cancelʳ-< F (- L) (<-resp-≈ refl (⟺ (H.+-identityˡ D (- L))) (≤-<-trans up lt))
+
+limit-≤ : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
+          (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → x ∘ ⟨ g , n ⟩ ≤ y ∘ ⟨ g , n ⟩) → l ≤ m
+limit-≤ {x = x} {y} cx cy le =
+  0≤-⇒≤ F (limit-nonneg (limit-− cy cx) λ g n → ≤-resp-≈ F refl (⟺ (diff∘ y x _)) (≤⇒0≤- F (le g n)))
+
+limit-within : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m ε : Γ ⇒ Carrier} → Converges x l → Converges y m →
+               (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → W (ε ∘ g) (x ∘ ⟨ g , n ⟩) (y ∘ ⟨ g , n ⟩)) → W ε l m
+limit-within {x = x} {y} {ε = ε} cx cy w = mkWithin
+  (limit-≤ (limit-− cx cy) (limit-const ε) λ g n →
+     ≤-resp-≈ F (⟺ (diff∘ x y _)) (⟺ (pullʳ project₁)) (Within.upper (w g n)))
+  (limit-≤ (limit-− cy cx) (limit-const ε) λ g n →
+     ≤-resp-≈ F (⟺ (diff∘ y x _)) (⟺ (pullʳ project₁)) (Within.lower (w g n)))

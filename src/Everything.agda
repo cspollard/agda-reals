@@ -65,3 +65,4 @@ import Reals.Analysis.Extreme
 import Reals.Analysis.Descent
 import Reals.Analysis.Ratio
 import Reals.Analysis.Exp
+import Reals.Analysis.ExpContinuity

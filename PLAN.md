@@ -268,6 +268,7 @@ src/
     Analysis/Descent.agda              -- M9: local limits descend to a global morphism
     Analysis/Ratio.agda                -- M9: Σ 2⁻ⁿ with a modulus; ratio test (ratio ½)
     Analysis/Exp.agda                  -- M9: exp : F ⇒ F as the sum of Σ xⁿ/n!
+    Analysis/ExpContinuity.agda        -- M9: exp is bounded, locally Lipschitz, continuous
     Construction/Cauchy.agda           -- (planned, M8) in a Π-pretopos / exact LCCC + PNNO
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
@@ -573,7 +574,8 @@ and every "there is an N" is local (`Locally`).
   are equal (`within-all`); with max it is dist a b ≤ ε (`within⇔dist`).
 - `Analysis.Limits`: `Converges x l` for x : Γ × N ⇒ F, l : Γ ⇒ F (for every stage and
   ε > 0, locally an N past which x is within ε of l); limits are unique, and limits of
-  constants, sums, differences and negations. `Products` and `Inverses`: limits of
+  constants, sums, differences and negations; tails (`limit-shift`), and order and
+  closeness pass to limits (`limit-nonneg`, `limit-≤`, `limit-within`). `Products` and `Inverses`: limits of
   products (bounds |l| ≤ 1 + l², no max) and of inverses (l · m ≈ 1).
 - `Analysis.Cauchy`: `CauchyModulus x μ` (any modulus μ : Γ × N ⇒ N), the subsequence
   along μ is regular, so has a limit with a rate in a Cauchy-complete F (`cauchy-limit`);
@@ -582,7 +584,9 @@ and every "there is an N" is local (`Locally`).
   and a modulus, both morphisms, valid on every bounded set |x| ≤ K, uniformly in the
   stage. Constants, the identity, composition, −, +, · and max are continuous, and
   so are inverses of functions bounded below by a positive c; hence polynomials
-  (`poly-example`). Continuity of min of moduli needs `Max`.
+  (`poly-example`). Continuity of min of moduli needs `Max`. A function bounded and
+  Lipschitz on bounded sets, with bound and constant given as morphisms of K, is
+  continuous (`lipschitz-cont`).
 - `Analysis.Bridge`: the specification's `IsLimit` (|x n − l| ≤ 1/(n+1)) is an ε–N
   limit with rate μ = π₂ (`limit⇒rate`, `limit⇒converges`); a limit with any rate μ is
   an `IsLimit` of n ↦ x (μ (2n + 1)) (`rate⇒limit`).
@@ -614,10 +618,17 @@ and every "there is an N" is local (`Locally`).
   L > 1 + term (x, K)², the tail term (x, K + i)/(L + 1) passes the ratio test, and
   shifting back (`limit-unshift`) gives a local limit of expS; these descend to
   `exp : F ⇒ F` with `exp-converges : Converges expS exp`.
+- `Analysis.ExpContinuity`: for |x|, |y| ≤ K and |x − y| ≤ δ, induction gives
+  |term (x, n)| ≤ term (K, n) and |term (x, n) − term (y, n)| ≤ δ term (K, n − 1), so
+  |expS (x, n) − expS (y, n)| ≤ δ expS (K, n) (`expS-diff`). Partial sums at K ≥ 0
+  are below exp K (`expS≤exp`, via `Limits.limit-≤` and `limit-shift`), and the bounds
+  pass to the limit (`Limits.limit-within`): |exp x| ≤ exp K (`exp-bound`) and
+  |exp x − exp y| ≤ δ exp K (`exp-lipschitz`). `Continuity.lipschitz-cont` turns these
+  into `exp-continuous`.
 - `Properties.MaxCauchy`: the Cauchy reals have max. On ℚ, max is a definition by
   cases on the boolean test `lt?` (`Categories.Object.Rationals`); it is 1-Lipschitz,
   so maxima of regular rational sequences are regular, and maxima pass to limits.
-*Status: done* except: continuity of exp and exp (x + y) = exp x · exp y (Cauchy
+*Status: done* except: exp (x + y) = exp x · exp y (Cauchy
 products); the exact sup of a continuous f on [a, b] in a Cauchy-complete F (from
 `approx-evt` and descent). Each module checks in well under a minute.
 
