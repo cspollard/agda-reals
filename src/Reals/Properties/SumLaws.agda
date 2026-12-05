@@ -5,7 +5,9 @@
 -- formulas with the right forcing clauses:
 --   Z ⇔ (· < 0)  ⇒  Sumₛ Z L ⇔ L,    Z ⇔ (0 < ·)  ⇒  Sumₛ Z U ⇔ U;
 --   N ⇔ −U       ⇒  Sumₛ L N ⇔ (· < 0),
---   M ⇔ −L       ⇒  Sumₛ U M ⇔ (0 < ·).
+--   M ⇔ −L       ⇒  Sumₛ U M ⇔ (0 < ·);
+-- and their mirror images (Sum-zeroʳ-L/U, Sum-invL′/U′) by Sum-swap;
+-- Sum-neg: if φ′ ⇔ φ(−·) and ψ′ ⇔ ψ(−·) then Sumₛ φ′ ψ′ ⇔ Sumₛ φ ψ (−·).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -38,15 +40,15 @@ import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Reals.Specification regular extensive pnno as S
 import Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
 open import Reals.Properties.Locate regular extensive pnno isRationals using (Gap-elim; locate)
-open import Reals.Properties.Sum regular extensive pnno isRationals using (Sumₛ; Sum-intro; Sum-intro′; Sum-elim)
+open import Reals.Properties.Sum regular extensive pnno isRationals using (Sumₛ; Sum-intro; Sum-intro′; Sum-elim; Sum-comm)
 
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open Cover using (cover)
 open S.IsCut
 
 private
@@ -133,6 +135,13 @@ private
 
 
 ------------------------------------------------------------------------
+-- Commutativity as an equivalence
+
+Sum-swap : ∀ {Γ} (φ ψ : Sub (Γ ×ᶜ Qᶜ)) {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
+           ⟨ g , s ⟩ ⊩ Sumₛ φ ψ ⇔ ⟨ g , s ⟩ ⊩ Sumₛ ψ φ
+Sum-swap φ ψ g s = mk⇔ (Sum-comm φ ψ g s) (Sum-comm ψ φ g s)
+
+------------------------------------------------------------------------
 -- Unit laws
 
 module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) {Z : Sub (Γ ×ᶜ Qᶜ)} where
@@ -162,6 +171,16 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) {Z : Su
     bwd (c ▸ (r , p , u)) = local {φ = Sumₛ Z U} c
       (Sum-intro′ Z U (g ∘ cover c) (from (z (g ∘ cover c) (s ∘ cover c ℚ.- r)) (OFP.<⇒0<- Qf p)) u
         (cancelʳ (s ∘ cover c) r))
+
+  Sum-zeroʳ-L : (∀ {Δ} (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → ⟨ g , r ⟩ ⊩ Z ⇔ r ℚo.< ℚ.0#) →
+                ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ L Z ⇔ ⟨ g , s ⟩ ⊩ L
+  Sum-zeroʳ-L z g s = mk⇔ (λ m → to (Sum-zeroˡ-L z g s) (Sum-comm L Z g s m))
+                          (λ m → Sum-comm Z L g s (from (Sum-zeroˡ-L z g s) m))
+
+  Sum-zeroʳ-U : (∀ {Δ} (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → ⟨ g , r ⟩ ⊩ Z ⇔ ℚ.0# ℚo.< r) →
+                ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ U Z ⇔ ⟨ g , s ⟩ ⊩ U
+  Sum-zeroʳ-U z g s = mk⇔ (λ m → to (Sum-zeroˡ-U z g s) (Sum-comm U Z g s m))
+                          (λ m → Sum-comm Z U g s (from (Sum-zeroˡ-U z g s) m))
 
 ------------------------------------------------------------------------
 -- Inverse laws
@@ -205,6 +224,49 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
         (from (n (g ∘ cover c) (s ∘ cover c ℚ.- (a ℚ.+ s ∘ cover c)))
           (⊩-resp-≈ {φ = L} (⟨⟩-cong₂ refl
             (QH.sym _ (negdiff (s ∘ cover c) (a ℚ.+ s ∘ cover c) ○ diff (QH.+-comm _ (s ∘ cover c) a)))) l)))
+
+  Sum-invL′ : ∀ {N : Sub (Γ ×ᶜ Qᶜ)} →
+              (∀ {Δ} (g : Δ ⇒ Γ) (t : Δ ⇒ Qᶜ) → ⟨ g , t ⟩ ⊩ N ⇔ ⟨ g , ℚ.- t ⟩ ⊩ U) →
+              ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ N L ⇔ s ℚo.< ℚ.0#
+  Sum-invL′ {N} n g s = mk⇔ (λ m → to (Sum-invL n g s) (Sum-comm N L g s m))
+                            (λ p → Sum-comm L N g s (from (Sum-invL n g s) p))
+
+  Sum-invU′ : ∀ {M : Sub (Γ ×ᶜ Qᶜ)} →
+              (∀ {Δ} (g : Δ ⇒ Γ) (t : Δ ⇒ Qᶜ) → ⟨ g , t ⟩ ⊩ M ⇔ ⟨ g , ℚ.- t ⟩ ⊩ L) →
+              ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ M U ⇔ ℚ.0# ℚo.< s
+  Sum-invU′ {M} n g s = mk⇔ (λ m → to (Sum-invU n g s) (Sum-comm M U g s m))
+                            (λ p → Sum-comm U M g s (from (Sum-invU n g s) p))
+
+------------------------------------------------------------------------
+-- Negation: −(a + b) = (−a) + (−b), at the level of formulas.
+
+module _ {Γ} {φ ψ φ′ ψ′ : Sub (Γ ×ᶜ Qᶜ)}
+  (eφ : ∀ {Δ} (g : Δ ⇒ Γ) (t : Δ ⇒ Qᶜ) → ⟨ g , t ⟩ ⊩ φ′ ⇔ ⟨ g , ℚ.- t ⟩ ⊩ φ)
+  (eψ : ∀ {Δ} (g : Δ ⇒ Γ) (t : Δ ⇒ Qᶜ) → ⟨ g , t ⟩ ⊩ ψ′ ⇔ ⟨ g , ℚ.- t ⟩ ⊩ ψ) where
+
+  private
+    -- −r + −(t − r) ≈ −t
+    negsum : ∀ {D} (r t : D ⇒ Qᶜ) → ℚ.- r ℚ.+ ℚ.- (t ℚ.- r) ≈ ℚ.- t
+    negsum {D} r t = QP.⁻¹-∙-comm D r (t ℚ.- r) ○ QH.-‿cong D (shift r t)
+
+    inv⊩ : ∀ {χ : Sub (Γ ×ᶜ Qᶜ)} {D} {g : D ⇒ Γ} {t : D ⇒ Qᶜ} → ⟨ g , t ⟩ ⊩ χ → ⟨ g , ℚ.- (ℚ.- t) ⟩ ⊩ χ
+    inv⊩ {χ} {t = t} = ⊩-resp-≈ {φ = χ} (⟨⟩-cong₂ refl (QH.sym _ (inv t)))
+
+  Sum-neg : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ φ′ ψ′ ⇔ ⟨ g , ℚ.- s ⟩ ⊩ Sumₛ φ ψ
+  Sum-neg {Δ} g s = mk⇔ (λ m → fwd (Sum-elim φ′ ψ′ g s m)) (λ m → bwd (Sum-elim φ ψ g (ℚ.- s) m))
+    where
+    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ′ × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ ψ′)) →
+          ⟨ g , ℚ.- s ⟩ ⊩ Sumₛ φ ψ
+    fwd (c ▸ (r , a , b)) = local {φ = Sumₛ φ ψ} c
+      (Sum-intro′ φ ψ (g ∘ cover c) (to (eφ (g ∘ cover c) r) a) (to (eψ (g ∘ cover c) (s ∘ cover c ℚ.- r)) b)
+        (negsum r (s ∘ cover c) ○ QH.sym _ (ℚ.∘-- s (cover c))))
+    bwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ × ⟨ g ∘ k , (ℚ.- s) ∘ k ℚ.- r ⟩ ⊩ ψ)) →
+          ⟨ g , s ⟩ ⊩ Sumₛ φ′ ψ′
+    bwd (c ▸ (r , a , b)) = local {φ = Sumₛ φ′ ψ′} c
+      (Sum-intro′ φ′ ψ′ (g ∘ cover c) (from (eφ (g ∘ cover c) (ℚ.- r)) (inv⊩ {χ = φ} a))
+        (from (eψ (g ∘ cover c) (ℚ.- ((ℚ.- s) ∘ cover c ℚ.- r))) (inv⊩ {χ = ψ} b))
+        (QP.⁻¹-∙-comm _ r ((ℚ.- s) ∘ cover c ℚ.- r) ○ QH.-‿cong _ (shift r ((ℚ.- s) ∘ cover c))
+          ○ QH.-‿cong _ (ℚ.∘-- s (cover c)) ○ inv (s ∘ cover c)))
 
 ------------------------------------------------------------------------
 -- Associativity, for formulas φ₁₂, φ₂₃ forced exactly where the sums are.

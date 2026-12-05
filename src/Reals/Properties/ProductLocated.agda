@@ -26,7 +26,6 @@ module Reals.Properties.ProductLocated
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)

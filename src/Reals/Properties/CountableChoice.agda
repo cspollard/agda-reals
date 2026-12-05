@@ -55,7 +55,7 @@ open import Reals.Specification regular extensive pnno
   using (Within; IsArchimedean; IsRegular; IsLimit; IsCauchyComplete; IsRationallyApproximable;
          IsRationallyCauchyComplete; embed)
 open import Reals.Analysis.Within regular extensive pnno F
-  using (1/[1+_]; 2/[1+_]; r-pos; within-trans; within-sym; within-resp; within-stable)
+  using (1/[1+_]; r-pos; within-trans; within-sym; within-resp; within-stable)
 open import Reals.Properties.Density regular extensive pnno using (density)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 open import Reals.Analysis.Bridge regular extensive pnno F using (r-odd; within-slack)

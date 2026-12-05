@@ -3,7 +3,8 @@
 ------------------------------------------------------------------------
 -- Elementary facts about cuts (M7): the upper part is closed upwards,
 -- the lower part downwards, and every lower rational lies below every
--- upper one.
+-- upper one; being a cut is stable under reindexing (IsCut-^*) and
+-- depends only on the forcing clauses (IsCut-resp).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -27,8 +28,6 @@ open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
-open import Categories.Internal.Image regular using (RegularEpi-∘; RegularEpi-resp-≈; IsIso⇒RegularEpi)
 
 open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
@@ -40,9 +39,7 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cocartesian (Extensive.cocartesian extensive)
-  using (∘[]; [_,_]; i₁; i₂; inject₁; inject₂; []-cong₂; +-swap; +-swap∘swap)
+  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂; _⁂_) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 
@@ -156,3 +153,53 @@ module _ {L U L′ U′ : Sub (Γ ×ᶜ Qᶜ)}
           (Σ[ b ∈ BinaryCover Δ ] (⟨ g ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ L × ⟨ g ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U)) →
           (Σ[ b ∈ BinaryCover Δ ] (⟨ g ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ L′ × ⟨ g ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U′))
     loc g {q} {r} (b , l , u) = b , to (eL (g ∘ e₁ b) (q ∘ e₁ b)) l , to (eU (g ∘ e₂ b) (r ∘ e₂ b)) u
+
+------------------------------------------------------------------------
+-- Cuts are stable under reindexing the parameters.
+
+module _ {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
+  private
+    module IC = S.IsCut ic
+
+  IsCut-^* : ∀ {Δ} (h : Δ ⇒ Γ) → S.IsCut isRationals ((h ⁂ id) ^* L) ((h ⁂ id) ^* U)
+  IsCut-^* {Δ} h = record
+    { inhabitedL = inh {φ = L} (inhabited-at {φ = L} IC.inhabitedL h)
+    ; inhabitedU = inh {φ = U} (inhabited-at {φ = U} IC.inhabitedU h)
+    ; roundedL   = λ g q → mk⇔
+        (λ m → rnd {φ = L} g (to (IC.roundedL (h ∘ g) q) (to (⊩-⁂ {φ = L} h g q) m)))
+        (λ w → from (⊩-⁂ {φ = L} h g q) (from (IC.roundedL (h ∘ g) q) (dnr {φ = L} g w)))
+    ; roundedU   = λ g q → mk⇔
+        (λ m → rnd {φ = U} g (to (IC.roundedU (h ∘ g) q) (to (⊩-⁂ {φ = U} h g q) m)))
+        (λ w → from (⊩-⁂ {φ = U} h g q) (from (IC.roundedU (h ∘ g) q) (dnr {φ = U} g w)))
+    ; disjoint   = λ g q l u → IC.disjoint (h ∘ g) q (to (⊩-⁂ {φ = L} h g q) l) (to (⊩-⁂ {φ = U} h g q) u)
+    ; located    = λ g lt → loc g (IC.located (h ∘ g) lt)
+    }
+    where
+    -- ⟨ g , q ⟩ in the pullback is ⟨ h ∘ g , q ⟩ in φ
+    pull : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} {D E} (g : D ⇒ Δ) (k : E ⇒ D) (r : E ⇒ Qᶜ) →
+           ⟨ (h ∘ g) ∘ k , r ⟩ ⊩ φ → ⟨ g ∘ k , r ⟩ ⊩ (h ⁂ id) ^* φ
+    pull {φ} g k r m = from (⊩-⁂ {φ = φ} h (g ∘ k) r) (⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ assoc refl) m)
+
+    push : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} {D E} (g : D ⇒ Δ) (k : E ⇒ D) (r : E ⇒ Qᶜ) →
+           ⟨ g ∘ k , r ⟩ ⊩ (h ⁂ id) ^* φ → ⟨ (h ∘ g) ∘ k , r ⟩ ⊩ φ
+    push {φ} g k r m = ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ sym-assoc refl) (to (⊩-⁂ {φ = φ} h (g ∘ k) r) m)
+
+    inh : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} → Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ h ∘ k , q ⟩ ⊩ φ) →
+          Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ (h ⁂ id) ^* φ)
+    inh {φ} = mapᴸ λ k (q , m) → q , from (⊩-⁂ {φ = φ} h k q) m
+
+    rnd : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} {D} (g : D ⇒ Δ) {R : ∀ {E} → E ⇒ D → E ⇒ Qᶜ → Set (ℓ ⊔ e)} →
+          Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (R k r × ⟨ (h ∘ g) ∘ k , r ⟩ ⊩ φ)) →
+          Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (R k r × ⟨ g ∘ k , r ⟩ ⊩ (h ⁂ id) ^* φ))
+    rnd {φ} g = mapᴸ λ k (r , lt , m) → r , lt , pull {φ} g k r m
+
+    dnr : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} {D} (g : D ⇒ Δ) {R : ∀ {E} → E ⇒ D → E ⇒ Qᶜ → Set (ℓ ⊔ e)} →
+          Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (R k r × ⟨ g ∘ k , r ⟩ ⊩ (h ⁂ id) ^* φ)) →
+          Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (R k r × ⟨ (h ∘ g) ∘ k , r ⟩ ⊩ φ))
+    dnr {φ} g = mapᴸ λ k (r , lt , m) → r , lt , push {φ} g k r m
+
+    loc : ∀ {D} (g : D ⇒ Δ) {q r : D ⇒ Qᶜ} →
+          Σ[ b ∈ BinaryCover D ] (⟨ (h ∘ g) ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ L × ⟨ (h ∘ g) ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U) →
+          Σ[ b ∈ BinaryCover D ] (⟨ g ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ (h ⁂ id) ^* L ×
+                                  ⟨ g ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ (h ⁂ id) ^* U)
+    loc g {q} {r} (b , l , u) = b , pull {L} g (e₁ b) (q ∘ e₁ b) l , pull {U} g (e₂ b) (r ∘ e₂ b) u

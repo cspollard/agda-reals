@@ -25,14 +25,12 @@ module Reals.Properties.MaxDedekind
   (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   where
 
-open import Level using (_⊔_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
@@ -43,8 +41,7 @@ open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno using (density)
 open import Reals.Properties.Images regular extensive pnno using (<-local)
-import Reals.Properties.Dedekind regular extensive pnno as Ded
-import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
+import Reals.Properties.RealCuts
 import Reals.Properties.Witness
 import Reals.Properties.Cuts
 
@@ -52,62 +49,18 @@ open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; ⟨⟩-cong₂; project₁; project₂; _⁂_; ⁂∘⟨⟩; g-η) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; ⟨⟩-cong₂; project₁; _⁂_; g-η) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 open Equivalence using (to; from)
 
 module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindReals isRationals) where
   private
-    module R = DedekindReals R
-    RF = R.orderedField
-    arch = R.isArchimedean
-    module F = OrderedField RF
-    module ℚ = CommutativeRing ℚ
-    Qᶜ = ℚ.Carrier
-    C = F.Carrier
-    Qo = Ordered.orderedField isRationals
-    module Qo = OrderedField Qo
+    open Reals.Properties.RealCuts regular extensive pnno isRationals R
     module W = Reals.Properties.Witness regular extensive pnno isRationals
+    open W using (ρ>; ⊩-ρ>)
     module Cuts = Reals.Properties.Cuts regular extensive pnno isRationals
     open Lattice RF using (Max; IsMaxOf; maxOf-resp; maxOf-stable; maxOf-unique; maxOf-local; maxOf⇒IsMax)
-
-    ⌜_⌝F : ∀ {Δ} → Δ ⇒ Qᶜ → Δ ⇒ C
-    ⌜ q ⌝F = ⌜_⌝ isRationals RF q
-
-    hom< : ∀ {Δ} {q r : Δ ⇒ Qᶜ} → q Qo.< r → ⌜ q ⌝F F.< ⌜ r ⌝F
-    hom< = Ordered.hom-< isRationals RF (embed isRationals RF)
-
-    Lₓ Uₓ : ∀ {Γ} → Γ ⇒ C → Sub (Γ ×ᶜ Qᶜ)
-    Lₓ = Ded.Lₓ isRationals R RF arch
-    Uₓ = Ded.Uₓ isRationals R RF arch
-
-    ⊩-Lₓ : ∀ {Γ Δ} {x : Γ ⇒ C} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Lₓ x ⇔ ⌜ q ⌝F F.< x ∘ g
-    ⊩-Lₓ = Ded.⊩-Lₓ isRationals R RF arch
-
-    ⊩-Uₓ : ∀ {Γ Δ} {x : Γ ⇒ C} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Uₓ x ⇔ x ∘ g F.< ⌜ q ⌝F
-    ⊩-Uₓ = Ded.⊩-Uₓ isRationals R RF arch
-
-    cutₓ : ∀ {Γ} (x : Γ ⇒ C) → IsCut isRationals (Lₓ x) (Uₓ x)
-    cutₓ = Ded.cutₓ isRationals R RF arch
-
-    -- ρ>(q, u) ⇔ u < q
-    ρ> : Sub (Qᶜ ×ᶜ Qᶜ)
-    ρ> = ⟨ π₂ , π₁ ⟩ ^* Qo.<ₛ
-
-    ⊩-ρ> : ∀ {Δ} (q u : Δ ⇒ Qᶜ) → ⟨ q , u ⟩ ⊩ ρ> ⇔ u Qo.< q
-    ⊩-ρ> q u = mk⇔ (λ m → ⊩-resp-≈ {φ = Qo.<ₛ} eq (to (⊩-^* ⟨ π₂ , π₁ ⟩ {Qo.<ₛ}) m))
-                   (λ m → from (⊩-^* ⟨ π₂ , π₁ ⟩ {Qo.<ₛ}) (⊩-resp-≈ {φ = Qo.<ₛ} (⟺ eq) m))
-      where
-      eq : ⟨ π₂ , π₁ ⟩ ∘ ⟨ q , u ⟩ ≈ ⟨ u , q ⟩
-      eq = ⟨⟩∘ ○ ⟨⟩-cong₂ project₂ project₁
-
-    _>′_ : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)
-    a >′ b = b Qo.< a
-
-    r3 : ∀ {A B D E X} {f : A ⇒ X} {g : B ⇒ A} {h : D ⇒ B} {k : E ⇒ D} →
-         ((f ∘ g) ∘ h) ∘ k ≈ f ∘ ((g ∘ h) ∘ k)
-    r3 = assoc ○ assoc ○ (refl⟩∘⟨ sym-assoc)
 
   ----------------------------------------------------------------------
   -- The cut of max x y
@@ -236,31 +189,14 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindRe
                           (IsCut.inhabitedL (cutₓ x))
       ; inhabitedU = mapᴸ (λ k (b , eq , m) → π₂ ∘ b , ⊩-resp-≈ {φ = Umax} (eqb eq) m)
                           (⊩-∃-elim π₁ {Umax} inhU)
-      ; roundedL   = W.Wit-rounded {φ = Lxy} {ρ = Qo.<ₛ} Qo._<_ (λ h → Qo.<-stable h) shrinkL closedL
-      ; roundedU   = W.Wit-rounded {φ = Uxy} {ρ = ρ>} _>′_ (λ h → Qo.<-stable h) shrinkU closedU
+      ; roundedL   = W.Wit-roundedL Lxy
+      ; roundedU   = W.Wit-roundedU Uxy
       ; disjoint   = disj
       ; located    = loc
       }
       where
       eqb : ∀ {Δ} {k : Δ ⇒ Γ} {b : Δ ⇒ Γ ×ᶜ Qᶜ} → π₁ ∘ b ≈ id ∘ k → b ≈ ⟨ k , π₂ ∘ b ⟩
       eqb eq = ⟺ (⟨⟩-cong₂ (⟺ identityˡ ○ ⟺ eq) refl ○ g-η)
-
-      shrinkL : ∀ {D} (g : D ⇒ Γ) {q u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Lxy → ⟨ q , u ⟩ ⊩ Qo.<ₛ →
-                Σ[ r ∈ D ⇒ Qᶜ ] (q Qo.< r × ⟨ r , u ⟩ ⊩ Qo.<ₛ)
-      shrinkL g _ ρu = OFP.dense Qo ρu
-
-      closedL : ∀ {D} (g : D ⇒ Γ) {q r u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Lxy → ⟨ r , u ⟩ ⊩ Qo.<ₛ → q Qo.< r →
-                ⟨ q , u ⟩ ⊩ Qo.<ₛ
-      closedL g _ ρr q<r = Qo.<-trans q<r ρr
-
-      shrinkU : ∀ {D} (g : D ⇒ Γ) {q u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Uxy → ⟨ q , u ⟩ ⊩ ρ> →
-                Σ[ r ∈ D ⇒ Qᶜ ] (q >′ r × ⟨ r , u ⟩ ⊩ ρ>)
-      shrinkU g {q} {u} _ ρu =
-        let (m , u<m , m<q) = OFP.dense Qo (to (⊩-ρ> q u) ρu) in m , m<q , from (⊩-ρ> m u) u<m
-
-      closedU : ∀ {D} (g : D ⇒ Γ) {q r u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Uxy → ⟨ r , u ⟩ ⊩ ρ> → q >′ r →
-                ⟨ q , u ⟩ ⊩ ρ>
-      closedU g {q} {r} {u} _ ρr r<q = from (⊩-ρ> q u) (Qo.<-trans (to (⊩-ρ> r u) ρr) r<q)
 
       disj : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Lmax → ⟨ g , q ⟩ ⊩ Umax → IsInitial Δ
       disj g q l u = go (to (⊩-∨ {a = ⟨ g , q ⟩} {Lₓ x} {Lₓ y}) (L-elim g q l))

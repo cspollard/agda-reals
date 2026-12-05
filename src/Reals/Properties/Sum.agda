@@ -26,14 +26,13 @@ module Reals.Properties.Sum
   where
 
 open import Level using (_⊔_)
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
@@ -51,7 +50,7 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 

@@ -3,7 +3,9 @@
 ------------------------------------------------------------------------
 -- The formula "∃ u. u ∈ φ ∧ ρ(q, u)" in (γ, q), for φ a family of
 -- subsets of ℚ over Γ and ρ a relation on ℚ, with introduction and
--- elimination at generalised elements; and the two relations used by
+-- elimination at generalised elements; its roundedness for the
+-- relations q < u and ρ>(q, u) ⇔ u < q of a lower and an upper cut
+-- (`Wit-roundedL`, `Wit-roundedU`); and the two relations used by
 -- the inverse of a positive cut (M7):
 --
 --   ρ⁻L (q, u) ⇔ q · u < 1,      ρ⁻U (q, l) ⇔ 0 < l ∧ 1 < q · l.
@@ -25,7 +27,7 @@ module Reals.Properties.Witness
   where
 
 open import Level using (_⊔_)
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
@@ -39,7 +41,7 @@ open OF regular extensive using (cartesian; module CommutativeRing; module IsOrd
 import Categories.Internal.Formula as Formula
 open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
-import Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
+import Categories.Object.OrderedField.Properties regular extensive as OFP
 
 open Category 𝒞
 open HomReasoning
@@ -53,6 +55,7 @@ open BinaryCover using (e₁; e₂)
 private
   module ℚ = CommutativeRing ℚ
   module ℚo = IsOrderedField (Ordered.isOrderedField isRationals)
+  Qo = Ordered.orderedField isRationals
   module QH (Γ : Obj) = CommutativeRingᴬ (ℚ.homRing Γ)
   Qᶜ = ℚ.Carrier
 
@@ -127,6 +130,43 @@ module _ {Γ} {φ : Sub (Γ ×ᶜ Qᶜ)} {ρ : Sub (Qᶜ ×ᶜ Qᶜ)}
 
   Wit-rounded : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Witₛ φ ρ ⇔ Rnd g q
   Wit-rounded g q = mk⇔ (up g q) (down g q)
+
+------------------------------------------------------------------------
+-- The two witness relations of a lower and an upper cut: q < u, and
+-- ρ>(q, u) ⇔ u < q. Witₛ φ for either is rounded, whatever φ is.
+
+ρ> : Sub (Qᶜ ×ᶜ Qᶜ)
+ρ> = ⟨ π₂ , π₁ ⟩ ^* ℚo.<ₛ
+
+⊩-ρ> : ∀ {Δ} (q u : Δ ⇒ Qᶜ) → ⟨ q , u ⟩ ⊩ ρ> ⇔ u ℚo.< q
+⊩-ρ> q u = mk⇔ (λ m → ⊩-resp-≈ {φ = ℚo.<ₛ} eq (to (⊩-^* ⟨ π₂ , π₁ ⟩ {ℚo.<ₛ}) m))
+               (λ m → from (⊩-^* ⟨ π₂ , π₁ ⟩ {ℚo.<ₛ}) (⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ eq) m))
+  where
+  eq : ⟨ π₂ , π₁ ⟩ ∘ ⟨ q , u ⟩ ≈ ⟨ u , q ⟩
+  eq = ⟨⟩∘ ○ ⟨⟩-cong₂ project₂ project₁
+
+_>′_ : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)
+a >′ b = b ℚo.< a
+
+module _ {Γ} (φ : Sub (Γ ×ᶜ Qᶜ)) where
+  Wit-roundedL : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
+                 ⟨ g , q ⟩ ⊩ Witₛ φ ℚo.<ₛ ⇔
+                 Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ Witₛ φ ℚo.<ₛ))
+  Wit-roundedL = Wit-rounded {φ = φ} {ρ = ℚo.<ₛ} ℚo._<_ (λ h → ℚo.<-stable h)
+    (λ g _ ρu → OFP.dense Qo ρu) (λ g _ ρr q<r → ℚo.<-trans q<r ρr)
+
+  Wit-roundedU : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
+                 ⟨ g , q ⟩ ⊩ Witₛ φ ρ> ⇔
+                 Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Witₛ φ ρ>))
+  Wit-roundedU = Wit-rounded {φ = φ} {ρ = ρ>} _>′_ (λ h → ℚo.<-stable h) shrink closed
+    where
+    shrink : ∀ {D} (g : D ⇒ Γ) {q u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ φ → ⟨ q , u ⟩ ⊩ ρ> →
+             Σ[ r ∈ D ⇒ Qᶜ ] (q >′ r × ⟨ r , u ⟩ ⊩ ρ>)
+    shrink g {q} {u} _ ρu =
+      let (m , u<m , m<q) = OFP.dense Qo (to (⊩-ρ> q u) ρu) in m , m<q , from (⊩-ρ> m u) u<m
+    closed : ∀ {D} (g : D ⇒ Γ) {q r u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ φ → ⟨ r , u ⟩ ⊩ ρ> → q >′ r →
+             ⟨ q , u ⟩ ⊩ ρ>
+    closed g {q} {r} {u} _ ρr r<q = from (⊩-ρ> q u) (ℚo.<-trans (to (⊩-ρ> r u) ρr) r<q)
 
 ------------------------------------------------------------------------
 -- Locatedness "q ∈ φ ∨ r ∈ ψ" as a formula: it is local and glues

@@ -23,7 +23,7 @@ module Reals.Properties.ProductLaws
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -41,7 +41,7 @@ open import Reals.Properties.CutIncl regular extensive pnno isRationals using (_
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
-open Equivalence using (to; from)
+open Equivalence using (to)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; ⟨⟩∘) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)

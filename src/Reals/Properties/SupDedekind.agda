@@ -21,6 +21,9 @@
 -- subobjects must form a Heyting category (H); a topos is one. Upper
 -- locatedness is what makes the cut located. MaxDedekind is the case
 -- S = {x, y}, which needs no Heyting structure.
+--
+-- Sups are unique (sup-unique), stable and local, so the local sup
+-- descends to a global one (sup-global).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -52,15 +55,14 @@ import Categories.Object.OrderedField.Properties regular extensive as OFP
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno using (density)
-import Reals.Properties.Dedekind regular extensive pnno as Ded
-import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
+import Reals.Properties.RealCuts
 import Reals.Properties.Witness
 
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; ⟨⟩-cong₂; project₁; project₂; _⁂_; ⁂∘⟨⟩) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂; _⁂_) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 open Equivalence using (to; from)
@@ -68,53 +70,9 @@ open Equivalence using (to; from)
 module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindReals isRationals)
          (H : HeytingSubobjects) where
   private
-    module R = DedekindReals R
-    RF = R.orderedField
-    arch = R.isArchimedean
-    module F = OrderedField RF
-    module ℚ = CommutativeRing ℚ
-    Qᶜ = ℚ.Carrier
-    C = F.Carrier
-    Qo = Ordered.orderedField isRationals
-    module Qo = OrderedField Qo
+    open Reals.Properties.RealCuts regular extensive pnno isRationals R
     module W = Reals.Properties.Witness regular extensive pnno isRationals
-
-    ⌜_⌝F : ∀ {Δ} → Δ ⇒ Qᶜ → Δ ⇒ C
-    ⌜ q ⌝F = ⌜_⌝ isRationals RF q
-
-    hom< : ∀ {Δ} {q r : Δ ⇒ Qᶜ} → q Qo.< r → ⌜ q ⌝F F.< ⌜ r ⌝F
-    hom< = Ordered.hom-< isRationals RF (embed isRationals RF)
-
-    Lₓ Uₓ : ∀ {Γ} → Γ ⇒ C → Sub (Γ ×ᶜ Qᶜ)
-    Lₓ = Ded.Lₓ isRationals R RF arch
-    Uₓ = Ded.Uₓ isRationals R RF arch
-
-    ⊩-Lₓ : ∀ {Γ Δ} {x : Γ ⇒ C} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Lₓ x ⇔ ⌜ q ⌝F F.< x ∘ g
-    ⊩-Lₓ = Ded.⊩-Lₓ isRationals R RF arch
-
-    ⊩-Uₓ : ∀ {Γ Δ} {x : Γ ⇒ C} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Uₓ x ⇔ x ∘ g F.< ⌜ q ⌝F
-    ⊩-Uₓ = Ded.⊩-Uₓ isRationals R RF arch
-
-    cutₓ : ∀ {Γ} (x : Γ ⇒ C) → IsCut isRationals (Lₓ x) (Uₓ x)
-    cutₓ = Ded.cutₓ isRationals R RF arch
-
-    -- ρ>(q, u) ⇔ u < q
-    ρ> : Sub (Qᶜ ×ᶜ Qᶜ)
-    ρ> = ⟨ π₂ , π₁ ⟩ ^* Qo.<ₛ
-
-    ⊩-ρ> : ∀ {Δ} (q u : Δ ⇒ Qᶜ) → ⟨ q , u ⟩ ⊩ ρ> ⇔ u Qo.< q
-    ⊩-ρ> q u = mk⇔ (λ m → ⊩-resp-≈ {φ = Qo.<ₛ} eq (to (⊩-^* ⟨ π₂ , π₁ ⟩ {Qo.<ₛ}) m))
-                   (λ m → from (⊩-^* ⟨ π₂ , π₁ ⟩ {Qo.<ₛ}) (⊩-resp-≈ {φ = Qo.<ₛ} (⟺ eq) m))
-      where
-      eq : ⟨ π₂ , π₁ ⟩ ∘ ⟨ q , u ⟩ ≈ ⟨ u , q ⟩
-      eq = ⟨⟩∘ ○ ⟨⟩-cong₂ project₂ project₁
-
-    _>′_ : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)
-    a >′ b = b Qo.< a
-
-    r3 : ∀ {A B D E X} {f : A ⇒ X} {g : B ⇒ A} {h : D ⇒ B} {k : E ⇒ D} →
-         ((f ∘ g) ∘ h) ∘ k ≈ f ∘ ((g ∘ h) ∘ k)
-    r3 = assoc ○ assoc ○ (refl⟩∘⟨ sym-assoc)
+    open W using (ρ>; ⊩-ρ>)
 
   ----------------------------------------------------------------------
   -- Located sets
@@ -257,8 +215,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindRe
     cut inh bd ul = record
       { inhabitedL = joinᴸ (mapᴸ inL inh)
       ; inhabitedU = joinᴸ (mapᴸ inU bd)
-      ; roundedL   = W.Wit-rounded {φ = Lpre} {ρ = Qo.<ₛ} Qo._<_ (λ h → Qo.<-stable h) shrinkL closedL
-      ; roundedU   = W.Wit-rounded {φ = Upre} {ρ = ρ>} _>′_ (λ h → Qo.<-stable h) shrinkU closedU
+      ; roundedL   = W.Wit-roundedL Lpre
+      ; roundedU   = W.Wit-roundedU Upre
       ; disjoint   = disj
       ; located    = loc
       }
@@ -272,23 +230,6 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindRe
             Locally (λ j → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k ∘ j , q ⟩ ⊩ U)
       inU k (b , ub) = mapᴸ (λ j (q , qu) → q , U-intro (k ∘ j) q (b ∘ j) (ub-stable j ub) (to (⊩-Uₓ j q) qu))
                             (IsCut.inhabitedU (cutₓ b))
-
-      shrinkL : ∀ {D} (g : D ⇒ Γ) {q u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Lpre → ⟨ q , u ⟩ ⊩ Qo.<ₛ →
-                Σ[ r ∈ D ⇒ Qᶜ ] (q Qo.< r × ⟨ r , u ⟩ ⊩ Qo.<ₛ)
-      shrinkL g _ ρu = OFP.dense Qo ρu
-
-      closedL : ∀ {D} (g : D ⇒ Γ) {q r u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Lpre → ⟨ r , u ⟩ ⊩ Qo.<ₛ → q Qo.< r →
-                ⟨ q , u ⟩ ⊩ Qo.<ₛ
-      closedL g _ ρr q<r = Qo.<-trans q<r ρr
-
-      shrinkU : ∀ {D} (g : D ⇒ Γ) {q u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Upre → ⟨ q , u ⟩ ⊩ ρ> →
-                Σ[ r ∈ D ⇒ Qᶜ ] (q >′ r × ⟨ r , u ⟩ ⊩ ρ>)
-      shrinkU g {q} {u} _ ρu =
-        let (m , u<m , m<q) = OFP.dense Qo (to (⊩-ρ> q u) ρu) in m , m<q , from (⊩-ρ> m u) u<m
-
-      closedU : ∀ {D} (g : D ⇒ Γ) {q r u : D ⇒ Qᶜ} → ⟨ g , u ⟩ ⊩ Upre → ⟨ r , u ⟩ ⊩ ρ> → q >′ r →
-                ⟨ q , u ⟩ ⊩ ρ>
-      closedU g {q} {r} {u} _ ρr r<q = from (⊩-ρ> q u) (Qo.<-trans (to (⊩-ρ> r u) ρr) r<q)
 
       disj : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → ⟨ g , q ⟩ ⊩ U → IsInitial Δ
       disj g q l uq = go (W.Wit-elim Upre ρ> g q uq)
@@ -366,3 +307,60 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindRe
         Locally (λ k → Σ[ v ∈ _ ⇒ C ] IsSupOf S k v)
   sup S inh bd ul = mapᴸ (λ k (v , cv) → v , value-sup S inh bd ul k v cv)
     (IsDedekindComplete.value R.isDedekindComplete (L S) (U S) (cut S inh bd ul))
+
+  ----------------------------------------------------------------------
+  -- Suprema respect ≈, are stable, unique and local, so the local sup
+  -- descends to Γ (as sup-descend in Analysis/Sup).
+
+  module _ {Γ} (S : Sub (Γ ×ᶜ C)) where
+    open IsSupOf
+
+    sup-resp : ∀ {Δ} {g g′ : Δ ⇒ Γ} {v v′ : Δ ⇒ C} → g ≈ g′ → v ≈ v′ → IsSupOf S g v → IsSupOf S g′ v′
+    sup-resp eg ev sv = record
+      { upper  = λ h s m → OFP.≤-resp-≈ RF refl (ev ⟩∘⟨refl) (upper sv h s (mem-resp S (⟺ eg ⟩∘⟨refl) m))
+      ; approx = λ h lt → above-cong S (eg ⟩∘⟨refl) refl (approx sv h (F.<-resp-≈ refl (⟺ ev ⟩∘⟨refl) lt))
+      }
+
+    sup-stable : ∀ {Δ E} {g : Δ ⇒ Γ} {v : Δ ⇒ C} (h : E ⇒ Δ) → IsSupOf S g v → IsSupOf S (g ∘ h) (v ∘ h)
+    sup-stable h sv = record
+      { upper  = λ j s m → OFP.≤-resp-≈ RF refl sym-assoc (upper sv (h ∘ j) s (mem-resp S assoc m))
+      ; approx = λ j lt → above-cong S sym-assoc refl (approx sv (h ∘ j) (F.<-resp-≈ refl assoc lt))
+      }
+
+    sup-unique : ∀ {Δ} {g : Δ ⇒ Γ} {v w : Δ ⇒ C} → IsSupOf S g v → IsSupOf S g w → v ≈ w
+    sup-unique sv sw = F.≤-antisym (sup-least S sv (upper sw)) (sup-least S sw (upper sv))
+
+    sup-local : ∀ {Δ} {g : Δ ⇒ Γ} {v : Δ ⇒ C} (c : Cover Δ) →
+                IsSupOf S (g ∘ cover c) (v ∘ cover c) → IsSupOf S g v
+    sup-local {Δ} {g} {v} c sv = record { upper = up ; approx = ap }
+      where
+      up : UpperBound S g v
+      up {E} h s m = F.mk≤ λ j lt → go j lt (pullback-cover c (h ∘ j))
+        where
+        go : ∀ {D} (j : D ⇒ E) → (v ∘ h) ∘ j F.< s ∘ j →
+             Σ[ d ∈ Cover D ] Σ[ k ∈ Γ′ d ⇒ Γ′ c ] (h ∘ j) ∘ cover d ≈ cover c ∘ k → IsInitial D
+        go j lt (d , k , eq) = initial-local d (F._≤_.refute
+            (upper sv k ((s ∘ j) ∘ cover d) (mem-resp S (P g) (mem-stable S (cover d) (mem-stable S j m))))
+            id (F.<-resp-≈ (P v ○ ⟺ identityʳ) (⟺ identityʳ) (F.<-stable (cover d) lt)))
+          where
+          P : ∀ {X} (z : Δ ⇒ X) → ((z ∘ h) ∘ j) ∘ cover d ≈ (z ∘ cover c) ∘ k
+          P z = assoc ○ assoc ○ (refl⟩∘⟨ (sym-assoc ○ eq)) ○ sym-assoc
+
+      Q : ∀ {E′} {d : Cover E′} {k : Γ′ d ⇒ Γ′ c} {h′ : E′ ⇒ Δ} → h′ ∘ cover d ≈ cover c ∘ k →
+          ∀ {X} (z : Δ ⇒ X) → (z ∘ h′) ∘ cover d ≈ (z ∘ cover c) ∘ k
+      Q eq z = assoc ○ (refl⟩∘⟨ eq) ○ sym-assoc
+
+      ap : ∀ {E} (h : E ⇒ Δ) {z : E ⇒ C} → z F.< v ∘ h → Above S (g ∘ h) z
+      ap h {z} lt = let (d , k , eq) = pullback-cover c h in
+        above-local S d (above-cong S (⟺ (Q {d = d} {k = k} {h′ = h} eq g)) refl
+          (approx sv k (F.<-resp-≈ refl (Q {d = d} {k = k} {h′ = h} eq v) (F.<-stable (cover d) lt))))
+
+    -- An inhabited, bounded above, upper located set has a global supremum.
+    sup-global : Inhabited S → BoundedAbove S → UpperLocated S → Σ[ v ∈ Γ ⇒ C ] IsSupOf S id v
+    sup-global inh bd ul = go (sup S inh bd ul)
+      where
+      go : Locally (λ k → Σ[ v ∈ _ ⇒ C ] IsSupOf S k v) → Σ[ v ∈ Γ ⇒ C ] IsSupOf S id v
+      go (c ▸ (v , sv)) = proj₁ d , sup-local c (sup-resp (⟺ identityˡ) (⟺ (proj₂ d)) sv)
+        where
+        d : Σ[ y ∈ Γ ⇒ C ] y ∘ cover c ≈ v
+        d = descend c v λ h g eq → sup-unique (sup-stable h sv) (sup-resp (⟺ eq) refl (sup-stable g sv))

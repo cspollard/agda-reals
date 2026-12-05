@@ -42,7 +42,7 @@ open import Reals.Analysis.Within regular extensive pnno using (within-resp)
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
-open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩; _⁂_) renaming (_×_ to _×ᶜ_)
+open BinaryProducts (Cartesian.products cartesian) using () renaming (_×_ to _×ᶜ_)
 open Equivalence using (to; from)
 open CommutativeRing⇒ using (arr)
 

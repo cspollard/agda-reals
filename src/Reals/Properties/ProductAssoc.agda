@@ -41,16 +41,14 @@ open import Reals.Properties.Product regular extensive pnno isRationals
 open import Reals.Properties.ProductPoints regular extensive pnno isRationals
   using (later; mv; mvL; mvH; above; module Points)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
-open import Level using (_⊔_)
 
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
-open Equivalence using (to; from)
+open Equivalence using (to)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
-open BinaryCover using (e₁; e₂)
 open S.IsCut
 
 private

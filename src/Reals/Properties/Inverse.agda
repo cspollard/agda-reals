@@ -28,8 +28,8 @@ module Reals.Properties.Inverse
   where
 
 open import Level using (_⊔_)
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -99,9 +99,8 @@ private
     ○ QH.*-congˡ D eq ○ QH.*-identityʳ D m
     where open RS D
 
-  _<′_ _>′_ : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)
+  _<′_ : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)
   a <′ b = a ℚo.< b
-  a >′ b = b ℚo.< a
 
 ------------------------------------------------------------------------
 -- The inverse cut
