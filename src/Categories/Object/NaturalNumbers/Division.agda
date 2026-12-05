@@ -30,7 +30,6 @@ open import Function.Bundles using (module Equivalence)
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Morphism.Regular 𝒞 using (RegularEpi⇒Epi)
 open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 
@@ -53,16 +52,6 @@ private
 
 ------------------------------------------------------------------------
 -- Proof principles
-
--- An equation holds if it holds on both pieces of a cover.
-glue-≈ : ∀ {f g : Γ ⇒ X} (c : BinaryCover Γ) →
-         f ∘ e₁ c ≈ g ∘ e₁ c → f ∘ e₂ c ≈ g ∘ e₂ c → f ≈ g
-glue-≈ {f = f} {g} c p q =
-  RegularEpi⇒Epi (BinaryCover.covers c) f g (∘[] ○ []-cong₂ p q ○ ⟺ ∘[])
-
--- Any equation holds at an initial stage.
-initial-≈ : ∀ {f g : Γ ⇒ X} → IsInitial Γ → f ≈ g
-initial-≈ {f = f} {g} i = IsInitial.!-unique₂ i f g
 
 -- Case analysis on a boolean.
 by-𝟚 : ∀ (b : Γ ⇒ 𝟚) {f g : Γ ⇒ X} →
@@ -125,14 +114,8 @@ if-≟-subst F a x y w = by-𝟚 (x ≟ y)
 ------------------------------------------------------------------------
 -- Some order lemmas
 
-≤-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ N} → x ≈ x′ → y ≈ y′ → x ≤ y → x′ ≤ y′
-≤-resp-≈ p q = ⊩-resp-≈ {φ = Leₛ} (⟨⟩-cong₂ p q)
-
 ≤-+ʳ : ∀ (x y : Γ ⇒ N) → x ≤ x + y
 ≤-+ʳ x y = from ≤-correct (+-cong refl (∸-cong (+-comm x y) refl ○ +-∸ y x))
-
-+-cancelʳ-≤ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → x + z ≤ y + z → x ≤ y
-+-cancelʳ-≤ {x = x} {y} z p = from ≤⇔∸≈zero (⟺ (+-∸-+ x y z) ○ to ≤⇔∸≈zero p)
 
 +-cancelˡ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → z + x ≈ z + y → x ≈ y
 +-cancelˡ {x = x} {y} z p = +-cancelʳ z (+-comm x z ○ p ○ +-comm z y)

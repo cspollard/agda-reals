@@ -6,9 +6,9 @@
 -- and |a| ≤ η, |b| ≤ K give |b a| ≤ K η. Bounds are stated with
 -- Within · · 0# (that is, |a| ≤ η).
 --
--- The non-strict sign rule needs a case split: if a b < 0 then a b is
--- invertible, so a and b are apart from 0, and each sign case refutes
--- a hypothesis (Bishop–Bridges, Constructive Analysis 2.2).
+-- The non-strict sign rule (0≤-·, ·-monoʳ-≤, ·-monoˡ-≤) and halving
+-- (0≤-half) are proved in
+-- Categories.Object.OrderedField.Properties and re-exported here.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -34,8 +34,8 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField.Properties regular extensive
   using (≤-resp-≈; +-mono-≤; +-mono-<-<; ≤⇒0≤-; 0≤-⇒≤; neg-pos; ·-#0ˡ; 0<1′; inv-pos)
+import Categories.Object.OrderedField.Properties regular extensive as P
 open import Reals.Specification regular extensive pnno using (Within; mkWithin)
-open import Reals.Analysis.Within regular extensive pnno F using (≤-stable)
 import Reals.RingSolver as RingSolver
 
 open Category 𝒞
@@ -55,48 +55,18 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ Carrier) → Set _
   W = Within F
 
-  -- 0 ≤ a, moved along g
-  nn∘ : ∀ {a : Γ ⇒ Carrier} (g : Δ ⇒ Γ) → 0# ≤ a → 0# ≤ a ∘ g
-  nn∘ g p = ≤-resp-≈ F (∘-0 g) refl (≤-stable g p)
-
-  refute : ∀ {a b : Γ ⇒ Carrier} → a ≤ b → b < a → IsInitial Γ
-  refute {a = a} {b} (mk≤ f) p = f id (<-resp-≈ (⟺ identityʳ) (⟺ identityʳ) p)
-
 ------------------------------------------------------------------------
--- Signs
-
--- A product of non-negatives is not negative.
-private
-  neg-prod : ∀ {a b : Γ ⇒ Carrier} → 0# ≤ a → 0# ≤ b → a · b < 0# → IsInitial Γ
-  neg-prod {Γ} {a} {b} pa pb p =
-    let (c , l , r) = to #⇔ (·-#0ˡ F (#-inl p))
-    in initial-glue c (refute (nn∘ (e₁ c) pa) (<-resp-≈ refl (∘-0 _) l)) (pos (e₂ c) (<-resp-≈ (∘-0 _) refl r))
-    where
-    pos : ∀ {Δ} (g : Δ ⇒ Γ) → 0# < a ∘ g → IsInitial Δ
-    pos {Δ} g 0<a = go (to #⇔ (·-#0ˡ F (#-inl p′)))
-      where
-      p′ : (b ∘ g) · (a ∘ g) < 0#
-      p′ = <-resp-≈ (∘-· a b g ○ H.*-comm Δ _ _) (∘-0 g) (<-stable g p)
-      go : Σ[ c ∈ BinaryCover Δ ] ((b ∘ g) ∘ e₁ c < 0# ∘ e₁ c × 0# ∘ e₂ c < (b ∘ g) ∘ e₂ c) → IsInitial Δ
-      go (c , l , r) = initial-glue c
-        (refute (nn∘ (e₁ c) (nn∘ g pb)) (<-resp-≈ refl (∘-0 _) l))
-        (<-asym (·-pos (<-resp-≈ (∘-0 _) refl r) (<-resp-≈ (∘-0 _) refl (<-stable (e₂ c) 0<a)))
-                (<-resp-≈ (∘-· _ _ _) (∘-0 _) (<-stable (e₂ c) p′)))
+-- Signs (proved in Categories.Object.OrderedField.Properties)
 
 0≤-· : ∀ {a b : Γ ⇒ Carrier} → 0# ≤ a → 0# ≤ b → 0# ≤ a · b
-0≤-· {a = a} {b} pa pb = mk≤ λ g p →
-  neg-prod (nn∘ g pa) (nn∘ g pb) (<-resp-≈ (∘-· a b g) (∘-0 g) p)
+0≤-· = P.0≤-· F
 
 -- Multiplying by a non-negative factor preserves ≤.
 ·-monoʳ-≤ : ∀ {x y c : Γ ⇒ Carrier} → 0# ≤ c → x ≤ y → x · c ≤ y · c
-·-monoʳ-≤ {Γ} {x} {y} {c} q p = 0≤-⇒≤ F (≤-resp-≈ F refl
-  (solve 3 (λ x y c → (y :- x) :* c := y :* c :- x :* c) refl x y c) (0≤-· (≤⇒0≤- F p) q))
-  where open RS Γ
+·-monoʳ-≤ = P.·-monoʳ-≤ F
 
 ·-monoˡ-≤ : ∀ {x y c : Γ ⇒ Carrier} → 0# ≤ c → x ≤ y → c · x ≤ c · y
-·-monoˡ-≤ {Γ} {x} {y} {c} q p = 0≤-⇒≤ F (≤-resp-≈ F refl
-  (solve 3 (λ x y c → c :* (y :- x) := c :* y :- c :* x) refl x y c) (0≤-· q (≤⇒0≤- F p)))
-  where open RS Γ
+·-monoˡ-≤ = P.·-monoˡ-≤ F
 
 -- Squares are not negative.
 0≤-sq : ∀ (a : Γ ⇒ Carrier) → 0# ≤ a · a
@@ -116,9 +86,7 @@ private
 
 -- Halving: 0 ≤ z + z gives 0 ≤ z.
 0≤-half : ∀ {z : Γ ⇒ Carrier} → 0# ≤ z + z → 0# ≤ z
-0≤-half {Γ} {z} (mk≤ f) = mk≤ λ {Δ} g p →
-  f g (<-resp-≈ (⟺ (∘-+ z z g)) (H.+-cong Δ (∘-0 g) (∘-0 g) ○ H.+-identityʳ Δ 0# ○ ⟺ (∘-0 g))
-         (+-mono-<-< F p p))
+0≤-half = P.0≤-half F
 
 ------------------------------------------------------------------------
 -- Bounds

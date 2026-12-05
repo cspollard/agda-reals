@@ -12,6 +12,10 @@
 --
 -- The transport is general: an ordered field structure pulls back along
 -- any ring isomorphism.
+--
+-- Ring maps out of ℚ into an ordered field preserve and reflect the
+-- order (hom-<, hom-reflect, hom-≤), so are ordered-field maps
+-- (hom-OrderedField⇒).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -57,6 +61,11 @@ private
     Γ : Obj
   module C = Concrete regular extensive pnno
   module CQ = OrderedField C.ℚ
+
+  -- The forward map of a ring isomorphism is monic.
+  ≅ᴿ-cancel : ∀ {R S : CommutativeRing} (φ : R ≅ᴿ S) {x y : Γ ⇒ CommutativeRing.Carrier R} →
+              arr (_≅ᴿ_.from φ) ∘ x ≈ arr (_≅ᴿ_.from φ) ∘ y → x ≈ y
+  ≅ᴿ-cancel φ e = ⟺ (cancelˡ (_≅ᴿ_.isoˡ φ)) ○ (refl⟩∘⟨ e) ○ cancelˡ (_≅ᴿ_.isoˡ φ)
 
 
 ------------------------------------------------------------------------
@@ -106,15 +115,12 @@ module _ {R S : CommutativeRing} (φ : R ≅ᴿ S) (S-ordered : IsOrderedField S
     f-1 : f ∘ R.1# {Γ} ≈ Sr.1#
     f-1 = pullˡ F.preserves-1
 
-    gf : ∀ {x : Γ ⇒ R.Carrier} → g ∘ f ∘ x ≈ x
-    gf = cancelˡ (_≅ᴿ_.isoˡ φ)
-
     fg : ∀ {y : Γ ⇒ Sr.Carrier} → f ∘ g ∘ y ≈ y
     fg = cancelˡ (_≅ᴿ_.isoʳ φ)
 
     -- f reflects equality.
     cancel : ∀ {x y : Γ ⇒ R.Carrier} → f ∘ x ≈ f ∘ y → x ≈ y
-    cancel e = ⟺ gf ○ (refl⟩∘⟨ e) ○ gf
+    cancel = ≅ᴿ-cancel φ
 
     #-up : ∀ {x y : Γ ⇒ R.Carrier} → x Rel.# y → f ∘ x S.# f ∘ y
     #-up {x = x} {y} p =
@@ -247,10 +253,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       pe e = F.<-resp-≈ assoc assoc (F.<-stable e p)
 
       cancel : ∀ {Δ} {a b : Δ ⇒ Q.Carrier} → f ∘ a ≈ f ∘ b → a ≈ b
-      cancel e = ⟺ gf ○ (refl⟩∘⟨ e) ○ gf
-        where
-        gf : ∀ {x : _ ⇒ Q.Carrier} → g ∘ f ∘ x ≈ x
-        gf = cancelˡ (_≅ᴿ_.isoˡ toConcrete)
+      cancel = ≅ᴿ-cancel toConcrete
 
       equal : ∀ {Δ} (e : Δ ⇒ Γ) → q ∘ e ≈ r ∘ e → IsInitial Δ
       equal e qr = F.<-asym (pe e) (F.<-resp-≈ (refl⟩∘⟨ qr) (refl⟩∘⟨ ⟺ qr) (pe e))
@@ -269,3 +272,11 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       go (c , eq , ap) = glue⟨⟩ {φ = Q.<ₛ} c
         (⊩-initial (equal (e₁ c) (cancel (sym-assoc ○ eq ○ assoc))))
         (apart (e₂ c) (to CQ.#⇔ ap))
+
+    -- Hence they preserve ≤, and are ordered-field maps.
+    hom-≤ : ∀ (h : CommutativeRing⇒ ℚ F.commutativeRing) {q r : Γ ⇒ Q.Carrier} →
+            q Q.≤ r → arr h ∘ q F.≤ arr h ∘ r
+    hom-≤ h p = F.mk≤ λ k l → Q._≤_.refute p k (hom-reflect h (F.<-resp-≈ assoc assoc l))
+
+    hom-OrderedField⇒ : CommutativeRing⇒ ℚ F.commutativeRing → OrderedField⇒ orderedField F
+    hom-OrderedField⇒ h = record { ring⇒ = h ; preserves-< = hom-< h }

@@ -35,9 +35,8 @@ import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
-open import Categories.Morphism.Regular 𝒞 using (RegularEpi⇒Epi)
 open import Categories.Diagram.Equalizer 𝒞 using (Equalizer; IsEqualizer)
-open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ; cancelˡ)
+open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ; cancelˡ; elimʳ)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 
@@ -658,10 +657,6 @@ private
   inv-at : ∀ (x : Γ ⇒ Q) → Σ[ k ∈ Γ ⇒ N ] (abs ∘ num (ι ∘ x) ≈ ℕ.suc k) → x · (invQ ∘ x) ≈ 1#
   inv-at x h = Q-ext (ι-· x (invQ ∘ x) ~∙ ⊠-cong ~-refl (ι-inv x) ~∙ ⊠-invF (ι ∘ x) h ~∙ ~-sym ι-1)
 
-  -- Equations are local on a binary cover.
-  cover-≈ : ∀ {X} (c : BinaryCover Γ) {f g : Γ ⇒ X} → f ∘ e₁ c ≈ g ∘ e₁ c → f ∘ e₂ c ≈ g ∘ e₂ c → f ≈ g
-  cover-≈ c p q = RegularEpi⇒Epi (BinaryCover.covers c) _ _ (∘[] ○ []-cong₂ p q ○ ⟺ ∘[])
-
   <0F⇔ : ∀ {f : Γ ⇒ Frac} → f <F 0F ⇔ num f ℤ.< ℤ.0#
   <0F⇔ = mk⇔ (ℤ.<-resp-≈ l r) (ℤ.<-resp-≈ (⟺ l) (⟺ r))
     where
@@ -700,7 +695,7 @@ private
     piece : ∀ {Δ} (g : Δ ⇒ _) → x ∘ g · invQ ∘ x ∘ g ≈ 1# → (x · (invQ ∘ x)) ∘ g ≈ 1# ∘ g
     piece g h = ∘-· _ _ g ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl assoc) ○ h ○ ⟺ (∘-1 g)
     go : Σ[ c ∈ BinaryCover _ ] (x ∘ e₁ c QR.< 0# × 0# QR.< x ∘ e₂ c) → x · (invQ ∘ x) ≈ 1#
-    go (c , l , r) = cover-≈ c
+    go (c , l , r) = ℕ.glue-≈ c
       (piece (e₁ c) (inv-at _ (_ , ℤ.neg⇒abs (neg-num l))))
       (piece (e₂ c) (inv-at _ (_ , ℤ.pos⇒abs (pos-num r))))
 
@@ -879,17 +874,14 @@ private
                    (den-⊠ _ _ ○ ZR.*-cong _ (den-int m) (den-int n) ○ ZR.*-identityʳ _ _)
                    (num-int _) (den-int _) refl
 
-  elim! : ∀ {X} {f : ⊤ ⇒ X} → f ∘ ! ≈ f
-  elim! = (refl⟩∘⟨ !-unique id) ○ identityʳ
-
 fromℤ⇒ : CommutativeRing⇒ ℤ.ℤ ℚ-ring
 fromℤ⇒ = elementHom fromℤ
   (λ x y → Q-ext (ι-fromℤ _ ~∙ ~-sym (int-+ x y) ~∙ ~-sym (⊞-cong (ι-fromℤ x) (ι-fromℤ y))
                   ~∙ ~-sym (ι-+ _ _)))
   (λ x y → Q-ext (ι-fromℤ _ ~∙ ~-sym (int-· x y) ~∙ ~-sym (⊠-cong (ι-fromℤ x) (ι-fromℤ y))
                   ~∙ ~-sym (ι-· _ _)))
-  (assoc ○ (refl⟩∘⟨ (⟨⟩∘ ○ ⟨⟩-cong₂ (identityˡ ○ ⟺ elim!) (ℕ.∘-zero _))))
-  (assoc ○ (refl⟩∘⟨ (⟨⟩∘ ○ ⟨⟩-cong₂ (identityˡ ○ ⟺ elim!) (ℕ.∘-zero _))))
+  (assoc ○ (refl⟩∘⟨ (⟨⟩∘ ○ ⟨⟩-cong₂ (identityˡ ○ ⟺ (elimʳ (!-unique id))) (ℕ.∘-zero _))))
+  (assoc ○ (refl⟩∘⟨ (⟨⟩∘ ○ ⟨⟩-cong₂ (identityˡ ○ ⟺ (elimʳ (!-unique id))) (ℕ.∘-zero _))))
 
 fromℤ-<⇔ : ∀ {m n : Γ ⇒ Z} → fromℤ ∘ m < fromℤ ∘ n ⇔ m ℤ.< n
 fromℤ-<⇔ {m = m} {n} = mk⇔
@@ -1097,8 +1089,8 @@ module _ (R : CommutativeRing) ((r , r-inv) : PositivesInvertible R) where
 
   toRing⇒ : CommutativeRing⇒ ℚ-ring R
   toRing⇒ = elementHom toRing toRing-+ toRing-·
-    ((refl⟩∘⟨ ⟺ elim!) ○ at-ι _ ○ val-~ ι-0 ○ val-0F ○ elim!)
-    ((refl⟩∘⟨ ⟺ elim!) ○ at-ι _ ○ val-~ ι-1 ○ val-1F ○ elim!)
+    ((refl⟩∘⟨ ⟺ (elimʳ (!-unique id))) ○ at-ι _ ○ val-~ ι-0 ○ val-0F ○ elimʳ (!-unique id))
+    ((refl⟩∘⟨ ⟺ (elimʳ (!-unique id))) ○ at-ι _ ○ val-~ ι-1 ○ val-1F ○ elimʳ (!-unique id))
 
   -- Any ring map h out of Q agrees with toRing: h ∘ fromℤ is the ring map
   -- out of Z, so h x · (q + 1) = h (x · (q + 1)) = h p = T p, and char.
@@ -1112,14 +1104,11 @@ module _ (R : CommutativeRing) ((r , r-inv) : PositivesInvertible R) where
 
     elem : ∀ {Γ} (x : Γ ⇒ Q) → arr ∘ x ≈ toRing ∘ x
     elem x = char (ι ∘ x) (arr ∘ x) (begin
-      (arr ∘ x) ·ᴿ (T ∘ den (ι ∘ x))                     ≈⟨ ·-cong′ refl (pushˡ′ hZ) ⟨
+      (arr ∘ x) ·ᴿ (T ∘ den (ι ∘ x))                     ≈⟨ ·-cong′ refl (pullˡ hZ) ⟨
       (arr ∘ x) ·ᴿ (arr ∘ fromℤ ∘ den (ι ∘ x))           ≈⟨ arr-· h _ _ ⟨
       arr ∘ (x · (fromℤ ∘ den (ι ∘ x)))                  ≈⟨ refl⟩∘⟨ x-den x ⟩
       arr ∘ fromℤ ∘ num (ι ∘ x)                          ≈⟨ pullˡ hZ ⟩
       T ∘ num (ι ∘ x)                                    ∎) ○ ⟺ (at-ι x)
-      where
-      pushˡ′ : ∀ {A B C D} {p : C ⇒ D} {q : B ⇒ C} {k : B ⇒ D} {y : A ⇒ B} → p ∘ q ≈ k → p ∘ q ∘ y ≈ k ∘ y
-      pushˡ′ e = pullˡ e
 
 -- Ring maps out of Q are unique: R has the positives invertible, as the
 -- image of Q's.
