@@ -61,8 +61,8 @@ limit-local {Γ} {x} {l} c cx {Δ} g ε p = go (pullback-cover c g)
   Goal : ∀ {D} → D ⇒ Δ → Set _
   Goal k = Σ[ M ∈ _ ⇒ N ] Tail x l (g ∘ k) (ε ∘ k) M
 
-  go : Σ[ d ∈ Cover Δ ] Σ[ m ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ m → Locally Goal
-  go (d , m , eq) = fix (cx m (ε ∘ cover d) (pos∘′ (cover d) p))
+  go : PulledBack c g → Locally Goal
+  go (pulled d m eq) = fix (cx m (ε ∘ cover d) (pos∘′ (cover d) p))
     where
     cd = cover d
     cc = cover c

@@ -120,18 +120,19 @@ len : Ctx → ℕ
 len ∙       = zero
 len (Γ ▹ X) = suc (len Γ)
 
+-- Weakening a term: shift every variable past a new innermost one.
+wkᵗ : Tmᶠ Γ X → Tmᶠ (Γ ▹ Y) X
+wkᵗ (‵ x)        = ‵ there x
+wkᵗ (‵! c)       = ‵! c
+wkᵗ (f ⊚ t)      = f ⊚ wkᵗ t
+wkᵗ ‵⟨ s , t ⟩   = ‵⟨ wkᵗ s , wkᵗ t ⟩
+
 private
   -- The type at, and the variable at, an index from the inside.
   tyAt : Ctx → ℕ → Obj
   tyAt ∙       _       = ⊤ᶜ
   tyAt (Γ ▹ X) zero    = X
   tyAt (Γ ▹ X) (suc i) = tyAt Γ i
-
-  wkᵗ : Tmᶠ Γ X → Tmᶠ (Γ ▹ Y) X
-  wkᵗ (‵ x)        = ‵ there x
-  wkᵗ (‵! c)       = ‵! c
-  wkᵗ (f ⊚ t)      = f ⊚ wkᵗ t
-  wkᵗ ‵⟨ s , t ⟩   = ‵⟨ wkᵗ s , wkᵗ t ⟩
 
   vAt : ∀ Γ i → Tmᶠ Γ (tyAt Γ i)
   vAt ∙       _       = ‵! id
@@ -224,9 +225,16 @@ private
   lookup-∘ (ρ , b) k here      = Equiv.refl
   lookup-∘ (ρ , b) k (there i) = lookup-∘ ρ k i
 
-  env-∘ : (ρ : Env Δ Γ) (k : Δ′ ⇒ Δ) → ⟦ ρ ⟧ᵉ ∘ k ≈ ⟦ ρ ∘ᵉ k ⟧ᵉ
-  env-∘ {Γ = ∙}     _       k = !-unique₂
-  env-∘ {Γ = Γ ▹ X} (ρ , b) k = pair∘ Γ k ○ pair-cong Γ (env-∘ ρ k) Equiv.refl
+-- Restricting an environment is composing its morphism.
+env-∘ : (ρ : Env Δ Γ) (k : Δ′ ⇒ Δ) → ⟦ ρ ⟧ᵉ ∘ k ≈ ⟦ ρ ∘ᵉ k ⟧ᵉ
+env-∘ {Γ = ∙}     _       k = !-unique₂
+env-∘ {Γ = Γ ▹ X} (ρ , b) k = pair∘ Γ k ○ pair-cong Γ (env-∘ ρ k) Equiv.refl
+
+-- An element over ρ ∘ᵉ k in the extended context is a pair.
+private
+  pair-split : ∀ Γ (ρ : Env Δ Γ) (k : Δ′ ⇒ Δ) (b : Δ′ ⇒ ⟦ Γ ▹ X ⟧ᶜ) → wk Γ ∘ b ≈ ⟦ ρ ⟧ᵉ ∘ k →
+               b ≈ pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ (top Γ ∘ b)
+  pair-split Γ ρ k b eq = ⟺ (pair-η Γ) ○ pair-cong Γ (eq ○ env-∘ ρ k) Equiv.refl
 
   lookup-id : (i : Γ ∋ X) (ρ : Env Δ Γ) → lookup idᵉ i ∘ ⟦ ρ ⟧ᵉ ≈ lookup ρ i
   lookup-id {Γ ▹ X} here      (ρ , b) = top-pair Γ
@@ -378,10 +386,7 @@ sound {Γ = Γ} {Δ = Δ} (∃ᶠ X φ) ρ = mk⇔
   where
   fwd : ∀ {Δ′} (k : Δ′ ⇒ Δ) → Σ[ b ∈ Δ′ ⇒ ⟦ Γ ▹ X ⟧ᶜ ] (wk Γ ∘ b ≈ ⟦ ρ ⟧ᵉ ∘ k × b ⊩ ⟦ φ ⟧ᶠ) →
         Σ[ b ∈ Δ′ ⇒ X ] ((ρ ∘ᵉ k , b) ⊨ φ)
-  fwd k (b , eq , bφ) = top Γ ∘ b , to (sound φ (ρ ∘ᵉ k , top Γ ∘ b)) (⊩-resp-≈ eq′ bφ)
-    where
-    eq′ : b ≈ pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ (top Γ ∘ b)
-    eq′ = ⟺ (pair-η Γ) ○ pair-cong Γ (eq ○ env-∘ ρ k) Equiv.refl
+  fwd k (b , eq , bφ) = top Γ ∘ b , to (sound φ (ρ ∘ᵉ k , top Γ ∘ b)) (⊩-resp-≈ (pair-split Γ ρ k b eq) bφ)
   bwd : ∀ {Δ′} (k : Δ′ ⇒ Δ) → Σ[ b ∈ Δ′ ⇒ X ] ((ρ ∘ᵉ k , b) ⊨ φ) →
         Σ[ b ∈ Δ′ ⇒ ⟦ Γ ▹ X ⟧ᶜ ] (wk Γ ∘ b ≈ ⟦ ρ ⟧ᵉ ∘ k × b ⊩ ⟦ φ ⟧ᶠ)
   bwd k (b , p) = pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ b , (wk-pair Γ ○ ⟺ (env-∘ ρ k)) , from (sound φ (ρ ∘ᵉ k , b)) p
@@ -396,11 +401,7 @@ sound {Γ = Γ} {Δ = Δ} (∀ᶠ {H = H} X φ) ρ = mk⇔
   (λ p {_} k b → to (sound φ (ρ ∘ᵉ k , b))
      (to (HP.⊩-∀ H {a = ⟦ ρ ⟧ᵉ} (wk Γ) {⟦ φ ⟧ᶠ}) p k (pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ b) (wk-pair Γ ○ ⟺ (env-∘ ρ k))))
   (λ h → from (HP.⊩-∀ H {a = ⟦ ρ ⟧ᵉ} (wk Γ) {⟦ φ ⟧ᶠ}) λ {_} k b eq →
-     ⊩-resp-≈ (⟺ (eq′ k b eq)) (from (sound φ (ρ ∘ᵉ k , top Γ ∘ b)) (h k (top Γ ∘ b))))
-  where
-  eq′ : ∀ {Δ′} (k : Δ′ ⇒ Δ) (b : Δ′ ⇒ ⟦ Γ ▹ X ⟧ᶜ) → wk Γ ∘ b ≈ ⟦ ρ ⟧ᵉ ∘ k →
-        b ≈ pair Γ ⟦ ρ ∘ᵉ k ⟧ᵉ (top Γ ∘ b)
-  eq′ k b eq = ⟺ (pair-η Γ) ○ pair-cong Γ (eq ○ env-∘ ρ k) Equiv.refl
+     ⊩-resp-≈ (⟺ (pair-split Γ ρ k b eq)) (from (sound φ (ρ ∘ᵉ k , top Γ ∘ b)) (h k (top Γ ∘ b))))
 
 ------------------------------------------------------------------------
 -- Consequences for every formula
@@ -417,10 +418,22 @@ sound {Γ = Γ} {Δ = Δ} (∀ᶠ {H = H} X φ) ρ = mk⇔
 ⊨-descends : (φ : Formula fr Γ) {ρ : Env Δ Γ} → Descends (λ k → ρ ∘ᵉ k ⊨ φ) (ρ ⊨ φ)
 ⊨-descends φ = ⊨-local φ
 
--- Introducing ∃ with a witness at the stage itself.
+-- Introducing ∃ with a witness at the stage itself. φ is explicit: ⊨
+-- computes on φ, so it cannot be inferred from ρ ⊨ ∃ᶠ X φ.
 ⊨-∃-intro : (φ : Formula fr (Γ ▹ X)) {ρ : Env Δ Γ} (b : Δ ⇒ X) → (ρ , b) ⊨ φ → ρ ⊨ ∃ᶠ X φ
 ⊨-∃-intro {Γ = Γ} φ {ρ} b p = to (sound (∃ᶠ _ φ) ρ)
   (⊩-resp-≈ (wk-pair Γ) (⊩-∃-intro (wk Γ) {⟦ φ ⟧ᶠ} (from (sound φ (ρ , b)) p)))
+
+-- Every formula holds at an initial stage.
+⊨-initial : (φ : Formula fr Γ) {ρ : Env Δ Γ} → IsInitial Δ → ρ ⊨ φ
+⊨-initial φ {ρ} i = to (sound φ ρ) (⊩-initial {φ = ⟦ φ ⟧ᶠ} i)
+
+-- Introducing ∨ with one disjunct at the stage itself.
+⊨-∨₁ : (φ ψ : Formula fr Γ) {ρ : Env Δ Γ} → ρ ⊨ φ → ρ ⊨ φ ∨ᶠ ψ
+⊨-∨₁ φ ψ {ρ} p = to (sound (φ ∨ᶠ ψ) ρ) (⊩-∨₁ {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ} (from (sound φ ρ) p))
+
+⊨-∨₂ : (φ ψ : Formula fr Γ) {ρ : Env Δ Γ} → ρ ⊨ ψ → ρ ⊨ φ ∨ᶠ ψ
+⊨-∨₂ φ ψ {ρ} p = to (sound (φ ∨ᶠ ψ) ρ) (⊩-∨₂ {φ = ⟦ φ ⟧ᶠ} {⟦ ψ ⟧ᶠ} (from (sound ψ ρ) p))
 
 ------------------------------------------------------------------------
 -- Equal environments, and using ⇒ and ∀ at the current stage
@@ -434,6 +447,19 @@ _≈ᵉ_ {Γ = Γ ▹ X} ρ σ = proj₁ ρ ≈ᵉ proj₁ σ × proj₂ ρ ≈ 
 ≈ᵉ-sym {Γ = ∙}     _       = tt
 ≈ᵉ-sym {Γ = Γ ▹ X} (p , q) = ≈ᵉ-sym p , Equiv.sym q
 
+≈ᵉ-refl : {ρ : Env Δ Γ} → ρ ≈ᵉ ρ
+≈ᵉ-refl {Γ = ∙}     = tt
+≈ᵉ-refl {Γ = Γ ▹ X} = ≈ᵉ-refl , Equiv.refl
+
+≈ᵉ-trans : {ρ σ τ : Env Δ Γ} → ρ ≈ᵉ σ → σ ≈ᵉ τ → ρ ≈ᵉ τ
+≈ᵉ-trans {Γ = ∙}     _       _       = tt
+≈ᵉ-trans {Γ = Γ ▹ X} (p , q) (p′ , q′) = ≈ᵉ-trans p p′ , Equiv.trans q q′
+
+-- Restriction respects equality of environments and of maps.
+∘ᵉ-cong : {ρ σ : Env Δ Γ} {k k′ : Δ′ ⇒ Δ} → ρ ≈ᵉ σ → k ≈ k′ → ρ ∘ᵉ k ≈ᵉ σ ∘ᵉ k′
+∘ᵉ-cong {Γ = ∙}     _       _  = tt
+∘ᵉ-cong {Γ = Γ ▹ X} (p , q) eq = ∘ᵉ-cong p eq , ∘-resp-≈ q eq
+
 -- Restricting along id, and along a composite.
 ∘ᵉ-identity : (ρ : Env Δ Γ) → ρ ∘ᵉ id ≈ᵉ ρ
 ∘ᵉ-identity {Γ = ∙}     _       = tt
@@ -443,10 +469,10 @@ _≈ᵉ_ {Γ = Γ ▹ X} ρ σ = proj₁ ρ ≈ᵉ proj₁ σ × proj₂ ρ ≈ 
 ∘ᵉ-assoc {Γ = ∙}     _       k j = tt
 ∘ᵉ-assoc {Γ = Γ ▹ X} (ρ , b) k j = ∘ᵉ-assoc ρ k j , assoc
 
-private
-  ⟦⟧ᵉ-cong : {ρ σ : Env Δ Γ} → ρ ≈ᵉ σ → ⟦ ρ ⟧ᵉ ≈ ⟦ σ ⟧ᵉ
-  ⟦⟧ᵉ-cong {Γ = ∙}     _       = !-unique₂
-  ⟦⟧ᵉ-cong {Γ = Γ ▹ X} (p , q) = pair-cong Γ (⟦⟧ᵉ-cong p) q
+-- Equal environments have equal morphisms.
+⟦⟧ᵉ-cong : {ρ σ : Env Δ Γ} → ρ ≈ᵉ σ → ⟦ ρ ⟧ᵉ ≈ ⟦ σ ⟧ᵉ
+⟦⟧ᵉ-cong {Γ = ∙}     _       = !-unique₂
+⟦⟧ᵉ-cong {Γ = Γ ▹ X} (p , q) = pair-cong Γ (⟦⟧ᵉ-cong p) q
 
 -- The Kripke reading respects equality of environments.
 ⊨-resp : (φ : Formula fr Γ) {ρ σ : Env Δ Γ} → ρ ≈ᵉ σ → ρ ⊨ φ → σ ⊨ φ
@@ -501,3 +527,17 @@ private
   where
   h = from (sound φ ρ) p
   w = _⊩_.witness h
+
+-- The generic environment at ⟦ ρ ⟧ᵉ is ρ.
+idᵉ-∘ᵉ : (ρ : Env Δ Γ) → idᵉ {Γ} ∘ᵉ ⟦ ρ ⟧ᵉ ≈ᵉ ρ
+idᵉ-∘ᵉ {Γ = ∙}     _       = tt
+idᵉ-∘ᵉ {Γ = Γ ▹ X} (ρ , b) =
+    ≈ᵉ-trans (∘ᵉ-assoc (idᵉ {Γ}) (wk Γ) (pair Γ ⟦ ρ ⟧ᵉ b))
+      (≈ᵉ-trans (∘ᵉ-cong (≈ᵉ-refl {ρ = idᵉ {Γ}}) (wk-pair Γ)) (idᵉ-∘ᵉ ρ))
+  , top-pair Γ
+
+-- The environment ρ⟪ φ ⟫ restricts along ⟪⟫-intro to ρ.
+⟪⟫-βᵉ : (φ : Formula fr Γ) (ρ : Env Δ Γ) (p : ρ ⊨ φ) → ρ⟪ φ ⟫ ∘ᵉ ⟪⟫-intro φ ρ p ≈ᵉ ρ
+⟪⟫-βᵉ {Γ = Γ} φ ρ p =
+  ≈ᵉ-trans (∘ᵉ-assoc (idᵉ {Γ}) (ιₛ ⟦ φ ⟧ᶠ) (⟪⟫-intro φ ρ p))
+    (≈ᵉ-trans (∘ᵉ-cong (≈ᵉ-refl {ρ = idᵉ {Γ}}) (_⊩_.factors (from (sound φ ρ) p))) (idᵉ-∘ᵉ ρ))

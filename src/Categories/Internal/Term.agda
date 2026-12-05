@@ -84,11 +84,10 @@ data Term (V : Obj → Set v) : Obj → Set (o ⊔ ℓ ⊔ v) where
 Tm : Obj → Obj → Set (o ⊔ ℓ)
 Tm Δ = Term (Δ ⇒_)
 
+-- Interpretation at the identity valuation: on each constructor this
+-- computes as expected, ⟦ ‵ m ⟧ = m, ⟦ f ⊚ t ⟧ = f ∘ ⟦ t ⟧, and so on.
 ⟦_⟧ : Tm Δ X → Δ ⇒ X
-⟦ ‵ m ⟧        = m
-⟦ ‵! c ⟧       = c ∘ !
-⟦ f ⊚ t ⟧      = f ∘ ⟦ t ⟧
-⟦ ‵⟨ s , t ⟩ ⟧ = ⟨ ⟦ s ⟧ , ⟦ t ⟧ ⟩
+⟦ t ⟧ = ⟦ t ⟧⟨ (λ m → m) ⟩
 
 -- Restriction along k: precompose every generalised element with k. A
 -- leaf m becomes m ⊚ ‵ k, so restricting along k and then j interprets

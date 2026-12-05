@@ -142,9 +142,18 @@ strict {A} f = record { ! = ¡ ∘ f ; !-unique = λ _ → all-equal _ _ }
   all-equal : ∀ {Z} (u v : A ⇒ Z) → u ≈ v
   all-equal u v = ⟺ (cp.inject₁ {f = u} {g = v}) ○ cp.inject₂
 
--- Bottom: the initial object.
+-- More generally, anything with a map to an initial object is initial.
+initial-from-map : ∀ {A B} → IsInitial B → A ⇒ B → IsInitial A
+initial-from-map i f = strict (IsInitial.! i ∘ f)
+
+-- Bottom: the initial object. (The mono proof is opaque, so that
+-- comparing two ⊥ₛ never unfolds strict.)
+opaque
+  ¡-mono : ∀ {X} → Mono (¡ {X})
+  ¡-mono g h _ = IsInitial.!-unique₂ (strict g) g h
+
 ⊥ₛ : Sub X
-⊥ₛ = ⊥ , record { mor = ¡ ; mono = λ g h _ → IsInitial.!-unique₂ (strict g) g h }
+⊥ₛ = ⊥ , record { mor = ¡ ; mono = ¡-mono }
 
 -- Join: the image of [ ιₛ S , ιₛ T ] : S + T ⇒ X.
 _∨ₛ_ : Sub X → Sub X → Sub X
@@ -289,6 +298,17 @@ S ∨ₛ T = Image.Im (image [ ιₛ S , ιₛ T ]) , Image.incl (image [ ιₛ 
   (λ h → from (⊩-^* f {g ^* S}) (from (⊩-^* g {S}) (⊩-resp-≈ assoc (to (⊩-^* (g ∘ f) {S}) h))))
   (λ h → from (⊩-^* (g ∘ f) {S}) (⊩-resp-≈ sym-assoc (to (⊩-^* g {S}) (to (⊩-^* f {g ^* S}) h)))))
 
+-- Reindexing respects equality of subobjects and of maps.
+^*-cong : ∀ (f : X ⇒ Y) {S T} → S ≅ₛ T → f ^* S ≅ₛ f ^* T
+^*-cong f {S} {T} eq = ⊩-ext {φ = f ^* S} {f ^* T} (mk⇔
+  (λ h → from (⊩-^* f {T}) (⊩-≅ {φ = S} {T} eq (to (⊩-^* f {S}) h)))
+  (λ h → from (⊩-^* f {S}) (⊩-≅ {φ = T} {S} (≅ₛ-sym {x = S} {T} eq) (to (⊩-^* f {T}) h))))
+
+^*-resp-≈ : ∀ {f g : X ⇒ Y} {S} → f ≈ g → f ^* S ≅ₛ g ^* S
+^*-resp-≈ {f = f} {g} {S} eq = ⊩-ext {φ = f ^* S} {g ^* S} (mk⇔
+  (λ h → from (⊩-^* g {S}) (⊩-resp-≈ (eq ⟩∘⟨refl) (to (⊩-^* f {S}) h)))
+  (λ h → from (⊩-^* f {S}) (⊩-resp-≈ (⟺ eq ⟩∘⟨refl) (to (⊩-^* g {S}) h))))
+
 ------------------------------------------------------------------------
 -- Lattice structure (Elephant A1.4.2)
 
@@ -382,6 +402,35 @@ Sub-isDistributiveLattice = record
   (λ p → ⊩⇒≤ {φ = S} {f ^* T}
            (from (⊩-^* f {T}) (⊩-≤ {φ = ∃ₛ f S} {T} p (⊩-∃-intro f {S} (⊩-ι S)))))
   (λ q → ∃-least f {S} {T} (to (⊩-^* f {T}) (≤⇒⊩ {φ = S} {f ^* T} q)))
+
+-- ∃_f is monotone, a congruence, and functorial in f.
+∃-mono : ∀ (f : X ⇒ Y) {S T} → S ≤ₛ T → ∃ₛ f S ≤ₛ ∃ₛ f T
+∃-mono f {S} {T} p = ∃-least f {S} {∃ₛ f T} (⊩-∃-intro f {T} (≤⇒⊩ {φ = S} {T} p))
+
+∃-cong : ∀ (f : X ⇒ Y) {S T} → S ≅ₛ T → ∃ₛ f S ≅ₛ ∃ₛ f T
+∃-cong f {S} {T} eq = ≤ₛ-antisym (∃-mono f {S} {T} (≅ₛ⇒≤ₛ eq))
+                                 (∃-mono f {T} {S} (≅ₛ⇒≤ₛ (≅ₛ-sym {x = S} {T} eq)))
+
+∃-resp-≈ : ∀ {f g : X ⇒ Y} {S} → f ≈ g → ∃ₛ f S ≅ₛ ∃ₛ g S
+∃-resp-≈ {f = f} {g} {S} eq = ≤ₛ-antisym
+  (∃-least f {S} {∃ₛ g S} (⊩-resp-≈ (⟺ eq ⟩∘⟨refl) (⊩-∃-intro g {S} (⊩-ι S))))
+  (∃-least g {S} {∃ₛ f S} (⊩-resp-≈ (eq ⟩∘⟨refl) (⊩-∃-intro f {S} (⊩-ι S))))
+
+∃-id : ∀ {S : Sub X} → ∃ₛ id S ≅ₛ S
+∃-id {S = S} = ≤ₛ-antisym
+  (∃-least id {S} {S} (⊩-resp-≈ (⟺ identityˡ) (⊩-ι S)))
+  (⊩⇒≤ {φ = S} {∃ₛ id S} (⊩-resp-≈ identityˡ (⊩-∃-intro id {S} (⊩-ι S))))
+
+∃-∘ : ∀ (f : X ⇒ Y) (g : Y ⇒ Z) {S} → ∃ₛ (g ∘ f) S ≅ₛ ∃ₛ g (∃ₛ f S)
+∃-∘ f g {S} = ≤ₛ-antisym
+  (∃-least (g ∘ f) {S} {∃ₛ g (∃ₛ f S)}
+    (⊩-resp-≈ sym-assoc (⊩-∃-intro g {∃ₛ f S} (⊩-∃-intro f {S} (⊩-ι S)))))
+  (from (∃⊣^* g {∃ₛ f S} {T}) (from (∃⊣^* f {S} {g ^* T})
+    (≤ₛ-trans {i = S} {(g ∘ f) ^* T} {f ^* (g ^* T)}
+      (to (∃⊣^* (g ∘ f) {S} {T}) (≤ₛ-refl {x = T}))
+      (≅ₛ⇒≤ₛ (^*-∘ f g {T})))))
+  where
+  T = ∃ₛ (g ∘ f) S
 
 -- Frobenius reciprocity
 ∃-Frobenius : ∀ (f : X ⇒ Y) {S T} → ∃ₛ f (S ∧ₛ f ^* T) ≅ₛ ∃ₛ f S ∧ₛ T

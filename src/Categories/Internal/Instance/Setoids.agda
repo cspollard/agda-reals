@@ -63,6 +63,35 @@ pt X x = record { to = λ _ → x ; cong = λ _ → refl X }
 ∅ : Obj
 ∅ = record { Carrier = P⊥.⊥ ; _≈_ = λ _ _ → ⊤ ; isEquivalence = _ }
 
+-- A stage is initial iff it has no elements.
+empty⇒initial : (Carrier Γ → ⊥) → IsInitial Γ
+empty⇒initial {Γ} e = record
+  { !        = record { to = λ γ → ⊥-elim (e γ) ; cong = λ {γ} _ → ⊥-elim (e γ) }
+  ; !-unique = λ _ {γ} → ⊥-elim (e γ)
+  }
+
+initial⇒empty : IsInitial Γ → Carrier Γ → ⊥
+initial⇒empty init γ = P⊥.⊥-elim (IsInitial.! init {∅} ⟨$⟩ γ)
+
+------------------------------------------------------------------------
+-- Subsetoids
+
+-- The subsetoid of the elements satisfying P (proof-irrelevant equality).
+restrictₛ : (Γ : Obj) → (Carrier Γ → Set ℓ) → Obj
+restrictₛ Γ P = record
+  { Carrier       = Σ (Carrier Γ) P
+  ; _≈_           = λ u v → Setoid._≈_ Γ (proj₁ u) (proj₁ v)
+  ; isEquivalence = record { refl = refl Γ ; sym = sym Γ ; trans = trans Γ }
+  }
+
+restrictι : ∀ {Γ} (P : Carrier Γ → Set ℓ) → restrictₛ Γ P ⇒ Γ
+restrictι P = record { to = proj₁ ; cong = λ e → e }
+
+-- The same as a subobject: the image subsetoid and ∀ below are of this
+-- form.
+restrictSub : (Γ : Obj) → (Carrier Γ → Set ℓ) → Sub Γ
+restrictSub Γ P = restrictₛ Γ P , record { mor = restrictι P ; mono = λ _ _ e → e }
+
 ------------------------------------------------------------------------
 -- Membership
 
@@ -106,15 +135,9 @@ surjective {A} {B} {c} r b =
       (_ , a , ca≈) = w ⟨$⟩ b
   in a , trans B ca≈ (fac {b})
   where
-  ImS : Obj
-  ImS = record
-    { Carrier       = Σ[ b ∈ Carrier B ] Σ[ a ∈ Carrier A ] Setoid._≈_ B (c ⟨$⟩ a) b
-    ; _≈_           = λ u v → Setoid._≈_ B (proj₁ u) (proj₁ v)
-    ; isEquivalence = record { refl = refl B ; sym = sym B ; trans = trans B }
-    }
   Im : Sub B
-  Im = ImS , record { mor = record { to = proj₁ ; cong = λ e → e } ; mono = λ _ _ e → e }
-  w₀ : A ⇒ ImS
+  Im = restrictSub B (λ b → Σ[ a ∈ Carrier A ] Setoid._≈_ B (c ⟨$⟩ a) b)
+  w₀ : A ⇒ domₛ Im
   w₀ = record { to = λ a → c ⟨$⟩ a , a , refl B ; cong = cong c }
 
 ------------------------------------------------------------------------
@@ -129,16 +152,8 @@ surjective {A} {B} {c} r b =
 -- Setoids is a Heyting category: ∀_f T is the subsetoid of those y all
 -- of whose f-preimages lie in T.
 
-module _ {X Y : Obj} (f : X ⇒ Y) (T : Sub X) where
-  AllS : Obj
-  AllS = record
-    { Carrier       = Σ[ y ∈ Carrier Y ] (∀ x → Setoid._≈_ Y (f ⟨$⟩ x) y → x ∈ T)
-    ; _≈_           = λ u v → Setoid._≈_ Y (proj₁ u) (proj₁ v)
-    ; isEquivalence = record { refl = refl Y ; sym = sym Y ; trans = trans Y }
-    }
-
-  Allₛ : Sub Y
-  Allₛ = AllS , record { mor = record { to = proj₁ ; cong = λ e → e } ; mono = λ _ _ e → e }
+Allₛ : ∀ {X Y : Obj} (f : X ⇒ Y) (T : Sub X) → Sub Y
+Allₛ {X} {Y} f T = restrictSub Y (λ y → ∀ x → Setoid._≈_ Y (f ⟨$⟩ x) y → x ∈ T)
 
 Setoids-Heyting : HeytingSubobjects
 Setoids-Heyting = record
@@ -164,10 +179,7 @@ open HeytingSubobjects-Properties Setoids-Heyting
 ∈-⊤ {X} = from (∈⇔⊩ {φ = ⊤ₛ {X}}) ⊩-⊤
 
 ∈-⊥ : ∀ {x : Carrier X} → x ∈ ⊥ₛ {X} → ⊥
-∈-⊥ {X} {x} e = P⊥.⊥-elim (IsInitial.! init {∅} ⟨$⟩ tt)
-  where
-  init : IsInitial ⋆
-  init = to (⊩-⊥ {a = pt X x}) (to (∈⇔⊩ {φ = ⊥ₛ {X}}) e)
+∈-⊥ {X} {x} e = initial⇒empty (to (⊩-⊥ {a = pt X x}) (to (∈⇔⊩ {φ = ⊥ₛ {X}}) e)) tt
 
 ∈-∧ : ∀ {x : Carrier X} {φ ψ : Sub X} → x ∈ φ ∧ₛ ψ ⇔ (x ∈ φ × x ∈ ψ)
 ∈-∧ {X} {x} {φ} {ψ} = mk⇔
@@ -213,16 +225,6 @@ open HeytingSubobjects-Properties Setoids-Heyting
 ------------------------------------------------------------------------
 -- Covers and initial stages in Setoids, for building models (M6)
 
--- A stage is initial iff it has no elements.
-empty⇒initial : (Carrier Γ → ⊥) → IsInitial Γ
-empty⇒initial {Γ} e = record
-  { !        = record { to = λ γ → ⊥-elim (e γ) ; cong = λ {γ} _ → ⊥-elim (e γ) }
-  ; !-unique = λ _ {γ} → ⊥-elim (e γ)
-  }
-
-initial⇒empty : IsInitial Γ → Carrier Γ → ⊥
-initial⇒empty init γ = P⊥.⊥-elim (IsInitial.! init {∅} ⟨$⟩ γ)
-
 -- A surjection is a cover.
 surjCover : ∀ {A} (c : A ⇒ Γ) → (∀ γ → Σ[ a ∈ Carrier A ] Setoid._≈_ Γ (c ⟨$⟩ a) γ) → Cover Γ
 surjCover c s = record { cover = c ; covers = Surjective⇒RegularEpi ℓ c s }
@@ -236,17 +238,6 @@ discreteCover : (Γ : Obj) → Cover Γ
 discreteCover Γ = surjCover {A = discrete Γ}
   (record { to = λ γ → γ ; cong = λ { ≡.refl → refl Γ } })
   (λ γ → γ , refl Γ)
-
--- The subsetoid of the elements satisfying P (proof-irrelevant equality).
-restrictₛ : (Γ : Obj) → (Carrier Γ → Set ℓ) → Obj
-restrictₛ Γ P = record
-  { Carrier       = Σ (Carrier Γ) P
-  ; _≈_           = λ u v → Setoid._≈_ Γ (proj₁ u) (proj₁ v)
-  ; isEquivalence = record { refl = refl Γ ; sym = sym Γ ; trans = trans Γ }
-  }
-
-restrictι : ∀ {Γ} (P : Carrier Γ → Set ℓ) → restrictₛ Γ P ⇒ Γ
-restrictι P = record { to = proj₁ ; cong = λ e → e }
 
 -- A pointwise case split gives a binary cover by the two pieces.
 splitCover : (P Q : Carrier Γ → Set ℓ) → (∀ γ → P γ ⊎ Q γ) → BinaryCover Γ

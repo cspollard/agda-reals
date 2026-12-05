@@ -52,6 +52,20 @@ record PowerObject (X : Obj) : Set (o ⊔ ℓ ⊔ e) where
           (∀ {Δ} (g : Δ ⇒ Γ) (x : Δ ⇒ X) → ⟨ b ∘ g , x ⟩ ⊩ ∈ₛ → ⟨ a ∘ g , x ⟩ ⊩ ∈ₛ) →
           a ≈ b
 
+  -- Extensionality, with the two directions as one equivalence.
+  ext-⇔ : ∀ (a b : Γ ⇒ P) →
+          (∀ {Δ} (g : Δ ⇒ Γ) (x : Δ ⇒ X) → ⟨ a ∘ g , x ⟩ ⊩ ∈ₛ ⇔ ⟨ b ∘ g , x ⟩ ⊩ ∈ₛ) →
+          a ≈ b
+  ext-⇔ a b h = ext a b (λ g x → to (h g x)) (λ g x → from (h g x))
+
+  -- Membership respects equality of names and of elements, and is
+  -- stable under restriction.
+  ∈-resp : ∀ {a a′ : Γ ⇒ P} {x x′ : Γ ⇒ X} → a ≈ a′ → x ≈ x′ → ⟨ a , x ⟩ ⊩ ∈ₛ → ⟨ a′ , x′ ⟩ ⊩ ∈ₛ
+  ∈-resp e e′ = ⊩-resp-≈ {φ = ∈ₛ} (⟨⟩-cong₂ e e′)
+
+  ∈-stable : ∀ {a : Γ ⇒ P} {x : Γ ⇒ X} (k : Δ ⇒ Γ) → ⟨ a , x ⟩ ⊩ ∈ₛ → ⟨ a ∘ k , x ∘ k ⟩ ⊩ ∈ₛ
+  ∈-stable k = ⊩-later {φ = ∈ₛ} k
+
   -- The predicate on Γ × X that a : Γ ⇒ P names.
   extent : Γ ⇒ P → Sub (Γ ×ᶜ X)
   extent a = (a ⁂ id) ^* ∈ₛ

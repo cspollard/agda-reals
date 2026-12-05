@@ -13,16 +13,20 @@
 -- This module collects the logic in one place. It is proved where the
 -- pieces are built:
 --
---   Subobject.Base      _⊩_, ⊩-resp-≈, ⊩-stable, ⊩-≤, ⊩⇒≤, ≤⇒⊩,
---                       Cover, BinaryCover, ⊩-local
---   Subobject.Lattice   ⊩-^*, ⊩-⊤, ⊩-∧, ⊩-⊥, ⊩-∨, ⊩-∃, ⊩-ext
---   Subobject.Heyting   ⊩-⇨, ⊩-∀   (in HeytingSubobjects-Properties)
---   Cover               idᶜ, _⊙_, _⊙ᵇ_, swapᵇ, pullback-cover,
+--   Subobject.Base      _⊩_, ⊩-resp-≈, ⊩-stable, ⊩-≤, ⊩-≅, ⊩⇒≤, ≤⇒⊩,
+--                       ⊩-witness-unique, Cover, BinaryCover, ⊩-local
+--   Subobject.Lattice   ⊩-^*, ⊩-⊤, ⊩-∧, ⊩-⊥, ⊩-∨, ⊩-∃, ⊩-ext;
+--                       ^*-cong, ∃-mono, ∃-cong, ∃-id, ∃-∘, …
+--   Subobject.Heyting   ⊩-⇨, ⊩-∀, ⊩-⇨-now, ⊩-∀-now; ∀-cong, ∀-id, ∀-∘
+--                       (in HeytingSubobjects-Properties)
+--   Cover               idᶜ, _⊙_, _⊙ᵇ_, swapᵇ, pullback-cover (PulledBack),
 --                       descend, cover-epi
 --   Local               ⊩-glue, glue⟨⟩, ⊩-later, ⊩-local⟨⟩,
---                       initial-local, initial-glue; Stable;
---                       Locally (pureᴸ mapᴸ _>>=ᴸ_ restrictᴸ joinᴸ),
---                       Descends (runᴸ recᴸ), ⊩-∃-elim; Refute
+--                       initial-local, initial-glue; Stable (≈-Stable,
+--                       Locally-Stable, Refute-Stable);
+--                       Locally (pureᴸ mapᴸ _>>=ᴸ_ restrictᴸ joinᴸ
+--                       zipᴸ bothᴸ), Descends (runᴸ recᴸ), ⊩-∃-elim;
+--                       Refute (mapᴿ initial⇒Refute)
 --
 -- Equality (the diagonal), the forcing clause of ¬ and reindexing along
 -- k ⁂ id at a pair (⊩-⁂) are defined here.

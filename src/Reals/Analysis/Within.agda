@@ -90,7 +90,7 @@ r-pos n = inv-pos F (Spec.fromℕ-suc-pos F n) (inv-at n)
 
 ≤-local : ∀ {x y : Γ ⇒ Carrier} (c : Cover Γ) → x ∘ cover c ≤ y ∘ cover c → x ≤ y
 ≤-local {Γ} {x} {y} c (mk≤ r) = mk≤ λ {Δ} g p →
-  let (d , k , eq) = pullback-cover c g
+  let pulled d k eq = pullback-cover c g
   in initial-local d (r k (<-resp-≈ (pull {d = d} eq y) (pull {d = d} eq x) (<-stable (cover d) p)))
   where
   pull : ∀ {Δ} {g : Δ ⇒ Γ} {d : Cover Δ} {k : Γ′ d ⇒ Γ′ c} →

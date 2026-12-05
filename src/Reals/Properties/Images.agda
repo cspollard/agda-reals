@@ -500,7 +500,7 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
     where
     bl : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⌜ q ⌝F F.< x ∘ g ⇔ ⌜ q ⌝R R.< v ∘ g
     bl g q =
-      let (d , k , eq) = pullback-cover c g
+      let pulled d k eq = pullback-cover c g
       in mk⇔
         (λ p → <-local RF d (R.<-resp-≈ sym-assoc (⟺ (square eq v))
                  (to (below i k (q ∘ cover d)) (F.<-resp-≈ assoc (square eq x) (F.<-stable (cover d) p)))))
@@ -508,7 +508,7 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
                  (from (below i k (q ∘ cover d)) (R.<-resp-≈ assoc (square eq v) (R.<-stable (cover d) p)))))
     ab : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → x ∘ g F.< ⌜ q ⌝F ⇔ v ∘ g R.< ⌜ q ⌝R
     ab g q =
-      let (d , k , eq) = pullback-cover c g
+      let pulled d k eq = pullback-cover c g
       in mk⇔
         (λ p → <-local RF d (R.<-resp-≈ (⟺ (square eq v)) sym-assoc
                  (to (above i k (q ∘ cover d)) (F.<-resp-≈ (square eq x) assoc (F.<-stable (cover d) p)))))

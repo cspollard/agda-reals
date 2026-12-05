@@ -63,9 +63,9 @@ inhabited-at : ∀ {X} {φ : Sub (Γ ×ᶜ X)} →
                ∀ {D} (g : D ⇒ Γ) → Locally (λ k → Σ[ q ∈ _ ⇒ X ] ⟨ g ∘ k , q ⟩ ⊩ φ)
 inhabited-at {X = X} {φ} (c ▸ (q , m)) {D} g = go (pullback-cover c g)
   where
-  go : Σ[ d ∈ Cover D ] Σ[ k ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ k →
+  go : PulledBack c g →
        Locally (λ k → Σ[ q ∈ _ ⇒ X ] ⟨ g ∘ k , q ⟩ ⊩ φ)
-  go (d , k , eq) = d ▸ (q ∘ k , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ eq) refl) (⊩-later {φ = φ} k m))
+  go (pulled d k eq) = d ▸ (q ∘ k , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (⟺ eq) refl) (⊩-later {φ = φ} k m))
 
 module _ {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   private
