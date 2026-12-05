@@ -24,6 +24,7 @@ import Reals.Analysis.Extreme
 import Reals.Analysis.IVT
 import Reals.Analysis.Inverses
 import Reals.Analysis.Limits
+import Reals.Analysis.PowerBounds
 import Reals.Analysis.PowerSeries
 import Reals.Analysis.PowerSeriesAlgebra
 import Reals.Analysis.PowerSeriesContinuity

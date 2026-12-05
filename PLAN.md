@@ -287,6 +287,7 @@ src/
     Analysis/ExpAdd.agda               -- M9: exp (x + y) = exp x · exp y
     Analysis/Sup.agda                  -- M9: exact sup on [a, b] for a uniform ℕ-modulus
     Analysis/PowerSeries.agda          -- M10: IsRadius, partial sums, convergence, sumOn (|x| ≤ s < r), entire series
+    Analysis/PowerBounds.agda          -- M10: |xⁿ⁺¹ − yⁿ⁺¹| ≤ (n+1) sⁿ |x − y|; (1 − q)² Σ (i+1) qⁱ ≤ 1
     Analysis/PowerSeriesContinuity.agda -- M10: bound, Lipschitz, continuity of sumOn and entireSum
     Analysis/PowerSeriesAlgebra.agda   -- M10: sums, multiples, Cauchy product
     Analysis/Recentre.agda             -- M10: re-centring (Taylor expansion about a, |a| < r)
@@ -745,7 +746,8 @@ reuses this one).
 - *Instances.* `exp` (radius any r, via an Archimedean bound on rⁿ/n!), the geometric
   series 1/(1 − x) on |x| < 1, and then sin, cos, log (1 + x) as new functions.
 - *Layout.* `Analysis/PowerSeries.agda` (data, partial sums, convergence, entire series),
-  `Analysis/PowerSeriesContinuity.agda`, `Analysis/PowerSeriesAlgebra.agda` (sums,
+  `Analysis/PowerBounds.agda` (estimates on powers), `Analysis/PowerSeriesContinuity.agda`,
+  `Analysis/PowerSeriesAlgebra.agda` (sums,
   products), `Analysis/Recentre.agda`, `Analysis/Elementary.agda` (instances).
 *Status: in progress* — headline types declared with holes (types-first pass,
 2026-12-05). `PowerSeries` proved (`--safe`, 13 s / 1.6 GB); `Elementary` proved
