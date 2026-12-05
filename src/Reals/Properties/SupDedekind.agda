@@ -338,8 +338,8 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindRe
       up {E} h s m = F.mk≤ λ j lt → go j lt (pullback-cover c (h ∘ j))
         where
         go : ∀ {D} (j : D ⇒ E) → (v ∘ h) ∘ j F.< s ∘ j →
-             Σ[ d ∈ Cover D ] Σ[ k ∈ Γ′ d ⇒ Γ′ c ] (h ∘ j) ∘ cover d ≈ cover c ∘ k → IsInitial D
-        go j lt (d , k , eq) = initial-local d (F._≤_.refute
+             PulledBack c (h ∘ j) → IsInitial D
+        go j lt (pulled d k eq) = initial-local d (F._≤_.refute
             (upper sv k ((s ∘ j) ∘ cover d) (mem-resp S (P g) (mem-stable S (cover d) (mem-stable S j m))))
             id (F.<-resp-≈ (P v ○ ⟺ identityʳ) (⟺ identityʳ) (F.<-stable (cover d) lt)))
           where
@@ -351,7 +351,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindRe
       Q eq z = assoc ○ (refl⟩∘⟨ eq) ○ sym-assoc
 
       ap : ∀ {E} (h : E ⇒ Δ) {z : E ⇒ C} → z F.< v ∘ h → Above S (g ∘ h) z
-      ap h {z} lt = let (d , k , eq) = pullback-cover c h in
+      ap h {z} lt = let pulled d k eq = pullback-cover c h in
         above-local S d (above-cong S (⟺ (Q {d = d} {k = k} {h′ = h} eq g)) refl
           (approx sv k (F.<-resp-≈ refl (Q {d = d} {k = k} {h′ = h} eq v) (F.<-stable (cover d) lt))))
 
