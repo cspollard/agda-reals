@@ -51,7 +51,7 @@ open Spec using (Within; mkWithin; IsArchimedean)
 open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F
 open import Reals.Analysis.Limits regular extensive pnno F
-open import Reals.Analysis.Products regular extensive pnno F using (choose)
+open import Reals.Analysis.Products regular extensive pnno F using (choose; mkSmall)
 open import Reals.Analysis.Bridge regular extensive pnno F using (r-anti; r≤2r)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (small)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
@@ -316,7 +316,7 @@ null-scale : ∀ {b z : Γ ×ᶜ N ⇒ Carrier} (B : Γ ⇒ Carrier) → 0# < B 
              (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → W (B ∘ g) (b ∘ ⟨ g , n ⟩) 0#) →
              Converges z 0# → Converges (b · z) 0#
 null-scale {Γ} {b} {z} B 0<B bb cz {Δ} g ε p =
-  let (η , 0<η , _ , Bη≤ε , _) = choose (pos∘ g 0<B) p
+  let mkSmall η 0<η _ Bη≤ε _ = choose (pos∘ g 0<B) p
   in mapᴸ (λ k (M , t) → M , mkTail λ h j →
            within-resp refl (⟺ (∘-· b z _)) (⟺ (∘-0 _))
              (within-mono (le η Bη≤ε k h)
@@ -347,7 +347,7 @@ module _ (arch : IsArchimedean F) where
   index : ∀ {K ε : Γ ⇒ Carrier} → 0# < K → 0# < ε →
           Locally (λ k → Σ[ M ∈ _ ⇒ N ] (K ∘ k) · 2/[1+ M ] ≤ ε ∘ k)
   index {Γ} {K} {ε} 0<K p =
-    let (η , 0<η , _ , Kη≤ε , _) = choose 0<K p
+    let mkSmall η 0<η _ Kη≤ε _ = choose 0<K p
     in mapᴸ (λ k (M , s) → M , ≤-trans (·-monoˡ-≤ (nonneg∘ k (<⇒≤ 0<K)) s)
                                   (≤-resp-≈ F (∘-· K η k) refl (≤-stable k Kη≤ε)))
             (small arch 0<η)

@@ -11,6 +11,7 @@
 -- positive.
 ------------------------------------------------------------------------
 
+open import Level using () renaming (_⊔_ to _⊔ˡ_)
 open import Categories.Category.Core using (Category)
 open import Categories.Category.Regular using (Regular)
 open import Categories.Category.Extensive using (Extensive)
@@ -64,9 +65,18 @@ private
 ------------------------------------------------------------------------
 -- Choosing a small η
 
-choose : ∀ {D ε : Δ ⇒ Carrier} → 0# < D → 0# < ε →
-         Σ[ η ∈ Δ ⇒ Carrier ] (0# < η × η ≤ 1# × D · η ≤ ε × D · η ≤ 1#)
-choose {Δ} {D} {ε} 0<D 0<ε = η , 0<η , η≤1 , Dη≤ε , Dη≤1
+-- For D, ε > 0 a step η ∈ (0, 1] with D η ≤ ε and D η ≤ 1.
+record Small {Δ} (D ε : Δ ⇒ Carrier) : Set (o ⊔ˡ ℓ ⊔ˡ e) where
+  constructor mkSmall
+  field
+    η    : Δ ⇒ Carrier
+    0<η  : 0# < η
+    η≤1  : η ≤ 1#
+    Dη≤ε : D · η ≤ ε
+    Dη≤1 : D · η ≤ 1#
+
+choose : ∀ {D ε : Δ ⇒ Carrier} → 0# < D → 0# < ε → Small D ε
+choose {Δ} {D} {ε} 0<D 0<ε = mkSmall η 0<η η≤1 Dη≤ε Dη≤1
   where
   open RS Δ
   -- η = ε / S
@@ -160,14 +170,7 @@ limit-· {Γ} {x} {y} {l} {m} cx cy {Δ} g ε p =
   0<D : 0# < D
   0<D = <-resp-≈ (H.+-identityʳ Δ _ ○ H.+-identityʳ Δ 0#) refl
           (+-mono-<-≤ F (+-mono-<-≤ F (0<1′ F) (0≤-1+sq (l ∘ g))) (0≤-1+sq (m ∘ g)))
-  ch = choose 0<D p
-  η = proj₁ ch
-  0<η : 0# < η
-  0<η = proj₁ (proj₂ ch)
-  η≤1 : η ≤ 1#
-  η≤1 = proj₁ (proj₂ (proj₂ ch))
-  Dη≤ε : D · η ≤ ε
-  Dη≤ε = proj₁ (proj₂ (proj₂ (proj₂ ch)))
+  open Small (choose 0<D p) using (η; 0<η; η≤1; Dη≤ε)
 
   -- the bound on l (or m), moved to the stage of the tail
   bnd : ∀ (K : Δ ⇒ Carrier) (a : Γ ⇒ Carrier) → W K (a ∘ g) 0# → ∀ {D E} (k : D ⇒ Δ) (h : E ⇒ D) →

@@ -40,7 +40,7 @@ open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F
 open import Reals.Analysis.Limits regular extensive pnno F
-open import Reals.Analysis.Products regular extensive pnno F using (choose)
+open import Reals.Analysis.Products regular extensive pnno F using (choose; module Small)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -180,14 +180,7 @@ limit-⁻¹ {Γ} {x} {y} {l} {m} cx xy lm {Δ} g ε p =
   0<D : 0# < D
   0<D = <-resp-≈ (H.+-identityʳ Δ _ ○ H.+-identityʳ Δ 0#) refl
           (+-mono-<-≤ F (+-mono-<-< F 0<K 0<K) (≤-resp-≈ F (H.+-identityʳ Δ 0#) refl (+-mono-≤ F (0≤-sq m′) (0≤-sq m′))))
-  ch = choose 0<D p
-  η = proj₁ ch
-  0<η : 0# < η
-  0<η = proj₁ (proj₂ ch)
-  Dη≤ε : D · η ≤ ε
-  Dη≤ε = proj₁ (proj₂ (proj₂ (proj₂ ch)))
-  Dη≤1 : D · η ≤ 1#
-  Dη≤1 = proj₂ (proj₂ (proj₂ (proj₂ ch)))
+  open Small (choose 0<D p) using (η; 0<η; Dη≤ε; Dη≤1)
 
   inverse-∘ : ∀ {A} (a b : A ⇒ Carrier) → a · b ≈ 1# → ∀ {E} (f : E ⇒ A) → (a ∘ f) · (b ∘ f) ≈ 1#
   inverse-∘ a b ab f = ⟺ (∘-· a b f) ○ (ab ⟩∘⟨refl) ○ ∘-1 f
