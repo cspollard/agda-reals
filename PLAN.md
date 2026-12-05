@@ -272,6 +272,7 @@ src/
     Analysis/Bridge.agda               -- M9: IsLimit ⇔ ε–N limits with a rate
     Analysis/IVT.agda                  -- M9: approximate intermediate value theorem
     Analysis/Series.agda               -- M9: partial sums; comparison test; geometric series
+    Analysis/Alternating.agda          -- M9: the alternating series test (Leibniz)
     Analysis/SeriesLimits.agda         -- M9: sums, multiples, vanishing terms of convergent series; comparison limit
     Analysis/Extreme.agda              -- M9: approximate extreme value theorem
     Analysis/Descent.agda              -- M9: local limits descend to a global morphism
@@ -662,7 +663,11 @@ and every "there is an N" is local (`Locally`).
   (`comparison`): if |a n| ≤ b n and Σ b has a Cauchy modulus μ, Σ a has the modulus
   k ↦ μ (2k + 1). Geometric series (`geometric`): for 0 ≤ q < 1 in an Archimedean F,
   Σ qⁿ converges to ρ with (1 − q) ρ = 1, via (1 − q) Σ_{i<n} qⁱ = 1 − qⁿ
-  (`geo-closed`) and Bernoulli qⁿ (1 + n (1 − q)) ≤ 1 (`bernoulli`). `SeriesLimits`:
+  (`geo-closed`) and Bernoulli qⁿ (1 + n (1 − q)) ≤ 1 (`bernoulli`); locally an explicit
+  rate (`geo-rate`, index M (k + 1) once 1/(1 − q)² < M) and Cauchy modulus
+  (`geo-cauchy`). `Alternating`: for a ≥ 0 non-increasing, every block of Σ (−1)ⁿ aₙ is
+  bounded by its first term (`alt-block`), so a (ν k) ≤ 1/(k+1) gives the Cauchy modulus
+  k ↦ ν (2k + 1) (`alternating`). `SeriesLimits`:
   convergent series add and scale (`series-+`, `series-scale`), their terms tend to 0
   (`series-vanish`), and the comparison test gives a local limit (`comparison-converges`).
 - `Analysis.Extreme`: approximate extreme value theorem (`approx-evt`). For continuous
@@ -733,8 +738,7 @@ and every "there is an N" is local (`Locally`).
   conventions (module parameters, `∘-op` vs `op-∘`) and the per-subsystem convenience
   lemmas. Of the analysis gaps (Audit §3.7) the limit, Cauchy, continuity, IVT and
   series lemmas are done, as are continuity on [a, b] (by clamping) and the non-strict
-  IVT (with `glueᴸ`). Left: an explicit rate for the geometric series, and the
-  alternating series test.
+  IVT (with `glueᴸ`), the explicit geometric rate and the alternating series test.
 
 ## 7. References
 

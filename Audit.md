@@ -100,5 +100,5 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
   - Replace the unnamed 5-tuple returned by `Products.choose` with a small record.
 - **Missing Lemmas** (done 2026-12-05: `limit-bounds`, `limit-squeeze`, `limit-max`/`min`/`abs`, `rate⇒cauchy`, `regular⇒cauchy`, `cauchy-converges`, `cont-resp`, `min-cont`, `abs-cont`, `cont-converges`, `approx-ivt′`, `approx-ivt-rev`, and `SeriesLimits`: `series-+`/`scale`/`vanish`, `comparison-converges`):
   - Also done: `glueᴸ` (Local), `cont-stable`, `div-cont`, `pow-cont`, `ContinuousOn` via clamping and `recip-on` (1/x on [a, b]), `approx-ivt≤` (f a ≤ 0 ≤ f b). `cont-rate` is dropped: a `LimitRate` needs a global index morphism, which a modulus of continuity does not supply without Archimedean choice; `cont-converges` covers the use.
-  - `Series`: `LimitRate`/`CauchyModulus` for `geometric`, alternating series test.
+  - Also done: `geo-rate`/`geo-cauchy` (a local `LimitRate` and `CauchyModulus` for the geometric series, index M (k + 1) with 1/(1 − q)² < M) and the alternating series test (`Alternating`: `alt-block`, `alternating`).
   - Beyond current scope: $n$-th roots ($\sqrt{x}$), transcendental functions ($\log$, $\sin$, $\cos$), differentiation, and integration.

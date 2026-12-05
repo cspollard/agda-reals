@@ -9,6 +9,7 @@
 
 module Reals.Analysis where
 
+import Reals.Analysis.Alternating
 import Reals.Analysis.Binomial
 import Reals.Analysis.Bridge
 import Reals.Analysis.Cauchy

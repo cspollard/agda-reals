@@ -16,6 +16,11 @@
 -- Σ qⁿ converges to 1/(1 − q). The rate comes from Bernoulli's
 -- inequality qⁿ (1 + n (1 − q)) ≤ 1 (bernoulli), and the closed form
 -- (1 − q) Σ_{i<n} qⁱ = 1 − qⁿ (geo-closed).
+--
+-- Locally, an explicit rate (geo-rate): with 1/(1 − q)² < M from the
+-- Archimedean property, the index M (k + 1) is within 1/(k + 1).
+-- The alternating series test is in Alternating; it uses the blocks
+-- blk s (m, i) = s m + … + s (m+i−1) exported here.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -51,10 +56,10 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fr
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·)
+open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·; ·-monoˡ-≤)
 open import Reals.Analysis.Limits regular extensive pnno F using (Converges; Tail; mkTail)
-open import Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; mkCauchy; cauchy)
-open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-mono; r-odd; ≈-ind)
+open import Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; mkCauchy; cauchy; LimitRate; mkRate)
+open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-mono; ι-·; r-odd; r≤2r; ≈-ind; rate⇒cauchy)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -64,7 +69,7 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; g-η) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; g-η; _⁂_; ⁂∘⟨⟩) renaming (_×_ to _×ᶜ_)
 open OF.OrderedField F
 open Lattice.Lattice regular extensive F M using (max; max-∘; max-≤; ≤-maxˡ; ≤-maxʳ; max-right)
 
@@ -177,42 +182,55 @@ module _ {Γ} (a : Γ ×ᶜ N ⇒ C) where
                  (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (pullʳ project₂ ○ project₁)))
 
 ------------------------------------------------------------------------
+-- Blocks: sequences over A = Γ × N, the second component the block's
+-- start. blk s (m, i) = s m + … + s (m+i−1), grown by sh s (m, i) = s (m+i).
+
+module _ {Γ : Obj} where
+
+  sh : Γ ×ᶜ N ⇒ C → (Γ ×ᶜ N) ×ᶜ N ⇒ C
+  sh s = s ∘ ⟨ π₁ ∘ π₁ , (π₂ ∘ π₁) ℕ.+ π₂ ⟩
+
+  sh-at : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) (n : Δ ⇒ N) →
+          sh s ∘ ⟨ p , n ⟩ ≈ s ∘ ⟨ π₁ ∘ p , (π₂ ∘ p) ℕ.+ n ⟩
+  sh-at s p n = pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁) (ℕ.∘-+ _ _ _ ○ ℕ.+-cong (pullʳ project₁) project₂))
+
+  blk : Γ ×ᶜ N ⇒ C → (Γ ×ᶜ N) ×ᶜ N ⇒ C
+  blk s = sh (psum s) - psum s ∘ π₁
+
+  blk-at : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) (n : Δ ⇒ N) →
+           blk s ∘ ⟨ p , n ⟩ ≈ psum s ∘ ⟨ π₁ ∘ p , (π₂ ∘ p) ℕ.+ n ⟩ - psum s ∘ p
+  blk-at s {Δ} p n = ∘-− _ _ _ ○ H.+-cong Δ (sh-at (psum s) p n) (H.-‿cong Δ (at₁ (psum s) p n))
+
+  blk-zero : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) → blk s ∘ ⟨ p , ℕ.zero ⟩ ≈ 0#
+  blk-zero s {Δ} p = blk-at s p ℕ.zero
+    ○ H.+-congʳ Δ ((refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-zeroʳ _)) ○ ⟨⟩-η-at)
+    ○ H.-‿inverseʳ Δ _
+    where
+    ⟨⟩-η-at : psum s ∘ ⟨ π₁ ∘ p , π₂ ∘ p ⟩ ≈ psum s ∘ p
+    ⟨⟩-η-at = refl⟩∘⟨ g-η
+
+  blk-suc : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) (n : Δ ⇒ N) →
+            blk s ∘ ⟨ p , ℕ.suc n ⟩ ≈ blk s ∘ ⟨ p , n ⟩ + sh s ∘ ⟨ p , n ⟩
+  blk-suc s {Δ} p n = blk-at s p (ℕ.suc n)
+    ○ H.+-congʳ Δ ((refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-sucʳ _ _)) ○ psum-suc s _ _)
+    ○ solve 3 (λ u v w → (u :+ v) :- w := (u :- w) :+ v) refl _ _ _
+    ○ H.+-cong Δ (⟺ (blk-at s p n)) (⟺ (sh-at s p n))
+    where open RS Δ
+
+  -- at a pair ⟨ g , m ⟩
+  sh-pt : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (g : Δ ⇒ Γ) (m n : Δ ⇒ N) →
+          sh s ∘ ⟨ ⟨ g , m ⟩ , n ⟩ ≈ s ∘ ⟨ g , m ℕ.+ n ⟩
+  sh-pt s g m n = sh-at s _ n ○ (refl⟩∘⟨ ⟨⟩-cong₂ project₁ (ℕ.+-cong project₂ refl))
+
+  blk-pt : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (g : Δ ⇒ Γ) (m n : Δ ⇒ N) →
+           blk s ∘ ⟨ ⟨ g , m ⟩ , n ⟩ ≈ psum s ∘ ⟨ g , m ℕ.+ n ⟩ - psum s ∘ ⟨ g , m ⟩
+  blk-pt s {Δ} g m n = blk-at s _ n ○ H.+-congʳ Δ (refl⟩∘⟨ ⟨⟩-cong₂ project₁ (ℕ.+-cong project₂ refl))
+
+------------------------------------------------------------------------
 -- A block of a series is dominated by the same block of its bound
 
 module _ {Γ} {a b : Γ ×ᶜ N ⇒ C}
          (dom : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → W (b ∘ ⟨ g , n ⟩) (a ∘ ⟨ g , n ⟩) 0#) where
-
-  private
-    -- sequences over A = Γ × N, the second component the block's start
-    sh : Γ ×ᶜ N ⇒ C → (Γ ×ᶜ N) ×ᶜ N ⇒ C
-    sh s = s ∘ ⟨ π₁ ∘ π₁ , (π₂ ∘ π₁) ℕ.+ π₂ ⟩
-
-    sh-at : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) (n : Δ ⇒ N) →
-            sh s ∘ ⟨ p , n ⟩ ≈ s ∘ ⟨ π₁ ∘ p , (π₂ ∘ p) ℕ.+ n ⟩
-    sh-at s p n = pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁) (ℕ.∘-+ _ _ _ ○ ℕ.+-cong (pullʳ project₁) project₂))
-
-    blk : Γ ×ᶜ N ⇒ C → (Γ ×ᶜ N) ×ᶜ N ⇒ C
-    blk s = sh (psum s) - psum s ∘ π₁
-
-    blk-at : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) (n : Δ ⇒ N) →
-             blk s ∘ ⟨ p , n ⟩ ≈ psum s ∘ ⟨ π₁ ∘ p , (π₂ ∘ p) ℕ.+ n ⟩ - psum s ∘ p
-    blk-at s {Δ} p n = ∘-− _ _ _ ○ H.+-cong Δ (sh-at (psum s) p n) (H.-‿cong Δ (at₁ (psum s) p n))
-
-    blk-zero : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) → blk s ∘ ⟨ p , ℕ.zero ⟩ ≈ 0#
-    blk-zero s {Δ} p = blk-at s p ℕ.zero
-      ○ H.+-congʳ Δ ((refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-zeroʳ _)) ○ ⟨⟩-η-at)
-      ○ H.-‿inverseʳ Δ _
-      where
-      ⟨⟩-η-at : psum s ∘ ⟨ π₁ ∘ p , π₂ ∘ p ⟩ ≈ psum s ∘ p
-      ⟨⟩-η-at = refl⟩∘⟨ g-η
-
-    blk-suc : ∀ (s : Γ ×ᶜ N ⇒ C) {Δ} (p : Δ ⇒ Γ ×ᶜ N) (n : Δ ⇒ N) →
-              blk s ∘ ⟨ p , ℕ.suc n ⟩ ≈ blk s ∘ ⟨ p , n ⟩ + sh s ∘ ⟨ p , n ⟩
-    blk-suc s {Δ} p n = blk-at s p (ℕ.suc n)
-      ○ H.+-congʳ Δ ((refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-sucʳ _ _)) ○ psum-suc s _ _)
-      ○ solve 3 (λ u v w → (u :+ v) :- w := (u :- w) :+ v) refl _ _ _
-      ○ H.+-cong Δ (⟺ (blk-at s p n)) (⟺ (sh-at s p n))
-      where open RS Δ
 
   -- |a m + … + a (m+i−1)| ≤ b m + … + b (m+i−1)
   block-dom : ∀ {Δ} (g : Δ ⇒ Γ) (m i : Δ ⇒ N) →
@@ -417,6 +435,36 @@ module _ {Γ} (q : Γ ⇒ C) where
                 := (η :* (con (+ 1) :- K :* T :* P) :+ (P :* R) :* ((η :* (T :* T)) :* K :- con (+ 1)))
                    :+ η :* K :* P :* T :* (con (+ 1) :- T :* R)) refl η P R T K
 
+      -- |Σ_{i<n} qⁱ − 1/(1 − q)| ≤ η once η (1 − q)² n ≥ 1
+      geo-within : ∀ {D} (G : D ⇒ Γ) (η : D ⇒ C) (n : D ⇒ N) → 0# ≤ η →
+                   1# ≤ (η · (t ∘ G · t ∘ G)) · ι ∘ n →
+                   W η (psum pow ∘ ⟨ G , n ⟩) (ρ ∘ G)
+      geo-within {D} G η n 0≤η big =
+        mkWithin (≤-trans (≤-resp-≈ F (⟺ eqS) neg0 (neg-≤ F 0≤PR)) 0≤η)
+                 (≤-resp-≈ F (⟺ eqS′) refl (geo-tail G η n 0≤η big))
+        where
+        open RS D
+        S P R Q : D ⇒ C
+        S = psum pow ∘ ⟨ G , n ⟩
+        P = pow ∘ ⟨ G , n ⟩
+        R = ρ ∘ G
+        Q = q ∘ G
+        0≤PR : 0# ≤ P · R
+        0≤PR = 0≤-· (pow-nonneg G n) (0≤∘ G 0≤ρ)
+        neg0 : - 0# ≈ 0#
+        neg0 = solve 0 (:- con (+ 0) := con (+ 0)) refl
+        tR : 1# - (1# - Q) · R ≈ 0#
+        tR = H.+-congˡ D (H.-‿cong D (H.*-congʳ D (⟺ (t-at G)) ○ ⟺ (∘-· t ρ G) ○ (inv ⟩∘⟨refl) ○ ∘-1 G))
+           ○ H.-‿inverseʳ D 1#
+        eqS : S - R ≈ - (P · R)
+        eqS = solve 3 (λ Q S R → S :- R := ((con (+ 1) :- Q) :* S) :* R :- R :+ S :* (con (+ 1) :- (con (+ 1) :- Q) :* R))
+                refl Q S R
+            ○ H.+-cong D (H.+-congʳ D (H.*-congʳ D (geo-closed G n))) (H.*-congˡ D tR)
+            ○ solve 3 (λ P R S → (con (+ 1) :- P) :* R :- R :+ S :* con (+ 0) := :- (P :* R)) refl P R S
+        eqS′ : R - S ≈ P · R
+        eqS′ = solve 2 (λ S R → R :- S := :- (S :- R)) refl S R ○ H.-‿cong D eqS
+             ○ solve 1 (λ y → :- (:- y) := y) refl (P · R)
+
       -- Σ qⁿ = 1/(1 − q)
       geometric : IsArchimedean F → Converges (psum pow) ρ
       geometric arch {Δ} g ε 0<ε =
@@ -438,9 +486,7 @@ module _ {Γ} (q : Γ ⇒ C) where
         bound : ∀ {E} (k : E ⇒ Δ) (M : E ⇒ N) → x ∘ k < ι ∘ M →
                 ∀ {D} (h : D ⇒ E) (j : D ⇒ N) →
                 W ((ε ∘ k) ∘ h) (psum pow ∘ ⟨ (g ∘ k) ∘ h , M ∘ h ℕ.+ j ⟩) (ρ ∘ (g ∘ k) ∘ h)
-        bound {E} k M x<M {D} h j =
-          mkWithin (≤-trans (≤-resp-≈ F (⟺ eqS) neg0 (neg-≤ F 0≤PR)) 0≤η)
-                   (≤-resp-≈ F (⟺ eqS′) refl (geo-tail G η n 0≤η big))
+        bound {E} k M x<M {D} h j = geo-within G η n 0≤η big
           where
           open RS D
           G : D ⇒ Γ
@@ -449,28 +495,8 @@ module _ {Γ} (q : Γ ⇒ C) where
           η = (ε ∘ k) ∘ h
           n : D ⇒ N
           n = M ∘ h ℕ.+ j
-          S P R Q : D ⇒ C
-          S = psum pow ∘ ⟨ G , n ⟩
-          P = pow ∘ ⟨ G , n ⟩
-          R = ρ ∘ G
-          Q = q ∘ G
           0≤η : 0# ≤ η
           0≤η = 0≤∘ h (0≤∘ k (<⇒≤ 0<ε))
-          0≤PR : 0# ≤ P · R
-          0≤PR = 0≤-· (pow-nonneg G n) (0≤∘ G 0≤ρ)
-          neg0 : - 0# ≈ 0#
-          neg0 = solve 0 (:- con (+ 0) := con (+ 0)) refl
-          tR : 1# - (1# - Q) · R ≈ 0#
-          tR = H.+-congˡ D (H.-‿cong D (H.*-congʳ D (⟺ (t-at G)) ○ ⟺ (∘-· t ρ G) ○ (inv ⟩∘⟨refl) ○ ∘-1 G))
-             ○ H.-‿inverseʳ D 1#
-          eqS : S - R ≈ - (P · R)
-          eqS = solve 3 (λ Q S R → S :- R := ((con (+ 1) :- Q) :* S) :* R :- R :+ S :* (con (+ 1) :- (con (+ 1) :- Q) :* R))
-                  refl Q S R
-              ○ H.+-cong D (H.+-congʳ D (H.*-congʳ D (geo-closed G n))) (H.*-congˡ D tR)
-              ○ solve 3 (λ P R S → (con (+ 1) :- P) :* R :- R :+ S :* con (+ 0) := :- (P :* R)) refl P R S
-          eqS′ : R - S ≈ P · R
-          eqS′ = solve 2 (λ S R → R :- S := :- (S :- R)) refl S R ○ H.-‿cong D eqS
-               ○ solve 1 (λ y → :- (:- y) := y) refl (P · R)
           -- 1 = c x ≤ c n
           c′ : D ⇒ C
           c′ = η · (t ∘ G · t ∘ G)
@@ -487,3 +513,70 @@ module _ {Γ} (q : Γ ⇒ C) where
           big = ≤-resp-≈ F cx′ refl (0≤-⇒≤ F (≤-resp-≈ F refl
                   (solve 3 (λ c a b → c :* (b :- a) := c :* b :- c :* a) refl c′ ((x ∘ k) ∘ h) (ι ∘ n))
                   (0≤-· (0≤-· 0≤η (0≤-· (0≤∘ G (<⇒≤ 0<t)) (0≤∘ G (<⇒≤ 0<t)))) (≤⇒0≤- F x≤n))))
+
+      -- An explicit rate, locally: with 1/(1 − q)² < M, the index
+      -- μ k = M (k + 1) gives |Σ_{i<μ k + j} qⁱ − 1/(1 − q)| ≤ 1/(k + 1).
+      -- M comes from the Archimedean property, so only locally.
+      geo-μ : ∀ {E} → E ⇒ N → E ×ᶜ N ⇒ N
+      geo-μ M = (M ∘ π₁) ℕ.· ℕ.suc π₂
+
+      geo-rate : IsArchimedean F →
+                 Locally (λ {E} (k : E ⇒ Γ) → Σ[ M ∈ E ⇒ N ]
+                   LimitRate (psum pow ∘ (k ⁂ id)) (ρ ∘ k) (geo-μ M))
+      geo-rate arch = mapᴸ (λ k (M , x<M) → M , mkRate λ g j i →
+                        within-resp refl (⟺ (at k g)) sym-assoc
+                          (within-mono (r≤2r j) (bound k M x<M g j i)))
+                      (IsArchimedean.archimedean arch x)
+        where
+        tt : Γ ⇒ C
+        tt = t · t
+        0<tt : 0# < tt
+        0<tt = ·-pos 0<t 0<t
+        x : Γ ⇒ C
+        x = proj₁ (inverse (#-inr 0<tt))
+        ttx : tt · x ≈ 1#
+        ttx = proj₂ (inverse (#-inr 0<tt))
+
+        at : ∀ {E D} (k : E ⇒ Γ) (g : D ⇒ E) {n : D ⇒ N} →
+             (psum pow ∘ (k ⁂ id)) ∘ ⟨ g , n ⟩ ≈ psum pow ∘ ⟨ k ∘ g , n ⟩
+        at k g = assoc ○ (refl⟩∘⟨ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ))
+
+        bound : ∀ {E} (k : E ⇒ Γ) (M : E ⇒ N) → x ∘ k < ι ∘ M →
+                ∀ {D} (g : D ⇒ E) (j i : D ⇒ N) →
+                W 1/[1+ j ] (psum pow ∘ ⟨ k ∘ g , geo-μ M ∘ ⟨ g , j ⟩ ℕ.+ i ⟩) (ρ ∘ (k ∘ g))
+        bound {E} k M x<M {D} g j i = geo-within G η n (<⇒≤ (r-pos j)) big
+          where
+          open RS D
+          G : D ⇒ Γ
+          G = k ∘ g
+          η : D ⇒ C
+          η = 1/[1+ j ]
+          m : D ⇒ N
+          m = geo-μ M ∘ ⟨ g , j ⟩
+          n : D ⇒ N
+          n = m ℕ.+ i
+          T X I J : D ⇒ C
+          T = t ∘ G
+          X = x ∘ G
+          I = ι ∘ (M ∘ g)
+          J = ι ∘ ℕ.suc j
+          0≤TT : 0# ≤ T · T
+          0≤TT = 0≤-· (0≤∘ G (<⇒≤ 0<t)) (0≤∘ G (<⇒≤ 0<t))
+          TTX : (T · T) · X ≈ 1#
+          TTX = H.*-congʳ D (⟺ (∘-· t t G)) ○ ⟺ (∘-· tt x G) ○ (ttx ⟩∘⟨refl) ○ ∘-1 G
+          X≤I : X ≤ I
+          X≤I = ≤-resp-≈ F assoc assoc (<⇒≤ (<-stable g x<M))
+          m-at : ι ∘ m ≈ I · J
+          m-at = (refl⟩∘⟨ pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁) (pullʳ project₂))) ○ ι-· (M ∘ g) (ℕ.suc j)
+          -- (η T²) ι n ≥ (η T²) I J = T² I ≥ T² X = 1
+          eqJ : (η · (T · T)) · (I · J) ≈ (T · T) · I
+          eqJ = solve 4 (λ η S I J → (η :* S) :* (I :* J) := (S :* I) :* (J :* η)) refl η (T · T) I J
+            ○ H.*-congˡ D (inv-at j) ○ H.*-identityʳ D _
+          big : 1# ≤ (η · (T · T)) · ι ∘ n
+          big = ≤-trans (≤-resp-≈ F TTX refl (·-monoˡ-≤ 0≤TT X≤I))
+                  (≤-resp-≈ F eqJ refl (·-monoˡ-≤ (0≤-· (<⇒≤ (r-pos j)) 0≤TT)
+                    (≤-resp-≈ F m-at refl (ι-mono m i))))
+
+      geo-cauchy : IsArchimedean F →
+                   Locally (λ {E} (k : E ⇒ Γ) → Σ[ μ ∈ E ×ᶜ N ⇒ N ] CauchyModulus (psum pow ∘ (k ⁂ id)) μ)
+      geo-cauchy arch = mapᴸ (λ k (M , L) → _ , rate⇒cauchy L) (geo-rate arch)

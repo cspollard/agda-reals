@@ -44,7 +44,7 @@ in a realizability topos, or in any other model with enough structure.
 - **Analysis for any ordered field object:**
   - limits, Cauchy moduli and continuity;
   - an approximate intermediate value theorem and approximate extreme values;
-  - series and the ratio test;
+  - series: comparison, geometric (with an explicit rate), alternating and ratio tests;
   - `exp`, with its continuity and `exp (x + y) = exp x · exp y`;
   - exact sups on `[a, b]` for a uniform modulus of continuity.
 - **A concrete model.** In Setoids, Bishop's regular-sequence reals over stdlib's ℚ form
@@ -62,7 +62,7 @@ in a realizability topos, or in any other model with enough structure.
 | `Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, and countable choice ⇒ Cauchy completeness. `Category` has the category `ℝ-Fields`, with `cauchy-initial`, `dedekind-terminal`, `compare` (`compare-mono`, `compare-iso`) and the converses `initial⇒cauchy`, `terminal⇒dedekind`. |
 | `Reals.Construction.Dedekind.*` | The Dedekind reals in a category with ∀, ⇒ and a power object of ℚ (`dedekindReals`). |
 | `Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
-| `Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `SeriesLimits`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |
+| `Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `SeriesLimits`, `Alternating`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |
 | `Reals.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, and `Comparison` shows it is isomorphic to Bishop's reals. |
 | `Reals.RingSolver` | A complete solver for commutative rings, used throughout. |
 
