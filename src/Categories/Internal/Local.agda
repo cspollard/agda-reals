@@ -18,6 +18,10 @@
 -- Negation is refutation at every later stage, Refute P: P holds only at
 -- initial stages (Shulman, Stack semantics, 2010, §7; Elephant D1.2.13).
 --
+-- Local evidence on the two pieces of a binary cover glues to local
+-- evidence on the stage when the statement glues over coproducts
+-- (Glues, glueᴸ).
+--
 -- Stage-indexed statements are families P : ∀ {Δ} → Δ ⇒ Γ → Set p over
 -- the maps into Γ (Kripke-style). Then cover (c ⊙ d) = cover c ∘ cover d
 -- makes _>>=ᴸ_ need no equations.
@@ -47,6 +51,13 @@ open HomReasoning
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
+open Cocartesian (Extensive.cocartesian extensive) using ([_,_]; _+_; i₁; i₂; coproducts)
+open import Categories.Category.Cocartesian 𝒞 using (module BinaryCoproducts)
+open import Categories.Object.Coproduct 𝒞 using (IsCoproduct⇒Coproduct; up-to-iso)
+open import Categories.Diagram.Pullback 𝒞 using (Pullback)
+open import Categories.Morphism 𝒞 using (_≅_)
+open import Categories.Internal.Image regular using (IsIso⇒RegularEpi)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 
@@ -86,6 +97,21 @@ initial-glue : (c : BinaryCover Γ) → IsInitial (BinaryCover.Γ₁ c) → IsIn
                IsInitial Γ
 initial-glue {Γ} c i₁ i₂ =
   to (⊩-⊥ {a = id {Γ}}) (⊩-glue {a = id} {φ = ⊥ₛ {Γ}} c (⊩-initial i₁) (⊩-initial i₂))
+
+-- A map into a coproduct splits its domain (extensivity): the pullbacks
+-- of the two injections cover it.
+split-+ : ∀ {A B} (h : Δ ⇒ A + B) →
+          Σ[ c ∈ BinaryCover Δ ] Σ[ h₁ ∈ BinaryCover.Γ₁ c ⇒ A ] Σ[ h₂ ∈ BinaryCover.Γ₂ c ⇒ B ]
+            (h ∘ e₁ c ≈ i₁ ∘ h₁ × h ∘ e₂ c ≈ i₂ ∘ h₂)
+split-+ h =
+    record { e₁ = L.p₁ ; e₂ = R.p₁
+           ; covers = IsIso⇒RegularEpi (record { inv = _≅_.to iso ; iso = _≅_.iso iso }) }
+  , L.p₂ , R.p₂ , L.commute , R.commute
+  where
+  module L = Pullback (Extensive.pullback₁ extensive h)
+  module R = Pullback (Extensive.pullback₂ extensive h)
+  iso = up-to-iso (BinaryCoproducts.coproduct coproducts)
+                  (IsCoproduct⇒Coproduct (Extensive.pullback-of-cp-is-cp extensive h))
 
 ------------------------------------------------------------------------
 -- Stability: a stage-indexed statement moves along maps over Γ. This
@@ -136,6 +162,19 @@ module _ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} where
     where
     go : Σ[ d ∈ Cover _ ] Σ[ m ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ m → Locally (λ j → P (g ∘ j))
     go (d , m , eq) = d ▸ st m (⟺ eq) x
+
+-- Gluing over a binary cover. A statement Glues when it passes from the
+-- two summands of a coproduct of stages to the coproduct, i.e. it is a
+-- sheaf for the coproduct part of the coherent topology (in an extensive
+-- category a finite covering family {Γᵢ → Γ} is one cover ∐ Γᵢ → Γ).
+-- Then local evidence on the two pieces of a binary cover is local
+-- evidence on Γ, over the glued cover (glue-cover).
+Glues : (P : ∀ {Δ} → Δ ⇒ Γ → Set p) → Set (o ⊔ ℓ ⊔ p)
+Glues {Γ = Γ} P = ∀ {A B} {k₁ : A ⇒ Γ} {k₂ : B ⇒ Γ} → P k₁ → P k₂ → P [ k₁ , k₂ ]
+
+glueᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} → Glues P → (b : BinaryCover Γ) →
+        Locally (λ k → P (e₁ b ∘ k)) → Locally (λ k → P (e₂ b ∘ k)) → Locally P
+glueᴸ gl b (c₁ ▸ x₁) (c₂ ▸ x₂) = glue-cover b c₁ c₂ ▸ gl x₁ x₂
 
 joinᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} → Locally (λ k → Locally (λ j → P (k ∘ j))) → Locally P
 joinᴸ m = m >>=ᴸ λ _ x → x
@@ -228,3 +267,11 @@ module _ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} where
 
   Refute-descends : Stable P → Descends (λ k → Refute (λ j → P (k ∘ j))) (Refute P)
   Refute-descends st c r = refute-local st (c ▸ r)
+
+-- Refutation glues over a coproduct of stages (for stable P): split
+-- any later stage along the injections (split-+).
+refute-+ : ∀ {A B} {P : ∀ {Δ} → Δ ⇒ A + B → Set p} → Stable P →
+           Refute (λ j → P (i₁ ∘ j)) → Refute (λ j → P (i₂ ∘ j)) → Refute P
+refute-+ st r₁ r₂ = refuted λ h x →
+  let (c , h₁ , h₂ , eq₁ , eq₂) = split-+ h
+  in initial-glue c (refuteᴿ r₁ h₁ (st (e₁ c) eq₁ x)) (refuteᴿ r₂ h₂ (st (e₂ c) eq₂ x))

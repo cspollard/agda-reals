@@ -198,8 +198,8 @@ src/
     Subobject/Base.agda                -- Sub, forcing, covers, local character
     Subobject/Lattice.agda             -- ⊤ ⊥ ∧ ∨ ∃ and pullback, with forcing clauses
     Subobject/Heyting.agda             -- ⇒ and ∀ in Heyting categories
-    Cover.agda                         -- cover algebra: idᶜ, _⊙_, pullback-cover, descend
-    Local.agda                         -- gluing, Stable, Locally (the "locally" modality), Descends, Refute
+    Cover.agda                         -- cover algebra: idᶜ, _⊙_, pullback-cover, descend, glue-cover
+    Local.agda                         -- gluing, Stable, Locally (the "locally" modality; glueᴸ), Descends, Refute
     Term.agda                          -- terms Tm over a stage, ⟦_⟧, restriction, ⟦⟧-∘
     Formula.agda                       -- contexts, formulas Fm/Fmᴴ, ⟦_⟧ᶠ, ⊨, soundness, named variables, ⟪_⟫
     Logic.agda                         -- re-exports the above; Eqₛ, ⊩-Eq, ⊩-¬, ⊩-⁂
@@ -640,7 +640,10 @@ and every "there is an N" is local (`Locally`).
   Lipschitz on bounded sets, with bound and constant given as morphisms of K, is
   continuous (`lipschitz-cont`). Also min and |·| (`min-cont`, `abs-cont`), and a
   continuous f carries a bounded convergent sequence to a convergent one
-  (`cont-converges`).
+  (`cont-converges`). Reindexing (`cont-stable`), quotients (`div-cont`), powers
+  (`pow-cont`). Closed intervals by clamping: x ↦ max a (min b x) is continuous and the
+  identity on [a, b], so f continuous on [a, b] is `ContinuousOn a b f`, continuity of f
+  composed with the clamp; 1/x on [a, b] for 0 < a (`recip-on`).
 - `Analysis.Bridge`: the specification's `IsLimit` (|x n − l| ≤ 1/(n+1)) is an ε–N
   limit with rate μ = π₂ (`limit⇒rate`, `limit⇒converges`); a limit with any rate μ is
   an `IsLimit` of n ↦ x (μ (2n + 1)) (`rate⇒limit`).
@@ -652,7 +655,8 @@ and every "there is an N" is local (`Locally`).
   a ≤ b, f a < 0 < f b and ε > 0, locally some x ∈ [a, b] has |f x| ≤ ε. The proof
   walks the clamped grid min b (a + iδ), δ the modulus for ε, by induction on N over
   a disjunction (`walk`): no choice and no division by the number of steps. Variants at
-  the stage itself (`approx-ivt′`) and for f a > 0 > f b (`approx-ivt-rev`).
+  the stage itself (`approx-ivt′`), for f a > 0 > f b (`approx-ivt-rev`), and for
+  f a ≤ 0 ≤ f b (`approx-ivt≤`: two cotransitivity splits, glued with `glueᴸ`).
 - `Analysis.Series`: partial sums by primitive recursion (`psum`); induction on N for
   ≤ via the equation max u v = v (`≤-ind`), and for ≈ (`≈-ind`). Comparison test
   (`comparison`): if |a n| ≤ b n and Σ b has a Cauchy modulus μ, Σ a has the modulus
@@ -728,8 +732,9 @@ and every "there is an N" is local (`Locally`).
   `SetoidsQ` in its own module, and the docs list the newer modules. Still open: API
   conventions (module parameters, `∘-op` vs `op-∘`) and the per-subsystem convenience
   lemmas. Of the analysis gaps (Audit §3.7) the limit, Cauchy, continuity, IVT and
-  series lemmas are done; continuity on [a, b] and the non-strict IVT wait for gluing
-  `Locally` across a `BinaryCover`.
+  series lemmas are done, as are continuity on [a, b] (by clamping) and the non-strict
+  IVT (with `glueᴸ`). Left: an explicit rate for the geometric series, and the
+  alternating series test.
 
 ## 7. References
 

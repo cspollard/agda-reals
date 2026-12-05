@@ -115,7 +115,18 @@ rL→ g q p = L-elim g q p >>=ᴸ step
 ```
 
 `Locally P` holds P on some cover; P is indexed by the restriction map k into Γ, so
-`cover (c ⊙ d) = cover c ∘ cover d` makes `_>>=ᴸ_` need no equations. A result is
+`cover (c ⊙ d) = cover c ∘ cover d` makes `_>>=ᴸ_` need no equations.
+
+A case split (∨, cotransitivity) gives a `BinaryCover` and evidence on each piece. To
+continue with one `Locally P` on the whole stage, `glueᴸ` takes the two local results
+and a proof that P `Glues` over coproducts of stages, P k₁ → P k₂ → P [ k₁ , k₂ ]; the
+combined cover is `glue-cover`, [ e₁ ∘ c₁ , e₂ ∘ c₂ ], a regular epi because coproducts
+of regular epis are (`RegularEpi-+₁`). This is the single-cover form of the covering
+families of sheaf semantics (Mac Lane–Moerdijk VI.7; Elephant D1.6): in an extensive
+category a finite family {Γᵢ → Γ} is one cover ∐ Γᵢ → Γ, and `Glues` is P being a
+sheaf for the coproduct part. Forcing glues by `⊩-[]`; refutations, hence ≤ and
+`Within`, glue by `refute-+` (`≤-split`, `within-split`), which splits any later stage
+along the injections (`split-+`, extensivity). A result is
 brought down with `runᴸ` and a `Descends` proof: `⊩-descends`, `⊩⟨⟩-descends`,
 `initial-descends`, `Locally-descends`, `Refute-descends`.
 
@@ -388,8 +399,8 @@ Two Agda snags, each with a local workaround:
 | `Categories/Internal/Subobject/Base.agda` | `Sub`, `_⊩_`, `⊩-stable`, `Cover`, `BinaryCover`, `⊩-local` |
 | `Categories/Internal/Subobject/Lattice.agda` | `⊤ₛ ∧ₛ ⊥ₛ ∨ₛ ^* ∃ₛ` and their clauses; lattice laws; Beck–Chevalley |
 | `Categories/Internal/Subobject/Heyting.agda` | `∀ₛ`, `⇨ₛ`, `¬ₛ` (given right adjoints) |
-| `Categories/Internal/Cover.agda` | `idᶜ`, `_⊙_`, `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend`, `cover-epi` |
-| `Categories/Internal/Local.agda` | gluing (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`); `Stable`; `Locally`; `Descends`; `Refute` |
+| `Categories/Internal/Cover.agda` | `idᶜ`, `_⊙_`, `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend`, `cover-epi`, `RegularEpi-+₁`, `glue-cover` |
+| `Categories/Internal/Local.agda` | gluing (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`, `split-+`); `Stable`; `Locally` (`Glues`, `glueᴸ`); `Descends`; `Refute` (`refute-+`) |
 | `Categories/Internal/Term.agda` | terms `Term V X` with variables `V`; over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
 | `Categories/Internal/Formula.agda` | contexts, `Formula`/`Fm`/`Fmᴴ`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-resp`, `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now`; comprehension `⟪_⟫`, `ρ⟪_⟫`, `⟪⟫-holds`, `⟪⟫-intro`, `⟪⟫-β` |
 | `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬`; `⊩-⁂` |

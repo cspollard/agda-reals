@@ -21,6 +21,7 @@ open import Data.Product.Base using (_,_; Σ-syntax)
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
 open import Categories.Category.Complete.Finitely 𝒞 using (FinitelyComplete)
 open import Categories.Diagram.Coequalizer 𝒞 using (IsCoequalizer)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 open import Categories.Diagram.Pullback 𝒞 using (Pullback)
 open import Categories.Morphism.Regular 𝒞 using (RegularEpi; RegularEpi⇒Epi)
 
@@ -30,7 +31,8 @@ open import Categories.Internal.Subobject.Base regular extensive using (Cover; B
 open Category 𝒞
 open HomReasoning
 open Cocartesian (Extensive.cocartesian extensive)
-  using (∘[]; [_,_]; inject₁; inject₂; []-cong₂; +-swap; +-swap∘swap)
+  using (∘[]; [_,_]; inject₁; inject₂; []-cong₂; +-swap; +-swap∘swap;
+         i₁; i₂; _+₁_; +₁∘i₁; +₁∘i₂; +₁∘+₁; +₁-cong₂; []∘+₁; +-g-η)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 
@@ -60,6 +62,42 @@ c ⊙ᵇ b = record
   { e₁     = cover c ∘ e₁ b
   ; e₂     = cover c ∘ e₂ b
   ; covers = RegularEpi-resp-≈ ∘[] (RegularEpi-∘ (BinaryCover.covers b) (Cover.covers c))
+  }
+
+-- Coproducts of regular epis are regular epis: coproducts of
+-- coequalizer diagrams are coequalizer diagrams (colimits commute with
+-- colimits).
+RegularEpi-+₁ : ∀ {A B C D} {f : A ⇒ B} {g : C ⇒ D} → RegularEpi f → RegularEpi g → RegularEpi (f +₁ g)
+RegularEpi-+₁ {f = f} {g} rf rg = record
+  { h           = F.h +₁ G.h
+  ; g           = F.g +₁ G.g
+  ; coequalizer = record
+    { equality   = +₁∘+₁ ○ +₁-cong₂ QF.equality QG.equality ○ ⟺ +₁∘+₁
+    ; coequalize = λ eq → [ QF.coequalize (at₁ eq) , QG.coequalize (at₂ eq) ]
+    ; universal  = ⟺ +-g-η ○ []-cong₂ QF.universal QG.universal ○ ⟺ []∘+₁
+    ; unique     = λ eq → ⟺ +-g-η ○ []-cong₂ (QF.unique (piece₁ eq)) (QG.unique (piece₂ eq))
+    }
+  }
+  where
+  module F = RegularEpi rf
+  module G = RegularEpi rg
+  module QF = IsCoequalizer F.coequalizer
+  module QG = IsCoequalizer G.coequalizer
+  at₁ : ∀ {Z} {q : _ ⇒ Z} → q ∘ (F.h +₁ G.h) ≈ q ∘ (F.g +₁ G.g) → (q ∘ i₁) ∘ F.h ≈ (q ∘ i₁) ∘ F.g
+  at₁ eq = pullʳ (⟺ +₁∘i₁) ○ pullˡ eq ○ pullʳ +₁∘i₁ ○ sym-assoc
+  at₂ : ∀ {Z} {q : _ ⇒ Z} → q ∘ (F.h +₁ G.h) ≈ q ∘ (F.g +₁ G.g) → (q ∘ i₂) ∘ G.h ≈ (q ∘ i₂) ∘ G.g
+  at₂ eq = pullʳ (⟺ +₁∘i₂) ○ pullˡ eq ○ pullʳ +₁∘i₂ ○ sym-assoc
+  piece₁ : ∀ {Z} {q : _ ⇒ Z} {w} → q ≈ w ∘ (f +₁ g) → q ∘ i₁ ≈ (w ∘ i₁) ∘ f
+  piece₁ eq = (eq ⟩∘⟨refl) ○ pullʳ +₁∘i₁ ○ sym-assoc
+  piece₂ : ∀ {Z} {q : _ ⇒ Z} {w} → q ≈ w ∘ (f +₁ g) → q ∘ i₂ ≈ (w ∘ i₂) ∘ g
+  piece₂ eq = (eq ⟩∘⟨refl) ○ pullʳ +₁∘i₂ ○ sym-assoc
+
+-- Covers of the two pieces of a binary cover make one cover of Γ, with
+-- cover [ e₁ ∘ cover c₁ , e₂ ∘ cover c₂ ] definitionally.
+glue-cover : (b : BinaryCover Γ) → Cover (BinaryCover.Γ₁ b) → Cover (BinaryCover.Γ₂ b) → Cover Γ
+glue-cover b c₁ c₂ = record
+  { cover  = [ e₁ b ∘ cover c₁ , e₂ b ∘ cover c₂ ]
+  ; covers = RegularEpi-resp-≈ []∘+₁ (RegularEpi-∘ (RegularEpi-+₁ (Cover.covers c₁) (Cover.covers c₂)) (BinaryCover.covers b))
   }
 
 -- The two pieces of a binary cover, swapped.

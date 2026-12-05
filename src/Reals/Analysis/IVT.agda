@@ -6,7 +6,8 @@
 --
 -- For f continuous (Continuity), a ≤ b, f a < 0 < f b and 0 < ε there
 -- is, locally, an x with a ≤ x ≤ b and |f x| ≤ ε (approx-ivt; at the
--- stage itself approx-ivt′, and for f a > 0 > f b approx-ivt-rev). The
+-- stage itself approx-ivt′, for f a > 0 > f b approx-ivt-rev, and for
+-- f a ≤ 0 ≤ f b approx-ivt≤, gluing cases with Logic.glueᴸ). The
 -- exact theorem fails constructively (it implies LLPO).
 --
 -- The proof walks along the grid x i = min b (a + i δ), where δ is
@@ -56,7 +57,7 @@ open Formula regular extensive
 open import Categories.Internal.Term
 open OF regular extensive using (cartesian)
 open import Categories.Object.OrderedField.Properties regular extensive
-  using (≤-resp-≈; +-mono-≤; +-mono-≤-<; <⇒0<-; 0<-⇒<; ·-monoʳ-<; neg-≤; neg-<)
+  using (≤-resp-≈; +-mono-≤; +-mono-≤-<; <⇒0<-; 0<-⇒<; ·-monoʳ-<; neg-≤; neg-<; ≤-split)
 open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fromℕᴿ-suc; fromℕᴿ-zero)
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean)
@@ -74,6 +75,8 @@ open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
+open Cocartesian (Extensive.cocartesian extensive) using ([_,_]; inject₁; inject₂; ∘[])
 open BinaryCover using (e₁; e₂)
 open OF.OrderedField F
 open Lattice.Lattice regular extensive F M using (max; min; min-≤ˡ; min-≤ʳ; ≤-min; min-cong; min-left; min-right)
@@ -196,6 +199,18 @@ private
     (≤-resp-≈ F (solve 1 (λ z → z := z :- con (+ 0)) refl z) refl (<⇒≤ u))
     (≤-resp-≈ F (solve 1 (λ z → :- z := con (+ 0) :- z) refl z) (solve 1 (λ ε → :- (:- ε) := ε) refl ε)
       (<⇒≤ (neg-< F l)))
+    where open RS Γ
+
+  -- between −ε and ε, non-strictly
+  within-le : ∀ {ε z : Γ ⇒ C} → - ε ≤ z → z ≤ ε → W ε z 0#
+  within-le {Γ} {ε} {z} l u = mkWithin
+    (≤-resp-≈ F (solve 1 (λ z → z := z :- con (+ 0)) refl z) refl u)
+    (≤-resp-≈ F (solve 1 (λ z → :- z := con (+ 0) :- z) refl z) (solve 1 (λ ε → :- (:- ε) := ε) refl ε)
+      (neg-≤ F l))
+    where open RS Γ
+
+  neg-0# : - 0# {Γ} ≈ 0#
+  neg-0# {Γ} = solve 0 (:- con (+ 0) := con (+ 0)) refl
     where open RS Γ
 
   -- a point of [a, b] is bounded by bounds of a and b
@@ -398,3 +413,73 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
     neg-0 : ∀ E → - 0# ≈ 0#
     neg-0 E = solve 0 (:- con (+ 0) := con (+ 0)) refl
       where open RS E
+
+------------------------------------------------------------------------
+-- Non-strict endpoint signs
+
+module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
+  -- f a ≤ 0 ≤ f b. Cotransitivity at −ε < 0 splits the stage: where
+  -- −ε < f a, a itself is a solution; where f a < 0, cotransitivity at
+  -- 0 < ε splits again: where f b < ε, b is a solution, and where
+  -- 0 < f b, approx-ivt applies. The pieces glue (glueᴸ), since
+  -- solutions glue over coproducts of stages (≤-split, within-split).
+  approx-ivt≤ : IsArchimedean F → Continuous f → ∀ {Δ} (g : Δ ⇒ Γ) {a b ε : Δ ⇒ C} →
+    a ≤ b → f ∘ ⟨ g , a ⟩ ≤ 0# → 0# ≤ f ∘ ⟨ g , b ⟩ → 0# < ε →
+    Locally (λ {E} (j : E ⇒ Δ) → Σ[ x ∈ E ⇒ C ] (a ∘ j ≤ x × x ≤ b ∘ j × W (ε ∘ j) (f ∘ ⟨ g ∘ j , x ⟩) 0#))
+  approx-ivt≤ arch cf {Δ} g {a} {b} {ε} a≤b fa≤0 0≤fb 0<ε =
+    let (c , l , r) = <-cotrans -ε<0 (f ∘ ⟨ g , a ⟩)
+    in glueᴸ glues c (pureᴸ (sol-resp (⟺ identityʳ) (at-a (e₁ c) (<⇒≤ (<-resp-≈ (∘-- ε _) (fpt _) l)))))
+                     (second c r)
+    where
+    Sol : ∀ {E} → E ⇒ Δ → Set (o ⊔ ℓ ⊔ e)
+    Sol j = Σ[ x ∈ _ ⇒ C ] (a ∘ j ≤ x × x ≤ b ∘ j × W (ε ∘ j) (f ∘ ⟨ g ∘ j , x ⟩) 0#)
+
+    fpt : ∀ {D} (m : D ⇒ Δ) {x : Δ ⇒ C} → (f ∘ ⟨ g , x ⟩) ∘ m ≈ f ∘ ⟨ g ∘ m , x ∘ m ⟩
+    fpt m = pullʳ ⟨⟩∘
+
+    sol-resp : ∀ {E} {j j′ : E ⇒ Δ} → j ≈ j′ → Sol j → Sol j′
+    sol-resp p (x , l , h , w) = x , ≤-resp-≈ F (refl⟩∘⟨ p) refl l , ≤-resp-≈ F refl (refl⟩∘⟨ p) h
+                               , within-resp (refl⟩∘⟨ p) (refl⟩∘⟨ ⟨⟩-cong₂ (refl⟩∘⟨ p) refl) refl w
+
+    glues : Glues Sol
+    glues (x₁ , l₁ , h₁ , w₁) (x₂ , l₂ , h₂ , w₂) =
+        [ x₁ , x₂ ]
+      , ≤-split F (≤-resp-≈ F (⟺ (pullʳ inject₁)) (⟺ inject₁) l₁) (≤-resp-≈ F (⟺ (pullʳ inject₂)) (⟺ inject₂) l₂)
+      , ≤-split F (≤-resp-≈ F (⟺ inject₁) (⟺ (pullʳ inject₁)) h₁) (≤-resp-≈ F (⟺ inject₂) (⟺ (pullʳ inject₂)) h₂)
+      , within-split (within-resp (⟺ (pullʳ inject₁)) (⟺ (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ inject₁) inject₁))) (⟺ (∘-0 _)) w₁)
+                     (within-resp (⟺ (pullʳ inject₂)) (⟺ (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ inject₂) inject₂))) (⟺ (∘-0 _)) w₂)
+
+    glues-at : ∀ {D} (m : D ⇒ Δ) → Glues (λ k → Sol (m ∘ k))
+    glues-at m s₁ s₂ = sol-resp (⟺ ∘[]) (glues s₁ s₂)
+
+    0<ε∘ : ∀ {D} (m : D ⇒ Δ) → 0# < ε ∘ m
+    0<ε∘ m = <-resp-≈ (∘-0 m) refl (<-stable m 0<ε)
+
+    -ε<0 : - ε < 0#
+    -ε<0 = <-resp-≈ refl neg-0# (neg-< F 0<ε)
+
+    -- the endpoints, where f is within ε of 0
+    at-a : ∀ {D} (m : D ⇒ Δ) → - (ε ∘ m) ≤ f ∘ ⟨ g ∘ m , a ∘ m ⟩ → Sol m
+    at-a m lo = a ∘ m , ≤-refl , ≤-stable m a≤b
+              , within-le lo (≤-trans (≤-resp-≈ F (fpt m) (∘-0 m) (≤-stable m fa≤0)) (<⇒≤ (0<ε∘ m)))
+
+    at-b : ∀ {D} (m : D ⇒ Δ) → f ∘ ⟨ g ∘ m , b ∘ m ⟩ ≤ ε ∘ m → Sol m
+    at-b m hi = b ∘ m , ≤-stable m a≤b , ≤-refl
+              , within-le (≤-trans (≤-resp-≈ F refl neg-0# (neg-≤ F (<⇒≤ (0<ε∘ m))))
+                                   (≤-resp-≈ F (∘-0 m) (fpt m) (≤-stable m 0≤fb))) hi
+
+    -- where f a < 0
+    second : (c : BinaryCover Δ) → (f ∘ ⟨ g , a ⟩) ∘ e₂ c < 0# ∘ e₂ c → Locally (λ k → Sol (e₂ c ∘ k))
+    second c fa<0 =
+      let (d , l , r) = <-cotrans (0<ε∘ (e₂ c)) ((f ∘ ⟨ g , b ⟩) ∘ e₂ c)
+          m = e₂ c ∘ e₁ d
+          m′ = e₂ c ∘ e₂ d
+      in glueᴸ (glues-at (e₂ c)) d
+           (mapᴸ (λ j (x , lo , hi , w) → sol-resp assoc
+                    (x , ≤-resp-≈ F assoc refl lo , ≤-resp-≈ F refl assoc hi
+                       , within-resp assoc (refl⟩∘⟨ ⟨⟩-cong₂ assoc refl) refl w))
+              (approx-ivt arch cf (g ∘ m) (≤-stable m a≤b)
+                 (<-resp-≈ (assoc ○ fpt m) (assoc ○ ∘-0 m) (<-stable (e₁ d) fa<0))
+                 (<-resp-≈ (∘-0 _) (assoc ○ fpt m) l)
+                 (0<ε∘ m)))
+           (pureᴸ (sol-resp (refl⟩∘⟨ ⟺ identityʳ) (at-b m′ (<⇒≤ (<-resp-≈ (assoc ○ fpt m′) assoc r)))))

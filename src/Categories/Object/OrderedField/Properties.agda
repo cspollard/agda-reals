@@ -33,6 +33,8 @@ open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩; ⟨⟩∘)
 open Terminal (Cartesian.terminal cartesian) using (!)
 open BinaryCover using (e₁; e₂)
+open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
+open Cocartesian (Extensive.cocartesian extensive) using (i₁; i₂) renaming (_+_ to _⊕_)
 
 private
   variable
@@ -165,6 +167,15 @@ module _ (F : OrderedField) where
 
   ≤-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≈ x′ → y ≈ y′ → x ≤ y → x′ ≤ y′
   ≤-resp-≈ p q (mk≤ f) = mk≤ λ g r → f g (<-resp-≈ (⟺ q ⟩∘⟨refl) (⟺ p ⟩∘⟨refl) r)
+
+  -- ≤ glues over a coproduct of stages (refute-+).
+  ≤-split : ∀ {A B} {x y : A ⊕ B ⇒ Carrier} → x ∘ i₁ ≤ y ∘ i₁ → x ∘ i₂ ≤ y ∘ i₂ → x ≤ y
+  ≤-split {x = x} {y} (mk≤ f₁) (mk≤ f₂) = mk≤ λ h r →
+    refuteᴿ (refute-+ st (refuted λ j q → f₁ j (<-resp-≈ sym-assoc sym-assoc q))
+                         (refuted λ j q → f₂ j (<-resp-≈ sym-assoc sym-assoc q))) h r
+    where
+    st : Stable (λ k → y ∘ k < x ∘ k)
+    st j eq q = <-resp-≈ (assoc ○ (refl⟩∘⟨ eq)) (assoc ○ (refl⟩∘⟨ eq)) (<-stable j q)
 
   -- x − z < y − z from x < y, and back.
   +-cancelʳ-< : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → x + z < y + z → x < y

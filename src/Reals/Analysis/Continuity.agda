@@ -19,7 +19,9 @@
 -- (F needs maxima for the minimum of two moduli), products, and
 -- inverses of functions bounded below by a positive c. Polynomials are
 -- built from these (const-cont, id-cont, sum-cont, neg-cont, prod-cont).
--- Also minima and absolute values (min-cont, abs-cont), and the
+-- Also minima, absolute values, quotients and powers (min-cont,
+-- abs-cont, div-cont, pow-cont), reindexing (cont-stable), continuity
+-- on [a, b] through clamping (ContinuousOn, recip-on for 1/x), and the
 -- sequential characterisation one way: a continuous f carries a
 -- bounded convergent sequence to a convergent one (cont-converges).
 ------------------------------------------------------------------------
@@ -66,9 +68,10 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; _⁂_; ⁂∘⟨⟩) renaming (_×_ to _×ᶜ_)
+open import Data.Nat.Base using () renaming (ℕ to Nat; zero to nzero; suc to nsuc)
 open OF.OrderedField F
-open Lattice.Lattice regular extensive F M using (maxᶜ; max; minᶜ; min; min-def; min-∘; max-∘; min-cong; min-≤ˡ; min-≤ʳ; isMin; max-≤; ≤-maxˡ; ≤-maxʳ; max-+; max-idem; ∣_∣)
+open Lattice.Lattice regular extensive F M using (maxᶜ; max; minᶜ; min; min-def; min-∘; max-∘; min-cong; min-≤ˡ; min-≤ʳ; isMin; max-≤; ≤-maxˡ; ≤-maxʳ; max-+; max-idem; ∣_∣; max-cong; max-right; min-right)
 open Lattice.IsMin isMin using (<-min)
 
 private
@@ -501,6 +504,83 @@ min-cont {f = f} {h} cf ch = cont-resp (⟺ (min-def f h)) (neg-cont (max-cont (
 
 abs-cont : ∀ {f : Γ ×ᶜ C ⇒ C} → Continuous f → Continuous ∣ f ∣
 abs-cont cf = max-cont cf (neg-cont cf)
+
+------------------------------------------------------------------------
+-- Reindexing, quotients and powers
+
+-- along a change of parameters σ : Δ ⇒ Γ
+cont-stable : ∀ {Δ} {f : Γ ×ᶜ C ⇒ C} (σ : Δ ⇒ Γ) → Continuous f → Continuous (f ∘ (σ ⁂ id))
+cont-stable {Γ = Γ} {f = f} σ cf = record
+  { bound       = bound cf ∘ (σ ⁂ id)
+  ; modulus     = modulus cf ∘ (σ ⁂ id)
+  ; bounded     = λ g w → within-resp (⟺ (re _)) (⟺ (re _)) refl (bounded cf (σ ∘ g) w)
+  ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (re _)) (modulus-pos cf (σ ∘ g) K p)
+  ; continuous  = λ g p wx wy w →
+      within-resp refl (⟺ (re _)) (⟺ (re _)) (continuous cf (σ ∘ g) p wx wy (within-resp (re _) refl refl w))
+  }
+  where
+  re : ∀ {X D} (h : Γ ×ᶜ X ⇒ C) {g : D ⇒ _} {y : D ⇒ X} → (h ∘ (σ ⁂ id)) ∘ ⟨ g , y ⟩ ≈ h ∘ ⟨ σ ∘ g , y ⟩
+  re h = pullʳ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)
+
+-- f / h for h bounded below by a positive c, with h · u ≈ 1
+div-cont : ∀ {f h u : Γ ×ᶜ C ⇒ C} (c : Γ ⇒ C) → 0# < c →
+           (∀ {Δ} (g : Δ ⇒ Γ) (x : Δ ⇒ C) → c ∘ g ≤ h ∘ ⟨ g , x ⟩) → h · u ≈ 1# →
+           Continuous f → Continuous h → Continuous (f · u)
+div-cont c 0<c c≤h hu cf ch = prod-cont cf (inv-cont c 0<c c≤h hu ch)
+
+-- f ⁿ, for a fixed (external) n
+pow : Γ ×ᶜ C ⇒ C → Nat → Γ ×ᶜ C ⇒ C
+pow f nzero    = 1#
+pow f (nsuc n) = f · pow f n
+
+pow-cont : ∀ {f : Γ ×ᶜ C ⇒ C} (n : Nat) → Continuous f → Continuous (pow f n)
+pow-cont nzero    cf = cont-resp (∘-1 π₁) (const-cont 1#)
+pow-cont (nsuc n) cf = prod-cont cf (pow-cont n cf)
+
+------------------------------------------------------------------------
+-- Closed intervals. Clamping to [a, b], x ↦ max a (min b x), is
+-- continuous and the identity on [a, b]. A function continuous on
+-- [a, b] is represented by its composite with the clamp
+-- (ContinuousOn): that is continuous everywhere, so approx-ivt and
+-- approx-evt apply to it, and it agrees with f on [a, b] (on-pt). For
+-- example 1/x on [a, b] for 0 < a (recip-on).
+
+clamp : (a b : Γ ⇒ C) → Γ ×ᶜ C ⇒ C
+clamp a b = max (a ∘ π₁) (min (b ∘ π₁) π₂)
+
+clamp-cont : ∀ (a b : Γ ⇒ C) → Continuous (clamp a b)
+clamp-cont a b = max-cont (const-cont a) (min-cont (const-cont b) id-cont)
+
+module _ {a b : Γ ⇒ C} {Δ} {g : Δ ⇒ Γ} {x : Δ ⇒ C} where
+  clamp-pt : clamp a b ∘ ⟨ g , x ⟩ ≈ max (a ∘ g) (min (b ∘ g) x)
+  clamp-pt = max-∘ _ _ _ ○ max-cong (pullʳ project₁) (min-∘ _ _ _ ○ min-cong (pullʳ project₁) project₂)
+
+  clamp-id : a ∘ g ≤ x → x ≤ b ∘ g → clamp a b ∘ ⟨ g , x ⟩ ≈ x
+  clamp-id a≤x x≤b = clamp-pt ○ max-cong refl (min-right x≤b) ○ max-right a≤x
+
+  clamp-lo : a ∘ g ≤ clamp a b ∘ ⟨ g , x ⟩
+  clamp-lo = ≤-resp-≈ F refl (⟺ clamp-pt) (≤-maxˡ _ _)
+
+  clamp-hi : a ≤ b → clamp a b ∘ ⟨ g , x ⟩ ≤ b ∘ g
+  clamp-hi a≤b = ≤-resp-≈ F (⟺ clamp-pt) refl (from max-≤ (≤-stable g a≤b , min-≤ˡ _ _))
+
+ContinuousOn : (a b : Γ ⇒ C) (f : Γ ×ᶜ C ⇒ C) → Set (o ⊔ ℓ ⊔ e)
+ContinuousOn a b f = Continuous (f ∘ ⟨ π₁ , clamp a b ⟩)
+
+on-pt : ∀ {a b : Γ ⇒ C} {f : Γ ×ᶜ C ⇒ C} {Δ} {g : Δ ⇒ Γ} {x : Δ ⇒ C} → a ∘ g ≤ x → x ≤ b ∘ g →
+        (f ∘ ⟨ π₁ , clamp a b ⟩) ∘ ⟨ g , x ⟩ ≈ f ∘ ⟨ g , x ⟩
+on-pt a≤x x≤b = pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (clamp-id a≤x x≤b))
+
+cont⇒on : ∀ {f : Γ ×ᶜ C ⇒ C} (a b : Γ ⇒ C) → Continuous f → ContinuousOn a b f
+cont⇒on a b cf = comp-cont cf (clamp-cont a b)
+
+-- 1/x on [a, b], 0 < a: an inverse u of the clamp, continuous; on
+-- [a, b], x · u x ≈ 1.
+recip-on : ∀ {a : Γ ⇒ C} (b : Γ ⇒ C) → 0# < a →
+           Σ[ u ∈ Γ ×ᶜ C ⇒ C ] (clamp a b · u ≈ 1# × Continuous u)
+recip-on {a = a} b 0<a = proj₁ inv , proj₂ inv , inv-cont a 0<a (λ g x → clamp-lo) (proj₂ inv) (clamp-cont a b)
+  where
+  inv = inverse (#-inr (<-≤-trans (<-resp-≈ (∘-0 π₁) refl (<-stable π₁ 0<a)) (≤-maxˡ (a ∘ π₁) _)))
 
 ------------------------------------------------------------------------
 -- Continuous functions preserve limits

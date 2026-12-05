@@ -34,7 +34,7 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField.Properties regular extensive
-  using (≤-resp-≈; +-mono-≤; <⇒0<-; dense; neg-≤; inv-pos)
+  using (≤-resp-≈; +-mono-≤; <⇒0<-; dense; neg-≤; inv-pos; ≤-split)
 import Categories.Object.OrderedField.Lattice regular extensive F as Lattice
 open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 import Reals.Specification regular extensive pnno as Spec
@@ -50,6 +50,8 @@ open Equiv using (refl)
 open Equivalence using (to; from)
 open OF.OrderedField F
 open Cover using (Γ′; cover)
+open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
+open Cocartesian (Extensive.cocartesian extensive) using (i₁; i₂) renaming (_+_ to _⊕_)
 
 private
   variable
@@ -97,6 +99,13 @@ r-pos n = inv-pos F (Spec.fromℕ-suc-pos F n) (inv-at n)
 
 ------------------------------------------------------------------------
 -- The laws
+
+-- Within glues over a coproduct of stages (≤-split).
+within-split : ∀ {A B} {ε a b : A ⊕ B ⇒ Carrier} →
+               W (ε ∘ i₁) (a ∘ i₁) (b ∘ i₁) → W (ε ∘ i₂) (a ∘ i₂) (b ∘ i₂) → W ε a b
+within-split {ε = ε} {a} {b} (mkWithin u₁ l₁) (mkWithin u₂ l₂) = mkWithin
+  (≤-split F (≤-resp-≈ F (⟺ (∘-− a b i₁)) refl u₁) (≤-resp-≈ F (⟺ (∘-− a b i₂)) refl u₂))
+  (≤-split F (≤-resp-≈ F (⟺ (∘-− b a i₁)) refl l₁) (≤-resp-≈ F (⟺ (∘-− b a i₂)) refl l₂))
 
 module _ {Γ} {ε a b : Γ ⇒ Carrier} where
 
