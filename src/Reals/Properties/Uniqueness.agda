@@ -30,7 +30,6 @@ module Reals.Properties.Uniqueness
   (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   where
 
-open import Level using (_⊔_)
 open import Data.Product.Base using (Σ-syntax; _,_)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 

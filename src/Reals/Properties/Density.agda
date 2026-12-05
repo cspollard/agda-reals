@@ -8,7 +8,8 @@
 -- With t = 1/(y − x) and 4t < m, the scaled gap y(m+1) − x(m+1)
 -- exceeds 4, so a difference of naturals n₁ − n₂ fits inside it with
 -- room 2 above (found by near-ℕ); then q = (n₁ − n₂)/(m+1), and
--- q + 2/(m+1) < y (`density⁺⁺`).
+-- q + 2/(m+1) < y (`density⁺⁺`). Also: room below (`density⁻`) and
+-- approximation within any ε > 0 (`approx⁻`, `approx⁺`).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -175,6 +176,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
     ιQ = fromℕᴿ ℚ
     E = embed isRationals F
     rQ = proj₁ (IsRationals.invertible isRationals)
+    sub-add = OFP.sub-add F
 
     -- 1/(n+1) in F is the image of 1/(n+1) in ℚ.
     u₀ : N ⇒ F.Carrier
@@ -321,3 +323,28 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
 
   density : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Dense x y
   density arch p = mapᴸ (λ _ (q , m , l , r) → q , l , F.<-trans (up q m) r) (density⁺ arch p)
+
+  -- ... with room below: q − 1/(m+1) is above x too.
+  Dense⁻ : ∀ {Γ} (x y : Γ ⇒ F.Carrier) → Set (o ⊔ ℓ ⊔ e)
+  Dense⁻ x y = Locally (λ k → Σ[ q ∈ _ ⇒ Q.Carrier ] Σ[ m ∈ _ ⇒ N ]
+                 (x ∘ k F.< ⌜_⌝ isRationals F (q Q.- invℚ m) ×
+                  ⌜_⌝ isRationals F q F.< y ∘ k))
+
+  density⁻ : IsArchimedean F → ∀ {Γ} {x y : Γ ⇒ F.Carrier} → x F.< y → Dense⁻ x y
+  density⁻ arch p = mapᴸ (λ k (q , m , l , r) →
+      q Q.+ invℚ m , m , F.<-resp-≈ refl (refl⟩∘⟨ ⟺ (back q (invℚ m))) l , r)
+    (density⁺ arch p)
+    where
+    back : ∀ {Δ} (a b : Δ ⇒ Q.Carrier) → (a Q.+ b) Q.- b ≈ a
+    back {Δ} a b = HQ.+-assoc Δ a b (Q.- b) ○ HQ.+-congˡ Δ (HQ.-‿inverseʳ Δ b) ○ HQ.+-identityʳ Δ a
+      where module HQ (Δ : Obj) = CommutativeRingᴬ (Q.homRing Δ)
+
+  -- Rational approximation to within any ε > 0, from below and from
+  -- above.
+  approx⁻ : IsArchimedean F → ∀ {Γ} {x ε : Γ ⇒ F.Carrier} → F.0# F.< ε → Dense (x F.- ε) x
+  approx⁻ arch {Γ} {x} {ε} 0<ε =
+    density arch (F.<-resp-≈ (H.+-identityʳ Γ _) (sub-add x ε) (OFP.+-monoˡ-< F (x F.- ε) 0<ε))
+
+  approx⁺ : IsArchimedean F → ∀ {Γ} {x ε : Γ ⇒ F.Carrier} → F.0# F.< ε → Dense x (x F.+ ε)
+  approx⁺ arch {Γ} {x} {ε} 0<ε =
+    density arch (F.<-resp-≈ (H.+-identityʳ Γ _) refl (OFP.+-monoˡ-< F x 0<ε))

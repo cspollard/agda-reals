@@ -39,7 +39,7 @@ open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+open Cover using (cover)
 open BinaryCover using (e₁; e₂)
 
 private

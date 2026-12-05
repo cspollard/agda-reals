@@ -8,7 +8,8 @@
 -- For an Archimedean F and Dedekind reals R, x : Γ ⇒ F has an image
 -- v : Γ ⇒ R: the same rationals lie below (and above) x and v. The
 -- cut of x has a value locally; values are unique (density in R), so
--- the value descends along the cover. The generic part (images respect
+-- the value descends along the cover. The cut (Lₓ, Uₓ, cutₓ) depends
+-- only on F, not on R. The generic part (images respect
 -- +, ·, <, and assemble into a map) lives in Images.agda.
 ------------------------------------------------------------------------
 
@@ -23,25 +24,19 @@ module Reals.Properties.Dedekind
   (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   where
 
-open import Level using (_⊔_)
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
-open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 import Categories.Object.OrderedField.Properties regular extensive as OFP
-import Algebra.Properties.Ring as RingProperties
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) renaming (suc to sucᴺ)
-import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno
-  using (Dense; density; Dense⁺; density⁺; up; invℚ)
+  using (Dense⁺; density⁺)
 open OFP using (add-sub)
 open import Reals.Properties.Images regular extensive pnno
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
@@ -50,28 +45,21 @@ open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; ⟨⟩-cong₂; project₁; project₂; _⁂_; ⁂∘⟨⟩; η) renaming (_×_ to _×ᶜ_)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
+  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; ⟨⟩-cong₂; project₁; project₂; _⁂_) renaming (_×_ to _×ᶜ_)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 open Cover using (Γ′; cover)
-open import Categories.Object.Terminal 𝒞 using (module Terminal)
-open Terminal (Cartesian.terminal cartesian) using (!; !-unique₂)
 open BinaryCover using (e₁; e₂)
 open Equivalence using (to; from)
 open CommutativeRing⇒ using (arr)
 ------------------------------------------------------------------------
--- The cut of an element; its value is an image
+-- The cut of an element of an ordered field F (no reals involved; it
+-- is a cut when F is Archimedean)
 
-module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
-         (R : DedekindReals isRationals) (F : OrderedField) (arch : IsArchimedean F) where
+module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedField) where
   private
-    module R = DedekindReals R
     module F = OrderedField F
     module ℚ = CommutativeRing ℚ
-    RF = R.orderedField
-  open Map isRationals F arch RF R.isArchimedean
-
-  ----------------------------------------------------------------------
-  -- The cut of x
+  open Field isRationals F
 
   Lₓ Uₓ : ∀ {Γ} → Γ ⇒ F.Carrier → Sub (Γ ×ᶜ Qᶜ)
   Lₓ x = ⟨ arr (embed isRationals F) ∘ π₂ , x ∘ π₁ ⟩ ^* F.<ₛ
@@ -91,99 +79,114 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
     eq : ⟨ x ∘ π₁ , arr (embed isRationals F) ∘ π₂ ⟩ ∘ ⟨ g , q ⟩ ≈ ⟨ x ∘ g , ⌜ q ⌝F ⟩
     eq = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁) (pullʳ project₂)
 
-  cutₓ : ∀ {Γ} (x : Γ ⇒ F.Carrier) → IsCut isRationals (Lₓ x) (Uₓ x)
-  cutₓ {Γ} x = record
-    { inhabitedL = inhL
-    ; inhabitedU = inhU
-    ; roundedL   = rL
-    ; roundedU   = rU
-    ; disjoint   = λ g q pl pu → F.<-asym (to (⊩-Lₓ g q) pl) (to (⊩-Uₓ g q) pu)
-    ; located    = loc
-    }
-    where
-    inhL : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Lₓ x)
-    inhL =
-      let (c ▸ (n , p)) = IsArchimedean.archimedean arch (F.- x)
-      in c ▸ (ℚ.- (ιQ ∘ n)
-           , from (⊩-Lₓ (cover c) _)
-               (F.<-resp-≈ (⟺ (arr-neg E _ ○ HF.-‿cong _ (nat n))) refl
-                 (neg-swap (F.<-resp-≈ (F.∘-- x (cover c)) refl p))))
+  module _ (arch : IsArchimedean F) where
 
-    inhU : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Uₓ x)
-    inhU =
-      let (c ▸ (n , p)) = IsArchimedean.archimedean arch x
-      in c ▸ (ιQ ∘ n , from (⊩-Uₓ (cover c) _) (F.<-resp-≈ refl (⟺ (nat n)) p))
-
-    rL : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
-         ⟨ g , q ⟩ ⊩ Lₓ x ⇔ Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x))
-    rL {Δ} g q = mk⇔ (λ p → go (density⁺ isRationals F arch {x = ⌜ q ⌝F} {y = x ∘ g} (to (⊩-Lₓ g q) p))) back
+    cutₓ : ∀ {Γ} (x : Γ ⇒ F.Carrier) → IsCut isRationals (Lₓ x) (Uₓ x)
+    cutₓ {Γ} x = record
+      { inhabitedL = inhL
+      ; inhabitedU = inhU
+      ; roundedL   = rL
+      ; roundedU   = rU
+      ; disjoint   = λ g q pl pu → F.<-asym (to (⊩-Lₓ g q) pl) (to (⊩-Uₓ g q) pu)
+      ; located    = loc
+      }
       where
-      go : Dense⁺ isRationals F ⌜ q ⌝F (x ∘ g) →
-           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x))
-      go (c ▸ (q′ , m , l , r)) =
-        c ▸ (q ∘ cover c ℚ.+ inv m , ℚ-up (q ∘ cover c) m
-          , from (⊩-Lₓ (g ∘ cover c) _)
-              (F.<-resp-≈ (⟺ (arr-+ E _ _)) assoc
-                (F.<-trans (F.+-mono-< ⌜ inv m ⌝F (F.<-resp-≈ assoc refl l))
-                           (F.<-resp-≈ (arr-+ E _ _) refl r))))
-      back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x)) →
-             ⟨ g , q ⟩ ⊩ Lₓ x
-      back (c ▸ (r , q<r , pr)) = from (⊩-Lₓ g q) (<-local F c
-        (F.<-resp-≈ sym-assoc sym-assoc
-          (F.<-trans (Ordered.hom-< isRationals F E q<r) (to (⊩-Lₓ (g ∘ cover c) r) pr))))
+      inhL : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Lₓ x)
+      inhL =
+        let (c ▸ (n , p)) = IsArchimedean.archimedean arch (F.- x)
+        in c ▸ (ℚ.- (ιQ ∘ n)
+             , from (⊩-Lₓ (cover c) _)
+                 (F.<-resp-≈ (⟺ (arr-neg E _ ○ HF.-‿cong _ (nat n))) refl
+                   (neg-swap (F.<-resp-≈ (F.∘-- x (cover c)) refl p))))
 
-    rU : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
-         ⟨ g , q ⟩ ⊩ Uₓ x ⇔ Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x))
-    rU {Δ} g q = mk⇔ (λ p → go (density⁺ isRationals F arch {x = x ∘ g} {y = ⌜ q ⌝F} (to (⊩-Uₓ g q) p))) back
-      where
-      go : Dense⁺ isRationals F (x ∘ g) ⌜ q ⌝F →
-           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x))
-      go (c ▸ (q′ , m , l , r)) =
-        c ▸ (r₀ , Qo.<-resp-≈ refl sub-add (ℚ-up r₀ m)
-          , from (⊩-Uₓ (g ∘ cover c) _)
-              (F.<-resp-≈ assoc (⟺ ⌜r₀⌝)
-                (F.<-trans l (F.<-resp-≈ (add-sub F _ _) refl
-                  (F.+-mono-< (F.- ⌜ inv m ⌝F) (F.<-resp-≈ (arr-+ E _ _) assoc r))))))
+      inhU : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ Uₓ x)
+      inhU =
+        let (c ▸ (n , p)) = IsArchimedean.archimedean arch x
+        in c ▸ (ιQ ∘ n , from (⊩-Uₓ (cover c) _) (F.<-resp-≈ refl (⟺ (nat n)) p))
+
+      rL : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
+           ⟨ g , q ⟩ ⊩ Lₓ x ⇔ Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x))
+      rL {Δ} g q = mk⇔ (λ p → go (density⁺ isRationals F arch {x = ⌜ q ⌝F} {y = x ∘ g} (to (⊩-Lₓ g q) p))) back
         where
-        Δ′ = Γ′ c
-        r₀ = q ∘ cover c ℚ.- inv m
-        sub-add : r₀ ℚ.+ inv m ≈ q ∘ cover c
-        sub-add = HQ.+-assoc Δ′ _ _ _ ○ HQ.+-congˡ Δ′ (HQ.-‿inverseˡ Δ′ _) ○ HQ.+-identityʳ Δ′ _
-        ⌜r₀⌝ : ⌜ r₀ ⌝F ≈ ⌜ q ∘ cover c ⌝F F.- ⌜ inv m ⌝F
-        ⌜r₀⌝ = arr-+ E _ _ ○ HF.+-congˡ Δ′ (arr-neg E _)
-      back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x)) →
-             ⟨ g , q ⟩ ⊩ Uₓ x
-      back (c ▸ (r , r<q , pr)) = from (⊩-Uₓ g q) (<-local F c
-        (F.<-resp-≈ sym-assoc sym-assoc
-          (F.<-trans (to (⊩-Uₓ (g ∘ cover c) r) pr) (Ordered.hom-< isRationals F E r<q))))
+        go : Dense⁺ isRationals F ⌜ q ⌝F (x ∘ g) →
+             Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x))
+        go (c ▸ (q′ , m , l , r)) =
+          c ▸ (q ∘ cover c ℚ.+ inv m , ℚ-up (q ∘ cover c) m
+            , from (⊩-Lₓ (g ∘ cover c) _)
+                (F.<-resp-≈ (⟺ (arr-+ E _ _)) assoc
+                  (F.<-trans (F.+-mono-< ⌜ inv m ⌝F (F.<-resp-≈ assoc refl l))
+                             (F.<-resp-≈ (arr-+ E _ _) refl r))))
+        back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Qo.< r × ⟨ g ∘ k , r ⟩ ⊩ Lₓ x)) →
+               ⟨ g , q ⟩ ⊩ Lₓ x
+        back (c ▸ (r , q<r , pr)) = from (⊩-Lₓ g q) (<-local F c
+          (F.<-resp-≈ sym-assoc sym-assoc
+            (F.<-trans (Ordered.hom-< isRationals F E q<r) (to (⊩-Lₓ (g ∘ cover c) r) pr))))
 
-    loc : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q Qo.< r →
-          Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ Lₓ x × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ Uₓ x)
-    loc {Δ} g {q} {r} q<r = go (F.<-cotrans {x = ⌜ q ⌝F} {y = ⌜ r ⌝F} (Ordered.hom-< isRationals F E q<r) (x ∘ g))
-      where
-      go : Σ[ b ∈ BinaryCover Δ ] (⌜ q ⌝F ∘ e₁ b F.< (x ∘ g) ∘ e₁ b × (x ∘ g) ∘ e₂ b F.< ⌜ r ⌝F ∘ e₂ b) →
-           Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ Lₓ x × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ Uₓ x)
-      go (b , l , u) = b , from (⊩-Lₓ {x = x} (g ∘ e₁ b) (q ∘ e₁ b)) (F.<-resp-≈ assoc assoc l)
-                         , from (⊩-Uₓ {x = x} (g ∘ e₂ b) (r ∘ e₂ b)) (F.<-resp-≈ assoc assoc u)
+      rU : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
+           ⟨ g , q ⟩ ⊩ Uₓ x ⇔ Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x))
+      rU {Δ} g q = mk⇔ (λ p → go (density⁺ isRationals F arch {x = x ∘ g} {y = ⌜ q ⌝F} (to (⊩-Uₓ g q) p))) back
+        where
+        go : Dense⁺ isRationals F (x ∘ g) ⌜ q ⌝F →
+             Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x))
+        go (c ▸ (q′ , m , l , r)) =
+          c ▸ (r₀ , Qo.<-resp-≈ refl sub-add (ℚ-up r₀ m)
+            , from (⊩-Uₓ (g ∘ cover c) _)
+                (F.<-resp-≈ assoc (⟺ ⌜r₀⌝)
+                  (F.<-trans l (F.<-resp-≈ (add-sub F _ _) refl
+                    (F.+-mono-< (F.- ⌜ inv m ⌝F) (F.<-resp-≈ (arr-+ E _ _) assoc r))))))
+          where
+          Δ′ = Γ′ c
+          r₀ = q ∘ cover c ℚ.- inv m
+          sub-add : r₀ ℚ.+ inv m ≈ q ∘ cover c
+          sub-add = HQ.+-assoc Δ′ _ _ _ ○ HQ.+-congˡ Δ′ (HQ.-‿inverseˡ Δ′ _) ○ HQ.+-identityʳ Δ′ _
+          ⌜r₀⌝ : ⌜ r₀ ⌝F ≈ ⌜ q ∘ cover c ⌝F F.- ⌜ inv m ⌝F
+          ⌜r₀⌝ = arr-+ E _ _ ○ HF.+-congˡ Δ′ (arr-neg E _)
+        back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Qo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ Uₓ x)) →
+               ⟨ g , q ⟩ ⊩ Uₓ x
+        back (c ▸ (r , r<q , pr)) = from (⊩-Uₓ g q) (<-local F c
+          (F.<-resp-≈ sym-assoc sym-assoc
+            (F.<-trans (to (⊩-Uₓ (g ∘ cover c) r) pr) (Ordered.hom-< isRationals F E r<q))))
+
+      loc : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q Qo.< r →
+            Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ Lₓ x × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ Uₓ x)
+      loc {Δ} g {q} {r} q<r = go (F.<-cotrans {x = ⌜ q ⌝F} {y = ⌜ r ⌝F} (Ordered.hom-< isRationals F E q<r) (x ∘ g))
+        where
+        go : Σ[ b ∈ BinaryCover Δ ] (⌜ q ⌝F ∘ e₁ b F.< (x ∘ g) ∘ e₁ b × (x ∘ g) ∘ e₂ b F.< ⌜ r ⌝F ∘ e₂ b) →
+             Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ Lₓ x × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ Uₓ x)
+        go (b , l , u) = b , from (⊩-Lₓ {x = x} (g ∘ e₁ b) (q ∘ e₁ b)) (F.<-resp-≈ assoc assoc l)
+                           , from (⊩-Uₓ {x = x} (g ∘ e₂ b) (r ∘ e₂ b)) (F.<-resp-≈ assoc assoc u)
+
+------------------------------------------------------------------------
+-- The value of the cut is an image
+
+module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
+         (R : DedekindReals isRationals) (F : OrderedField) (arch : IsArchimedean F) where
+  private
+    module R = DedekindReals R
+    module F = OrderedField F
+    module ℚ = CommutativeRing ℚ
+    RF = R.orderedField
+  open Map isRationals F arch RF R.isArchimedean
 
   -- Locally, the value of the cut is an image.
   image-on-cover : ∀ {Γ} (x : Γ ⇒ F.Carrier) → Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ R.Carrier ] IsImage (x ∘ cover c) v
-  image-on-cover {Γ} x = go (IsDedekindComplete.value R.isDedekindComplete (Lₓ x) (Uₓ x) (cutₓ x))
+  image-on-cover {Γ} x =
+    go (IsDedekindComplete.value R.isDedekindComplete (Lₓ isRationals F x) (Uₓ isRationals F x) (cutₓ isRationals F arch x))
     where
     go : Locally (λ k → Σ[ v ∈ _ ⇒ R.Carrier ]
-           IsCutValue isRationals RF ((k ⁂ id) ^* Lₓ x) ((k ⁂ id) ^* Uₓ x) v) →
+           IsCutValue isRationals RF ((k ⁂ id) ^* Lₓ isRationals F x) ((k ⁂ id) ^* Uₓ isRationals F x) v) →
          Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ R.Carrier ] IsImage (x ∘ cover c) v
     go (c ▸ (v , cv)) = c , v , record
       { below = λ g q → mk⇔
           (λ p → to (IsCutValue.lower cv g q)
-                    (from (⊩-⁂ (cover c) g q) (from (⊩-Lₓ (cover c ∘ g) q) (F.<-resp-≈ refl assoc p))))
+                    (from (⊩-⁂ (cover c) g q) (from (⊩-Lₓ isRationals F (cover c ∘ g) q) (F.<-resp-≈ refl assoc p))))
           (λ p → F.<-resp-≈ refl sym-assoc
-                    (to (⊩-Lₓ (cover c ∘ g) q) (to (⊩-⁂ (cover c) g q) (from (IsCutValue.lower cv g q) p))))
+                    (to (⊩-Lₓ isRationals F (cover c ∘ g) q) (to (⊩-⁂ (cover c) g q) (from (IsCutValue.lower cv g q) p))))
       ; above = λ g q → mk⇔
           (λ p → to (IsCutValue.upper cv g q)
-                    (from (⊩-⁂ (cover c) g q) (from (⊩-Uₓ (cover c ∘ g) q) (F.<-resp-≈ assoc refl p))))
+                    (from (⊩-⁂ (cover c) g q) (from (⊩-Uₓ isRationals F (cover c ∘ g) q) (F.<-resp-≈ assoc refl p))))
           (λ p → F.<-resp-≈ sym-assoc refl
-                    (to (⊩-Uₓ (cover c ∘ g) q) (to (⊩-⁂ (cover c) g q) (from (IsCutValue.upper cv g q) p))))
+                    (to (⊩-Uₓ isRationals F (cover c ∘ g) q) (to (⊩-⁂ (cover c) g q) (from (IsCutValue.upper cv g q) p))))
       }
 
 

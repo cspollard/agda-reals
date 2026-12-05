@@ -31,14 +31,14 @@ module Reals.Properties.Product
   where
 
 open import Level using (_⊔_)
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Function.Bundles using (module Equivalence)
 open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 
 open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩; _⊚_)
@@ -51,8 +51,8 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; swap; swap∘⟨⟩) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open Cover using (cover)
 
 private
   module ℚ = CommutativeRing ℚ

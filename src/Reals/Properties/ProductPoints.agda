@@ -47,9 +47,8 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
-open BinaryCover using (e₁; e₂)
 open S.IsCut
 
 private

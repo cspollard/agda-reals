@@ -42,7 +42,7 @@ import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno
-  using (Dense; density; Dense⁺; density⁺; up; invℚ)
+  using (Dense; density; up; invℚ)
 open OFP using (add-sub)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
@@ -50,8 +50,8 @@ open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; ⟨⟩-cong₂; project₁; project₂; _⁂_; ⁂∘⟨⟩; η) renaming (_×_ to _×ᶜ_)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
+  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; _⁂_; η) renaming (_×_ to _×ᶜ_)
+open import Categories.Morphism.Reasoning 𝒞 using (pullˡ)
 open Cover using (Γ′; cover)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 open Terminal (Cartesian.terminal cartesian) using (!; !-unique₂)
@@ -403,10 +403,10 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
 
 open Sum using (sum-below; sum-above; prod-below; prod-above; <-glue; pos-∘; pos-transfer; transferQ)
 
-module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
-           (F : OrderedField) (arch : IsArchimedean F) (RF : OrderedField) (archR : IsArchimedean RF) where
+-- Helpers that depend only on the rationals and one ordered field F
+-- (shared by `Map` and the cut of an element in Dedekind.agda).
+module Field {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedField) where
   private
-    module R = OrderedField RF
     module F = OrderedField F
     module ℚ = CommutativeRing ℚ
 
@@ -415,15 +415,11 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
   ⌜_⌝F : ∀ {Δ} → Δ ⇒ Qᶜ → Δ ⇒ F.Carrier
   ⌜ q ⌝F = ⌜_⌝ isRationals F q
 
-  ⌜_⌝R : ∀ {Δ} → Δ ⇒ Qᶜ → Δ ⇒ R.Carrier
-  ⌜ q ⌝R = ⌜_⌝ isRationals RF q
-
   E = embed isRationals F
   Qo = Ordered.orderedField isRationals
   module Qo = OrderedField Qo
   module HQ (Δ : Obj) = CommutativeRingᴬ (ℚ.homRing Δ)
   module HF (Δ : Obj) = CommutativeRingᴬ (F.homRing Δ)
-  module HR (Δ : Obj) = CommutativeRingᴬ (R.homRing Δ)
   ι = fromℕᴿ F.commutativeRing
   ιQ = fromℕᴿ ℚ
   inv : ∀ {Δ} → Δ ⇒ N → Δ ⇒ Qᶜ
@@ -446,6 +442,20 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
 
   nat : ∀ {Δ} (n : Δ ⇒ N) → ⌜ ιQ ∘ n ⌝F ≈ ι ∘ n
   nat n = pullˡ (fromℕᴿ-natural E)
+
+module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
+           (F : OrderedField) (arch : IsArchimedean F) (RF : OrderedField) (archR : IsArchimedean RF) where
+  private
+    module R = OrderedField RF
+    module F = OrderedField F
+    module ℚ = CommutativeRing ℚ
+
+  open Field isRationals F public
+
+  ⌜_⌝R : ∀ {Δ} → Δ ⇒ Qᶜ → Δ ⇒ R.Carrier
+  ⌜ q ⌝R = ⌜_⌝ isRationals RF q
+
+  module HR (Δ : Obj) = CommutativeRingᴬ (R.homRing Δ)
 
 
   ----------------------------------------------------------------------

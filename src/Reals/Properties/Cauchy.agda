@@ -26,8 +26,8 @@ module Reals.Properties.Cauchy
   (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   where
 
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Function.Bundles using (mk⇔; module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -37,7 +37,7 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 open import Categories.Internal.Formula regular extensive
-  using (Fm; Tmᶠ; ∙; _▹_; _∈ᶠ_; ∃ᶠ; v₀; v₁; v₂; ⟦_⟧ᶠ; sound; ⊨-∃-intro)
+  using (Fm; ∙; _▹_; ∃ᶠ; v₀; v₁; v₂; ⟦_⟧ᶠ; sound; ⊨-∃-intro)
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) renaming (zero to zeroᴺ)
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
@@ -53,7 +53,7 @@ open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; _⁂_; ⁂∘⟨⟩; ⟨⟩∘; ⟨⟩-cong₂; project₁; project₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; _⁂_; ⁂∘⟨⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
 open Equivalence using (to; from)

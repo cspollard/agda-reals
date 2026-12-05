@@ -38,7 +38,7 @@ open import Reals.Properties.Product regular extensive pnno isRationals
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
-open Equivalence using (to; from)
+open Equivalence using (to)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
