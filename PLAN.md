@@ -714,6 +714,31 @@ and every "there is an N" is local (`Locally`).
   so maxima of regular rational sequences are regular, and maxima pass to limits.
 *Status: done.* Each module checks in well under a minute.
 
+**M10 – Power series.** Generalise the one-off series of `Exp` to power series over any
+Cauchy-complete Archimedean ordered field object F, as the first step towards Taylor
+expansion (derivatives and Taylor's theorem with remainder are a later milestone that
+reuses this one).
+- *Data.* A power series is a coefficient sequence c : Γ × N ⇒ F with a radius r > 0
+  and a bound K, |cₙ| rⁿ ≤ K for all n (Cauchy–Hadamard in bounded form, no lim sup).
+  The partial sums Σ_{i<n} cᵢ xⁱ are a primitive recursion, as `expS`.
+- *Convergence.* For |x| ≤ s < r the terms are dominated by K (s/r)ⁿ, so the comparison
+  test against the geometric series (`geo-cauchy`) gives a Cauchy modulus, locally, and
+  completeness a local limit. Limits are unique, so they descend (`Descent`) to a global
+  sum on the open disc, expressed with ContinuousOn-style clamping to |x| ≤ s for each
+  s < r.
+- *Continuity.* The sum is Lipschitz on |x| ≤ s (via xⁿ − yⁿ = (x − y) Σ xⁱ yⁿ⁻¹⁻ⁱ and
+  n (s/r)ⁿ⁻¹ summable), hence continuous; this subsumes `ExpContinuity`.
+- *Algebra.* Sums and scalar multiples of power series, and the Cauchy product
+  (generalising `ExpAdd`/`Binomial`), on the smaller radius.
+- *Re-centring (the Taylor expansion).* For |a| < r the series re-expands about a with
+  coefficients bₖ = Σₙ C(n, k) cₙ aⁿ⁻ᵏ and radius r − |a|; the proof is a rearrangement
+  of an absolutely convergent double series, dominated as in `ExpAdd`.
+- *Instances.* `exp` (radius any r, via an Archimedean bound on rⁿ/n!), the geometric
+  series 1/(1 − x) on |x| < 1, and then sin, cos, log (1 + x) as new functions.
+- *Layout.* `Analysis/PowerSeries.agda` (data, partial sums, convergence),
+  `Analysis/PowerSeriesAlgebra.agda` (sums, products), `Analysis/Recentre.agda`.
+*Status: planned.*
+
 ## 6. Risks and open questions
 
 - **Internal logic effort.** M2 is the bulk of the categorical work, since agda-categories
