@@ -384,6 +384,7 @@ Two Agda snags, each with a local workaround:
 
 | Module | Contents |
 |---|---|
+| `Categories/Internal/Image.agda` | images and covers (regular epis): `RegularEpi-∘`, `IsIso⇒RegularEpi`, `id-RegularEpi`, `cover-lift` |
 | `Categories/Internal/Subobject/Base.agda` | `Sub`, `_⊩_`, `⊩-stable`, `Cover`, `BinaryCover`, `⊩-local` |
 | `Categories/Internal/Subobject/Lattice.agda` | `⊤ₛ ∧ₛ ⊥ₛ ∨ₛ ^* ∃ₛ` and their clauses; lattice laws; Beck–Chevalley |
 | `Categories/Internal/Subobject/Heyting.agda` | `∀ₛ`, `⇨ₛ`, `¬ₛ` (given right adjoints) |
@@ -391,8 +392,12 @@ Two Agda snags, each with a local workaround:
 | `Categories/Internal/Local.agda` | gluing (`⊩-glue`, `glue⟨⟩`, `⊩-later`, `⊩-local⟨⟩`, `initial-local`, `initial-glue`); `Stable`; `Locally`; `Descends`; `Refute` |
 | `Categories/Internal/Term.agda` | terms `Term V X` with variables `V`; over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
 | `Categories/Internal/Formula.agda` | contexts, `Formula`/`Fm`/`Fmᴴ`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-resp`, `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now`; comprehension `⟪_⟫`, `ρ⟪_⟫`, `⟪⟫-holds`, `⟪⟫-intro`, `⟪⟫-β` |
-| `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬` |
+| `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬`; `⊩-⁂` |
 | `Categories/Internal/Induction.agda` | induction on subobjects of N |
+| `Categories/Internal/PowerObject.agda` | power objects `PX`, `∈ₚ`, comprehension; the Heyting structure they give |
+| `Categories/Internal/Sequence.agda` | sequence objects `X^N`, effective quotients, `CountableChoice` |
+| `Categories/Internal/Instance/Setoids.agda` | the Setoids model: forcing is membership (`⊩⇔∈`), discrete covers, `Setoids-Heyting` |
+| `Categories/Internal.agda` | index of the modules above (they are parameterised, so it does not re-export) |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |
 
 References: Johnstone, *Elephant* A1.4 and D1.2; Mac Lane–Moerdijk, *Sheaves in Geometry

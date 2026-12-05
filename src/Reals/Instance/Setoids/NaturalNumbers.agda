@@ -71,12 +71,3 @@ Setoids-PNNO = record
           a (lower n)
     }
   }
-
-------------------------------------------------------------------------
--- The number objects of M4, in Setoids (a check that the parameters
--- line up).
-
-open import Categories.Category.Instance.Properties.Setoids.Extensive using (Setoids-Extensive)
-import Categories.Object.Rationals
-
-module SetoidsQ = Categories.Object.Rationals (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO

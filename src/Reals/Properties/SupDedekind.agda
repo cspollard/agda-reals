@@ -323,14 +323,6 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindRe
   ----------------------------------------------------------------------
   -- A value of the cut is a supremum
 
-  private
-    ⊩-⁂ : ∀ {Γ Γ′ Δ} {φ : Sub (Γ ×ᶜ Qᶜ)} (k : Γ′ ⇒ Γ) (g : Δ ⇒ Γ′) (q : Δ ⇒ Qᶜ) →
-          ⟨ g , q ⟩ ⊩ (k ⁂ id) ^* φ ⇔ ⟨ k ∘ g , q ⟩ ⊩ φ
-    ⊩-⁂ {φ = φ} k g q = mk⇔ (λ p → ⊩-resp-≈ {φ = φ} eq (to (⊩-^* _ {φ}) p))
-                             (λ p → from (⊩-^* _ {φ}) (⊩-resp-≈ {φ = φ} (⟺ eq) p))
-      where
-      eq : (k ⁂ id) ∘ ⟨ g , q ⟩ ≈ ⟨ k ∘ g , q ⟩
-      eq = ⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ
 
   value-sup : ∀ {Γ Γ′} (S : Sub (Γ ×ᶜ C)) (inh : Inhabited S) (bd : BoundedAbove S) (ul : UpperLocated S)
               (k : Γ′ ⇒ Γ) (v : Γ′ ⇒ C) →

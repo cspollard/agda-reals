@@ -62,7 +62,7 @@ open Spec using (Within; mkWithin; IsArchimedean)
 open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; within-nonneg; 0≤-·)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc)
-open import Reals.Analysis.Continuity regular extensive pnno F M using (Continuous; modulus; modulus-pos; continuous; pt; min-within)
+open import Reals.Analysis.Continuity regular extensive pnno F M using (Continuous; modulus; modulus-pos; continuous; pt)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -274,7 +274,7 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
       Y′ = f ∘ ⟨ g ∘ j , P j (ℕ.suc i) ⟩
       w : W (ε ∘ j) Y Y′
       w = cont j (lower j i) (upper j i) (lower j (ℕ.suc i)) (upper j (ℕ.suc i))
-               (min-within (0≤δ∘ j) (within-resp refl refl (⟺ (u-suc j i)) (within-step (0≤δ∘ j))))
+               (min-within M (0≤δ∘ j) (within-resp refl refl (⟺ (u-suc j i)) (within-step (0≤δ∘ j))))
       l : Y′ - Y ≤ ε ∘ j
       l = Within.lower w
 

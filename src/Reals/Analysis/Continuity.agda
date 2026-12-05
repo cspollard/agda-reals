@@ -224,45 +224,18 @@ sum-cont {Γ} {f} {h} cf ch = record
   ωh-pt : ∀ {Δ} (g : Δ ⇒ Γ) {K ε : Δ ⇒ C} → ωh ∘ pt g K ε ≈ modulus ch ∘ pt g K (ε · half)
   ωh-pt g = rep-pt (modulus ch) project₁ K̂-pt (ε½-pt g)
 
-------------------------------------------------------------------------
--- Maxima: |max a b − max c d| ≤ ε when |a − c|, |b − d| ≤ ε
-
-private
-  le-plus : ∀ {a c ε : Δ ⇒ C} → a - c ≤ ε → a ≤ c + ε
-  le-plus {Δ} {a} {c} {ε} u = ≤-resp-≈ F (solve 2 (λ a c → (a :- c) :+ c := a) refl a c) (H.+-comm Δ ε c)
-                                (+-mono-≤ F u (≤-refl {x = c}))
-    where open RS Δ
-
-  le-minus : ∀ {x y ε : Δ ⇒ C} → x ≤ y + ε → x - y ≤ ε
-  le-minus {Δ} {x} {y} {ε} p = ≤-resp-≈ F refl (solve 2 (λ y ε → (y :+ ε) :- y := ε) refl y ε)
-                                 (+-mono-≤ F p (≤-refl {x = - y}))
-    where open RS Δ
-
-  max-upper : ∀ {a b c d ε : Δ ⇒ C} → a - c ≤ ε → b - d ≤ ε → max a b - max c d ≤ ε
-  max-upper {a = a} {b} {c} {d} {ε} u₁ u₂ = le-minus (from max-≤
-    ( ≤-trans (le-plus u₁) (≤-resp-≈ F refl (⟺ (max-+ c d ε)) (≤-maxˡ (c + ε) (d + ε)))
-    , ≤-trans (le-plus u₂) (≤-resp-≈ F refl (⟺ (max-+ c d ε)) (≤-maxʳ (c + ε) (d + ε)))))
-
-max-within : ∀ {ε a b c d : Δ ⇒ C} → W ε a c → W ε b d → W ε (max a b) (max c d)
-max-within (mkWithin u₁ l₁) (mkWithin u₂ l₂) = mkWithin (max-upper u₁ u₂) (max-upper l₁ l₂)
-
--- min is 1-Lipschitz in its second argument
-min-within : ∀ {δ b u v : Δ ⇒ C} → 0# ≤ δ → W δ u v → W δ (min b u) (min b v)
-min-within {b = b} {u} {v} p w = within-resp refl (⟺ (min-def b u)) (⟺ (min-def b v))
-  (within-neg (max-within (within-refl p) (within-neg w)))
-
 max-cont : ∀ {f h : Γ ×ᶜ C ⇒ C} → Continuous f → Continuous h → Continuous (maxᶜ ∘ ⟨ f , h ⟩)
 max-cont {Γ} {f} {h} cf ch = record
   { bound       = maxᶜ ∘ ⟨ bound cf , bound ch ⟩
   ; modulus     = minᶜ ∘ ⟨ modulus cf , modulus ch ⟩
   ; bounded     = λ g w → within-resp (⟺ (max-∘ _ _ _)) (⟺ (max-∘ _ _ _)) (max-idem 0#)
-                            (max-within (within-mono (≤-maxˡ _ _) (bounded cf g w))
+                            (max-within M (within-mono (≤-maxˡ _ _) (bounded cf g w))
                                         (within-mono (≤-maxʳ _ _) (bounded ch g w)))
   ; modulus-pos = λ g K p → <-resp-≈ refl (⟺ (min-∘ _ _ _)) (min-pos (modulus-pos cf g K p) (modulus-pos ch g K p))
   ; continuous  = λ g p wx wy w →
       let w′ = within-resp (min-∘ _ _ _) refl refl w
       in within-resp refl (⟺ (max-∘ _ _ _)) (⟺ (max-∘ _ _ _))
-           (max-within (continuous cf g p wx wy (within-mono (min-≤ˡ _ _) w′))
+           (max-within M (continuous cf g p wx wy (within-mono (min-≤ˡ _ _) w′))
                        (continuous ch g p wx wy (within-mono (min-≤ʳ _ _) w′)))
   }
 

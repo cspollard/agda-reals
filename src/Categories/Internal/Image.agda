@@ -206,6 +206,10 @@ IsIso⇒RegularEpi {f = f} iso = record
     ; unique     = λ eq → ⟺ (eq ○ identityʳ)
     }
 
+-- In particular id is a cover.
+id-RegularEpi : RegularEpi (id {A})
+id-RegularEpi = IsIso⇒RegularEpi id-IsIso
+
 -- Covers are left orthogonal to monos: a commuting square from a cover
 -- to a mono has a (unique) diagonal filler.
 cover-lift : ∀ {A B C D} {c : A ⇒ B} {m : C ⇒ D} {u : A ⇒ C} {v : B ⇒ D} →

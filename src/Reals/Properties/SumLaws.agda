@@ -81,16 +81,13 @@ private
   inv {D} q = QP.⁻¹-involutive D q
 
   shift : ∀ {D} (a b : D ⇒ Qᶜ) → a ℚ.+ (b ℚ.- a) ≈ b
-  shift {D} a b = QH.+-congˡ D (QH.+-comm D b (ℚ.- a)) ○ QH.sym D (QH.+-assoc D a (ℚ.- a) b)
-                ○ QH.+-congʳ D (QH.-‿inverseʳ D a) ○ QH.+-identityˡ D b
+  shift = OFP.add-diff Qf
 
   diff : ∀ {D} {r s q : D ⇒ Qᶜ} → r ℚ.+ s ≈ q → q ℚ.- r ≈ s
-  diff {D} {r} {s} {q} eq =
-      QH.+-congʳ D (QH.sym D eq ○ QH.+-comm D r s) ○ QH.+-assoc D s r (ℚ.- r)
-    ○ QH.+-congˡ D (QH.-‿inverseʳ D r) ○ QH.+-identityʳ D s
+  diff = OFP.diff-eq Qf
 
   cancelʳ : ∀ {D} (y x : D ⇒ Qᶜ) → (y ℚ.- x) ℚ.+ x ≈ y
-  cancelʳ {D} y x = QH.+-assoc D y (ℚ.- x) x ○ QH.+-congˡ D (QH.-‿inverseˡ D x) ○ QH.+-identityʳ D y
+  cancelʳ = OFP.sub-add Qf
 
   -- (r − a) + (S − r) ≈ S − a
   telescope : ∀ {D} (r a S : D ⇒ Qᶜ) → (r ℚ.- a) ℚ.+ (S ℚ.- r) ≈ S ℚ.- a

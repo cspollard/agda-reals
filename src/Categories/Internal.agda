@@ -2,8 +2,9 @@
 
 ------------------------------------------------------------------------
 -- Internal logic of regular extensive (coherent) and Heyting
--- categories, over generalised elements (M2). Not re-exported as a
--- whole: the modules are parameterised by the ambient structure.
+-- categories, over generalised elements (M2), with sequences and
+-- quotients (M8). An index, not a re-export: the modules are
+-- parameterised by the ambient structure.
 ------------------------------------------------------------------------
 
 module Categories.Internal where
@@ -12,5 +13,12 @@ import Categories.Internal.Image
 import Categories.Internal.Subobject.Base
 import Categories.Internal.Subobject.Lattice
 import Categories.Internal.Subobject.Heyting
+import Categories.Internal.Cover
+import Categories.Internal.Local
 import Categories.Internal.Logic
+import Categories.Internal.Term
+import Categories.Internal.Formula
+import Categories.Internal.Induction
+import Categories.Internal.PowerObject
+import Categories.Internal.Sequence
 import Categories.Internal.Instance.Setoids

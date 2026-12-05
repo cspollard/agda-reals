@@ -186,6 +186,22 @@ fractions inside Setoid maps.
   `Witₛ φ ρ` (∃ a witness in φ related by ρ), with roundedness proved once from two
   hypotheses (`shrink`, `closed`) — the same trick as `Properties/SumLaws`.
 
+### Later milestones (M6 Ring, M8, M9)
+
+- **Pointwise operations on a concrete carrier** (`Reals.Instance.Setoids.Ring`). With
+  `(x + y) ⟨$⟩ γ` defined as Bishop's `+` applied pointwise, one pointwise conversion step
+  unfolded `+` down to ℚ normalisation: a minute and the whole heap. The operations are
+  now `opaque` copies (`plus`, `times`, `negate`), so the step reduces to `plus a b` and
+  stops. `plus-≈` and friends get back to the ring's operations, and the law proofs
+  `unfold` the copies in their own opaque block.
+- **Specialising a cut value to `π₁`, `π₂` too early** (`Reals.Properties.MaxDedekind`).
+  Computing the value of the max cut directly at `π₁`, `π₂` took 4:42. Proving it for
+  variables x, y first and then specialising takes 14 s (Logic.md §4, Gotchas).
+- **A local witness used in a type** (`Reals.Properties.CountableChoice`). `Locally.val
+  (near x)` appears in the types of later lemmas. With `near` transparent, Agda unfolded
+  it into the proof of `density` and went over 2 GB. With `near` `opaque` the module
+  checks in well under the budget.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.

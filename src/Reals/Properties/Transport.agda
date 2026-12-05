@@ -34,9 +34,10 @@ open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N; 
 open import Categories.Object.NumberObjects cartesian pnno
   using (IsRationals; PositivesInvertible-⇒; fromℕᴿ; arr-+; arr-neg)
 open import Reals.Specification regular extensive pnno
-open import Reals.Properties.Uniqueness regular extensive pnno using (_≅ᴼ_)
 open import Reals.Properties.Cauchy regular extensive pnno
-  using (≤-resp-≈; within-resp; limit-resp; regular-transfer)
+  using (limit-resp; regular-transfer)
+open import Categories.Object.OrderedField.Properties regular extensive using (≤-resp-≈)
+open import Reals.Analysis.Within regular extensive pnno using (within-resp)
 
 open Category 𝒞
 open HomReasoning

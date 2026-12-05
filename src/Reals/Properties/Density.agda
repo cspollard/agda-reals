@@ -59,19 +59,10 @@ module _ (F : OrderedField) where
     0<1 : ∀ {Δ} → F.0# {Δ} F.< F.1#
     0<1 = OFP.0<1′ F
 
-    <+1 : ∀ {Δ} (u : Δ ⇒ F.Carrier) → u F.< u F.+ F.1#
-    <+1 {Δ} u = F.<-resp-≈ (H.+-identityˡ Δ u) (H.+-comm Δ F.1# u) (F.+-mono-< u 0<1)
-
-    +1-∘ : ∀ {Δ Δ′} (u : Δ ⇒ F.Carrier) (g : Δ′ ⇒ Δ) → (u F.+ F.1#) ∘ g ≈ u ∘ g F.+ F.1#
-    +1-∘ {Δ′ = Δ′} u g = F.∘-+ u F.1# g ○ H.+-congˡ Δ′ (F.∘-1 g)
-
-  -- (u + a) − a = u
-  add-sub : ∀ {Δ} (u a : Δ ⇒ F.Carrier) → (u F.+ a) F.- a ≈ u
-  add-sub {Δ} u a = H.+-assoc Δ u a (F.- a) ○ H.+-congˡ Δ (H.-‿inverseʳ Δ a) ○ H.+-identityʳ Δ u
-
-  -- (u − a) + a = u
-  sub-add : ∀ {Δ} (u a : Δ ⇒ F.Carrier) → (u F.- a) F.+ a ≈ u
-  sub-add {Δ} u a = H.+-assoc Δ u (F.- a) a ○ H.+-congˡ Δ (H.-‿inverseˡ Δ a) ○ H.+-identityʳ Δ u
+    <+1 = OFP.<+1 F
+    +1-∘ = OFP.+1-∘ F
+    add-sub = OFP.add-sub F
+    sub-add = OFP.sub-add F
 
   private
     -- (u + a) + c = (u + c) + a
@@ -291,14 +282,14 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (F : OrderedFie
       M∘ : ∀ {Δ′} (w : Δ ⇒ F.Carrier) (h : Δ′ ⇒ Δ) → (w F.· M) ∘ h ≈ (w ∘ h) F.· (ι ∘ sucᴺ (m ∘ h))
       M∘ {Δ′} w h = F.∘-· w M h ○ H.*-congˡ Δ′ (assoc ○ (refl⟩∘⟨ assoc))
       g₂ : x F.· M F.+ F.1# F.+ F.1# F.< y F.· M F.- F.1# F.- F.1#
-      g₂ = F.<-resp-≈ (H.+-congʳ Δ (add-sub F _ _) ○ add-sub F _ _) refl
+      g₂ = F.<-resp-≈ (H.+-congʳ Δ (OFP.add-sub F _ _) ○ OFP.add-sub F _ _) refl
              (F.+-mono-< (F.- F.1#) (F.+-mono-< (F.- F.1#) g))
       go : Between F (x F.· M) (y F.· M F.- F.1# F.- F.1#) → Dense⁺⁺ x y
       go (c , n₁ , n₂ , l , r) = c ▸ (frac n₁ n₂ (m ∘ h) , m ∘ h , divide n₁ n₂ (m ∘ h) (F.<-resp-≈ (M∘ x h) refl l) r₂)
         where
         h = cover c
         r₂ : ι ∘ n₁ F.- ι ∘ n₂ F.+ F.1# F.+ F.1# F.< (y ∘ h) F.· (ι ∘ sucᴺ (m ∘ h))
-        r₂ = F.<-resp-≈ refl (H.+-congʳ _ (sub-add F _ _) ○ sub-add F _ _ ○ M∘ y h)
+        r₂ = F.<-resp-≈ refl (H.+-congʳ _ (OFP.sub-add F _ _) ○ OFP.sub-add F _ _ ○ M∘ y h)
                (F.+-mono-< F.1# (F.+-mono-< F.1#
                  (F.<-resp-≈ refl (sub1-∘ (y F.· M F.- F.1#) h ○ H.+-congʳ _ (sub1-∘ (y F.· M) h)) r)))
 

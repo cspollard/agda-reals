@@ -72,6 +72,7 @@ open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (s)
 import Reals.Properties.Cauchy regular extensive pnno as PC
 import Reals.Properties.Uniqueness regular extensive pnno as U
 import Reals.Properties.CountableChoice regular extensive pnno as CC
+module AW = Reals.Analysis.Within regular extensive pnno
 
 open Category 𝒞
 open HomReasoning
@@ -183,12 +184,12 @@ private
   regular-resp : ∀ (K : OrderedField) {x x′ : Γ ×ᶜ N ⇒ OrderedField.Carrier K} → x ≈ x′ →
                  IsRegular K x → IsRegular K x′
   regular-resp K e r = record { modulus = λ g m n →
-    PC.within-resp K refl (e ⟩∘⟨refl) (e ⟩∘⟨refl) (IsRegular.modulus r g m n) }
+    AW.within-resp K refl (e ⟩∘⟨refl) (e ⟩∘⟨refl) (IsRegular.modulus r g m n) }
 
   lim-cls : ∀ {x : Γ ×ᶜ N ⇒ Qᶜ} (r : Sq.LinReg ℚF.1# x) →
             IsLimit orderedField (S.⌜_⌝ isRationals orderedField x) (Em.cls x r)
   lim-cls r = record { converges = λ g n →
-    PC.within-resp orderedField (hom-r Em.ι-hom n) (⟺ (assoc ○ (ι-arr ⟩∘⟨refl))) refl (Em.cls-limit r g n) }
+    AW.within-resp orderedField (hom-r Em.ι-hom n) (⟺ (assoc ○ (ι-arr ⟩∘⟨refl))) refl (Em.cls-limit r g n) }
 
   -- rational regularity, read in ℝᶜ and back
   toℝ : ∀ {x : Γ ×ᶜ N ⇒ Qᶜ} → IsRegular ℚF x → IsRegular orderedField (S.⌜_⌝ isRationals orderedField x)

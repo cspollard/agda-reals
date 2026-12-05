@@ -319,3 +319,30 @@ record OrderedField⇒ (F G : OrderedField) : Set (o ⊔ ℓ ⊔ e) where
       (⊩-resp-≈ (⟺ ((refl⟩∘⟨ ⟺ g-η) ○ ⁂∘⟨⟩))
         (preserves-< (⊩-resp-≈ (⟺ g-η) (⊩-ι F.<ₛ)))))
     where ι = ιₛ F.<ₛ
+
+------------------------------------------------------------------------
+-- Identity, composition and isomorphism of homomorphisms
+
+id⇒ᴼ : ∀ {F} → OrderedField⇒ F F
+id⇒ᴼ {F} = record
+  { ring⇒       = id⇒
+  ; preserves-< = λ p → F.<-resp-≈ (⟺ identityˡ) (⟺ identityˡ) p
+  }
+  where module F = OrderedField F
+
+infixr 9 _∘⇒ᴼ_
+_∘⇒ᴼ_ : ∀ {F G H} → OrderedField⇒ G H → OrderedField⇒ F G → OrderedField⇒ F H
+_∘⇒ᴼ_ {H = H} g f = record
+  { ring⇒       = OrderedField⇒.ring⇒ g ∘⇒ OrderedField⇒.ring⇒ f
+  ; preserves-< = λ p → H.<-resp-≈ sym-assoc sym-assoc
+                          (OrderedField⇒.preserves-< g (OrderedField⇒.preserves-< f p))
+  }
+  where module H = OrderedField H
+
+infix 4 _≅ᴼ_
+record _≅ᴼ_ (F G : OrderedField) : Set (o ⊔ ℓ ⊔ e) where
+  field
+    from : OrderedField⇒ F G
+    to   : OrderedField⇒ G F
+    isoˡ : OrderedField⇒.arr to ∘ OrderedField⇒.arr from ≈ id
+    isoʳ : OrderedField⇒.arr from ∘ OrderedField⇒.arr to ≈ id

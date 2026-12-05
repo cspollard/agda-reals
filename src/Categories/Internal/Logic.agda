@@ -24,7 +24,8 @@
 --                       Locally (pureᴸ mapᴸ _>>=ᴸ_ restrictᴸ joinᴸ),
 --                       Descends (runᴸ recᴸ), ⊩-∃-elim; Refute
 --
--- Equality (the diagonal) and the forcing clause of ¬ are defined here.
+-- Equality (the diagonal), the forcing clause of ¬ and reindexing along
+-- k ⁂ id at a pair (⊩-⁂) are defined here.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -50,11 +51,22 @@ open Category 𝒞
 open Category.HomReasoning 𝒞
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; _⁂_; ⁂∘⟨⟩) renaming (_×_ to _×ᶜ_)
 
 private
   variable
     Γ X : Obj
+
+------------------------------------------------------------------------
+-- Reindexing along k ⁂ id, at a pair of elements.
+
+⊩-⁂ : ∀ {Γ′ Δ} {φ : Sub (Γ ×ᶜ X)} (k : Γ′ ⇒ Γ) (g : Δ ⇒ Γ′) (q : Δ ⇒ X) →
+      ⟨ g , q ⟩ ⊩ (k ⁂ id) ^* φ ⇔ ⟨ k ∘ g , q ⟩ ⊩ φ
+⊩-⁂ {φ = φ} k g q = mk⇔ (λ p → ⊩-resp-≈ {φ = φ} eq (to (⊩-^* _ {φ}) p))
+                         (λ p → from (⊩-^* _ {φ}) (⊩-resp-≈ {φ = φ} (⟺ eq) p))
+  where
+  eq : (k ⁂ id) ∘ ⟨ g , q ⟩ ≈ ⟨ k ∘ g , q ⟩
+  eq = ⁂∘⟨⟩ ○ ⟨⟩-cong₂ Equiv.refl identityˡ
 
 ------------------------------------------------------------------------
 -- Equality, the diagonal subobject of X ×ᶜ X (the categorical product;

@@ -66,6 +66,11 @@ in a realizability topos, or in any other model with enough structure.
 | `Reals.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, and `Comparison` shows it is isomorphic to Bishop's reals. |
 | `Reals.RingSolver` | A complete solver for commutative rings, used throughout. |
 
+Each subsystem has an index module (`Categories.Internal`, `Categories.Object.Numbers`,
+`Categories.Object.Algebra`, `Reals.Construction`, `Reals.Properties`, `Reals.Analysis`,
+`Reals.Instance.Setoids`) listing its submodules. They are parameterised by the ambient
+structure, so these import rather than re-export; `Everything` goes through them.
+
 As a taste, here are the headline results of `Reals.Construction.Cauchy`. They are
 proved for any category with the required structure:
 

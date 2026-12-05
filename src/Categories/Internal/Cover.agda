@@ -22,9 +22,9 @@ open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
 open import Categories.Category.Complete.Finitely 𝒞 using (FinitelyComplete)
 open import Categories.Diagram.Coequalizer 𝒞 using (IsCoequalizer)
 open import Categories.Diagram.Pullback 𝒞 using (Pullback)
-open import Categories.Morphism.Regular 𝒞 using (RegularEpi)
+open import Categories.Morphism.Regular 𝒞 using (RegularEpi; RegularEpi⇒Epi)
 
-open import Categories.Internal.Image regular using (RegularEpi-∘; RegularEpi-resp-≈; IsIso⇒RegularEpi)
+open import Categories.Internal.Image regular using (RegularEpi-∘; RegularEpi-resp-≈; IsIso⇒RegularEpi; id-RegularEpi)
 open import Categories.Internal.Subobject.Base regular extensive using (Cover; BinaryCover)
 
 open Category 𝒞
@@ -45,20 +45,7 @@ private
 -- cover d hold definitionally.
 
 idᶜ : Cover Γ
-idᶜ = record { cover = id ; covers = id-regular }
-  where
-  -- id is the coequaliser of id and id.
-  id-regular : RegularEpi id
-  id-regular = record
-    { h = id ; g = id
-    ; coequalizer = record
-      { equality   = refl
-      ; coequalize = λ {_} {k} _ → k
-      ; universal  = sym identityʳ
-      ; unique     = λ eq → sym identityʳ ○ sym eq
-      }
-    }
-    where open Equiv
+idᶜ = record { cover = id ; covers = id-RegularEpi }
 
 infixr 9 _⊙_ _⊙ᵇ_
 _⊙_ : (c : Cover Γ) → Cover (Γ′ c) → Cover Γ
@@ -117,7 +104,4 @@ module _ {X} (c : Cover Γ) where
   descend x agree = Q.coequalize (agree R.h R.g Q.equality) , ⟺ Q.universal
 
   cover-epi : ∀ {y z : Γ ⇒ X} → y ∘ c.cover ≈ z ∘ c.cover → y ≈ z
-  cover-epi {y} {z} eq = Q.unique {eq = eq′} (⟺ eq) ○ ⟺ (Q.unique {eq = eq′} Equiv.refl)
-    where
-    eq′ : (z ∘ c.cover) ∘ R.h ≈ (z ∘ c.cover) ∘ R.g
-    eq′ = assoc ○ (refl⟩∘⟨ Q.equality) ○ sym-assoc
+  cover-epi eq = RegularEpi⇒Epi c.covers _ _ eq

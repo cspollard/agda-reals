@@ -41,7 +41,8 @@ import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno
-  using (Dense; density; Dense⁺; density⁺; up; invℚ; add-sub)
+  using (Dense; density; Dense⁺; density⁺; up; invℚ)
+open OFP using (add-sub)
 open import Reals.Properties.Images regular extensive pnno
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
@@ -169,14 +170,6 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
   image-on-cover : ∀ {Γ} (x : Γ ⇒ F.Carrier) → Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ R.Carrier ] IsImage (x ∘ cover c) v
   image-on-cover {Γ} x = go (IsDedekindComplete.value R.isDedekindComplete (Lₓ x) (Uₓ x) (cutₓ x))
     where
-    ⊩-⁂ : ∀ {Γ′ Δ} {φ : Sub (Γ ×ᶜ Qᶜ)} (k : Γ′ ⇒ Γ) (g : Δ ⇒ Γ′) (q : Δ ⇒ Qᶜ) →
-          ⟨ g , q ⟩ ⊩ (k ⁂ id) ^* φ ⇔ ⟨ k ∘ g , q ⟩ ⊩ φ
-    ⊩-⁂ {φ = φ} k g q = mk⇔ (λ p → ⊩-resp-≈ eq (to (⊩-^* _ {φ}) p))
-                             (λ p → from (⊩-^* _ {φ}) (⊩-resp-≈ (⟺ eq) p))
-      where
-      eq : (k ⁂ id) ∘ ⟨ g , q ⟩ ≈ ⟨ k ∘ g , q ⟩
-      eq = ⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ
-
     go : Locally (λ k → Σ[ v ∈ _ ⇒ R.Carrier ]
            IsCutValue isRationals RF ((k ⁂ id) ^* Lₓ x) ((k ⁂ id) ^* Uₓ x) v) →
          Σ[ c ∈ Cover Γ ] Σ[ v ∈ Γ′ c ⇒ R.Carrier ] IsImage (x ∘ cover c) v

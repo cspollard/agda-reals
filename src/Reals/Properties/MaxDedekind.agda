@@ -296,14 +296,6 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : DedekindRe
   ----------------------------------------------------------------------
   -- A value of the cut is a maximum
 
-  private
-    ⊩-⁂ : ∀ {Γ Γ′ Δ} {φ : Sub (Γ ×ᶜ Qᶜ)} (k : Γ′ ⇒ Γ) (g : Δ ⇒ Γ′) (q : Δ ⇒ Qᶜ) →
-          ⟨ g , q ⟩ ⊩ (k ⁂ id) ^* φ ⇔ ⟨ k ∘ g , q ⟩ ⊩ φ
-    ⊩-⁂ {φ = φ} k g q = mk⇔ (λ p → ⊩-resp-≈ {φ = φ} eq (to (⊩-^* _ {φ}) p))
-                             (λ p → from (⊩-^* _ {φ}) (⊩-resp-≈ {φ = φ} (⟺ eq) p))
-      where
-      eq : (k ⁂ id) ∘ ⟨ g , q ⟩ ≈ ⟨ k ∘ g , q ⟩
-      eq = ⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ
 
   value-max : ∀ {Γ Γ′} (x y : Γ ⇒ C) (k : Γ′ ⇒ Γ) (v : Γ′ ⇒ C) →
               IsCutValue isRationals RF ((k ⁂ id) ^* Lmax x y) ((k ⁂ id) ^* Umax x y) v →

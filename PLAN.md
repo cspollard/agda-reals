@@ -189,7 +189,10 @@ Existing modules; `(planned)` marks files not yet written.
 ```
 agda-reals.agda-lib          depend: standard-library-2.3 agda-categories
 src/
-  Everything.agda                      -- reaches every module through its imports (Makefile targets)
+  Everything.agda                      -- reaches every module through the index modules (Makefile targets)
+  Categories/Internal.agda, Categories/Object/{Numbers,Algebra}.agda,
+  Reals/{Construction,Properties,Analysis}.agda, Reals/Instance/Setoids.agda
+                                       -- index modules: import every submodule (parameterised, so no re-export)
   Categories/Internal/                 -- general infrastructure, could be upstreamed
     Image.agda                         -- image factorisation, regular epis
     Subobject/Base.agda                -- Sub, forcing, covers, local character
@@ -199,7 +202,7 @@ src/
     Local.agda                         -- gluing, Stable, Locally (the "locally" modality), Descends, Refute
     Term.agda                          -- terms Tm over a stage, ⟦_⟧, restriction, ⟦⟧-∘
     Formula.agda                       -- contexts, formulas Fm/Fmᴴ, ⟦_⟧ᶠ, ⊨, soundness, named variables, ⟪_⟫
-    Logic.agda                         -- re-exports the above; Eqₛ, ⊩-Eq, ⊩-¬
+    Logic.agda                         -- re-exports the above; Eqₛ, ⊩-Eq, ⊩-¬, ⊩-⁂
     Induction.agda                     -- induction on subobjects of a PNNO
     Instance/Setoids.agda              -- sanity check: the logic of Setoids is pointwise
     Sequence.agda                      -- M8: sequence objects X^N, effective quotients, CountableChoice
@@ -214,7 +217,7 @@ src/
     Integers.agda, Integers/Universal.agda  -- Z ≅ N + N; initial commutative ring
     Rationals.agda                     -- Q as the splitting of `reduce` on Z × N⁺; IsRationals
     Rationals/Ordered.agda             -- any rationals object is an ordered field
-    OrderedField.agda                  -- pseudo-order, apartness, Heyting field object
+    OrderedField.agda                  -- pseudo-order, apartness, Heyting field object; OrderedField⇒, id⇒ᴼ, _∘⇒ᴼ_, _≅ᴼ_
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
     OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
@@ -260,7 +263,7 @@ src/
     Properties/MaxDedekind.agda        -- M9: Dedekind reals have max (L_x ∪ L_y, U_x ∩ U_y)
     Properties/SupDedekind.agda        -- M9: sup of inhabited, bounded, upper-located sets
     Properties/MaxCauchy.agda          -- M9: Cauchy reals have max (max of rational sequences)
-    Analysis/Within.agda               -- M9: Within ε a b (|a − b| ≤ ε) as a metric; separation
+    Analysis/Within.agda               -- M9: Within ε a b (|a − b| ≤ ε) as a metric; separation; max-within, min-within
     Analysis/Limits.agda               -- M9: ε–N convergence; uniqueness, constants, sums, negation
     Analysis/{Estimates,Products}.agda -- M9: bounds 1 + a²; limits of products
     Analysis/Inverses.agda             -- M9: limits of inverses
@@ -294,6 +297,7 @@ src/
     Rational.agda                      -- ℚ estimates for M1
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
+    Rationals.agda                     -- SetoidsQ: the rationals object of M4 in Setoids
     Ring.agda                          -- M6: a stdlib commutative ring as a ring object
     OrderedField.agda                  -- M6: Bishop reals as an ordered field object
     Cauchy.agda                        -- M6: … and a CauchyReals (cauchyReals)
@@ -709,10 +713,12 @@ and every "there is an N" is local (`Locally`).
 - **Cleanup: consolidate `glue⟨⟩`.** Done: the gluing lemmas are defined once in
   `Categories.Internal.Local` and the cover algebra in `Categories.Internal.Cover`, both
   re-exported by Logic (see Logic.md §4).
-- **Cleanup: work through `Audit.md`.** Open. The audit lists duplicated helpers to
-  consolidate (e.g. `diff∘`, `1/[1+_]`, `≤-·-nonneg`, `⊩-⁂`), stale doc headers, and
-  missing convenience lemmas per subsystem. Stale and rejected points have been pruned;
-  the rest is still to be addressed.
+- **Cleanup: work through `Audit.md`.** Partly done. The duplicated helpers are
+  consolidated (ordered-field identities in `OrderedField/Properties`, `⊩-⁂` in Logic,
+  covers via `Image`), each subsystem has an index module, `max-within` lives in `Within`,
+  `SetoidsQ` in its own module, and the docs list the newer modules. Still open: API
+  conventions (module parameters, `∘-op` vs `op-∘`) and the per-subsystem convenience
+  lemmas, of which the analysis gaps (Audit §3.7) come next.
 
 ## 7. References
 

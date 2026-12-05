@@ -47,6 +47,31 @@ module _ (F : OrderedField) where
     module HP (Γ : Obj) = RingProperties (CommutativeRingᴬ.ring (homRing Γ))
     module RS (Γ : Obj) = RingSolver (homRing Γ)
 
+  ----------------------------------------------------------------------
+  -- Ring identities used throughout
+
+  -- (u + a) − a = u
+  add-sub : ∀ (u a : Γ ⇒ Carrier) → (u + a) - a ≈ u
+  add-sub {Γ} u a = H.+-assoc Γ u a (- a) ○ H.+-congˡ Γ (H.-‿inverseʳ Γ a) ○ H.+-identityʳ Γ u
+
+  -- (u − a) + a = u
+  sub-add : ∀ (u a : Γ ⇒ Carrier) → (u - a) + a ≈ u
+  sub-add {Γ} u a = H.+-assoc Γ u (- a) a ○ H.+-congˡ Γ (H.-‿inverseˡ Γ a) ○ H.+-identityʳ Γ u
+
+  -- a + (b − a) = b
+  add-diff : ∀ (a b : Γ ⇒ Carrier) → a + (b - a) ≈ b
+  add-diff {Γ} a b = H.+-congˡ Γ (H.+-comm Γ b (- a)) ○ H.sym Γ (H.+-assoc Γ a (- a) b)
+                   ○ H.+-congʳ Γ (H.-‿inverseʳ Γ a) ○ H.+-identityˡ Γ b
+
+  -- r + s = q ⇒ q − r = s
+  diff-eq : ∀ {r s q : Γ ⇒ Carrier} → r + s ≈ q → q - r ≈ s
+  diff-eq {Γ} {r} {s} {q} eq =
+      H.+-congʳ Γ (H.sym Γ eq ○ H.+-comm Γ r s) ○ H.+-assoc Γ s r (- r)
+    ○ H.+-congˡ Γ (H.-‿inverseʳ Γ r) ○ H.+-identityʳ Γ s
+
+  +1-∘ : ∀ (u : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → (u + 1#) ∘ g ≈ u ∘ g + 1#
+  +1-∘ {Δ = Δ} u g = ∘-+ u 1# g ○ H.+-congˡ Δ (∘-1 g)
+
   0<1′ : 0# {Γ} < 1#
   0<1′ = <-resp-≈ (∘-0 !) (∘-1 !) (<-stable ! 0<1)
 
@@ -112,10 +137,7 @@ module _ (F : OrderedField) where
   <+1 {Γ} x = <-resp-≈ (H.+-identityʳ Γ x) refl (+-monoˡ-< x 0<1′)
 
   -1< : ∀ (x : Γ ⇒ Carrier) → x - 1# < x
-  -1< {Γ} x = <-resp-≈ refl eq (<+1 (x - 1#))
-    where
-    eq : (x - 1#) + 1# ≈ x
-    eq = H.+-assoc Γ x (- 1#) 1# ○ H.+-congˡ Γ (H.-‿inverseˡ Γ 1#) ○ H.+-identityʳ Γ x
+  -1< {Γ} x = <-resp-≈ refl (sub-add x 1#) (<+1 (x - 1#))
 
   -- Between x < y lies (x + y) / 2.
   dense : ∀ {x y : Γ ⇒ Carrier} → x < y → Σ[ m ∈ Γ ⇒ Carrier ] (x < m × m < y)

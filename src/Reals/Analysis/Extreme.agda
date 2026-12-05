@@ -67,7 +67,7 @@ open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; within-nonneg; 0≤-·; half; half-pos; halves)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc)
 open import Reals.Analysis.Continuity regular extensive pnno F M
-  using (Continuous; modulus; modulus-pos; continuous; pt; max-within; min-within)
+  using (Continuous; modulus; modulus-pos; continuous; pt)
 open import Reals.Analysis.Series regular extensive pnno F M using (≤-ind)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
@@ -293,7 +293,7 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
       where open RS E
 
     P-suc : ∀ {E} (j : E ⇒ Δ) (i : E ⇒ N) → P j (ℕ.suc i) ≤ P j i + dd ∘ j
-    P-suc j i = le-plus (Within.lower (min-within (0≤dd∘ j)
+    P-suc j i = le-plus (Within.lower (min-within M (0≤dd∘ j)
                   (within-resp refl refl (⟺ (u-suc j i)) (within-step (0≤dd∘ j)))))
 
     P-zero : ∀ {E} (j : E ⇒ Δ) → P j ℕ.zero ≈ a ∘ j

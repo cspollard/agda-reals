@@ -48,7 +48,7 @@ open Cover using (cover)
 open BinaryCover using (e₁; e₂)
 open OF regular extensive
   using (cartesian; CommutativeRing; OrderedField; IsOrderedField; module Relations; module ElementLaws)
-open import Categories.Object.OrderedField.Properties regular extensive using (≤-resp-≈; +-mono-<-≤)
+open import Categories.Object.OrderedField.Properties regular extensive using (≤-resp-≈; +-mono-<-≤; sub-add)
 open import Reals.Analysis.Limits regular extensive pnno F using (Converges; limit-resp; limit-+; limit-const)
 open import Reals.Construction.Cauchy.Sequences regular extensive pnno F
 open import Reals.Construction.Cauchy.Positive regular extensive pnno F
@@ -96,10 +96,6 @@ private
 
   shift-diff : ∀ (s t u : Γ ⇒ Carrier) → t - s ≈ (t + u) - (s + u)
   shift-diff {Γ} = solve 3 (λ s t u → t :- s := (t :+ u) :- (s :+ u)) refl
-    where open RS Γ
-
-  sub-add : ∀ (a b : Γ ⇒ Carrier) → (a - b) + b ≈ a
-  sub-add {Γ} = solve 2 (λ a b → (a :- b) :+ b := a) refl
     where open RS Γ
 
   0<+ : ∀ {a b : Γ ⇒ Carrier} → 0# < a → 0# < b → 0# < a + b
@@ -359,7 +355,7 @@ private
   Rep-eq rx ry e = null-resp (rep-pt rx) (rep-pt ry) (to q-≈ (q-pt rx ○ (e ⟩∘⟨refl) ○ ⟺ (q-pt ry)))
 
   null⇒conv : ∀ {a : Γ ×ᶜ N ⇒ Carrier} → Null a 1# → Converges a 1#
-  null⇒conv {Γ} {a} n = limit-resp (H.+-congˡ _ (∘-1 π₁) ○ sub-add a 1#) (H.+-identityˡ Γ 1#)
+  null⇒conv {Γ} {a} n = limit-resp (H.+-congˡ _ (∘-1 π₁) ○ sub-add F a 1#) (H.+-identityˡ Γ 1#)
     (limit-+ n (limit-const 1#))
 
 #⇒invertibleℝ : ∀ {x : Γ ⇒ ℝ} → x ℝR.# 0ℝ →

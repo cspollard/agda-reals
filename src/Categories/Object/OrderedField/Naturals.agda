@@ -29,6 +29,7 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
+import Categories.Object.OrderedField.Properties regular extensive as OFP
 open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
   using (N; s) renaming (zero to zeroᴺ; suc to sucᴺ)
@@ -120,14 +121,9 @@ module _ (F : OrderedField) where
     module H (Δ : Obj) = CommutativeRingᴬ (F.homRing Δ)
     ι = fromℕᴿ F.commutativeRing
 
-    0<1 : ∀ {Δ} → F.0# {Δ} F.< F.1#
-    0<1 = F.<-resp-≈ (F.∘-0 !) (F.∘-1 !) (F.<-stable ! F.0<1)
-
-    <+1 : ∀ {Δ} (x : Δ ⇒ F.Carrier) → x F.< x F.+ F.1#
-    <+1 {Δ} x = F.<-resp-≈ (H.+-identityˡ Δ x) (H.+-comm Δ F.1# x) (F.+-mono-< x 0<1)
-
-    +1-∘ : ∀ {Δ Δ′} (u : Δ ⇒ F.Carrier) (g : Δ′ ⇒ Δ) → (u F.+ F.1#) ∘ g ≈ u ∘ g F.+ F.1#
-    +1-∘ {Δ′ = Δ′} u g = F.∘-+ u F.1# g ○ H.+-congˡ Δ′ (F.∘-1 g)
+    0<1 = OFP.0<1′ F
+    <+1 = OFP.<+1 F
+    +1-∘ = OFP.+1-∘ F
 
 
   near-ℕ : ∀ {Γ} {z : Γ ⇒ F.Carrier} {b : Γ ⇒ N} → F.0# F.< z → z F.+ F.1# F.< ι ∘ b →

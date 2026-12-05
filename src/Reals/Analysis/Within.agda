@@ -196,7 +196,7 @@ within-step {Γ} {δ} {u} p = mkWithin
 -- With maxima, Within is a bound on the distance.
 
 module _ (M : Lattice.Max) where
-  open Lattice.Lattice M using (dist; ∣∣-≤)
+  open Lattice.Lattice M using (dist; ∣∣-≤; max; min; min-def; max-≤; ≤-maxˡ; ≤-maxʳ; max-+)
 
   within⇔dist : ∀ {ε a b : Γ ⇒ Carrier} → W ε a b ⇔ dist a b ≤ ε
   within⇔dist {Γ} {ε} {a} {b} = mk⇔
@@ -206,3 +206,28 @@ module _ (M : Lattice.Max) where
     open RS Γ
     eq : b - a ≈ - (a - b)
     eq = solve 2 (λ a b → b :- a := :- (a :- b)) refl a b
+
+  -- |max a b − max c d| ≤ ε when |a − c|, |b − d| ≤ ε
+  private
+    le-plus : ∀ {a c ε : Δ ⇒ Carrier} → a - c ≤ ε → a ≤ c + ε
+    le-plus {Δ} {a} {c} {ε} u = ≤-resp-≈ F (solve 2 (λ a c → (a :- c) :+ c := a) refl a c) (H.+-comm Δ ε c)
+                                  (+-mono-≤ F u (≤-refl {x = c}))
+      where open RS Δ
+
+    le-minus : ∀ {x y ε : Δ ⇒ Carrier} → x ≤ y + ε → x - y ≤ ε
+    le-minus {Δ} {x} {y} {ε} p = ≤-resp-≈ F refl (solve 2 (λ y ε → (y :+ ε) :- y := ε) refl y ε)
+                                   (+-mono-≤ F p (≤-refl {x = - y}))
+      where open RS Δ
+
+    max-upper : ∀ {a b c d ε : Δ ⇒ Carrier} → a - c ≤ ε → b - d ≤ ε → max a b - max c d ≤ ε
+    max-upper {a = a} {b} {c} {d} {ε} u₁ u₂ = le-minus (from max-≤
+      ( ≤-trans (le-plus u₁) (≤-resp-≈ F refl (⟺ (max-+ c d ε)) (≤-maxˡ (c + ε) (d + ε)))
+      , ≤-trans (le-plus u₂) (≤-resp-≈ F refl (⟺ (max-+ c d ε)) (≤-maxʳ (c + ε) (d + ε)))))
+
+  max-within : ∀ {ε a b c d : Δ ⇒ Carrier} → W ε a c → W ε b d → W ε (max a b) (max c d)
+  max-within (mkWithin u₁ l₁) (mkWithin u₂ l₂) = mkWithin (max-upper u₁ u₂) (max-upper l₁ l₂)
+
+  -- min is 1-Lipschitz in its second argument
+  min-within : ∀ {δ b u v : Δ ⇒ Carrier} → 0# ≤ δ → W δ u v → W δ (min b u) (min b v)
+  min-within {b = b} {u} {v} p w = within-resp refl (⟺ (min-def b u)) (⟺ (min-def b v))
+    (within-neg (max-within (within-refl p) (within-neg w)))

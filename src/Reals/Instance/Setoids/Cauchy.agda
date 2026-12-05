@@ -42,7 +42,8 @@ import Reals.Bishop as B
 open import Reals.Rational using (1/[1+_]; ℕ→ℚ; [1+m]/1*1/[1+m])
 open import Reals.Rational.Represent using (numPos; numNeg; den; represent; ℕ→ℚ-zero; ℕ→ℚ-one)
 open import Reals.Instance.Setoids.Ring 0ℓ using (negate-≈)
-open import Reals.Instance.Setoids.NaturalNumbers 0ℓ using (ℕₛ; Setoids-PNNO; module SetoidsQ)
+open import Reals.Instance.Setoids.NaturalNumbers 0ℓ using (ℕₛ; Setoids-PNNO)
+open import Reals.Instance.Setoids.Rationals 0ℓ using (module SetoidsQ)
 open import Reals.Instance.Setoids.OrderedField using (ℝᴿ; ℝₛ; orderedField; ≤⇔; +-pt; ·-pt)
 open import Categories.Internal.Instance.Setoids 0ℓ
 open import Categories.Internal.Logic (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ)

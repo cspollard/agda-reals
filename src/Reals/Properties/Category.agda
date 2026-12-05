@@ -52,14 +52,14 @@ import Categories.Object.Terminal as Ter
 import Categories.Morphism as Mor
 
 open import Categories.Object.OrderedField regular extensive
-  using (cartesian; OrderedField; OrderedField⇒; CommutativeRing)
+  using (cartesian; OrderedField; OrderedField⇒; CommutativeRing; id⇒ᴼ; _∘⇒ᴼ_; _≅ᴼ_)
 open import Categories.Object.NumberObjects cartesian pnno
   using (IsRationals)
 open import Reals.Specification regular extensive pnno
   using (IsArchimedean; IsCauchyComplete; IsRationallyApproximable; IsDedekindComplete;
          CauchyReals; DedekindReals; cauchy⇒rationally)
 open import Reals.Properties.Uniqueness regular extensive pnno
-  using (id⇒ᴼ; _∘⇒ᴼ_; _≅ᴼ_; ⇒-unique; toDedekind; fromCauchy; archimedean-dedekind⇒cauchy)
+  using (⇒-unique; toDedekind; fromCauchy; archimedean-dedekind⇒cauchy)
   renaming (isArchimedean to cauchy-archimedean)
 open import Reals.Properties.Transport regular extensive pnno
   using (approximable-transport; dedekind-transport)

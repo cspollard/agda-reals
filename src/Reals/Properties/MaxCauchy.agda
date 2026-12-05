@@ -48,8 +48,8 @@ open import Categories.Object.NaturalNumbers.Division regular extensive pnno usi
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 open import Reals.Specification regular extensive pnno
-open import Reals.Properties.Density regular extensive pnno using (add-sub; sub-add)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
+open OFP using (add-sub; sub-add)
 import Reals.Properties.Cauchy regular extensive pnno as PC
 import Reals.Properties.Uniqueness regular extensive pnno as Uniq
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
@@ -79,11 +79,11 @@ module _ (K : OrderedField) where
 
     -- a − b ≤ ε iff a ≤ b + ε
     le-plus : ∀ {Δ} {a b ε : Δ ⇒ C} → a K.- b K.≤ ε → a K.≤ b K.+ ε
-    le-plus {Δ} {a} {b} {ε} p = PC.≤-resp-≈ K (sub-add K a b) (KH.+-comm Δ ε b) (PC.+-mono-≤ K b p)
+    le-plus {Δ} {a} {b} {ε} p = OFP.≤-resp-≈ K (sub-add K a b) (KH.+-comm Δ ε b) (OFP.+-monoʳ-≤ K b p)
 
     le-minus : ∀ {Δ} {a b ε : Δ ⇒ C} → a K.≤ b K.+ ε → a K.- b K.≤ ε
     le-minus {Δ} {a} {b} {ε} p =
-      PC.≤-resp-≈ K refl (KH.+-congʳ Δ (KH.+-comm Δ b ε) ○ add-sub K ε b) (PC.+-mono-≤ K (K.- b) p)
+      OFP.≤-resp-≈ K refl (KH.+-congʳ Δ (KH.+-comm Δ b ε) ○ add-sub K ε b) (OFP.+-monoʳ-≤ K (K.- b) p)
 
   ----------------------------------------------------------------------
   -- A choice by a boolean between x and y that picks the larger:
@@ -169,8 +169,8 @@ module _ (K : OrderedField) where
     upper : ∀ {Γ} {b b′ : Γ ⇒ 𝟚} {x y x′ y′ ε : Γ ⇒ C} → IsChoice b x y → IsChoice b′ x′ y′ →
             x K.- x′ K.≤ ε → y K.- y′ K.≤ ε → (if b then y else x) K.- (if b′ then y′ else x′) K.≤ ε
     upper {ε = ε} ch ch′ u₁ u₂ = le-minus (choice-lub ch
-      (K.≤-trans (le-plus u₁) (PC.+-mono-≤ K ε (choice-≥ˡ ch′)))
-      (K.≤-trans (le-plus u₂) (PC.+-mono-≤ K ε (choice-≥ʳ ch′))))
+      (K.≤-trans (le-plus u₁) (OFP.+-monoʳ-≤ K ε (choice-≥ˡ ch′)))
+      (K.≤-trans (le-plus u₂) (OFP.+-monoʳ-≤ K ε (choice-≥ʳ ch′))))
 
   ----------------------------------------------------------------------
   -- Maxima pass to limits
@@ -228,8 +228,8 @@ module _ (K : OrderedField) where
           step : ∀ {f : Γ ×ᶜ N ⇒ C} {v : Γ ⇒ C} → IsLimit K f v →
                  v ∘ g K.+ (η K.+ η) K.< z → At f g n K.< z K.- η
           step {f} {v} lf hv = PC.shiftR K (K.≤-<-trans
-            (PC.≤-resp-≈ K refl (KH.+-assoc Δ _ η η)
-              (PC.+-mono-≤ K η (le-plus (Within.upper (IsLimit.converges lf g n)))))
+            (OFP.≤-resp-≈ K refl (KH.+-assoc Δ _ η η)
+              (OFP.+-monoʳ-≤ K η (le-plus (Within.upper (IsLimit.converges lf g n)))))
             hv)
           Sn< : At S g n K.< z K.- η
           Sn< = from (M ⟨ g , n ⟩ (z K.- η)) (step la hx , step lb hy)
@@ -248,9 +248,9 @@ module _ (K : OrderedField) where
             η = r n
             chain : v ∘ G K.≤ l ∘ G K.+ (η K.+ η)
             chain = K.≤-trans (le-plus (Within.lower (IsLimit.converges lf G n)))
-                   (K.≤-trans (PC.+-mono-≤ K η (Wi.≤-stable K ⟨ G , n ⟩ f≤S))
-                   (PC.≤-resp-≈ K refl (KH.+-assoc D _ η η)
-                     (PC.+-mono-≤ K η (le-plus (Within.upper (IsLimit.converges ls G n))))))
+                   (K.≤-trans (OFP.+-monoʳ-≤ K η (Wi.≤-stable K ⟨ G , n ⟩ f≤S))
+                   (OFP.≤-resp-≈ K refl (KH.+-assoc D _ η η)
+                     (OFP.+-monoʳ-≤ K η (le-plus (Within.upper (IsLimit.converges ls G n))))))
 
       limit-maxOf : IsMaxOf x y l
       limit-maxOf g z = mk⇔
@@ -332,15 +332,15 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : CauchyReal
     mq-regular : ∀ {Γ} {q r : Γ ×ᶜ N ⇒ Qᶜ} → IsRegular RF ⌜ q ⌝F → IsRegular RF ⌜ r ⌝F →
                  IsRegular RF (mq q r)
     mq-regular {q = q} {r} rq rr = record
-      { modulus = λ g m n → PC.within-resp RF refl (⟺ (mq-at q r ⟨ g , m ⟩)) (⟺ (mq-at q r ⟨ g , n ⟩))
+      { modulus = λ g m n → Wi.within-resp RF refl (⟺ (mq-at q r ⟨ g , m ⟩)) (⟺ (mq-at q r ⟨ g , n ⟩))
           (choice-within RF (mq-choice (q ∘ ⟨ g , m ⟩) (r ∘ ⟨ g , m ⟩)) (mq-choice (q ∘ ⟨ g , n ⟩) (r ∘ ⟨ g , n ⟩))
-            (PC.within-resp RF refl assoc assoc (IsRegular.modulus rq g m n))
-            (PC.within-resp RF refl assoc assoc (IsRegular.modulus rr g m n)))
+            (Wi.within-resp RF refl assoc assoc (IsRegular.modulus rq g m n))
+            (Wi.within-resp RF refl assoc assoc (IsRegular.modulus rr g m n)))
       }
 
     regular-stable : ∀ {Γ Δ} {x : Γ ×ᶜ N ⇒ C} (h : Δ ⇒ Γ) → IsRegular RF x → IsRegular RF (x ∘ (h ⁂ id))
     regular-stable {x = x} h reg = record
-      { modulus = λ g m n → PC.within-resp RF refl (⟺ (pt m)) (⟺ (pt n)) (IsRegular.modulus reg (h ∘ g) m n) }
+      { modulus = λ g m n → Wi.within-resp RF refl (⟺ (pt m)) (⟺ (pt n)) (IsRegular.modulus reg (h ∘ g) m n) }
       where
       pt : ∀ {D} {g : D ⇒ _} (k : D ⇒ N) → (x ∘ (h ⁂ id)) ∘ ⟨ g , k ⟩ ≈ x ∘ ⟨ h ∘ g , k ⟩
       pt k = pullʳ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)
@@ -363,7 +363,7 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) (R : CauchyReal
           q′ = q ∘ (k₂ ⁂ id)
           rq′ : IsRegular RF ⌜ q′ ⌝F
           rq′ = record { modulus = λ g m n →
-            PC.within-resp RF refl (assoc ⟩∘⟨refl) (assoc ⟩∘⟨refl)
+            Wi.within-resp RF refl (assoc ⟩∘⟨refl) (assoc ⟩∘⟨refl)
               (IsRegular.modulus (regular-stable {x = ⌜ q ⌝F} k₂ rq) g m n) }
           lq′ : IsLimit RF ⌜ q′ ⌝F ((x ∘ k₁) ∘ k₂)
           lq′ = PC.limit-resp RF assoc refl (PC.limit-stable RF k₂ lq)

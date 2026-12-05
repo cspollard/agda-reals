@@ -1,11 +1,16 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Internal algebra (M3): commutative ring objects in a cartesian
--- category, and ordered (Heyting) field objects in a coherent one.
+-- Internal algebra: commutative rings and ordered fields, with the
+-- ordered-field lemma libraries. An index, not a re-export: the modules
+-- are parameterised by the ambient structure.
 ------------------------------------------------------------------------
 
 module Categories.Object.Algebra where
 
 import Categories.Object.CommutativeRing
 import Categories.Object.OrderedField
+import Categories.Object.OrderedField.Properties
+import Categories.Object.OrderedField.Bounds
+import Categories.Object.OrderedField.Lattice
+import Categories.Object.OrderedField.Naturals

@@ -42,7 +42,10 @@ open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) 
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno
-  using (Dense; density; Btw; Dense⁺⁺; density⁺⁺; invℚ; ⌜invℚ⌝; 1/[1+]-pos; add-sub; sub-add)
+  using (Dense; density; Btw; Dense⁺⁺; density⁺⁺; invℚ; ⌜invℚ⌝; 1/[1+]-pos)
+open import Categories.Object.OrderedField.Properties regular extensive
+  using (add-sub; sub-add; ≤-resp-≈) renaming (+-cancelʳ-< to +-cancel-<; +-monoʳ-≤ to +-mono-≤)
+open import Reals.Analysis.Within regular extensive pnno using (within-resp)
 open import Reals.Properties.Images regular extensive pnno using (<-local; module Sum; module Map)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
@@ -64,25 +67,15 @@ module _ (K : OrderedField) where
     module K = OrderedField K
     module KH (Δ : Obj) = CommutativeRingᴬ (K.homRing Δ)
 
-  ≤-resp-≈ : ∀ {Δ} {x x′ y y′ : Δ ⇒ K.Carrier} → x ≈ x′ → y ≈ y′ → x K.≤ y → x′ K.≤ y′
-  ≤-resp-≈ x≈ y≈ (K.mk≤ f) = K.mk≤ λ g p → f g (K.<-resp-≈ (⟺ y≈ ⟩∘⟨refl) (⟺ x≈ ⟩∘⟨refl) p)
-
-  +-cancel-< : ∀ {Δ} {x y : Δ ⇒ K.Carrier} (z : Δ ⇒ K.Carrier) → x K.+ z K.< y K.+ z → x K.< y
-  +-cancel-< {x = x} {y} z p = K.<-resp-≈ (add-sub K x z) (add-sub K y z) (K.+-mono-< (K.- z) p)
-
-  +-mono-≤ : ∀ {Δ} {x y : Δ ⇒ K.Carrier} (z : Δ ⇒ K.Carrier) → x K.≤ y → x K.+ z K.≤ y K.+ z
-  +-mono-≤ {x = x} {y} z (K.mk≤ f) = K.mk≤ λ g p →
-    f g (+-cancel-< (z ∘ g) (K.<-resp-≈ (K.∘-+ y z g) (K.∘-+ x z g) p))
-
   -- a + e < b and b − c ≤ e give a < c.
   K-left : ∀ {Δ} {a e b c : Δ ⇒ K.Carrier} → a K.+ e K.< b → b K.- c K.≤ e → a K.< c
   K-left {Δ} {a} {e} {b} {c} p le =
-    +-cancel-< e (K.<-≤-trans p (≤-resp-≈ (sub-add K b c) (KH.+-comm Δ e c) (+-mono-≤ c le)))
+    +-cancel-< K e (K.<-≤-trans p (≤-resp-≈ K (sub-add K b c) (KH.+-comm Δ e c) (+-mono-≤ K c le)))
 
   -- b < a and c − b ≤ e give c < a + e.
   K-right : ∀ {Δ} {a e b c : Δ ⇒ K.Carrier} → b K.< a → c K.- b K.≤ e → c K.< a K.+ e
   K-right {Δ} {a} {e} {b} {c} p le =
-    K.≤-<-trans (≤-resp-≈ (sub-add K c b) (KH.+-comm Δ e b) (+-mono-≤ b le)) (K.+-mono-< e p)
+    K.≤-<-trans (≤-resp-≈ K (sub-add K c b) (KH.+-comm Δ e b) (+-mono-≤ K b le)) (K.+-mono-< e p)
 
   -- a < b − e iff a + e < b.
   shiftL : ∀ {Δ} {a b e : Δ ⇒ K.Carrier} → a K.< b K.- e → a K.+ e K.< b
@@ -108,26 +101,20 @@ module _ (K : OrderedField) where
   clash : ∀ {Δ} {a b c e₁ e₂ : Δ ⇒ K.Carrier} →
           a K.+ e₁ K.< b → c K.+ e₂ K.< a → b K.- c K.≤ e₁ K.+ e₂ → IsInitial Δ
   clash {Δ} {a} {b} {c} {e₁} {e₂} p q le = K.<-asym
-    (+-cancel-< e₁ (K.<-≤-trans p (≤-resp-≈ (sub-add K b c) eq (+-mono-≤ c le)))) q
+    (+-cancel-< K e₁ (K.<-≤-trans p (≤-resp-≈ K (sub-add K b c) eq (+-mono-≤ K c le)))) q
     where
     eq : (e₁ K.+ e₂) K.+ c ≈ (c K.+ e₂) K.+ e₁
     eq = KH.+-comm Δ _ c ○ KH.+-congˡ Δ (KH.+-comm Δ e₁ e₂) ○ ⟺ (KH.+-assoc Δ c e₂ e₁)
 
-  within-resp : ∀ {Δ} {ε ε′ a a′ b b′ : Δ ⇒ K.Carrier} → ε ≈ ε′ → a ≈ a′ → b ≈ b′ →
-                Within K ε a b → Within K ε′ a′ b′
-  within-resp {Δ} ε≈ a≈ b≈ w = mkWithin
-    (≤-resp-≈ (KH.+-cong Δ a≈ (KH.-‿cong Δ b≈)) ε≈ (Within.upper w))
-    (≤-resp-≈ (KH.+-cong Δ b≈ (KH.-‿cong Δ a≈)) ε≈ (Within.lower w))
-
   limit-resp : ∀ {Γ} {x x′ : Γ ×ᶜ N ⇒ K.Carrier} {l l′ : Γ ⇒ K.Carrier} → x ≈ x′ → l ≈ l′ →
                IsLimit K x l → IsLimit K x′ l′
   limit-resp x≈ l≈ lim = record
-    { converges = λ g n → within-resp refl (x≈ ⟩∘⟨refl) (l≈ ⟩∘⟨refl) (IsLimit.converges lim g n) }
+    { converges = λ g n → within-resp K refl (x≈ ⟩∘⟨refl) (l≈ ⟩∘⟨refl) (IsLimit.converges lim g n) }
 
   limit-stable : ∀ {Γ Δ} {x : Γ ×ᶜ N ⇒ K.Carrier} {l : Γ ⇒ K.Carrier} (h : Δ ⇒ Γ) →
                  IsLimit K x l → IsLimit K (x ∘ (h ⁂ id)) (l ∘ h)
   limit-stable h lim = record
-    { converges = λ g n → within-resp refl
+    { converges = λ g n → within-resp K refl
         (⟺ (assoc ○ (refl⟩∘⟨ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)))) sym-assoc
         (IsLimit.converges lim (h ∘ g) n) }
 

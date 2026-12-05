@@ -1,0 +1,30 @@
+{-# OPTIONS --without-K --safe #-}
+
+------------------------------------------------------------------------
+-- Constructive analysis over a Cauchy reals object (M10–M12): limits,
+-- series, continuity, the IVT, sup and extreme values, exp. An index,
+-- not a re-export: the modules are parameterised by the ambient
+-- structure and the reals object.
+------------------------------------------------------------------------
+
+module Reals.Analysis where
+
+import Reals.Analysis.Binomial
+import Reals.Analysis.Bridge
+import Reals.Analysis.Cauchy
+import Reals.Analysis.Continuity
+import Reals.Analysis.Descent
+import Reals.Analysis.Estimates
+import Reals.Analysis.Exp
+import Reals.Analysis.ExpAdd
+import Reals.Analysis.ExpContinuity
+import Reals.Analysis.Extreme
+import Reals.Analysis.IVT
+import Reals.Analysis.Inverses
+import Reals.Analysis.Limits
+import Reals.Analysis.Products
+import Reals.Analysis.Ratio
+import Reals.Analysis.Series
+import Reals.Analysis.Sums
+import Reals.Analysis.Sup
+import Reals.Analysis.Within

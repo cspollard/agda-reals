@@ -42,7 +42,8 @@ import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
 open import Reals.Properties.Density regular extensive pnno
-  using (Dense; density; Dense⁺; density⁺; up; invℚ; add-sub)
+  using (Dense; density; Dense⁺; density⁺; up; invℚ)
+open OFP using (add-sub)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
 open Category 𝒞

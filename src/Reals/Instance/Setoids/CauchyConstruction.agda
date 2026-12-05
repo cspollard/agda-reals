@@ -40,7 +40,8 @@ open import Categories.Category.Instance.Properties.Setoids.Exact
   using (Setoids-Regular; Surjective⇒RegularEpi)
 open import Categories.Category.Instance.Properties.Setoids.Extensive using (Setoids-Extensive)
 
-open import Reals.Instance.Setoids.NaturalNumbers ℓ using (ℕₛ; Setoids-PNNO; module SetoidsQ)
+open import Reals.Instance.Setoids.NaturalNumbers ℓ using (ℕₛ; Setoids-PNNO)
+open import Reals.Instance.Setoids.Rationals ℓ using (module SetoidsQ)
 open import Categories.Internal.Instance.Setoids ℓ
 open import Categories.Internal.Logic (Setoids-Regular ℓ) (Setoids-Extensive ℓ)
 open import Categories.Internal.Sequence (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO

@@ -15,12 +15,14 @@ open import Level using (0ℓ)
 open import Categories.Category.Instance.Properties.Setoids.Exact using (Setoids-Regular)
 open import Categories.Category.Instance.Properties.Setoids.Extensive using (Setoids-Extensive)
 
-open import Reals.Instance.Setoids.NaturalNumbers 0ℓ using (Setoids-PNNO; module SetoidsQ)
+open import Reals.Instance.Setoids.NaturalNumbers 0ℓ using (Setoids-PNNO)
+open import Reals.Instance.Setoids.Rationals 0ℓ using (module SetoidsQ)
 import Reals.Instance.Setoids.Cauchy as Bishop
 import Reals.Instance.Setoids.CauchyConstruction 0ℓ as Quotient
 import Reals.Specification (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO as S
+open import Categories.Object.OrderedField (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) using (_≅ᴼ_)
 open import Reals.Properties.Uniqueness (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO
-  using (_≅ᴼ_; cauchy-unique)
+  using (cauchy-unique)
 
 bishop≅quotient : S.CauchyReals.orderedField Bishop.cauchyReals ≅ᴼ
                   S.CauchyReals.orderedField Quotient.cauchyReals
