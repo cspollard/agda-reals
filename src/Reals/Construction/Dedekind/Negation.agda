@@ -3,7 +3,7 @@
 ------------------------------------------------------------------------
 -- M7: negation of Dedekind reals. −x is the cut
 --   ({ q | −q ∈ U x }, { q | −q ∈ L x })
--- (Reals.Properties.Negation), natural in the stage. Also 0 < 1.
+-- (Reals.Properties.Negation), natural in the stage.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -25,7 +25,7 @@ module Reals.Construction.Dedekind.Negation
   (PQ : PO.PowerObject regular extensive (OF.CommutativeRing.Carrier {regular = regular} {extensive = extensive} ℚ))
   where
 
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (_⇔_)
 open import Function.Construct.Symmetry using (⇔-sym)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -33,25 +33,17 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 
 open Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing)
-import Reals.Specification regular extensive pnno as S
 open import Reals.Properties.Negation regular extensive pnno isRationals using (Negₛ; ⊩-Neg; IsCut-neg)
-import Categories.Object.OrderedField.Properties regular extensive as OFP
-import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
-open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
-open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ using (_<_)
 
 open Category 𝒞
 open HomReasoning
-open Equiv using (refl)
-open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩) renaming (_×_ to _×ᶜ_)
 
 private
   module ℚ = CommutativeRing ℚ
   Qᶜ = ℚ.Carrier
-  Qf = Ordered.orderedField isRationals
 
   variable
     Γ Δ : Obj
@@ -88,15 +80,5 @@ negᴰ = -ᴰ id
 
 -ᴰ-via-neg : ∀ (x : Γ ⇒ ℝᴰ) → negᴰ ∘ x ≈ -ᴰ x
 -ᴰ-via-neg x = -ᴰ-∘ id x ○ ℝᴰ-ext
-  (λ g s → ⇔-trans (lower-neg (id ∘ x) g s) (⇔-trans (mk⇔ (upper-resp (refl⟩∘⟨ identityˡ) g (ℚ.- s))
-                                                           (upper-resp (refl⟩∘⟨ ⟺ identityˡ) g (ℚ.- s)))
-                                                 (⇔-sym (lower-neg x g s))))
-  (λ g s → ⇔-trans (upper-neg (id ∘ x) g s) (⇔-trans (mk⇔ (lower-resp (refl⟩∘⟨ identityˡ) g (ℚ.- s))
-                                                           (lower-resp (refl⟩∘⟨ ⟺ identityˡ) g (ℚ.- s)))
-                                                 (⇔-sym (upper-neg x g s))))
-
-------------------------------------------------------------------------
--- 0 < 1
-
-0<1ᴰ : ⌜ ℚ.0# {Γ} ⌝ᴰ < ⌜ ℚ.1# ⌝ᴰ
-0<1ᴰ = ⌜⌝-mono-< (OFP.0<1′ Qf)
+  (λ g s → ⇔-trans (lower-neg (id ∘ x) g s) (⇔-trans (Up-resp identityˡ g (ℚ.- s)) (⇔-sym (lower-neg x g s))))
+  (λ g s → ⇔-trans (upper-neg (id ∘ x) g s) (⇔-trans (Lo-resp identityˡ g (ℚ.- s)) (⇔-sym (upper-neg x g s))))

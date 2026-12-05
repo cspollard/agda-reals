@@ -42,7 +42,7 @@ import Reals.Specification regular extensive pnno as S
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; ⊩-<; between; <-local; <-resp)
+  using (_<_; ⊩-<; between; <-local; <-resp)
 open import Reals.Construction.Dedekind.CommRing regular extensive pnno heyting isRationals PQ
   using (⌜id⌝; ⌜⌝⇒)
 open import Reals.Construction.Dedekind.Field regular extensive pnno heyting isRationals PQ
@@ -53,8 +53,8 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂; _⁂_; ⁂∘⟨⟩) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+  using (⟨_,_⟩; ⟨⟩-cong₂; _⁂_; ⁂∘⟨⟩) renaming (_×_ to _×ᶜ_)
+open Cover using (cover)
 
 private
   module ℚ = CommutativeRing ℚ
@@ -65,10 +65,11 @@ private
   variable
     Γ Δ : Obj
 
-  -- the embedding of ℚ given by the specification is ⌜_⌝ᴰ
-  ⌜⌝-spec : ∀ (q : Γ ⇒ Qᶜ) → S.⌜_⌝ isRationals orderedFieldᴰ q ≈ ⌜ q ⌝ᴰ
-  ⌜⌝-spec q = (IsRationals.unique isRationals (S.embed isRationals orderedFieldᴰ) ⌜⌝⇒ ⟩∘⟨refl) ○ ⌜id⌝ q
+-- The embedding of ℚ given by the specification is ⌜_⌝ᴰ.
+⌜⌝-spec : ∀ (q : Γ ⇒ Qᶜ) → S.⌜_⌝ isRationals orderedFieldᴰ q ≈ ⌜ q ⌝ᴰ
+⌜⌝-spec q = (IsRationals.unique isRationals (S.embed isRationals orderedFieldᴰ) ⌜⌝⇒ ⟩∘⟨refl) ○ ⌜id⌝ q
 
+private
   -- pulling back along id ⁂ id
   pb : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ (id ⁂ id) ^* φ ⇔ ⟨ g , q ⟩ ⊩ φ
   pb {φ = φ} g q = mk⇔

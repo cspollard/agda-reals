@@ -20,11 +20,11 @@
 
 module Reals.Instance.Setoids.Cauchy where
 
-open import Level using (0ℓ; Lift; lift; lower)
+open import Level using (0ℓ; lift; lower)
 open import Data.Nat.Base using (ℕ; zero; suc)
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Unit.Polymorphic using (tt)
-open import Function.Bundles using (Func; _⟨$⟩_; _⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (_⟨$⟩_; _⇔_; module Equivalence)
 open import Relation.Binary.Bundles using (Setoid)
 import Relation.Binary.PropositionalEquality as ≡
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
@@ -51,7 +51,7 @@ open import Categories.Object.OrderedField (Setoids-Regular 0ℓ) (Setoids-Exten
 open import Categories.Object.NumberObjects cartesian Setoids-PNNO
   using (fromℕᴿ; fromℕᴿ-zero; fromℕᴿ-suc; fromℕᴿ-natural; arr-+; arr-·; arr-neg; PositivesInvertible; PositivesInvertible-⇒; IsRationals)
 open import Categories.Object.NaturalNumbers.Recursion cartesian Setoids-PNNO
-  using (s) renaming (zero to zeroᴺ; suc to sucᴺ)
+  using (s)
 import Reals.Specification (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO as S
 
 open Category 𝒮 using (Obj; _⇒_; _∘_; id; _≈_)
@@ -195,10 +195,6 @@ private
 -- Cauchy completeness
 
 private
-  -- (at variables, so the bound is never unfolded)
-  ≤-≃ʳ : ∀ {d e e′} → e B.≃ e′ → d B.≤ e → d B.≤ e′
-  ≤-≃ʳ {d} {e} {e′} = B.≤-respʳ-≃ {d} {e} {e′}
-
   -- Move a pointwise distance bound to equal points and an equal bound
   -- (at variables: comparing under ∣_∣ at concrete terms unfolds it).
   dist-at : ∀ {u u′ v v′ e e′} → u ≡.≡ u′ → v ≡.≡ v′ → e B.≃ e′ →

@@ -34,14 +34,13 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
 import Reals.Specification regular extensive pnno as S
-open import Reals.Properties.Product regular extensive pnno isRationals using (MulLₛ; MulUₛ)
 open import Reals.Properties.ProductLocated regular extensive pnno isRationals using (IsCut-·)
 open import Reals.Properties.CutIncl regular extensive pnno isRationals using (incl-L; incl-U; cross-L; cross-U)
 open import Reals.Properties.ProductAssoc regular extensive pnno isRationals using (clash)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Reals.Properties.ProductLaws regular extensive pnno isRationals using (oneL; oneU)
 open import Reals.Properties.ProductDistrib regular extensive pnno isRationals using (distL; distU)
-open import Reals.Properties.Sum regular extensive pnno isRationals using (Sumₛ; IsCut-+; Sum-cong)
+open import Reals.Properties.Sum regular extensive pnno isRationals using (IsCut-+; Sum-cong)
 import Reals.Properties.ProductShift regular extensive pnno isRationals as Shift
 open import Reals.Construction.Dedekind.Addition regular extensive pnno heyting isRationals PQ
   using (_+ᴰ_; lower-+; upper-+)
@@ -54,9 +53,9 @@ open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting 
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
-open Equivalence using (to; from)
+open Equivalence using (to)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩) renaming (_×_ to _×ᶜ_)
 
 private
   module ℚ = CommutativeRing ℚ
@@ -66,8 +65,11 @@ private
   variable
     Γ Δ : Obj
 
+  refl⇔ : ∀ {χ : Sub (Γ ×ᶜ Qᶜ)} {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ χ ⇔ ⟨ g , s ⟩ ⊩ χ
+  refl⇔ g s = mk⇔ (λ m → m) (λ m → m)
+
 ------------------------------------------------------------------------
--- 1 · x ≈ x
+-- 1 · x ≈ x ≈ x · 1
 
 ·ᴰ-identityˡ : ∀ (x : Γ ⇒ ℝᴰ) → ⌜ ℚ.1# ⌝ᴰ ·ᴰ x ≈ x
 ·ᴰ-identityˡ x = ℝᴰ-ext
@@ -82,18 +84,22 @@ private
   l⊆ = oneL (isCut x) oL oU
   u⊆ = oneU (isCut x) oL oU
 
+-- x · 1 ≈ x
+·ᴰ-identityʳ : ∀ (x : Γ ⇒ ℝᴰ) → x ·ᴰ ⌜ ℚ.1# ⌝ᴰ ≈ x
+·ᴰ-identityʳ x = ·ᴰ-comm x ⌜ ℚ.1# ⌝ᴰ ○ ·ᴰ-identityˡ x
+
 ------------------------------------------------------------------------
 -- x · (y + z) ≈ x · y + x · z
 
 ·ᴰ-distribˡ : ∀ (x y z : Γ ⇒ ℝᴰ) → x ·ᴰ (y +ᴰ z) ≈ (x ·ᴰ y) +ᴰ (x ·ᴰ z)
 ·ᴰ-distribˡ {Γ} x y z = ℝᴰ-ext
   (λ g s → ⇔-trans (lower-· x (y +ᴰ z) g s)
-             (⇔-trans (Shift.Lo.cong (≅id refl⇔) (≅id refl⇔) (≅id (lower-+ y z)) (≅id (upper-+ y z)) g s)
+             (⇔-trans (Shift.Lo.cong refl⇔ refl⇔ (lower-+ y z) (upper-+ y z) g s)
              (⇔-trans (⇔-sym (incl-L ic ic′ l⊆ u⊆ g s))
              (⇔-trans (Sum-cong (λ g′ s′ → ⇔-sym (lower-· x y g′ s′)) (λ g′ s′ → ⇔-sym (lower-· x z g′ s′)) g s)
                       (⇔-sym (lower-+ (x ·ᴰ y) (x ·ᴰ z) g s))))))
   (λ g s → ⇔-trans (upper-· x (y +ᴰ z) g s)
-             (⇔-trans (Shift.Up.cong (≅id refl⇔) (≅id refl⇔) (≅id (lower-+ y z)) (≅id (upper-+ y z)) g s)
+             (⇔-trans (Shift.Up.cong refl⇔ refl⇔ (lower-+ y z) (upper-+ y z) g s)
              (⇔-trans (⇔-sym (incl-U ic ic′ l⊆ u⊆ g s))
              (⇔-trans (Sum-cong (λ g′ s′ → ⇔-sym (upper-· x y g′ s′)) (λ g′ s′ → ⇔-sym (upper-· x z g′ s′)) g s)
                       (⇔-sym (upper-+ (x ·ᴰ y) (x ·ᴰ z) g s))))))
@@ -105,41 +111,22 @@ private
   ic′ = IsCut-· icx (IsCut-+ icy icz)
   l⊆ = distL icx icy icz
   u⊆ = distU icx icy icz
-  refl⇔ : ∀ {χ : Sub (Γ ×ᶜ Qᶜ)} {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ χ ⇔ ⟨ g , s ⟩ ⊩ χ
-  refl⇔ g s = mk⇔ (λ m → m) (λ m → m)
-  ≅id : ∀ {φ ψ : Sub (Γ ×ᶜ Qᶜ)} → (∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ ⇔ ⟨ g , s ⟩ ⊩ ψ) →
-        ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ ⇔ ⟨ id ∘ g , s ⟩ ⊩ ψ
-  ≅id {ψ = ψ} e g s = mk⇔ (λ m → ⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ (⟺ identityˡ) refl) (to (e g s) m))
-                         (λ m → from (e g s) (⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ identityˡ refl) m))
 
 ------------------------------------------------------------------------
 -- (x · y) · z ≈ x · (y · z), from cross-disjointness of the two cuts
 
 private
-  lo : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Lo a ⇔ ⟨ g , s ⟩ ⊩ Lo b
-  lo e g s = mk⇔ (lower-resp (refl⟩∘⟨ e) g s) (lower-resp (refl⟩∘⟨ ⟺ e) g s)
-  hi : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Up a ⇔ ⟨ g , s ⟩ ⊩ Up b
-  hi e g s = mk⇔ (upper-resp (refl⟩∘⟨ e) g s) (upper-resp (refl⟩∘⟨ ⟺ e) g s)
-
-  ≅id : ∀ {Γ} {φ ψ : Sub (Γ ×ᶜ Qᶜ)} → (∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ ⇔ ⟨ g , s ⟩ ⊩ ψ) →
-        ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ ⇔ ⟨ id ∘ g , s ⟩ ⊩ ψ
-  ≅id {ψ = ψ} e g s = mk⇔ (λ m → ⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ (⟺ identityˡ) refl) (to (e g s) m))
-                         (λ m → from (e g s) (⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ identityˡ refl) m))
-
-  refl⇔ : ∀ {Γ} {χ : Sub (Γ ×ᶜ Qᶜ)} {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ χ ⇔ ⟨ g , s ⟩ ⊩ χ
-  refl⇔ g s = mk⇔ (λ m → m) (λ m → m)
-
   disj : ∀ (x y z : Γ ⇒ ℝᴰ) {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) →
          ⟨ g , s ⟩ ⊩ Lo ((x ·ᴰ y) ·ᴰ z) → ⟨ g , s ⟩ ⊩ Up (x ·ᴰ (y ·ᴰ z)) → IsInitial D
   disj x y z g s m n = clash (isCut x) (isCut y) (isCut z) g s
-    (to (Shift.Lo.cong (≅id (lower-· x y)) (≅id (upper-· x y)) (≅id refl⇔) (≅id refl⇔) g s)
+    (to (Shift.Lo.cong (lower-· x y) (upper-· x y) refl⇔ refl⇔ g s)
         (to (lower-· (x ·ᴰ y) z g s) m))
-    (to (Shift.Up.cong (≅id refl⇔) (≅id refl⇔) (≅id (lower-· y z)) (≅id (upper-· y z)) g s)
+    (to (Shift.Up.cong refl⇔ refl⇔ (lower-· y z) (upper-· y z) g s)
         (to (upper-· x (y ·ᴰ z) g s) n))
 
   disj′ : ∀ (x y z : Γ ⇒ ℝᴰ) {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) →
           ⟨ g , s ⟩ ⊩ Lo (x ·ᴰ (y ·ᴰ z)) → ⟨ g , s ⟩ ⊩ Up ((x ·ᴰ y) ·ᴰ z) → IsInitial D
-  disj′ x y z g s m n = disj z y x g s (to (lo e₁ g s) m) (to (hi e₂ g s) n)
+  disj′ x y z g s m n = disj z y x g s (to (Lo-resp e₁ g s) m) (to (Up-resp e₂ g s) n)
     where
     e₁ : x ·ᴰ (y ·ᴰ z) ≈ (z ·ᴰ y) ·ᴰ x
     e₁ = ·ᴰ-comm x (y ·ᴰ z) ○ ·ᴰ-cong (·ᴰ-comm y z) refl

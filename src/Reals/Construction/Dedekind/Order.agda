@@ -38,7 +38,6 @@ open import Data.Unit.Polymorphic.Base using (tt)
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; _⊚_)
@@ -54,7 +53,7 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; unique′)
+  using (⟨_,_⟩; π₁; π₂; ⟨⟩∘; ⟨⟩-cong₂; unique′)
   renaming (_×_ to _×ᶜ_)
 open Cover using (Γ′; cover)
 open BinaryCover using (e₁; e₂)
@@ -133,6 +132,19 @@ low-shift x h s l = from (⊩-lower (cutOf (x ∘ h)) id s)
 between : ∀ (x y : Γ ⇒ ℝᴰ) (h : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
           ⟨ h , s ⟩ ⊩ upper (cutOf x) → ⟨ h , s ⟩ ⊩ lower (cutOf y) → x ∘ h < y ∘ h
 between x y h s u l = from ⊩-< (idᶜ ▸ (s , up-shift x h s u , low-shift y h s l))
+
+-- < is stable under change of stage.
+<-stable : ∀ {x y : Γ ⇒ ℝᴰ} (g : Δ ⇒ Γ) → x < y → x ∘ g < y ∘ g
+<-stable {x = x} {y} g p = ⊩-resp-≈ {φ = <ₛ} ⟨⟩∘ (⊩-stable {a = ⟨ x , y ⟩} {φ = <ₛ} g p)
+
+-- x < y seen at a stage g: locally, a rational above x and below y.
+between-at : ∀ {x y : Γ ⇒ ℝᴰ} {D} (g : D ⇒ Γ) → x < y →
+             Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , q ⟩ ⊩ Up x × ⟨ g ∘ k , q ⟩ ⊩ Lo y))
+between-at {x = x} {y} {D} g p = go (to ⊩-< (<-stable g p))
+  where
+  go : Between (x ∘ g) (y ∘ g) →
+       Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , q ⟩ ⊩ Up x × ⟨ g ∘ k , q ⟩ ⊩ Lo y))
+  go (c ▸ (q , u , l)) = c ▸ (q , to (upper-∘ x g (cover c) q) u , to (lower-∘ y g (cover c) q) l)
 
 ------------------------------------------------------------------------
 -- Asymmetry and cotransitivity

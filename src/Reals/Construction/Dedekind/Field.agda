@@ -29,7 +29,7 @@ module Reals.Construction.Dedekind.Field
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -45,8 +45,6 @@ open import Reals.Construction.Dedekind.Addition regular extensive pnno heyting 
   using (+ᴰ-via-add)
 open import Reals.Construction.Dedekind.Multiplication regular extensive pnno heyting isRationals PQ
   using (·ᴰ-via-mul)
-open import Reals.Construction.Dedekind.Negation regular extensive pnno heyting isRationals PQ
-  using (0<1ᴰ)
 open import Reals.Construction.Dedekind.Group regular extensive pnno heyting isRationals PQ
   using (+ᴰ-mono-<)
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ

@@ -52,33 +52,27 @@ module Reals.Specification
   where
 
 open import Level using (_⊔_)
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
-open import Function.Bundles using (_⇔_; module Equivalence)
+open import Data.Product.Base using (Σ-syntax; _×_; proj₁; proj₂)
+open import Function.Bundles using (_⇔_)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
-open import Categories.Object.Terminal 𝒞 using (module Terminal)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
-  using (N; s) renaming (zero to zeroᴺ; suc to sucᴺ)
+  using (N; s) renaming (zero to zeroᴺ)
 open import Categories.Object.OrderedField.Naturals regular extensive pnno public
   using (fromℕ-suc-pos; positivesInvertible)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 
 open Category 𝒞
 open HomReasoning
-open Equiv using (refl)
-open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; _⁂_; π₂; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Terminal (Cartesian.terminal cartesian) using (⊤; !)
-open Cover using (Γ′; cover)
+  using (⟨_,_⟩; _⁂_) renaming (_×_ to _×ᶜ_)
 open BinaryCover using (e₁; e₂)
 open CommutativeRing⇒ using (arr)
 

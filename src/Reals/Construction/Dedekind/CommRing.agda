@@ -26,7 +26,7 @@ module Reals.Construction.Dedekind.CommRing
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -35,8 +35,7 @@ open import Categories.Object.Terminal 𝒞 using (module Terminal)
 
 open Logic regular extensive
 open OF regular extensive
-  using (cartesian; CommutativeRing; module CommutativeRing; module IsOrderedField;
-         ElementLaws; fromElementLaws; CommutativeRing⇒; elementHom)
+  using (cartesian; CommutativeRing; module CommutativeRing; module IsOrderedField; ElementLaws; fromElementLaws; CommutativeRing⇒; elementHom)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.OrderedField.Bounds regular extensive as Bounds
 import Reals.RingSolver as RingSolver
@@ -56,7 +55,7 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩) renaming (_×_ to _×ᶜ_)
 open Terminal (Cartesian.terminal cartesian) using (⊤; !)
 open Cover using (Γ′; cover)
 
@@ -169,9 +168,6 @@ private
   _⊕_ _⊗_ : Γ ⇒ ℝᴰ → Γ ⇒ ℝᴰ → Γ ⇒ ℝᴰ
   x ⊕ y = addᴰ ∘ ⟨ x , y ⟩
   x ⊗ y = mulᴰ ∘ ⟨ x , y ⟩
-
-  ·ᴰ-identityʳ : ∀ (x : Γ ⇒ ℝᴰ) → x ·ᴰ ⌜ ℚ.1# ⌝ᴰ ≈ x
-  ·ᴰ-identityʳ x = ·ᴰ-comm x ⌜ ℚ.1# ⌝ᴰ ○ ·ᴰ-identityˡ x
 
 ------------------------------------------------------------------------
 -- The ring laws at generalised elements, through addᴰ, mulᴰ and negᴰ

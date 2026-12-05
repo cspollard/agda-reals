@@ -3,10 +3,9 @@
 ------------------------------------------------------------------------
 -- M7: elements of ℝᴰ from cuts, and the rational cuts.
 --
--- A cut (L, U) on Γ × ℚ, given by any two formulas, names an element
--- make L U : Γ ⇒ ℝᴰ whose lower and upper parts are L and U. The
--- rational q is the cut ({r | r < q}, {r | q < r}); the embedding
--- preserves and reflects <.
+-- The rational q is the cut ({r | r < q}, {r | q < r}) (named by
+-- make, Construction.Dedekind.Cut). The embedding preserves and
+-- reflects < and ≤, is injective, and 0 < 1.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -28,19 +27,18 @@ module Reals.Construction.Dedekind.Rational
   (PQ : PO.PowerObject regular extensive (OF.CommutativeRing.Carrier {regular = regular} {extensive = extensive} ℚ))
   where
 
-open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 
 open Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Reals.Specification regular extensive pnno as S
-import Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
 
@@ -49,109 +47,19 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; unique′)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂)
   renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+open Cover using (cover)
 open BinaryCover using (e₁; e₂)
 
 private
   module ℚ = CommutativeRing ℚ
   module ℚo = IsOrderedField (Ordered.isOrderedField isRationals)
   Qᶜ = ℚ.Carrier
-  module PQ = PO.PowerObject PQ
   Qf = Ordered.orderedField isRationals
 
   variable
     Γ Δ : Obj
-
-------------------------------------------------------------------------
--- Lower and upper parts along maps
-
-lower-resp : ∀ {c c′ : Γ ⇒ PP} → c ≈ c′ → ∀ (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
-             ⟨ g , s ⟩ ⊩ lower c → ⟨ g , s ⟩ ⊩ lower c′
-lower-resp {c = c} {c′} eq g s h =
-  from (⊩-lower c′ g s) (∋-resp (refl⟩∘⟨ (eq ⟩∘⟨refl)) refl (to (⊩-lower c g s) h))
-
-upper-resp : ∀ {c c′ : Γ ⇒ PP} → c ≈ c′ → ∀ (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
-             ⟨ g , s ⟩ ⊩ upper c → ⟨ g , s ⟩ ⊩ upper c′
-upper-resp {c = c} {c′} eq g s h =
-  from (⊩-upper c′ g s) (∋-resp (refl⟩∘⟨ (eq ⟩∘⟨refl)) refl (to (⊩-upper c g s) h))
-
--- The cut of x ∘ h at g is the cut of x at h ∘ g.
-lower-∘ : ∀ {D} (x : Γ ⇒ ℝᴰ) (h : Δ ⇒ Γ) (g : D ⇒ Δ) (s : D ⇒ Qᶜ) →
-          ⟨ g , s ⟩ ⊩ lower (cutOf (x ∘ h)) ⇔ ⟨ h ∘ g , s ⟩ ⊩ lower (cutOf x)
-lower-∘ x h g s = mk⇔
-  (λ m → from (⊩-lower (cutOf x) (h ∘ g) s) (∋-resp (refl⟩∘⟨ eq) refl (to (⊩-lower (cutOf (x ∘ h)) g s) m)))
-  (λ m → from (⊩-lower (cutOf (x ∘ h)) g s) (∋-resp (refl⟩∘⟨ ⟺ eq) refl (to (⊩-lower (cutOf x) (h ∘ g) s) m)))
-  where
-  eq : cutOf (x ∘ h) ∘ g ≈ cutOf x ∘ (h ∘ g)
-  eq = assoc ○ (refl⟩∘⟨ assoc) ○ sym-assoc
-
-upper-∘ : ∀ {D} (x : Γ ⇒ ℝᴰ) (h : Δ ⇒ Γ) (g : D ⇒ Δ) (s : D ⇒ Qᶜ) →
-          ⟨ g , s ⟩ ⊩ upper (cutOf (x ∘ h)) ⇔ ⟨ h ∘ g , s ⟩ ⊩ upper (cutOf x)
-upper-∘ x h g s = mk⇔
-  (λ m → from (⊩-upper (cutOf x) (h ∘ g) s) (∋-resp (refl⟩∘⟨ eq) refl (to (⊩-upper (cutOf (x ∘ h)) g s) m)))
-  (λ m → from (⊩-upper (cutOf (x ∘ h)) g s) (∋-resp (refl⟩∘⟨ ⟺ eq) refl (to (⊩-upper (cutOf x) (h ∘ g) s) m)))
-  where
-  eq : cutOf (x ∘ h) ∘ g ≈ cutOf x ∘ (h ∘ g)
-  eq = assoc ○ (refl⟩∘⟨ assoc) ○ sym-assoc
-
--- Elements with the same lower and upper parts are equal.
-ℝᴰ-ext : ∀ {x y : Γ ⇒ ℝᴰ} →
-  (∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ lower (cutOf x) ⇔ ⟨ g , s ⟩ ⊩ lower (cutOf y)) →
-  (∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ upper (cutOf x) ⇔ ⟨ g , s ⟩ ⊩ upper (cutOf y)) →
-  x ≈ y
-ℝᴰ-ext {x = x} {y} eL eU = cut-ext (unique′ lw up)
-  where
-  lw : π₁ ∘ cutOf x ≈ π₁ ∘ cutOf y
-  lw = PQ.ext (π₁ ∘ cutOf x) (π₁ ∘ cutOf y)
-    (λ {Δ} g s m → ∋-resp sym-assoc refl (to (⊩-lower (cutOf y) g s)
-                     (to (eL g s) (from (⊩-lower (cutOf x) g s) (∋-resp assoc refl m)))))
-    (λ {Δ} g s m → ∋-resp sym-assoc refl (to (⊩-lower (cutOf x) g s)
-                     (from (eL g s) (from (⊩-lower (cutOf y) g s) (∋-resp assoc refl m)))))
-  up : π₂ ∘ cutOf x ≈ π₂ ∘ cutOf y
-  up = PQ.ext (π₂ ∘ cutOf x) (π₂ ∘ cutOf y)
-    (λ {Δ} g s m → ∋-resp sym-assoc refl (to (⊩-upper (cutOf y) g s)
-                     (to (eU g s) (from (⊩-upper (cutOf x) g s) (∋-resp assoc refl m)))))
-    (λ {Δ} g s m → ∋-resp sym-assoc refl (to (⊩-upper (cutOf x) g s)
-                     (from (eU g s) (from (⊩-upper (cutOf y) g s) (∋-resp assoc refl m)))))
-
-------------------------------------------------------------------------
--- The element named by a cut
-
-module _ (L U : Sub (Γ ×ᶜ Qᶜ)) where
-  private
-    named : Γ ⇒ PP
-    named = ⟨ PQ.name L , PQ.name U ⟩
-
-    lower-named : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ L ⇔ ⟨ g , s ⟩ ⊩ lower named
-    lower-named g s = mk⇔
-      (λ m → from (⊩-lower named g s) (∋-resp (⟺ (pullˡ project₁)) refl (from (PQ.name-∈ L g s) m)))
-      (λ m → to (PQ.name-∈ L g s) (∋-resp (pullˡ project₁) refl (to (⊩-lower named g s) m)))
-
-    upper-named : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ U ⇔ ⟨ g , s ⟩ ⊩ upper named
-    upper-named g s = mk⇔
-      (λ m → from (⊩-upper named g s) (∋-resp (⟺ (pullˡ project₂)) refl (from (PQ.name-∈ U g s) m)))
-      (λ m → to (PQ.name-∈ U g s) (∋-resp (pullˡ project₂) refl (to (⊩-upper named g s) m)))
-
-    isCut-named : S.IsCut isRationals L U → S.IsCut isRationals (lower named) (upper named)
-    isCut-named = Cuts.IsCut-resp lower-named upper-named
-
-  make : S.IsCut isRationals L U → Γ ⇒ ℝᴰ
-  make ic = fromCut named (isCut-named ic)
-
-  lower-make : ∀ (ic : S.IsCut isRationals L U) {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
-               ⟨ g , s ⟩ ⊩ lower (cutOf (make ic)) ⇔ ⟨ g , s ⟩ ⊩ L
-  lower-make ic g s = mk⇔
-    (λ m → from (lower-named g s) (lower-resp (cutOf-fromCut named (isCut-named ic)) g s m))
-    (λ m → lower-resp (⟺ (cutOf-fromCut named (isCut-named ic))) g s (to (lower-named g s) m))
-
-  upper-make : ∀ (ic : S.IsCut isRationals L U) {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
-               ⟨ g , s ⟩ ⊩ upper (cutOf (make ic)) ⇔ ⟨ g , s ⟩ ⊩ U
-  upper-make ic g s = mk⇔
-    (λ m → from (upper-named g s) (upper-resp (cutOf-fromCut named (isCut-named ic)) g s m))
-    (λ m → upper-resp (⟺ (cutOf-fromCut named (isCut-named ic))) g s (to (upper-named g s) m))
-
 
 ------------------------------------------------------------------------
 -- Rational cuts
@@ -279,3 +187,21 @@ opaque
 -- The zero cut.
 0ᴰ : Γ ⇒ ℝᴰ
 0ᴰ = ⌜ ℚ.0# ⌝ᴰ
+
+-- ≤ on the rationals is ≤ on their cuts.
+⌜⌝-mono-≤ : ∀ {p q : Γ ⇒ Qᶜ} → p ℚo.≤ q → ⌜ p ⌝ᴰ ≤ ⌜ q ⌝ᴰ
+⌜⌝-mono-≤ {p = p} {q} (ℚo.mk≤ r) g lt = r g (⌜⌝-reflect-< (<-resp (⌜⌝-∘ q g) (⌜⌝-∘ p g) lt))
+
+⌜⌝-reflect-≤ : ∀ {p q : Γ ⇒ Qᶜ} → ⌜ p ⌝ᴰ ≤ ⌜ q ⌝ᴰ → p ℚo.≤ q
+⌜⌝-reflect-≤ {p = p} {q} le = ℚo.mk≤ λ g lt → le g (<-resp (⟺ (⌜⌝-∘ q g)) (⟺ (⌜⌝-∘ p g)) (⌜⌝-mono-< lt))
+
+-- The embedding is injective.
+⌜⌝-inj : ∀ {p q : Γ ⇒ Qᶜ} → ⌜ p ⌝ᴰ ≈ ⌜ q ⌝ᴰ → p ≈ q
+⌜⌝-inj e = ℚo.≤-antisym (⌜⌝-reflect-≤ (≤-reflexive e)) (⌜⌝-reflect-≤ (≤-reflexive (⟺ e)))
+  where
+  ≤-reflexive : ∀ {Γ} {x y : Γ ⇒ ℝᴰ} → x ≈ y → x ≤ y
+  ≤-reflexive e g lt = let lt′ = <-resp refl (e ⟩∘⟨refl) lt in <-asym lt′ lt′
+
+-- 0 < 1
+0<1ᴰ : ⌜ ℚ.0# {Γ} ⌝ᴰ < ⌜ ℚ.1# ⌝ᴰ
+0<1ᴰ = ⌜⌝-mono-< (OFP.0<1′ Qf)
