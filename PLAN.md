@@ -297,6 +297,8 @@ src/
     Ring.agda                          -- M6: a stdlib commutative ring as a ring object
     OrderedField.agda                  -- M6: Bishop reals as an ordered field object
     Cauchy.agda                        -- M6: … and a CauchyReals (cauchyReals)
+    CauchyConstruction.agda            -- M8: the quotient construction in Setoids
+    Comparison.agda                    -- M8: … isomorphic to Bishop's reals
   Reals/Rational/Represent.agda        -- p = (a − b) · 1/(d+1), for naming ℚ in Q
 ```
 
@@ -597,8 +599,11 @@ field-generic (`Properties/CountableChoice.agda`, `choice⇒cauchy`), using `wit
 Countable choice also makes any Archimedean field rationally approximable
 (`choice⇒approximable`), so a Dedekind reals object is then a Cauchy reals object
 (`dedekind⇒cauchyReals`) and `compare` is an iso (`compare-iso`); without choice `compare`
-is still mono (`compare-mono`). Open: an instance of the construction
-(e.g. Setoids, which satisfies countable choice in MLTT).
+is still mono (`compare-mono`). *Instance done:* in Setoids
+(`Reals/Instance/Setoids/CauchyConstruction.agda`): ℚ^N is the setoid of functions,
+X/E is X with E as its equality, and countable choice holds on the discrete cover. So
+`cauchyReals : CauchyReals SetoidsQ.isRationals`, and at level 0 it is isomorphic to
+Bishop's reals (`Reals/Instance/Setoids/Comparison.agda`, `bishop≅quotient`).
 
 **M9 – Analysis.** Elementary analysis for any ordered field object F (Bishop–Bridges
 ch. 2), over generalised elements, with no countable choice: moduli are morphisms

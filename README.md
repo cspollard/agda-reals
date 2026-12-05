@@ -63,7 +63,7 @@ in a realizability topos, or in any other model with enough structure.
 | `Reals.Construction.Dedekind.*` | The Dedekind reals in a category with ∀, ⇒ and a power object of ℚ (`dedekindReals`). |
 | `Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
 | `Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |
-| `Reals.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. |
+| `Reals.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, and `Comparison` shows it is isomorphic to Bishop's reals. |
 | `Reals.RingSolver` | A complete solver for commutative rings, used throughout. |
 
 As a taste, here are the headline results of `Reals.Construction.Cauchy`. They are

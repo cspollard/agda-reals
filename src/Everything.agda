@@ -62,6 +62,8 @@ import Reals.Construction.Cauchy.Quotient
 import Reals.Construction.Cauchy.Order
 import Reals.Construction.Cauchy.Embedding
 import Reals.Construction.Cauchy
+import Reals.Instance.Setoids.CauchyConstruction
+import Reals.Instance.Setoids.Comparison
 import Reals.Analysis.Within
 import Reals.Analysis.Limits
 import Reals.Analysis.Estimates
