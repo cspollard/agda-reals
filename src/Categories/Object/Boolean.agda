@@ -9,7 +9,8 @@
 -- b : Γ ⇒ 𝟚 selects between two elements Γ ⇒ X. Decidable predicates
 -- (equality and order on N, Z, Q) are maps into 𝟚; the predicate itself
 -- is the subobject b ^* trueₛ. Every b splits Γ into the parts where it
--- is true and false (split), and those parts are disjoint (true≢false).
+-- is true and false (split), and those parts are disjoint (true≢false);
+-- equations glue over such covers (glue-≈).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -31,6 +32,7 @@ open import Categories.Category.Extensive.Properties.Distributive 𝒞
   using (Extensive×Cartesian⇒Distributive)
 open import Categories.Diagram.Pullback 𝒞 using (Pullback; IsPullback)
 open import Categories.Morphism 𝒞 using (IsIso)
+open import Categories.Morphism.Regular 𝒞 using (RegularEpi⇒Epi)
 open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ; cancelˡ; introʳ; center; id-comm; id-comm-sym)
 open import Categories.Object.Coproduct 𝒞 using (IsCoproduct)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
@@ -171,6 +173,39 @@ split {Γ} b = record { e₁ = L.p₁ ; e₂ = R.p₁ ; covers = IsIso⇒Regular
 true≢false : true {Γ} ≈ false → IsInitial Γ
 true≢false eq = strict (IsPullback.universal (Extensive.disjoint extensive) eq)
 
+-- An equation holds if it holds on both pieces of a cover.
+glue-≈ : ∀ {f g : Γ ⇒ X} (c : BinaryCover Γ) →
+         f ∘ e₁ c ≈ g ∘ e₁ c → f ∘ e₂ c ≈ g ∘ e₂ c → f ≈ g
+glue-≈ {f = f} {g} c p q =
+  RegularEpi⇒Epi (BinaryCover.covers c) f g (∘[] ○ []-cong₂ p q ○ ⟺ ∘[])
+
+-- Any equation holds at an initial stage.
+initial-≈ : ∀ {f g : Γ ⇒ X} → IsInitial Γ → f ≈ g
+initial-≈ {f = f} {g} i = IsInitial.!-unique₂ i f g
+
+------------------------------------------------------------------------
+-- Negation
+
+∘-not : ∀ (b : Γ ⇒ 𝟚) (g : Δ ⇒ Γ) → not b ∘ g ≈ not (b ∘ g)
+∘-not b g = ∘-if b false true g ○ if-cong refl (∘-false g) (∘-true g)
+
+not-cong : ∀ {b b′ : Γ ⇒ 𝟚} → b ≈ b′ → not b ≈ not b′
+not-cong p = if-cong p refl refl
+
+not-true : not (true {Γ}) ≈ false
+not-true = if-true false true
+
+not-false : not (false {Γ}) ≈ true
+not-false = if-false false true
+
+not-involutive : ∀ (b : Γ ⇒ 𝟚) → not (not b) ≈ b
+not-involutive b =
+  let (c , t , f) = split b in
+  glue-≈ c (∘-not (not b) (e₁ c) ○ not-cong (∘-not b (e₁ c) ○ not-cong t ○ not-true)
+            ○ not-false ○ ⟺ t)
+           (∘-not (not b) (e₂ c) ○ not-cong (∘-not b (e₂ c) ○ not-cong f ○ not-false)
+            ○ not-true ○ ⟺ f)
+
 ------------------------------------------------------------------------
 -- The predicate of a boolean
 
@@ -185,6 +220,12 @@ falseₛ = ⊤ , record { mor = i₂ ; mono = Extensive.pullback₂-is-mono exte
 
 ⊩-false : ∀ {b : Γ ⇒ 𝟚} → b ⊩ falseₛ ⇔ b ≈ false
 ⊩-false = mk⇔ (λ (mk⊩ w fac) → ⟺ fac ○ (refl⟩∘⟨ ⟺ (!-unique w))) (λ eq → mk⊩ ! (⟺ eq))
+
+-- not b holds exactly where b fails.
+⊩-not : ∀ {b : Γ ⇒ 𝟚} → not b ⊩ trueₛ ⇔ b ⊩ falseₛ
+⊩-not {b = b} = mk⇔
+  (λ p → from ⊩-false (⟺ (not-involutive b) ○ not-cong (to ⊩-true p) ○ not-true))
+  (λ p → from ⊩-true (not-cong (to ⊩-false p) ○ not-false))
 
 -- A boolean predicate is complemented (Elephant A1.4; Carboni–Lack–Walters):
 -- b is true or false, and not both.

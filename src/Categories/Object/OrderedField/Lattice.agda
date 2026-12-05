@@ -20,7 +20,9 @@
 --
 -- Derived: min x y = − max (− x) (− y), with the dual property;
 -- |x| = max x (− x), with |x| < ε ⇔ −ε < x < ε, the triangle
--- inequality, and the distance |x − y|.
+-- inequality, and the distance |x − y|; the min-* suite, max of a
+-- product by c ≥ 0 (max-·-nonneg), |x y| = |x| |y| (∣∣-·), the reverse
+-- triangle inequality, and 0 < |x − y| ⇔ x # y (dist-pos).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -45,8 +47,9 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian)
 open import Categories.Object.OrderedField.Properties regular extensive
-  using (≤-resp-≈; +-monoʳ-≤; +-mono-≤; neg-<; neg-<⁻; neg-≤; neg-≤⁻; neg-pos; pos-neg)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
+  using (≤-resp-≈; +-monoʳ-≤; +-mono-≤; neg-<; neg-<⁻; neg-≤; neg-≤⁻; neg-pos; pos-neg;
+         add-sub; sub-add; 0<1′; <⇒0<-; 0<-⇒<; ≤⇒0≤-; 0≤-⇒≤; 0≤-·; 0≤-half; ·-monoʳ-≤; ·-cancelʳ-<; ≤-stable)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ; elimʳ)
 import Reals.RingSolver as RingSolver
 
 open Category 𝒞
@@ -104,13 +107,25 @@ private
 
 max-unique : ∀ {m m′} → IsMax m → IsMax m′ → m ≈ m′
 max-unique {m} {m′} M M′ = begin
-  m                     ≈⟨ η-id ⟨
+  m                     ≈⟨ elimʳ η ⟨
   m ∘ ⟨ π₁ , π₂ ⟩       ≈⟨ ≤-antisym (max-≤-max M M′ π₁ π₂) (max-≤-max M′ M π₁ π₂) ⟩
-  m′ ∘ ⟨ π₁ , π₂ ⟩      ≈⟨ η-id ⟩
+  m′ ∘ ⟨ π₁ , π₂ ⟩      ≈⟨ elimʳ η ⟩
   m′                    ∎
-  where
-  η-id : ∀ {X} {f : Carrier ×ᶜ Carrier ⇒ X} → f ∘ ⟨ π₁ , π₂ ⟩ ≈ f
-  η-id = (refl⟩∘⟨ η) ○ identityʳ
+
+-- So are minima.
+private
+  min-≤-min : ∀ {m m′} → IsMin m → IsMin m′ → ∀ {Γ} (x y : Γ ⇒ Carrier) → m ∘ ⟨ x , y ⟩ ≤ m′ ∘ ⟨ x , y ⟩
+  min-≤-min {m} {m′} M M′ x y = mk≤ λ {Δ} g p →
+    let (c , l , r) = to (IsMin.min-< M′) (<-resp-≈ (pullʳ ⟨⟩∘) (pullʳ ⟨⟩∘) p)
+    in initial-glue c (<-irrefl (proj₁ (to (IsMin.<-min M) (<-resp-≈ assoc (pullʳ ⟨⟩∘ ○ (refl⟩∘⟨ ⟨⟩-cong₂ assoc assoc)) l))))
+                      (<-irrefl (proj₂ (to (IsMin.<-min M) (<-resp-≈ assoc (pullʳ ⟨⟩∘ ○ (refl⟩∘⟨ ⟨⟩-cong₂ assoc assoc)) r))))
+
+min-unique : ∀ {m m′} → IsMin m → IsMin m′ → m ≈ m′
+min-unique {m} {m′} M M′ = begin
+  m                     ≈⟨ elimʳ η ⟨
+  m ∘ ⟨ π₁ , π₂ ⟩       ≈⟨ ≤-antisym (min-≤-min M M′ π₁ π₂) (min-≤-min M′ M π₁ π₂) ⟩
+  m′ ∘ ⟨ π₁ , π₂ ⟩      ≈⟨ elimʳ η ⟩
+  m′                    ∎
 
 ------------------------------------------------------------------------
 -- The upper half suffices: z < max x y ⇔ z < x ∨ z < y follows from
@@ -312,6 +327,17 @@ module Lattice (M : Max) where
     uncancel : ∀ u → (u + z) - z ≈ u
     uncancel u = solve 2 (λ u z → (u :+ z) :- z := u) refl u z
 
+  -- A non-negative factor commutes with max: max (x c) (y c) < max x y · c
+  -- would give x < max x y and y < max x y (cancelling c).
+  max-·-nonneg : ∀ (x y : Γ ⇒ Carrier) {c : Γ ⇒ Carrier} → 0# ≤ c → max x y · c ≈ max (x · c) (y · c)
+  max-·-nonneg x y {c} hc = ≤-antisym
+    (mk≤ λ {Δ} g p →
+      let (a , b) = to max-< (<-resp-≈ (max-∘ _ _ g ○ max-cong (∘-· x c g) (∘-· y c g))
+                                       (∘-· _ c g ○ H.*-cong Δ (max-∘ x y g) refl) p)
+          c≥0 = ≤-resp-≈ F (∘-0 g) refl (≤-stable F g hc)
+      in <-irrefl (from max-< (·-cancelʳ-< F c≥0 a , ·-cancelʳ-< F c≥0 b)))
+    (from max-≤ (·-monoʳ-≤ F hc (≤-maxˡ x y) , ·-monoʳ-≤ F hc (≤-maxʳ x y)))
+
   ----------------------------------------------------------------------
   -- Minima
 
@@ -384,6 +410,54 @@ module Lattice (M : Max) where
 
   min-right : ∀ {x y : Γ ⇒ Carrier} → y ≤ x → min x y ≈ y
   min-right {x = x} {y} p = ≤-antisym (min-≤ʳ x y) (from ≤-min (p , ≤-refl))
+
+  min-comm : ∀ (x y : Γ ⇒ Carrier) → min x y ≈ min y x
+  min-comm x y = ≤-antisym (from ≤-min (min-≤ʳ x y , min-≤ˡ x y))
+                           (from ≤-min (min-≤ʳ y x , min-≤ˡ y x))
+
+  min-assoc : ∀ (x y z : Γ ⇒ Carrier) → min (min x y) z ≈ min x (min y z)
+  min-assoc x y z = ≤-antisym
+    (from ≤-min (≤-trans (min-≤ˡ (min x y) z) (min-≤ˡ x y)
+                , from ≤-min (≤-trans (min-≤ˡ (min x y) z) (min-≤ʳ x y) , min-≤ʳ (min x y) z)))
+    (from ≤-min (from ≤-min (min-≤ˡ x (min y z) , ≤-trans (min-≤ʳ x (min y z)) (min-≤ˡ y z))
+                , ≤-trans (min-≤ʳ x (min y z)) (min-≤ʳ y z)))
+
+  min-idem : ∀ (x : Γ ⇒ Carrier) → min x x ≈ x
+  min-idem x = ≤-antisym (min-≤ˡ x x) (from ≤-min (≤-refl , ≤-refl))
+
+  min-mono-≤ : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≤ x′ → y ≤ y′ → min x y ≤ min x′ y′
+  min-mono-≤ {x = x} {y = y} p q =
+    from ≤-min (≤-trans (min-≤ˡ x y) p , ≤-trans (min-≤ʳ x y) q)
+
+  -- Translation commutes with min.
+  min-+ : ∀ (x y z : Γ ⇒ Carrier) → min x y + z ≈ min (x + z) (y + z)
+  min-+ {Γ} x y z = ≤-antisym
+    (from ≤-min (+-monoʳ-≤ F z (min-≤ˡ x y) , +-monoʳ-≤ F z (min-≤ʳ x y)))
+    (≤-resp-≈ F (cancel mxz) refl (+-monoʳ-≤ F z (from ≤-min
+      ( ≤-resp-≈ F refl (add-sub F x z) (+-monoʳ-≤ F (- z) (min-≤ˡ (x + z) (y + z)))
+      , ≤-resp-≈ F refl (add-sub F y z) (+-monoʳ-≤ F (- z) (min-≤ʳ (x + z) (y + z)))))))
+    where
+    open RS Γ
+    mxz : Γ ⇒ Carrier
+    mxz = min (x + z) (y + z)
+    cancel : ∀ u → (u - z) + z ≈ u
+    cancel u = solve 2 (λ u z → (u :- z) :+ z := u) refl u z
+
+  min≤max : ∀ (x y : Γ ⇒ Carrier) → min x y ≤ max x y
+  min≤max x y = ≤-trans (min-≤ˡ x y) (≤-maxˡ x y)
+
+  -- max (− x) (− y) + (x + y) = max y x, so min x y + max x y = x + y.
+  min+max : ∀ (x y : Γ ⇒ Carrier) → min x y + max x y ≈ x + y
+  min+max {Γ} x y =
+      H.+-cong Γ (min-def x y) (⟺ shift)
+    ○ solve 3 (λ m x y → :- m :+ (m :+ (x :+ y)) := x :+ y) refl (max (- x) (- y)) x y
+    where
+    open RS Γ
+    shift : max (- x) (- y) + (x + y) ≈ max x y
+    shift = max-+ (- x) (- y) (x + y)
+          ○ max-cong (solve 2 (λ x y → :- x :+ (x :+ y) := y) refl x y)
+                     (solve 2 (λ x y → :- y :+ (x :+ y) := x) refl x y)
+          ○ max-comm y x
 
   ----------------------------------------------------------------------
   -- Absolute value and distance
@@ -462,3 +536,104 @@ module Lattice (M : Max) where
                  (≤-resp-≈ F (solve 2 (λ x y → :- (x :- y) :+ x := y) refl x y) (H.+-identityˡ Γ x)
                    (+-monoʳ-≤ F x b))
     where open RS Γ
+
+  dist-refl : ∀ (x : Γ ⇒ Carrier) → dist x x ≈ 0#
+  dist-refl {Γ} x = ∣∣-cong (H.-‿inverseʳ Γ x) ○ ∣0∣
+
+  dist-∘ : ∀ (x y : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → dist x y ∘ g ≈ dist (x ∘ g) (y ∘ g)
+  dist-∘ x y g = ∣∣-∘ (x - y) g ○ ∣∣-cong (∘-− x y g)
+
+  dist-cong : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≈ x′ → y ≈ y′ → dist x y ≈ dist x′ y′
+  dist-cong {Γ} p q = ∣∣-cong (H.+-cong Γ p (H.-‿cong Γ q))
+
+  dist-nonneg : ∀ (x y : Γ ⇒ Carrier) → 0# ≤ dist x y
+  dist-nonneg x y = ∣∣-nonneg (x - y)
+
+  -- The distance is positive exactly when the points are apart.
+  dist-pos : ∀ {x y : Γ ⇒ Carrier} → 0# < dist x y ⇔ x # y
+  dist-pos {Γ} {x} {y} = mk⇔
+    (λ p → let (c , l , r) = to #⇔ (to ∣∣-pos p)
+           in glue⟨⟩ {φ = #ₛ} c
+                (#-inl (<-resp-≈ (sub-add F _ _) (H.+-identityˡ _ _)
+                  (+-mono-< _ (<-resp-≈ (∘-− x y _) (∘-0 _) l))))
+                (#-inr (0<-⇒< F (<-resp-≈ (∘-0 _) (∘-− x y _) r))))
+    (λ p → let (c , l , r) = to #⇔ p
+           in from ∣∣-pos (glue⟨⟩ {φ = #ₛ} c
+                (#-inl (<-resp-≈ (⟺ (∘-− x y _)) (H.-‿inverseʳ _ _ ○ ⟺ (∘-0 _)) (+-mono-< _ l)))
+                (#-inr (<-resp-≈ (⟺ (∘-0 _)) (⟺ (∘-− x y _)) (<⇒0<- F r)))))
+
+  ∣1∣ : ∣ 1# {Γ} ∣ ≈ 1#
+  ∣1∣ {Γ} = max-left (<⇒≤ (<-trans (<-resp-≈ refl (HP.-0#≈0# Γ) (neg-< F (0<1′ F))) (0<1′ F)))
+
+  -- | |x| − |y| | ≤ |x − y|
+  reverse-triangle : ∀ (x y : Γ ⇒ Carrier) → dist ∣ x ∣ ∣ y ∣ ≤ dist x y
+  reverse-triangle {Γ} x y = from ∣∣-≤
+    ( sub-≤ (≤-resp-≈ F (∣∣-cong (sub-add F x y)) refl (triangle (x - y) y))
+    , ≤-resp-≈ F (solve 2 (λ a b → b :- a := :- (a :- b)) refl ∣ x ∣ ∣ y ∣) refl
+        (sub-≤ (≤-resp-≈ F (∣∣-cong (sub-add F y x)) (H.+-cong Γ (dist-sym y x) refl)
+          (triangle (y - x) x))) )
+    where
+    open RS Γ
+    sub-≤ : ∀ {a b c : Γ ⇒ Carrier} → a ≤ b + c → a - c ≤ b
+    sub-≤ {c = c} p = ≤-resp-≈ F refl (add-sub F _ c) (+-monoʳ-≤ F (- c) p)
+
+  -- |x y| = |x| |y|. One way, 2 (|x||y| ∓ x y) is a sum of products of
+  -- non-negatives; the other, |x y| < |x| |y| = max (x |y|) (− x |y|)
+  -- makes x or − x positive, where u |y| = |u y|.
+  ∣∣-· : ∀ (x y : Γ ⇒ Carrier) → ∣ x · y ∣ ≈ ∣ x ∣ · ∣ y ∣
+  ∣∣-· {Γ} x y = ≤-antisym (from ∣∣-≤ (upper₁ , upper₂)) (mk≤ λ {Δ} g p →
+    let x′ = x ∘ g
+        y′ = y ∘ g
+        p′ = <-resp-≈ (∣∣-∘ _ g ○ ∣∣-cong (∘-· x y g))
+               (∘-· _ _ g ○ H.*-cong Δ (∣∣-∘ x g) (∣∣-∘ y g) ○ max-·-nonneg x′ (- x′) (∣∣-nonneg y′)) p
+        (c , l , r) = to <-max p′
+    in initial-glue c
+         (pos-side (<-resp-≈ (∣∣-∘ _ _ ○ ∣∣-cong (∘-· _ _ _)) (re x′ y′ _) l))
+         (pos-side (<-resp-≈ (∣∣-∘ _ _ ○ ∣∣-cong (∘-· _ _ _) ○ ∣∣-flip _ _ (∘-- x′ _))
+                             (re (- x′) y′ _) r)))
+    where
+    neg-· : ∀ {Δ} (u v : Δ ⇒ Carrier) → (- u) · v ≈ - (u · v)
+    neg-· {Δ} u v = ⟺ (HP.-‿distribˡ-* Δ u v)
+
+    -- |u v| = |w v| when w = − u.
+    ∣∣-flip : ∀ {Δ} (u v : Δ ⇒ Carrier) {w : Δ ⇒ Carrier} → w ≈ - u → ∣ u · v ∣ ≈ ∣ w · v ∣
+    ∣∣-flip {Δ} u v e = ⟺ (∣-∣ (u · v)) ○ ∣∣-cong (⟺ (neg-· u v) ○ H.*-cong Δ (⟺ e) refl)
+
+    re : ∀ {Δ E} (u v : Δ ⇒ Carrier) (e : E ⇒ Δ) → (u · ∣ v ∣) ∘ e ≈ (u ∘ e) · ∣ v ∘ e ∣
+    re {E = E} u v e = ∘-· u ∣ v ∣ e ○ H.*-cong E refl (∣∣-∘ v e)
+
+    -- |u v| < u |v| is absurd: then 0 < u, so u |v| = max (v u) (− v u).
+    pos-side : ∀ {Δ} {u v : Δ ⇒ Carrier} → ∣ u · v ∣ < u · ∣ v ∣ → IsInitial Δ
+    pos-side {Δ} {u} {v} q =
+      let 0<u = ·-cancelʳ-< F (∣∣-nonneg v)
+                  (<-resp-≈ (⟺ (H.zeroˡ Δ _)) refl (≤-<-trans (∣∣-nonneg _) q))
+      in <-irrefl (<-resp-≈ refl (eq (<⇒≤ 0<u)) q)
+      where
+      eq : 0# ≤ u → u · ∣ v ∣ ≈ ∣ u · v ∣
+      eq h = H.*-comm Δ u _ ○ max-·-nonneg v (- v) h
+           ○ max-cong (H.*-comm Δ v u) (neg-· v u ○ H.-‿cong Δ (H.*-comm Δ v u))
+
+    a = ∣ x ∣
+    b = ∣ y ∣
+    nx₁ : 0# ≤ a - x
+    nx₁ = ≤⇒0≤- F (≤-∣∣ x)
+    nx₂ : 0# ≤ a - (- x)
+    nx₂ = ≤⇒0≤- F (-≤-∣∣ x)
+    ny₁ : 0# ≤ b - y
+    ny₁ = ≤⇒0≤- F (≤-∣∣ y)
+    ny₂ : 0# ≤ b - (- y)
+    ny₂ = ≤⇒0≤- F (-≤-∣∣ y)
+    sum : ∀ {p q r s : Γ ⇒ Carrier} → 0# ≤ p → 0# ≤ q → 0# ≤ r → 0# ≤ s → 0# ≤ p · q + r · s
+    sum hp hq hr hs = ≤-resp-≈ F (H.+-identityʳ Γ 0#) refl (+-mono-≤ F (0≤-· F hp hq) (0≤-· F hr hs))
+    upper₁ : x · y ≤ a · b
+    upper₁ = 0≤-⇒≤ F (0≤-half F (≤-resp-≈ F refl
+      (solve 4 (λ a x b y → (a :- x) :* (b :- (:- y)) :+ (a :- (:- x)) :* (b :- y)
+                            := (a :* b :- x :* y) :+ (a :* b :- x :* y)) refl a x b y)
+      (sum nx₁ ny₂ nx₂ ny₁)))
+      where open RS Γ
+    upper₂ : - (x · y) ≤ a · b
+    upper₂ = 0≤-⇒≤ F (0≤-half F (≤-resp-≈ F refl
+      (solve 4 (λ a x b y → (a :- (:- x)) :* (b :- (:- y)) :+ (a :- x) :* (b :- y)
+                            := (a :* b :- (:- (x :* y))) :+ (a :* b :- (:- (x :* y)))) refl a x b y)
+      (sum nx₂ ny₂ nx₁ ny₁)))
+      where open RS Γ

@@ -151,7 +151,7 @@ record IsRationals (ℚ : CommutativeRing) : Set (o ⊔ ℓ ⊔ e) where
 -- Invertibility of the positive naturals is carried along ring maps.
 PositivesInvertible-⇒ : CommutativeRing⇒ R S → PositivesInvertible R → PositivesInvertible S
 PositivesInvertible-⇒ {R} {S} f (r , r-inv) = arr f ∘ r , (begin
-  (fromℕᴿ S ∘ s) S.· (arr f ∘ r)                  ≈⟨ refl⟩∘⟨ ⟨⟩-cong₂ (pushˡ′ (fromℕᴿ-natural f)) refl ⟨
+  (fromℕᴿ S ∘ s) S.· (arr f ∘ r)                  ≈⟨ refl⟩∘⟨ ⟨⟩-cong₂ (pullˡ (fromℕᴿ-natural f)) refl ⟨
   (arr f ∘ fromℕᴿ R ∘ s) S.· (arr f ∘ r)          ≈⟨ arr-· f _ _ ⟨
   arr f ∘ ((fromℕᴿ R ∘ s) R.· r)                  ≈⟨ refl⟩∘⟨ r-inv ⟩
   arr f ∘ R.1#                                    ≈⟨ arr-1# f ⟩
@@ -159,8 +159,6 @@ PositivesInvertible-⇒ {R} {S} f (r , r-inv) = arr f ∘ r , (begin
   where
   module R = CommutativeRing R
   module S = CommutativeRing S
-  pushˡ′ : ∀ {A B C D} {h : C ⇒ D} {g : B ⇒ C} {k : B ⇒ D} {x : A ⇒ B} → h ∘ g ≈ k → h ∘ g ∘ x ≈ k ∘ x
-  pushˡ′ e = pullˡ e
 
 ------------------------------------------------------------------------
 -- Uniqueness up to unique isomorphism

@@ -10,6 +10,10 @@
 -- of N is decidable internally. The equaliser of eq? and true is the
 -- diagonal (≟-correct), so no quotient is needed for the normal forms of
 -- Z and Q built on top.
+--
+-- Also: case analysis on zero / successor at the morphism level
+-- (N-cases, by-cases₀), and basic order lemmas (<-resp-≈, <-asym,
+-- 0<suc, n≤0⇒n≈0, +-cancelʳ-≤).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -124,6 +128,23 @@ by-cases F G natF natG hz hs a n =
        (λ b m _ → natF b (suc m) ○ hs b m ○ ⟺ (natG b (suc m))) ⟩∘⟨refl)
   ○ natG a n
 
+-- Case analysis for maps out of A × N: zero and successor suffice.
+N-cases : ∀ {u v : A ×ᶜ N ⇒ X} →
+  (∀ {Δ} (a : Δ ⇒ A) → u ∘ ⟨ a , zero ⟩ ≈ v ∘ ⟨ a , zero ⟩) →
+  (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , suc n ⟩ ≈ v ∘ ⟨ a , suc n ⟩) → u ≈ v
+N-cases hz hs = N-ind hz (λ a n _ → hs a n)
+
+-- Without a parameter, for maps out of N.
+by-cases₀ : ∀ {u v : N ⇒ X} →
+  (∀ {Δ} → u ∘ zero {Δ} ≈ v ∘ zero) →
+  (∀ {Δ} (n : Δ ⇒ N) → u ∘ suc n ≈ v ∘ suc n) → u ≈ v
+by-cases₀ {u = u} {v} hz hs =
+  introʳ (project₂ {h = !} {i = id}) ○ pullˡ uv ○ assoc ○ elimʳ project₂
+  where
+  uv : u ∘ π₂ ≈ v ∘ π₂
+  uv = N-cases {A = ⊤} (λ a → pullʳ project₂ ○ hz ○ ⟺ (pullʳ project₂))
+                       (λ a n → pullʳ project₂ ○ hs n ○ ⟺ (pullʳ project₂))
+
 -- Diagonal induction. Every pair (x , y) is (d + n , n) or
 -- (n , suc d + n): the map φ below has a section σ, defined by
 -- recursion on y, which walks along the diagonal:
@@ -200,11 +221,6 @@ private
       ⟨ suc d + n , suc n ⟩
         ≈⟨ ⟺ (pullʳ φ₁-elt ○ id⁂s-elt) ⟩
       ((id ⁂ s) ∘ φ₁) ∘ ⟨ n , suc d ⟩ ∎)
-    where
-    N-cases : ∀ {u v : N ×ᶜ N ⇒ X} →
-      (∀ {Δ} (a : Δ ⇒ N) → u ∘ ⟨ a , zero ⟩ ≈ v ∘ ⟨ a , zero ⟩) →
-      (∀ {Δ} (a n : Δ ⇒ N) → u ∘ ⟨ a , suc n ⟩ ≈ v ∘ ⟨ a , suc n ⟩) → u ≈ v
-    N-cases hz hs = N-ind hz (λ a n _ → hs a n)
 
   φ-stepR : φ ∘ i₂ ∘ (id ⁂ s) ≈ (id ⁂ s) ∘ φ₂
   φ-stepR = ext λ n d → begin
@@ -394,6 +410,15 @@ isZero-correct {n = n} = mk⇔
 ≟-unfold : ∀ {x y : Γ ⇒ N} → x ≟ y ≈ isZero ∘ ((x ∸ y) + (y ∸ x))
 ≟-unfold = assoc ○ (refl⟩∘⟨ (∘-op ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl (pullʳ swap∘⟨⟩))))
 
+∘-≤? : ∀ (x y : Γ ⇒ N) (g : Δ ⇒ Γ) → (x ≤? y) ∘ g ≈ (x ∘ g) ≤? (y ∘ g)
+∘-≤? x y g = ∘-op
+
+∘-<? : ∀ (x y : Γ ⇒ N) (g : Δ ⇒ Γ) → (x <? y) ∘ g ≈ (x ∘ g) <? (y ∘ g)
+∘-<? x y g = ∘-op
+
+∘-≟ : ∀ (x y : Γ ⇒ N) (g : Δ ⇒ Γ) → (x ≟ y) ∘ g ≈ (x ∘ g) ≟ (y ∘ g)
+∘-≟ x y g = ∘-op
+
 ≤?-correct : ∀ {x y : Γ ⇒ N} → x ≤ y ⇔ x ≤? y ≈ true
 ≤?-correct {x = x} {y} = ⇔-trans (⊩-^* {a = ⟨ x , y ⟩} le? {trueₛ}) ⊩-true
 
@@ -467,6 +492,12 @@ compare x y = go (split (x <? y))
 ------------------------------------------------------------------------
 -- Order laws
 
+≤-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ N} → x ≈ x′ → y ≈ y′ → x ≤ y → x′ ≤ y′
+≤-resp-≈ p q = ⊩-resp-≈ {φ = Leₛ} (⟨⟩-cong₂ p q)
+
+<-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ N} → x ≈ x′ → y ≈ y′ → x < y → x′ < y′
+<-resp-≈ p q = ⊩-resp-≈ {φ = Ltₛ} (⟨⟩-cong₂ p q)
+
 ≤-stable : ∀ {x y : Γ ⇒ N} (g : Δ ⇒ Γ) → x ≤ y → x ∘ g ≤ y ∘ g
 ≤-stable g p = from ≤⇔∸≈zero (⟺ (∘-∸ _ _ g) ○ (to ≤⇔∸≈zero p ⟩∘⟨refl) ○ ∘-zero g)
 
@@ -498,14 +529,23 @@ private
 <⇒≤ : ∀ {x y : Γ ⇒ N} → x < y → x ≤ y
 <⇒≤ p = ≤-trans ≤-suc (to <⇔suc≤ p)
 
+<-asym : ∀ {x y : Γ ⇒ N} → x < y → y < x → IsInitial Γ
+<-asym p q = <-irrefl (<-trans p q)
+
 z≤n : ∀ {x : Γ ⇒ N} → zero ≤ x
 z≤n = from ≤⇔∸≈zero (zero-∸ _)
+
+n≤0⇒n≈0 : ∀ {x : Γ ⇒ N} → x ≤ zero → x ≈ zero
+n≤0⇒n≈0 p = ≤-antisym p z≤n
 
 n<s : ∀ {x : Γ ⇒ N} → x < suc x
 n<s = from <⇔suc≤ ≤-refl
 
 +-mono-≤ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → x ≤ y → x + z ≤ y + z
 +-mono-≤ z p = from ≤⇔∸≈zero (+-∸-+ _ _ z ○ to ≤⇔∸≈zero p)
+
++-cancelʳ-≤ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → x + z ≤ y + z → x ≤ y
++-cancelʳ-≤ {x = x} {y} z p = from ≤⇔∸≈zero (⟺ (+-∸-+ x y z) ○ to ≤⇔∸≈zero p)
 
 +-mono-< : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → x < y → x + z < y + z
 +-mono-< z p = from <⇔∸≈zero
@@ -516,6 +556,9 @@ suc-mono-≤ p = ⊩-resp-≈ (⟨⟩-cong₂ one-r one-r) (+-mono-≤ (suc zero
   where
   one-r : ∀ {x : Γ ⇒ N} → x + suc zero ≈ suc x
   one-r {x = x} = +-sucʳ x zero ○ (refl⟩∘⟨ +-zeroʳ x)
+
+0<suc : ∀ {x : Γ ⇒ N} → zero < suc x
+0<suc = from <⇔suc≤ (suc-mono-≤ z≤n)
 
 ≤-<-trans : ∀ {x y z : Γ ⇒ N} → x ≤ y → y < z → x < z
 ≤-<-trans p q = from <⇔suc≤ (≤-trans (suc-mono-≤ p) (to <⇔suc≤ q))

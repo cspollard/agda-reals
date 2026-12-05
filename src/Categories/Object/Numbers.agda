@@ -18,3 +18,4 @@ import Categories.Object.Integers
 import Categories.Object.Integers.Universal
 import Categories.Object.Rationals
 import Categories.Object.Rationals.Ordered
+import Categories.Object.Rationals.Properties

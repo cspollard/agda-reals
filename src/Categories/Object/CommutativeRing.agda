@@ -430,11 +430,8 @@ module _ {R S : CommutativeRing} where
                f ∘ R.zero ≈ S.zero → f ∘ R.one ≈ S.one → CommutativeRing⇒ R S
   elementHom f h+ h· h0 h1 = record
     { arr           = f
-    ; preserves-add = (refl⟩∘⟨ intro-η) ○ h+ π₁ π₂
-    ; preserves-mul = (refl⟩∘⟨ intro-η) ○ h· π₁ π₂
+    ; preserves-add = (refl⟩∘⟨ introʳ ⟨⟩-η) ○ h+ π₁ π₂
+    ; preserves-mul = (refl⟩∘⟨ introʳ ⟨⟩-η) ○ h· π₁ π₂
     ; preserves-0   = h0
     ; preserves-1   = h1
     }
-    where
-    intro-η : ∀ {X} {g : R.Carrier × R.Carrier ⇒ X} → g ≈ g ∘ ⟨ π₁ , π₂ ⟩
-    intro-η = ⟺ identityʳ ○ (refl⟩∘⟨ ⟺ ⟨⟩-η)

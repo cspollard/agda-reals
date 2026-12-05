@@ -127,6 +127,12 @@ pred-suc x = pred-elt (suc x) ○ primrec-suc {f = zero} {g = π₁ ∘ π₂} !
 ∸-cong : ∀ {x x′ y y′ : Γ ⇒ N} → x ≈ x′ → y ≈ y′ → x ∸ y ≈ x′ ∸ y′
 ∸-cong p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
 
+suc-cong : ∀ {x x′ : Γ ⇒ N} → x ≈ x′ → suc x ≈ suc x′
+suc-cong p = refl⟩∘⟨ p
+
+pred-cong : ∀ {x x′ : Γ ⇒ N} → x ≈ x′ → pred ∘ x ≈ pred ∘ x′
+pred-cong p = refl⟩∘⟨ p
+
 ------------------------------------------------------------------------
 -- Proof by recursion: two element-level functions that satisfy the
 -- same recursion equations (with parameter a) are equal. `natF` says F

@@ -29,7 +29,7 @@ import Algebra.Properties.Ring as RingProperties
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ)
+open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ; elimʳ; introʳ)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 
 import Categories.Object.Integers
@@ -55,8 +55,6 @@ private
   variable
     Γ : Obj
 
-  elim! : ∀ {X} {f : ⊤ ⇒ X} → f ∘ ! ≈ f
-  elim! = (refl⟩∘⟨ !-unique id) ○ identityʳ
 
 ------------------------------------------------------------------------
 -- In ℤ itself, n ↦ n · 1 is the inclusion of N, and negsuc n = -(n + 1).
@@ -235,20 +233,18 @@ module _ (R : CommutativeRing) where
 
     -- F at the global element zero, and at one.
     F-z : F ∘ z ≈ zero
-    F-z = (refl⟩∘⟨ ⟺ elim!) ○ fromℕᴿ-zero {R} ○ elim!
+    F-z = (refl⟩∘⟨ ⟺ (elimʳ (!-unique id))) ○ fromℕᴿ-zero {R} ○ elimʳ (!-unique id)
 
     F-sz : F ∘ s ∘ z ≈ one
-    F-sz = ⟺ elim! ○ assoc ○ (refl⟩∘⟨ assoc) ○ fromℕᴿ-suc {R} _
-         ○ +-cong′ (fromℕᴿ-zero {R}) refl ○ +-idˡ _ ○ elim!
+    F-sz = ⟺ (elimʳ (!-unique id)) ○ assoc ○ (refl⟩∘⟨ assoc) ○ fromℕᴿ-suc {R} _
+         ○ +-cong′ (fromℕᴿ-zero {R}) refl ○ +-idˡ _ ○ elimʳ (!-unique id)
 
-    intro-η : ∀ {X} {f : Z ×ᶜ Z ⇒ X} → f ≈ f ∘ ⟨ π₁ , π₂ ⟩
-    intro-η = ⟺ ((refl⟩∘⟨ η) ○ identityʳ)
 
   toRing⇒ : CommutativeRing⇒ ℤ R
   toRing⇒ = record
     { arr           = toRing
-    ; preserves-add = (refl⟩∘⟨ intro-η) ○ toRing-+ π₁ π₂
-    ; preserves-mul = (refl⟩∘⟨ intro-η) ○ toRing-· π₁ π₂
+    ; preserves-add = (refl⟩∘⟨ introʳ η) ○ toRing-+ π₁ π₂
+    ; preserves-mul = (refl⟩∘⟨ introʳ η) ○ toRing-· π₁ π₂
     ; preserves-0   = pullˡ inject₁ ○ F-z
     ; preserves-1   = pullˡ inject₁ ○ F-sz
     }
