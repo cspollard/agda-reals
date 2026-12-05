@@ -31,6 +31,8 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
 ## 3. Subsystem Findings & Missing Lemmas
 
 ### 3.1 `Categories.Internal` (13 files)
+**Status (2026-12-05): done**, except making `⊨-∃-intro`'s formula implicit: `_⊨_` computes on the formula, so it cannot be inferred at the call sites (a comment says so). `pullback-cover` returns the record `PulledBack`; `initial-from-map` wraps `strict`; `⊥ₛ`'s mono proof is an opaque `¡-mono` (this cut `^*-¬` from 20 s to 0.4 s).
+
 - **Simplicity & Ergonomics**:
   - Make `pullback` in [Cover.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Internal/Cover.agda#L100) `opaque` (matching `Subobject/Lattice.agda`) and wrap `pullback-cover`'s 3-tuple return type in a small record.
   - Deduplicate `ImS`/`AllS`/`restrictₛ` in [Instance/Setoids.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Internal/Instance/Setoids.agda#L109-L249) into a shared `restrictSub`, and define `∈-⊥` via `initial⇒empty`.
@@ -69,10 +71,14 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
   - `Rational` & `Completeness`: `fromℕ` laws, `ConvergesTo-resp-≃`, limit arithmetic.
 
 ### 3.4 `Reals.Instance.Setoids` & `Reals.Specification` (6 files)
+**Status (2026-12-05): done.**
+
 - **Simplicity & Ergonomics**:
   - Clean unused imports in [Specification.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Specification.agda#L56-L81), [Setoids/OrderedField.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Instance/Setoids/OrderedField.agda#L44), and [Setoids/Cauchy.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Instance/Setoids/Cauchy.agda#L33-L53) (also drop unused `≤-≃ʳ` at L198).
 
 ### 3.5 `Reals.Construction.Dedekind` (14 files)
+**Status (2026-12-05): done.** Addition, Multiplication and Negation no longer import Rational. `⌜⌝-#` is in `Apart` (where ℝᴰ's `#` lives) rather than `Rational`; `⌜⌝-reflect-≤` was added as well.
+
 - **Simplicity & Ergonomics**:
   - Move `lower-resp`, `upper-resp`, `lower-∘`, `upper-∘`, `ℝᴰ-ext`, `make`, `lower-make`, `upper-make` from `Rational.agda` to `Cut.agda` (breaking unnecessary `Addition`/`Multiplication` → `Rational` dependencies).
   - Move `<-stable` and `between-at` from `Positive.agda` to `Order.agda`; move `0<1ᴰ` out of `Negation.agda`.
@@ -82,6 +88,8 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
   - Add `⌜⌝-inj`, `⌜⌝-mono-≤`, `⌜⌝-#` in `Rational.agda`; `fromCut-cutOf`, `cutOf-∘` in `Cut.agda`.
 
 ### 3.6 `Reals.Properties`
+**Status (2026-12-05): done**, with new modules `RealCuts` (shared Max/Sup cut setup), `CutValue` and `ImageLaws`. Skipped: cut-level `x · x⁻¹ ≈ 1` (exists as `·-inv⁺` in `Dedekind/Inverse`); `Product.zeroL`/`zeroU` (follows from the ring laws; a direct cut proof would be long and redundant); dual `Inf`/`inf` (needs a lower-located dual cut; nothing uses it yet). `IsCutValue-unique` needs `IsArchimedean`.
+
 - **Simplicity & Ergonomics**:
   - Unify `ProductShift.Generic.cong` to take plain pointwise equivalence (eliminating `≅id` adapters in `Dedekind/Ring.agda`).
   - Simplify `CutIncl.L′⊆L` and `U′⊆U` to 1-line corollaries of `cross-L` / `cross-U`.
@@ -96,6 +104,8 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
   - `SupDedekind`: `sup-unique`, `sup-global` (via `descend`), `sup-stable`, dual `Inf`/`inf`.
 
 ### 3.7 `Reals.Analysis`
+**Status (2026-12-05): done** (`Products.choose` returns the record `Small`).
+
 - **Simplicity & Ergonomics**:
   - Replace the unnamed 5-tuple returned by `Products.choose` with a small record.
 - **Missing Lemmas** (done 2026-12-05: `limit-bounds`, `limit-squeeze`, `limit-max`/`min`/`abs`, `rate⇒cauchy`, `regular⇒cauchy`, `cauchy-converges`, `cont-resp`, `min-cont`, `abs-cont`, `cont-converges`, `approx-ivt′`, `approx-ivt-rev`, and `SeriesLimits`: `series-+`/`scale`/`vanish`, `comparison-converges`):
