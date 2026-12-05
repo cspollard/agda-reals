@@ -47,12 +47,12 @@ open import Categories.Internal.Logic (Setoids-Regular ℓ) (Setoids-Extensive �
 open import Categories.Internal.Sequence (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO
   using (SequenceObject; IsEquivalenceₛ; Quotient; EffectiveQuotients; CountableChoice)
 open import Categories.Object.OrderedField (Setoids-Regular ℓ) (Setoids-Extensive ℓ)
-  using (cartesian; module CommutativeRing)
+  using (cartesian)
 import Reals.Specification (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO as S
 import Reals.Construction.Cauchy as Construction
 
-open Category 𝒮 using (Obj; _⇒_; _∘_; id)
-open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩; _⁂_) renaming (_×_ to _×ᶜ_)
+open Category 𝒮 using (Obj; _⇒_)
+open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩) renaming (_×_ to _×ᶜ_)
 open Setoid using (Carrier; refl; sym; trans)
 open Func using (cong)
 open Cover using (Γ′; cover)

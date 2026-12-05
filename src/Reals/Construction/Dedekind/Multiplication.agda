@@ -40,14 +40,12 @@ open import Reals.Properties.Product regular extensive pnno isRationals using (M
 open import Reals.Properties.ProductLocated regular extensive pnno isRationals using (IsCut-·)
 open import Reals.Properties.ProductShift regular extensive pnno isRationals using (module Lo; module Up)
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
-open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
 
 open Category 𝒞
 open HomReasoning
-open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂) renaming (_×_ to _×ᶜ_)
 
 private
   module ℚ = CommutativeRing ℚ
@@ -98,18 +96,9 @@ opaque
 ·ᴰ-cong : ∀ {x x′ y y′ : Γ ⇒ ℝᴰ} → x ≈ x′ → y ≈ y′ → x ·ᴰ y ≈ x′ ·ᴰ y′
 ·ᴰ-cong {x = x} {x′} {y} {y′} ex ey = ℝᴰ-ext
   (λ g s → ⇔-trans (lower-· x y g s)
-             (⇔-trans (Lo.cong (lo′ ex) (hi′ ex) (lo′ ey) (hi′ ey) g s) (⇔-sym (lower-· x′ y′ g s))))
+             (⇔-trans (Lo.cong (Lo-resp ex) (Up-resp ex) (Lo-resp ey) (Up-resp ey) g s) (⇔-sym (lower-· x′ y′ g s))))
   (λ g s → ⇔-trans (upper-· x y g s)
-             (⇔-trans (Up.cong (lo′ ex) (hi′ ex) (lo′ ey) (hi′ ey) g s) (⇔-sym (upper-· x′ y′ g s))))
-  where
-  lo′ : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Lo a ⇔ ⟨ id ∘ g , s ⟩ ⊩ Lo b
-  lo′ {b = b} e g s = mk⇔
-    (λ m → ⊩-resp-≈ {φ = Lo b} (⟨⟩-cong₂ (⟺ identityˡ) refl) (lower-resp (refl⟩∘⟨ e) g s m))
-    (λ m → lower-resp (refl⟩∘⟨ ⟺ e) g s (⊩-resp-≈ {φ = Lo b} (⟨⟩-cong₂ identityˡ refl) m))
-  hi′ : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Up a ⇔ ⟨ id ∘ g , s ⟩ ⊩ Up b
-  hi′ {b = b} e g s = mk⇔
-    (λ m → ⊩-resp-≈ {φ = Up b} (⟨⟩-cong₂ (⟺ identityˡ) refl) (upper-resp (refl⟩∘⟨ e) g s m))
-    (λ m → upper-resp (refl⟩∘⟨ ⟺ e) g s (⊩-resp-≈ {φ = Up b} (⟨⟩-cong₂ identityˡ refl) m))
+             (⇔-trans (Up.cong (Lo-resp ex) (Up-resp ex) (Lo-resp ey) (Up-resp ey) g s) (⇔-sym (upper-· x′ y′ g s))))
 
 -- Multiplication as an internal map.
 mulᴰ : ℝᴰ ×ᶜ ℝᴰ ⇒ ℝᴰ

@@ -31,7 +31,7 @@ module Reals.Construction.Dedekind.Inverse
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 import Algebra.Properties.Ring as RingProps
 
@@ -56,13 +56,13 @@ open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting 
 open import Reals.Construction.Dedekind.Multiplication regular extensive pnno heyting isRationals PQ
   using (_·ᴰ_; lower-·; upper-·; ·ᴰ-via-mul)
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; ⊩-<; Between; between; <-local; <-resp)
+  using (<ₛ; _<_; ⊩-<; Between; between; between-at; <-local)
 open import Reals.Construction.Dedekind.Negation regular extensive pnno heyting isRationals PQ
   using (-ᴰ_; negᴰ; lower-neg; -ᴰ-via-neg)
 open import Reals.Construction.Dedekind.Apart regular extensive pnno heyting isRationals PQ
-  using (#ₛ; _#_)
+  using (_#_)
 open import Reals.Construction.Dedekind.Positive regular extensive pnno heyting isRationals PQ
-  using (between-at; pos)
+  using (pos)
 open import Reals.Construction.Dedekind.CommRing regular extensive pnno heyting isRationals PQ
   using (ℝᴰ-incl; ringᴰ; 0ᴰ!; 1ᴰ!)
 

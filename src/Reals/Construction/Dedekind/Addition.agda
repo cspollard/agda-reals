@@ -38,14 +38,12 @@ import Reals.Specification regular extensive pnno as S
 open import Reals.Properties.Sum regular extensive pnno isRationals
   using (Sumₛ; IsCut-+; Sum-shift; Sum-comm; Sum-cong)
 open import Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
-open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting isRationals PQ
 
 open Category 𝒞
 open HomReasoning
-open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; π₁; π₂; project₁; project₂) renaming (_×_ to _×ᶜ_)
 
 private
   module ℚ = CommutativeRing ℚ
@@ -90,13 +88,8 @@ opaque
 
 +ᴰ-cong : ∀ {x x′ y y′ : Γ ⇒ ℝᴰ} → x ≈ x′ → y ≈ y′ → x +ᴰ y ≈ x′ +ᴰ y′
 +ᴰ-cong {x = x} {x′} {y} {y′} ex ey = ℝᴰ-ext
-  (λ g s → ⇔-trans (lower-+ x y g s) (⇔-trans (Sum-cong (lo ex) (lo ey) g s) (⇔-sym (lower-+ x′ y′ g s))))
-  (λ g s → ⇔-trans (upper-+ x y g s) (⇔-trans (Sum-cong (hi ex) (hi ey) g s) (⇔-sym (upper-+ x′ y′ g s))))
-  where
-  lo : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Lo a ⇔ ⟨ g , s ⟩ ⊩ Lo b
-  lo e g s = mk⇔ (lower-resp (refl⟩∘⟨ e) g s) (lower-resp (refl⟩∘⟨ ⟺ e) g s)
-  hi : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Up a ⇔ ⟨ g , s ⟩ ⊩ Up b
-  hi e g s = mk⇔ (upper-resp (refl⟩∘⟨ e) g s) (upper-resp (refl⟩∘⟨ ⟺ e) g s)
+  (λ g s → ⇔-trans (lower-+ x y g s) (⇔-trans (Sum-cong (Lo-resp ex) (Lo-resp ey) g s) (⇔-sym (lower-+ x′ y′ g s))))
+  (λ g s → ⇔-trans (upper-+ x y g s) (⇔-trans (Sum-cong (Up-resp ex) (Up-resp ey) g s) (⇔-sym (upper-+ x′ y′ g s))))
 
 -- Addition as an internal map.
 addᴰ : ℝᴰ ×ᶜ ℝᴰ ⇒ ℝᴰ

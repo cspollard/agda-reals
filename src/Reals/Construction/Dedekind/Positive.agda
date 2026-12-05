@@ -28,7 +28,7 @@ module Reals.Construction.Dedekind.Positive
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -46,15 +46,15 @@ open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting 
 open import Reals.Construction.Dedekind.Multiplication regular extensive pnno heyting isRationals PQ
   using (_·ᴰ_; lower-·)
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; Between; ⊩-<; between; <-local; <-resp)
+  using (_<_; Between; ⊩-<; between; between-at; <-local)
 
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; ⟨⟩∘) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+  using (⟨_,_⟩) renaming (_×_ to _×ᶜ_)
+open Cover using (cover)
 
 private
   module ℚ = CommutativeRing ℚ
@@ -66,21 +66,9 @@ private
   variable
     Γ Δ : Obj
 
-  <-stable : ∀ {x y : Γ ⇒ ℝᴰ} (g : Δ ⇒ Γ) → x < y → x ∘ g < y ∘ g
-  <-stable {x = x} {y} g p = ⊩-resp-≈ {φ = <ₛ} ⟨⟩∘ (⊩-stable {a = ⟨ x , y ⟩} {φ = <ₛ} g p)
-
 -- the elements of U 0 are the positive rationals
 pos : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Up 0ᴰ → ℚ.0# ℚo.< q
 pos g q u = ℚo.<-resp-≈ (ℚ.∘-0 g) refl (to (upper-⌜⌝ ℚ.0# g q) u)
-
--- x < y seen at a stage g: locally, a rational above x and below y.
-between-at : ∀ {x y : Γ ⇒ ℝᴰ} {D} (g : D ⇒ Γ) → x < y →
-             Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , q ⟩ ⊩ Up x × ⟨ g ∘ k , q ⟩ ⊩ Lo y))
-between-at {x = x} {y} {D} g p = go (to ⊩-< (<-stable g p))
-  where
-  go : Between (x ∘ g) (y ∘ g) →
-       Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , q ⟩ ⊩ Up x × ⟨ g ∘ k , q ⟩ ⊩ Lo y))
-  go (c ▸ (q , u , l)) = c ▸ (q , to (upper-∘ x g (cover c) q) u , to (lower-∘ y g (cover c) q) l)
 
 -- The box argument at one stage.
 pos-box : ∀ (x y : Γ ⇒ ℝᴰ) {D} (g : D ⇒ Γ) {a b c d : D ⇒ Qᶜ} →

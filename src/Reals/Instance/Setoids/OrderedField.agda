@@ -17,11 +17,11 @@ module Reals.Instance.Setoids.OrderedField where
 
 open import Level using (0ℓ)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
-open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
+open import Data.Sum.Base using (inj₁; inj₂)
 open import Data.Unit.Polymorphic using (tt)
 open import Data.Empty using (⊥)
 open import Function.Base using (case_of_)
-open import Function.Bundles using (Func; _⟨$⟩_; _⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (_⟨$⟩_; _⇔_; mk⇔; module Equivalence)
 open import Relation.Binary.Bundles using (Setoid)
 import Relation.Binary.PropositionalEquality as ≡
 
@@ -38,10 +38,9 @@ open import Categories.Internal.Logic (Setoids-Regular 0ℓ) (Setoids-Extensive 
 open import Categories.Object.OrderedField (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ)
 
 open import Categories.Object.Initial 𝒮 using (IsInitial)
-open Category 𝒮 using (Obj; _⇒_; _∘_; id; _≈_)
+open Category 𝒮 using (Obj; _⇒_; _∘_; _≈_)
 open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩; swap) renaming (_×_ to _×ᶜ_)
 open Equivalence using (to; from)
-open Func using (cong)
 
 ------------------------------------------------------------------------
 -- The ring object and the order

@@ -1,7 +1,8 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: an invertible Dedekind real is apart from 0.
+-- M7: an invertible Dedekind real is apart from 0; apart rationals
+-- have apart cuts.
 --
 -- If x · y = 1 then 0 ∈ L (x · y): locally a box a < x < b, c < y < d
 -- with 0 below every corner. Locally a < 0 or 0 < a. If 0 < a then
@@ -29,7 +30,7 @@ module Reals.Construction.Dedekind.Apart
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -47,7 +48,7 @@ open import Reals.Construction.Dedekind.Rational regular extensive pnno heyting 
 open import Reals.Construction.Dedekind.Multiplication regular extensive pnno heyting isRationals PQ
   using (_·ᴰ_; lower-·)
 open import Reals.Construction.Dedekind.Order regular extensive pnno heyting isRationals PQ
-  using (<ₛ; _<_; between)
+  using (<ₛ; _<_; between; <-resp)
 open import Reals.Construction.Dedekind.CommRing regular extensive pnno heyting isRationals PQ
   using (ringᴰ)
 
@@ -57,7 +58,7 @@ open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+open Cover using (cover)
 open BinaryCover using (e₁; e₂)
 
 -- apartness of Dedekind reals
@@ -86,6 +87,15 @@ private
     0<c = OFP.pos-cancel Qf 0<b (ℚo.<-resp-≈ refl (QH.*-comm D b c) 0<bc)
     ac<0 : a ℚ.· c ℚo.< ℚ.0#
     ac<0 = ℚo.<-resp-≈ refl (QH.zeroˡ D c) (OFP.·-monoʳ-< Qf 0<c a<0)
+
+-- Apart rationals have apart cuts.
+⌜⌝-# : ∀ {p q : Γ ⇒ Qᶜ} → p ℚo.# q → ⌜ p ⌝ᴰ # ⌜ q ⌝ᴰ
+⌜⌝-# {p = p} {q} pq = go (to ℚo.#⇔ pq)
+  where
+  go : Σ[ c ∈ BinaryCover _ ] (p ∘ e₁ c ℚo.< q ∘ e₁ c × q ∘ e₂ c ℚo.< p ∘ e₂ c) → ⌜ p ⌝ᴰ # ⌜ q ⌝ᴰ
+  go (c , l , r) = glue⟨⟩ {φ = #ₛ} c
+    (#-inl (<-resp (⟺ (⌜⌝-∘ p (e₁ c))) (⟺ (⌜⌝-∘ q (e₁ c))) (⌜⌝-mono-< l)))
+    (#-inr (<-resp (⟺ (⌜⌝-∘ q (e₂ c))) (⟺ (⌜⌝-∘ p (e₂ c))) (⌜⌝-mono-< r)))
 
 module _ {x : Γ ⇒ ℝᴰ} where
   private

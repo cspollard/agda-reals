@@ -2,7 +2,8 @@
 
 ------------------------------------------------------------------------
 -- The product formula moved along a map of stages, congruence in the
--- factors, and commutativity (M7). Proved once for a generic placement
+-- factors (pointwise equivalence of the four parts), and commutativity
+-- (M7). Proved once for a generic placement
 -- `rel` of q against the corner products, then for L× and U×.
 ------------------------------------------------------------------------
 
@@ -52,6 +53,14 @@ private
   -- φ′ at a stage of Δ is φ along h
   _≅[_]_ : ∀ {Γ Δ} → Sub (Δ ×ᶜ Qᶜ) → Δ ⇒ Γ → Sub (Γ ×ᶜ Qᶜ) → Set _
   _≅[_]_ {Δ = Δ} φ′ h φ = ∀ {D} (g : D ⇒ Δ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ′ ⇔ ⟨ h ∘ g , s ⟩ ⊩ φ
+
+  -- φ and ψ have the same members at every stage
+  _≅_ : ∀ {Γ} → Sub (Γ ×ᶜ Qᶜ) → Sub (Γ ×ᶜ Qᶜ) → Set _
+  _≅_ {Γ} φ ψ = ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ φ ⇔ ⟨ g , s ⟩ ⊩ ψ
+
+  ≅id : ∀ {Γ} {φ ψ : Sub (Γ ×ᶜ Qᶜ)} → φ ≅ ψ → φ ≅[ id ] ψ
+  ≅id {ψ = ψ} e g s = mk⇔ (λ m → ⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ (⟺ identityˡ) refl) (to (e g s) m))
+                         (λ m → from (e g s) (⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ identityˡ refl) m))
 
 module Generic
   (rel : ∀ {W} → W ⇒ Qᶜ → W ⇒ Qᶜ → W ⇒ Qᶜ ×ᶜ Qᶜ)
@@ -105,13 +114,13 @@ module Generic
     shift g s = mk⇔ (fwd g s) (bwd g s)
 
   cong : ∀ {Γ} {L₁ U₁ L₂ U₂ L₁′ U₁′ L₂′ U₂′ : Sub (Γ ×ᶜ Qᶜ)} →
-         L₁ ≅[ id ] L₁′ → U₁ ≅[ id ] U₁′ → L₂ ≅[ id ] L₂′ → U₂ ≅[ id ] U₂′ →
+         L₁ ≅ L₁′ → U₁ ≅ U₁′ → L₂ ≅ L₂′ → U₂ ≅ U₂′ →
          ∀ {D} (g : D ⇒ Γ) (s : D ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ M L₁ U₁ L₂ U₂ ⇔ ⟨ g , s ⟩ ⊩ M L₁′ U₁′ L₂′ U₂′
   cong {L₁′ = L₁′} {U₁′} {L₂′} {U₂′} e₁ e₂ e₃ e₄ g s =
     mk⇔ (λ m → ⊩-resp-≈ {φ = M L₁′ U₁′ L₂′ U₂′} (⟨⟩-cong₂ identityˡ refl) (to (sh g s) m))
         (λ m → from (sh g s) (⊩-resp-≈ {φ = M L₁′ U₁′ L₂′ U₂′} (⟨⟩-cong₂ (⟺ identityˡ) refl) m))
     where
-    sh = shift id e₁ e₂ e₃ e₄
+    sh = shift id (≅id e₁) (≅id e₂) (≅id e₃) (≅id e₄)
 
   comm : ∀ {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)) {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) →
          ⟨ g , q ⟩ ⊩ M L₁ U₁ L₂ U₂ → ⟨ g , q ⟩ ⊩ M L₂ U₂ L₁ U₁
