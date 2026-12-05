@@ -5,7 +5,8 @@
 -- Constructive Analysis 2.4.8 in its approximate form).
 --
 -- For f continuous (Continuity), a ≤ b, f a < 0 < f b and 0 < ε there
--- is, locally, an x with a ≤ x ≤ b and |f x| ≤ ε (approx-ivt). The
+-- is, locally, an x with a ≤ x ≤ b and |f x| ≤ ε (approx-ivt; at the
+-- stage itself approx-ivt′, and for f a > 0 > f b approx-ivt-rev). The
 -- exact theorem fails constructively (it implies LLPO).
 --
 -- The proof walks along the grid x i = min b (a + i δ), where δ is
@@ -62,7 +63,7 @@ open Spec using (Within; mkWithin; IsArchimedean)
 open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; within-nonneg; 0≤-·)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc)
-open import Reals.Analysis.Continuity regular extensive pnno F M using (Continuous; modulus; modulus-pos; continuous; pt)
+open import Reals.Analysis.Continuity regular extensive pnno F M using (Continuous; modulus; modulus-pos; continuous; pt; neg-cont)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -370,3 +371,30 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
       bnd : ∀ {z : E ⇒ C} → (a ∘ k) ∘ j ≤ z → z ≤ (b ∘ k) ∘ j → W (K ∘ hk) z 0#
       bnd p q = within-resp (⟺ (∘-+ Ka Kb hk)) refl refl
                   (between-bound wa wb (≤-resp-≈ F assoc refl p) (≤-resp-≈ F refl assoc q))
+
+  -- The same at the stage Γ itself (g = id).
+  approx-ivt′ : IsArchimedean F → Continuous f → ∀ {a b ε : Γ ⇒ C} →
+    a ≤ b → f ∘ ⟨ id , a ⟩ < 0# → 0# < f ∘ ⟨ id , b ⟩ → 0# < ε →
+    Locally (λ {E} (j : E ⇒ Γ) → Σ[ x ∈ E ⇒ C ] (a ∘ j ≤ x × x ≤ b ∘ j × W (ε ∘ j) (f ∘ ⟨ j , x ⟩) 0#))
+  approx-ivt′ arch cf a≤b fa<0 0<fb 0<ε =
+    mapᴸ (λ j (x , l , h , w) → x , l , h , within-resp refl (refl⟩∘⟨ ⟨⟩-cong₂ identityˡ refl) refl w)
+      (approx-ivt arch cf id a≤b fa<0 0<fb 0<ε)
+
+module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
+  -- The other orientation, f a > 0 > f b, by applying approx-ivt to − f.
+  approx-ivt-rev : IsArchimedean F → Continuous f → ∀ {Δ} (g : Δ ⇒ Γ) {a b ε : Δ ⇒ C} →
+    a ≤ b → 0# < f ∘ ⟨ g , a ⟩ → f ∘ ⟨ g , b ⟩ < 0# → 0# < ε →
+    Locally (λ {E} (j : E ⇒ Δ) → Σ[ x ∈ E ⇒ C ] (a ∘ j ≤ x × x ≤ b ∘ j × W (ε ∘ j) (f ∘ ⟨ g ∘ j , x ⟩) 0#))
+  approx-ivt-rev arch cf {Δ} g a≤b 0<fa fb<0 0<ε =
+    mapᴸ (λ {E} j (x , l , h , w) → x , l , h ,
+            within-resp refl (H.-‿cong E (∘-- f _) ○ neg-neg E (f ∘ _)) (neg-0 E) (within-neg w))
+      (approx-ivt {f = - f} arch (neg-cont cf) g a≤b
+         (<-resp-≈ (⟺ (∘-- f _)) (neg-0 Δ) (neg-< F 0<fa))
+         (<-resp-≈ (neg-0 Δ) (⟺ (∘-- f _)) (neg-< F fb<0)) 0<ε)
+    where
+    neg-neg : ∀ E (u : E ⇒ C) → - (- u) ≈ u
+    neg-neg E u = solve 1 (λ u → :- (:- u) := u) refl u
+      where open RS E
+    neg-0 : ∀ E → - 0# ≈ 0#
+    neg-0 E = solve 0 (:- con (+ 0) := con (+ 0)) refl
+      where open RS E

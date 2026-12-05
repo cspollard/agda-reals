@@ -9,6 +9,8 @@
 -- ε–N limit in an Archimedean field (limit⇒converges). Conversely a
 -- limit with any rate μ is an IsLimit of the subsequence
 -- n ↦ x (μ (2n + 1)) (rate⇒limit), using ι (m + n) = ι m + ι n.
+-- A rate, or regularity, also gives a Cauchy modulus (rate⇒cauchy,
+-- regular⇒cauchy).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -41,11 +43,11 @@ open import Categories.Object.OrderedField.Properties regular extensive
   using (≤-resp-≈; +-mono-≤; ≤⇒0≤-; 0≤-⇒≤; <+1; inv-pos; <⇒0<-)
 open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fromℕᴿ-suc; fromℕᴿ-zero)
 import Reals.Specification regular extensive pnno as Spec
-open Spec using (IsLimit; IsArchimedean; fromℕ-suc-pos; positivesInvertible)
+open Spec using (IsLimit; IsRegular; IsArchimedean; fromℕ-suc-pos; positivesInvertible)
 open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·; ·-monoˡ-≤)
 open import Reals.Analysis.Limits regular extensive pnno F using (Converges)
-open import Reals.Analysis.Cauchy regular extensive pnno F using (LimitRate; mkRate; rate; rate⇒converges; small)
+open import Reals.Analysis.Cauchy regular extensive pnno F using (LimitRate; mkRate; rate; rate⇒converges; small; CauchyModulus; mkCauchy)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -294,3 +296,44 @@ within-slack : IsArchimedean F → ∀ {ε a b : Γ ⇒ Carrier} →
 within-slack arch {ε} {a} {b} w = Spec.mkWithin
   (≤-slack arch λ h j → ≤-resp-≈ F (⟺ (∘-− a b h)) refl (Spec.Within.upper (w h j)))
   (≤-slack arch λ h j → ≤-resp-≈ F (⟺ (∘-− b a h)) refl (Spec.Within.lower (w h j)))
+
+
+------------------------------------------------------------------------
+-- Rates and regularity give Cauchy moduli
+
+private
+  odd : ∀ {Δ} → Δ ⇒ N → Δ ⇒ N
+  odd n = ℕ.suc (n ℕ.+ n)
+
+  odd-cong : ∀ {Δ} {n n′ : Δ ⇒ N} → n ≈ n′ → odd n ≈ odd n′
+  odd-cong p = refl⟩∘⟨ ℕ.+-cong p p
+
+  odd-∘ : ∀ {Δ E} (n : Δ ⇒ N) (h : E ⇒ Δ) → odd n ∘ h ≈ odd (n ∘ h)
+  odd-∘ n h = assoc ○ (refl⟩∘⟨ ℕ.∘-+ n n h)
+
+  -- odd π₂ at a point
+  odd-pt : ∀ {Δ} (g : Δ ⇒ Γ) (k : Δ ⇒ N) → odd π₂ ∘ ⟨ g , k ⟩ ≈ odd k
+  odd-pt g k = odd-∘ π₂ _ ○ odd-cong project₂
+
+-- A sequence with a rate is Cauchy: both terms are within 1/(2k+2) of
+-- the limit at index μ (4k + 3).
+rate⇒cauchy : ∀ {x : Γ ×ᶜ N ⇒ Carrier} {l : Γ ⇒ Carrier} {μ : Γ ×ᶜ N ⇒ N} →
+              LimitRate x l μ → CauchyModulus x (μ ∘ ⟨ π₁ , odd (odd π₂) ⟩)
+rate⇒cauchy {x = x} {l} {μ} L = mkCauchy λ g k i j →
+  within-resp (H.+-cong _ (r-odd (odd k)) (r-odd (odd k)) ○ r-odd k) (at g k i) (at g k j)
+    (within-trans (rate L g (odd (odd k)) i) (within-sym (rate L g (odd (odd k)) j)))
+  where
+  at : ∀ {Δ} (g : Δ ⇒ _) (k i : Δ ⇒ N) →
+       x ∘ ⟨ g , μ ∘ ⟨ g , odd (odd k) ⟩ ℕ.+ i ⟩ ≈ x ∘ ⟨ g , (μ ∘ ⟨ π₁ , odd (odd π₂) ⟩) ∘ ⟨ g , k ⟩ ℕ.+ i ⟩
+  at g k i = refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-cong (⟺ (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁
+               (odd-∘ (odd π₂) _ ○ odd-cong (odd-pt g k))))) refl)
+
+-- A regular sequence is Cauchy with the modulus 2k + 1.
+regular⇒cauchy : ∀ {x : Γ ×ᶜ N ⇒ Carrier} → IsRegular F x → CauchyModulus x (odd π₂)
+regular⇒cauchy {x = x} R = mkCauchy λ g k i j →
+  within-resp refl (at g k i) (at g k j)
+    (within-mono (≤-resp-≈ F refl (r-odd k) (+-mono-≤ F (r-anti (odd k) i) (r-anti (odd k) j)))
+      (IsRegular.modulus R g (odd k ℕ.+ i) (odd k ℕ.+ j)))
+  where
+  at : ∀ {Δ} (g : Δ ⇒ _) (k i : Δ ⇒ N) → x ∘ ⟨ g , odd k ℕ.+ i ⟩ ≈ x ∘ ⟨ g , odd π₂ ∘ ⟨ g , k ⟩ ℕ.+ i ⟩
+  at g k i = refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-cong (⟺ (odd-pt g k)) refl)

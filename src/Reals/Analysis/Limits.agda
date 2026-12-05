@@ -19,7 +19,8 @@
 --
 -- Here: tails and their laws, uniqueness of limits, constants,
 -- restriction along stages, sums and negation, order and closeness of
--- limits, shifted and doubled subsequences. Products are in
+-- limits, shifted and doubled subsequences, bounds and squeezing, and
+-- (given max) limits of max, min and absolute values. Products are in
 -- Reals.Analysis.Products, inverses in Reals.Analysis.Inverses.
 ------------------------------------------------------------------------
 
@@ -49,9 +50,10 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian)
 open import Categories.Object.OrderedField.Properties regular extensive
-  using (<⇒0<-; dense; neg-pos; +-cancelʳ-<; ≤⇒0≤-; 0≤-⇒≤; ≤-resp-≈)
+  using (<⇒0<-; dense; neg-pos; +-cancelʳ-<; ≤⇒0≤-; 0≤-⇒≤; ≤-resp-≈; +-mono-≤; neg-≤)
 open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
+import Categories.Object.OrderedField.Lattice regular extensive F as Lattice
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -259,3 +261,49 @@ limit-within {x = x} {y} {ε = ε} cx cy w = mkWithin
      ≤-resp-≈ F (⟺ (∘-− x y _)) (⟺ (pullʳ project₁)) (Within.upper (w g n)))
   (limit-≤ (limit-− cy cx) (limit-const ε) λ g n →
      ≤-resp-≈ F (⟺ (∘-− y x _)) (⟺ (pullʳ project₁)) (Within.lower (w g n)))
+
+------------------------------------------------------------------------
+-- Bounds and squeezing
+
+-- Bounds on the terms bound the limit.
+limit-bounds : ∀ {x : Γ ×ᶜ N ⇒ Carrier} {l a b : Γ ⇒ Carrier} → Converges x l →
+               (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → a ∘ g ≤ x ∘ ⟨ g , n ⟩ × x ∘ ⟨ g , n ⟩ ≤ b ∘ g) →
+               a ≤ l × l ≤ b
+limit-bounds {a = a} {b} cx bd =
+    limit-≤ (limit-const a) cx (λ g n → ≤-resp-≈ F (⟺ (pullʳ project₁)) refl (proj₁ (bd g n)))
+  , limit-≤ cx (limit-const b) (λ g n → ≤-resp-≈ F refl (⟺ (pullʳ project₁)) (proj₂ (bd g n)))
+
+-- A sequence squeezed between two with the same limit has that limit.
+limit-squeeze : ∀ {x y z : Γ ×ᶜ N ⇒ Carrier} {l : Γ ⇒ Carrier} → Converges x l → Converges z l →
+                (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → x ∘ ⟨ g , n ⟩ ≤ y ∘ ⟨ g , n ⟩ × y ∘ ⟨ g , n ⟩ ≤ z ∘ ⟨ g , n ⟩) →
+                Converges y l
+limit-squeeze {x = x} {y} {z} {l} cx cz sq g ε p =
+  mapᴸ (λ k (M , t , u) → M , mkTail λ h j →
+         let pt = ⟨ (g ∘ k) ∘ h , M ∘ h ℕ.+ j ⟩
+             (x≤y , y≤z) = sq ((g ∘ k) ∘ h) (M ∘ h ℕ.+ j)
+         in mkWithin (≤-trans (+-mono-≤ F y≤z ≤-refl) (Within.upper (tail u h j)))
+                     (≤-trans (+-mono-≤ F ≤-refl (neg-≤ F x≤y)) (Within.lower (tail t h j))))
+       (converges-pair cx cz g ε ε p p)
+
+------------------------------------------------------------------------
+-- Lattice operations, given max: max and min are 1-Lipschitz in each
+-- argument (Within.max-within), so they commute with limits.
+
+module _ (Mx : Lattice.Max) where
+  open Lattice.Lattice Mx using (max; min; min-def; max-∘; ∣_∣)
+
+  limit-max : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
+              Converges (max x y) (max l m)
+  limit-max {x = x} {y} {l} {m} cx cy g ε p =
+    mapᴸ (λ k (M , t , u) → M , mkTail λ h j →
+           within-resp refl (⟺ (max-∘ x y _)) (⟺ (max-∘ l m _))
+             (max-within Mx (tail t h j) (tail u h j)))
+         (converges-pair cx cy g ε ε p p)
+
+  limit-min : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
+              Converges (min x y) (min l m)
+  limit-min {x = x} {y} {l} {m} cx cy =
+    limit-resp (⟺ (min-def x y)) (⟺ (min-def l m)) (limit-neg (limit-max (limit-neg cx) (limit-neg cy)))
+
+  limit-abs : ∀ {x : Γ ×ᶜ N ⇒ Carrier} {l : Γ ⇒ Carrier} → Converges x l → Converges ∣ x ∣ ∣ l ∣
+  limit-abs cx = limit-max cx (limit-neg cx)

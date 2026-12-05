@@ -16,6 +16,7 @@
 --   LimitRate x l μ    :=  ∀ k i. |x (μ k + i) − l| ≤ 2/(k+1).
 --
 -- In an Archimedean field a rate gives ε–N convergence (rate⇒converges).
+-- Together: a Cauchy sequence converges locally (cauchy-converges).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -181,3 +182,11 @@ rate⇒converges {Γ} arch {x = x} {l} {μ} L {Δ} g ε p =
   where
   idx : ∀ {P Q} (k : P ⇒ Δ) (n : P ⇒ N) (h : Q ⇒ P) → μ ∘ ⟨ (g ∘ k) ∘ h , n ∘ h ⟩ ≈ (μ ∘ ⟨ g ∘ k , n ⟩) ∘ h
   idx k n h = (refl⟩∘⟨ ⟺ ⟨⟩∘) ○ sym-assoc
+
+-- Hence, in an Archimedean Cauchy-complete field, a sequence with a
+-- Cauchy modulus converges (locally in the stage: the limit is found
+-- on a cover).
+cauchy-converges : IsCauchyComplete F → IsArchimedean F → ∀ {x : Γ ×ᶜ N ⇒ Carrier} {μ : Γ ×ᶜ N ⇒ N} →
+                   CauchyModulus x μ →
+                   Locally (λ k → Σ[ l ∈ _ ⇒ Carrier ] Converges (x ∘ (k ⁂ id)) l)
+cauchy-converges cc arch c = mapᴸ (λ k (l , L) → l , rate⇒converges arch L) (cauchy-limit cc c)

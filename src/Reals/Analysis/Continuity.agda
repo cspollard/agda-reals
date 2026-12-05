@@ -19,6 +19,9 @@
 -- (F needs maxima for the minimum of two moduli), products, and
 -- inverses of functions bounded below by a positive c. Polynomials are
 -- built from these (const-cont, id-cont, sum-cont, neg-cont, prod-cont).
+-- Also minima and absolute values (min-cont, abs-cont), and the
+-- sequential characterisation one way: a continuous f carries a
+-- bounded convergent sequence to a convergent one (cont-converges).
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -52,6 +55,10 @@ open import Categories.Object.OrderedField.Properties regular extensive
 open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
 open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; bound-·; 0≤-·; 0≤-sq; half; half-∘; half-pos; halves)
+open import Categories.Internal.Local regular extensive using (mapᴸ)
+open import Reals.Analysis.Limits regular extensive pnno F using (Converges; mkTail; tail)
+import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
 open Category 𝒞
@@ -61,7 +68,7 @@ open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open OF.OrderedField F
-open Lattice.Lattice regular extensive F M using (maxᶜ; max; minᶜ; min; min-def; min-∘; max-∘; min-cong; min-≤ˡ; min-≤ʳ; isMin; max-≤; ≤-maxˡ; ≤-maxʳ; max-+; max-idem)
+open Lattice.Lattice regular extensive F M using (maxᶜ; max; minᶜ; min; min-def; min-∘; max-∘; min-cong; min-≤ˡ; min-≤ʳ; isMin; max-≤; ≤-maxˡ; ≤-maxʳ; max-+; max-idem; ∣_∣)
 open Lattice.IsMin isMin using (<-min)
 
 private
@@ -475,3 +482,51 @@ lipschitz-cont {Γ} {f} β L bnd lip = record
       dist′ ω = solve 2 (λ ω l → ω :* ((con (+ 1) :+ l :* l) :- l) := ω :* (con (+ 1) :+ l :* l) :- ω :* l) refl ω Lg
       eq : (ε · (r ∘ P)) · (1# + Lg · Lg) ≈ ε
       eq = H.*-assoc Δ _ _ _ ○ H.*-congˡ Δ (H.*-comm Δ _ _ ○ Sr) ○ H.*-identityʳ Δ ε
+
+
+------------------------------------------------------------------------
+-- Congruence, minima and absolute values
+
+cont-resp : ∀ {f f′ : Γ ×ᶜ C ⇒ C} → f ≈ f′ → Continuous f → Continuous f′
+cont-resp p cf = record
+  { bound       = bound cf
+  ; modulus     = modulus cf
+  ; bounded     = λ g w → within-resp refl (p ⟩∘⟨refl) refl (bounded cf g w)
+  ; modulus-pos = modulus-pos cf
+  ; continuous  = λ g q wx wy w → within-resp refl (p ⟩∘⟨refl) (p ⟩∘⟨refl) (continuous cf g q wx wy w)
+  }
+
+min-cont : ∀ {f h : Γ ×ᶜ C ⇒ C} → Continuous f → Continuous h → Continuous (minᶜ ∘ ⟨ f , h ⟩)
+min-cont {f = f} {h} cf ch = cont-resp (⟺ (min-def f h)) (neg-cont (max-cont (neg-cont cf) (neg-cont ch)))
+
+abs-cont : ∀ {f : Γ ×ᶜ C ⇒ C} → Continuous f → Continuous ∣ f ∣
+abs-cont cf = max-cont cf (neg-cont cf)
+
+------------------------------------------------------------------------
+-- Continuous functions preserve limits
+
+-- For a sequence and its limit bounded by K.
+cont-converges : ∀ {f : Γ ×ᶜ C ⇒ C} {x : Γ ×ᶜ N ⇒ C} {l K : Γ ⇒ C} → Continuous f →
+                 (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → W (K ∘ g) (x ∘ ⟨ g , n ⟩) 0#) → W K l 0# →
+                 Converges x l → Converges (f ∘ ⟨ π₁ , x ⟩) (f ∘ ⟨ id , l ⟩)
+cont-converges {Γ} {f} {x} {l} {K} cf bx bl cx {Δ} g ε p =
+  mapᴸ (λ k (M , t) → M , mkTail λ h j →
+         within-resp refl (⟺ (ev-x _ _)) (⟺ (ev-l _))
+           (continuous cf ((g ∘ k) ∘ h) (pos∘ k h)
+             (bx ((g ∘ k) ∘ h) (M ∘ h ℕ.+ j))
+             (within-resp refl refl (∘-0 _) (within-stable ((g ∘ k) ∘ h) bl))
+             (within-resp (ω-at k h) refl refl (tail t h j))))
+       (cx g ω (modulus-pos cf g (K ∘ g) p))
+  where
+  ω : Δ ⇒ C
+  ω = modulus cf ∘ pt g (K ∘ g) ε
+  pos∘ : ∀ {E D} (k : E ⇒ Δ) (h : D ⇒ E) → 0# < (ε ∘ k) ∘ h
+  pos∘ k h = <-resp-≈ (∘-0 h) refl (<-stable h (<-resp-≈ (∘-0 k) refl (<-stable k p)))
+  ω-at : ∀ {E D} (k : E ⇒ Δ) (h : D ⇒ E) →
+         (ω ∘ k) ∘ h ≈ modulus cf ∘ pt ((g ∘ k) ∘ h) (K ∘ (g ∘ k) ∘ h) ((ε ∘ k) ∘ h)
+  ω-at k h = assoc ○ assoc ○ (refl⟩∘⟨ (⟨⟩∘ ○ ⟨⟩-cong₂ sym-assoc
+               (⟨⟩∘ ○ ⟨⟩-cong₂ (assoc ○ (refl⟩∘⟨ sym-assoc)) sym-assoc)))
+  ev-x : ∀ {D} (G : D ⇒ Γ) (n : D ⇒ N) → (f ∘ ⟨ π₁ , x ⟩) ∘ ⟨ G , n ⟩ ≈ f ∘ ⟨ G , x ∘ ⟨ G , n ⟩ ⟩
+  ev-x G n = pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ refl)
+  ev-l : ∀ {D} (G : D ⇒ Γ) → (f ∘ ⟨ id , l ⟩) ∘ G ≈ f ∘ ⟨ G , l ∘ G ⟩
+  ev-l G = pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ identityˡ refl)

@@ -25,6 +25,7 @@ import Reals.Analysis.Limits
 import Reals.Analysis.Products
 import Reals.Analysis.Ratio
 import Reals.Analysis.Series
+import Reals.Analysis.SeriesLimits
 import Reals.Analysis.Sums
 import Reals.Analysis.Sup
 import Reals.Analysis.Within

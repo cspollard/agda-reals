@@ -264,7 +264,7 @@ src/
     Properties/SupDedekind.agda        -- M9: sup of inhabited, bounded, upper-located sets
     Properties/MaxCauchy.agda          -- M9: Cauchy reals have max (max of rational sequences)
     Analysis/Within.agda               -- M9: Within ε a b (|a − b| ≤ ε) as a metric; separation; max-within, min-within
-    Analysis/Limits.agda               -- M9: ε–N convergence; uniqueness, constants, sums, negation
+    Analysis/Limits.agda               -- M9: ε–N convergence; uniqueness, constants, sums, negation, squeeze, max/min/abs
     Analysis/{Estimates,Products}.agda -- M9: bounds 1 + a²; limits of products
     Analysis/Inverses.agda             -- M9: limits of inverses
     Analysis/Cauchy.agda               -- M9: Cauchy with a modulus; limits with a rate
@@ -272,6 +272,7 @@ src/
     Analysis/Bridge.agda               -- M9: IsLimit ⇔ ε–N limits with a rate
     Analysis/IVT.agda                  -- M9: approximate intermediate value theorem
     Analysis/Series.agda               -- M9: partial sums; comparison test; geometric series
+    Analysis/SeriesLimits.agda         -- M9: sums, multiples, vanishing terms of convergent series; comparison limit
     Analysis/Extreme.agda              -- M9: approximate extreme value theorem
     Analysis/Descent.agda              -- M9: local limits descend to a global morphism
     Analysis/Ratio.agda                -- M9: Σ 2⁻ⁿ with a modulus; ratio test (ratio ½)
@@ -623,18 +624,23 @@ and every "there is an N" is local (`Locally`).
 - `Analysis.Limits`: `Converges x l` for x : Γ × N ⇒ F, l : Γ ⇒ F (for every stage and
   ε > 0, locally an N past which x is within ε of l); limits are unique, and limits of
   constants, sums, differences and negations; tails (`limit-shift`), and order and
-  closeness pass to limits (`limit-nonneg`, `limit-≤`, `limit-within`). `Products` and `Inverses`: limits of
+  closeness pass to limits (`limit-nonneg`, `limit-≤`, `limit-within`, `limit-bounds`), squeeze
+  (`limit-squeeze`), and with `Max` limits of max, min and |·|. `Products` and `Inverses`: limits of
   products (bounds |l| ≤ 1 + l², no max) and of inverses (l · m ≈ 1).
 - `Analysis.Cauchy`: `CauchyModulus x μ` (any modulus μ : Γ × N ⇒ N), the subsequence
   along μ is regular, so has a limit with a rate in a Cauchy-complete F (`cauchy-limit`);
-  `LimitRate ⇒ Converges` with Archimedes.
+  `LimitRate ⇒ Converges` with Archimedes, so a Cauchy sequence converges locally
+  (`cauchy-converges`). Bridge: a rate or regularity gives a Cauchy modulus
+  (`rate⇒cauchy`, `regular⇒cauchy`).
 - `Analysis.Continuity`: `Continuous f` for f : Γ × F ⇒ F (parameters Γ): a bound
   and a modulus, both morphisms, valid on every bounded set |x| ≤ K, uniformly in the
   stage. Constants, the identity, composition, −, +, · and max are continuous, and
   so are inverses of functions bounded below by a positive c; hence polynomials
   (`poly-example`). Continuity of min of moduli needs `Max`. A function bounded and
   Lipschitz on bounded sets, with bound and constant given as morphisms of K, is
-  continuous (`lipschitz-cont`).
+  continuous (`lipschitz-cont`). Also min and |·| (`min-cont`, `abs-cont`), and a
+  continuous f carries a bounded convergent sequence to a convergent one
+  (`cont-converges`).
 - `Analysis.Bridge`: the specification's `IsLimit` (|x n − l| ≤ 1/(n+1)) is an ε–N
   limit with rate μ = π₂ (`limit⇒rate`, `limit⇒converges`); a limit with any rate μ is
   an `IsLimit` of n ↦ x (μ (2n + 1)) (`rate⇒limit`).
@@ -645,13 +651,16 @@ and every "there is an N" is local (`Locally`).
 - `Analysis.IVT`: approximate IVT (`approx-ivt`). For continuous f in an Archimedean F,
   a ≤ b, f a < 0 < f b and ε > 0, locally some x ∈ [a, b] has |f x| ≤ ε. The proof
   walks the clamped grid min b (a + iδ), δ the modulus for ε, by induction on N over
-  a disjunction (`walk`): no choice and no division by the number of steps.
+  a disjunction (`walk`): no choice and no division by the number of steps. Variants at
+  the stage itself (`approx-ivt′`) and for f a > 0 > f b (`approx-ivt-rev`).
 - `Analysis.Series`: partial sums by primitive recursion (`psum`); induction on N for
   ≤ via the equation max u v = v (`≤-ind`), and for ≈ (`≈-ind`). Comparison test
   (`comparison`): if |a n| ≤ b n and Σ b has a Cauchy modulus μ, Σ a has the modulus
   k ↦ μ (2k + 1). Geometric series (`geometric`): for 0 ≤ q < 1 in an Archimedean F,
   Σ qⁿ converges to ρ with (1 − q) ρ = 1, via (1 − q) Σ_{i<n} qⁱ = 1 − qⁿ
-  (`geo-closed`) and Bernoulli qⁿ (1 + n (1 − q)) ≤ 1 (`bernoulli`).
+  (`geo-closed`) and Bernoulli qⁿ (1 + n (1 − q)) ≤ 1 (`bernoulli`). `SeriesLimits`:
+  convergent series add and scale (`series-+`, `series-scale`), their terms tend to 0
+  (`series-vanish`), and the comparison test gives a local limit (`comparison-converges`).
 - `Analysis.Extreme`: approximate extreme value theorem (`approx-evt`). For continuous
   f, a ≤ b and ε > 0, locally some x ∈ [a, b] has f y < f x + ε for all y ∈ [a, b]. The
   running max M n over the clamped grid is a primitive recursion; two inductions on N
@@ -718,7 +727,9 @@ and every "there is an N" is local (`Locally`).
   covers via `Image`), each subsystem has an index module, `max-within` lives in `Within`,
   `SetoidsQ` in its own module, and the docs list the newer modules. Still open: API
   conventions (module parameters, `∘-op` vs `op-∘`) and the per-subsystem convenience
-  lemmas, of which the analysis gaps (Audit §3.7) come next.
+  lemmas. Of the analysis gaps (Audit §3.7) the limit, Cauchy, continuity, IVT and
+  series lemmas are done; continuity on [a, b] and the non-strict IVT wait for gluing
+  `Locally` across a `BinaryCover`.
 
 ## 7. References
 
