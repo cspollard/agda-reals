@@ -3,7 +3,8 @@
 ------------------------------------------------------------------------
 -- The embedding ℚ → ℝ: a ring homomorphism and order embedding; every
 -- real is approximated by its own terms; the Archimedean property and
--- density of ℚ (Bishop–Bridges, Ch. 2).
+-- density of ℚ (Bishop–Bridges, Ch. 2). The homomorphism laws of
+-- fromℚ and the basic laws of fromℕ are also exported standalone.
 ------------------------------------------------------------------------
 
 module Reals.Bishop.Properties.Rational where
@@ -14,7 +15,7 @@ import Data.Nat.Properties as ℕ
 open import Data.Product.Base using (Σ; ∃-syntax; _×_; _,_; proj₁; proj₂)
 open import Data.Rational.Base as ℚ using (ℚ)
 import Data.Rational.Properties as ℚ
-open import Relation.Binary.PropositionalEquality.Core using (_≡_; refl)
+open import Relation.Binary.PropositionalEquality.Core using (_≡_; refl; sym)
 
 open import Reals.Bishop.Base
 open import Reals.Bishop.Properties.Equality
@@ -28,6 +29,21 @@ open RingMorphisms ℚ.+-*-rawRing +-*-rawRing using (IsRingHomomorphism)
 -- fromℚ
 
 -- Sums, negations and products of constant sequences are constant.
+fromℚ-+-homo : ∀ p q → fromℚ (p ℚ.+ q) ≃ fromℚ p + fromℚ q
+fromℚ-+-homo p q = pointwise-≃ {fromℚ (p ℚ.+ q)} {fromℚ p + fromℚ q} λ _ → refl
+
+fromℚ--‿homo : ∀ p → fromℚ (ℚ.- p) ≃ - fromℚ p
+fromℚ--‿homo p = pointwise-≃ {fromℚ (ℚ.- p)} { - fromℚ p} λ _ → refl
+
+fromℚ-0 : fromℚ ℚ.0ℚ ≃ 0ℝ
+fromℚ-0 = ≃-refl {0ℝ}
+
+fromℚ-1 : fromℚ ℚ.1ℚ ≃ 1ℝ
+fromℚ-1 = ≃-refl {1ℝ}
+
+fromℚ-≡ : ∀ {p q} → p ≡ q → fromℚ p ≃ fromℚ q
+fromℚ-≡ {p} refl = ≃-refl {fromℚ p}
+
 opaque
   unfolding *-seq
 
@@ -40,16 +56,16 @@ fromℚ-isRingHomomorphism = record
     { isNearSemiringHomomorphism = record
       { +-isMonoidHomomorphism = record
         { isMagmaHomomorphism = record
-          { isRelHomomorphism = record { cong = λ { refl → ≃-refl } }
-          ; homo              = λ p q → pointwise-≃ λ _ → refl
+          { isRelHomomorphism = record { cong = fromℚ-≡ }
+          ; homo              = fromℚ-+-homo
           }
-        ; ε-homo = ≃-refl
+        ; ε-homo = fromℚ-0
         }
       ; *-homo = fromℚ-*-homo
       }
-    ; 1#-homo = ≃-refl
+    ; 1#-homo = fromℚ-1
     }
-  ; -‿homo = λ p → pointwise-≃ λ _ → refl
+  ; -‿homo = fromℚ--‿homo
   }
 
 fromℚ-mono-< : ∀ {p q} → p ℚ.< q → fromℚ p < fromℚ q
@@ -79,6 +95,26 @@ approx x n = mk≤ λ m →
 
 fromℕ : ℕ → ℝ
 fromℕ n = fromℚ (ℕ→ℚ n)
+
+fromℕ-0 : fromℕ 0 ≃ 0ℝ
+fromℕ-0 = fromℚ-≡ {ℕ→ℚ 0} {ℚ.0ℚ} Q.ℕ→ℚ-zero
+
+fromℕ-1 : fromℕ 1 ≃ 1ℝ
+fromℕ-1 = fromℚ-≡ {ℕ→ℚ 1} {ℚ.1ℚ} Q.ℕ→ℚ-one
+
+-- Stated termwise: going through fromℚ-+-homo makes Agda compare sums
+-- of reals by unfolding them to mkℝ, which is slow.
+fromℕ-+ : ∀ m n → fromℕ (m ℕ.+ n) ≃ fromℕ m + fromℕ n
+fromℕ-+ m n = pointwise-≃ {fromℕ (m ℕ.+ n)} {fromℕ m + fromℕ n} λ _ → sym (Q.ℕ→ℚ-homo-+ m n)
+
+fromℕ-suc : ∀ n → fromℕ (ℕ.suc n) ≃ 1ℝ + fromℕ n
+fromℕ-suc n = pointwise-≃ {fromℕ (ℕ.suc n)} {1ℝ + fromℕ n} λ _ → Q.ℕ→ℚ-suc n
+
+fromℕ-mono-≤ : ∀ {m n} → m ℕ.≤ n → fromℕ m ≤ fromℕ n
+fromℕ-mono-≤ {m} {n} m≤n = fromℚ-mono-≤ {ℕ→ℚ m} {ℕ→ℚ n} (Q.ℕ→ℚ-mono-≤ m≤n)
+
+0≤fromℕ : ∀ n → 0ℝ ≤ fromℕ n
+0≤fromℕ n = fromℚ-mono-≤ {ℚ.0ℚ} {ℕ→ℚ n} (Q.0≤ℕ→ℚ n)
 
 -- x₁ ≤ ∣x₁∣ ≤ K_x, so x < K_x + 2.
 archimedean : ∀ x → ∃[ n ] x < fromℕ n

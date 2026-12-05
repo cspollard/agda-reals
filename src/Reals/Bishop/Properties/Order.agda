@@ -5,7 +5,9 @@
 --
 -- _<_ is a cotransitive strict partial order (a "pseudo-order", cf.
 -- Troelstra–van Dalen, Ch. 5); _≤_ is equivalent to the negation of _>_;
--- _#_ is a tight apartness.
+-- _#_ is a tight apartness. Bundled: ≤-preorder, ≤-poset,
+-- <-strictPartialOrder, #-apartnessRelation, and ≤-Reasoning (which
+-- also supports strict steps). Negation reverses the order.
 --
 -- The basic tool is Bishop–Bridges Lemma 2.11: a positivity witness
 -- 1/n < z_n for a regular sequence z gives a uniform lower bound 1/N on
@@ -24,8 +26,11 @@ import Data.Rational.Properties as ℚ
 open import Data.Rational.Solver using (module +-*-Solver)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Function.Bundles using (_⇔_; mk⇔)
+open import Level using (0ℓ)
+open import Relation.Binary.Bundles
+  using (Preorder; Poset; StrictPartialOrder; ApartnessRelation)
 open import Relation.Binary.Definitions
-  using (Irreflexive; Transitive; Cotransitive; Tight; Antisymmetric; _Respects₂_)
+  using (Irreflexive; Transitive; Cotransitive; Tight; Antisymmetric; Asymmetric; _Respects₂_)
 open import Relation.Binary.PropositionalEquality.Core using (_≡_; refl; sym; trans; subst)
 open import Relation.Nullary.Decidable.Core using (Dec; yes; no)
 open import Relation.Nullary.Negation.Core using (¬_)
@@ -36,7 +41,7 @@ import Reals.Rational as Q
 open import Relation.Binary.Structures _≃_
   using (IsStrictPartialOrder; IsPreorder; IsPartialOrder; IsApartnessRelation)
 
-open +-*-Solver using (solve; _:=_; _:+_; _:-_)
+open +-*-Solver using (solve; _:=_; _:+_; _:-_; :-_)
 
 ------------------------------------------------------------------------
 -- Eventual bounds (Bishop–Bridges Lemma 2.11)
@@ -235,28 +240,9 @@ positive⇒0< {x} p = eventually-< {0ℝ} {x} N N bound
 -- Both x_k - y_k and y_k - x_k are ≥ -1/m at k = 2m, so x and y are close
 -- at the odd indices; regularity spreads this to all indices.
 ≤-antisym : Antisymmetric _≃_ _≤_
-≤-antisym {x} {y} (mk≤ xy) (mk≤ yx) = mk≃ λ n → Q.≤-from-1/[1+] (bound n)
-  where
-  bound : ∀ n j → ℚ.∣ x [ n ] ℚ.- y [ n ] ∣ ℚ.≤ 2/[1+ n ] ℚ.+ 1/[1+ j ]
-  bound n j = begin
-    ℚ.∣ x [ n ] ℚ.- y [ n ] ∣
-      ≤⟨ Q.∣p-r∣≤∣p-q∣+∣q-r∣ (x [ n ]) (x [ i ]) (y [ n ]) ⟩
-    ℚ.∣ x [ n ] ℚ.- x [ i ] ∣ ℚ.+ ℚ.∣ x [ i ] ℚ.- y [ n ] ∣
-      ≤⟨ ℚ.+-monoʳ-≤ ℚ.∣ x [ n ] ℚ.- x [ i ] ∣
-           (Q.∣p-r∣≤∣p-q∣+∣q-r∣ (x [ i ]) (y [ i ]) (y [ n ])) ⟩
-    ℚ.∣ x [ n ] ℚ.- x [ i ] ∣ ℚ.+ (ℚ.∣ x [ i ] ℚ.- y [ i ] ∣ ℚ.+ ℚ.∣ y [ i ] ℚ.- y [ n ] ∣)
-      ≤⟨ ℚ.+-mono-≤ (regular x n i) (ℚ.+-monoʳ-≤ ℚ.∣ x [ i ] ℚ.- y [ i ] ∣ (regular y i n)) ⟩
-    (1/[1+ n ] ℚ.+ 1/[1+ i ]) ℚ.+ (ℚ.∣ x [ i ] ℚ.- y [ i ] ∣ ℚ.+ (1/[1+ i ] ℚ.+ 1/[1+ n ]))
-      ≤⟨ Q.close-arith {1/[1+ n ]} {1/[1+ i ]} {ℚ.∣ x [ i ] ℚ.- y [ i ] ∣} j
-           (Q.1/[1+]-antimono (i≤j·⁺i 1 j′)) cᵢ ⟩
-    2/[1+ n ] ℚ.+ 1/[1+ j ] ∎
-    where
-    open ℚ.≤-Reasoning
-    j′ i : ℕ
-    j′ = 1 ·⁺ (1 ·⁺ j)
-    i = 1 ·⁺ j′
-    cᵢ : ℚ.∣ x [ i ] ℚ.- y [ i ] ∣ ℚ.≤ 1/[1+ j′ ]
-    cᵢ = Q.∣p-q∣≤-from {1/[1+ j′ ]} {y [ i ]} {x [ i ]} (xy j′) (yx j′)
+≤-antisym {x} {y} (mk≤ xy) (mk≤ yx) = spread-close {x} {y} λ j →
+  let j′ = 1 ·⁺ (1 ·⁺ j) in
+  1 ·⁺ j′ , i≤j·⁺i 1 j′ , Q.∣p-q∣≤-from {1/[1+ j′ ]} {y [ 1 ·⁺ j′ ]} {x [ 1 ·⁺ j′ ]} (xy j′) (yx j′)
 
 ≤-isPreorder : IsPreorder _≤_
 ≤-isPreorder = record
@@ -279,6 +265,92 @@ positive⇒0< {x} p = eventually-< {0ℝ} {x} N N bound
 ≤-<-trans {x} {y} {z} x≤y y<z =
   [ (λ y<x → ⊥-elim (≤⇒≯ x≤y y<x)) , (λ x<z → x<z) ]′ (<-cotrans {y} {z} y<z x)
 
+≤-respˡ-≃ : ∀ {x x′ y} → x ≃ x′ → x ≤ y → x′ ≤ y
+≤-respˡ-≃ {x} {x′} {y} eq h = ≤-trans {x′} {x} {y} (≤-reflexive {x′} {x} (≃-sym {x} {x′} eq)) h
+
+≤-respʳ-≃ : ∀ {x y y′} → y ≃ y′ → x ≤ y → x ≤ y′
+≤-respʳ-≃ {x} {y} {y′} eq h = ≤-trans {x} {y} {y′} h (≤-reflexive {y} {y′} eq)
+
+≤-resp-≃ : _≤_ Respects₂ _≃_
+≤-resp-≃ = (λ {x} {y} {y′} → ≤-respʳ-≃ {x} {y} {y′})
+         , (λ {y} {x} {x′} → ≤-respˡ-≃ {x} {x′} {y})
+
+<-asym : Asymmetric _<_
+<-asym {x} {y} x<y y<x = <-irrefl {x} {x} (≃-refl {x}) (<-trans {x} {y} {x} x<y y<x)
+
+------------------------------------------------------------------------
+-- Bundles and reasoning
+
+≤-preorder : Preorder 0ℓ 0ℓ 0ℓ
+≤-preorder = record { isPreorder = ≤-isPreorder }
+
+≤-poset : Poset 0ℓ 0ℓ 0ℓ
+≤-poset = record { isPartialOrder = ≤-isPartialOrder }
+
+<-strictPartialOrder : StrictPartialOrder 0ℓ 0ℓ 0ℓ
+<-strictPartialOrder = record { isStrictPartialOrder = <-isStrictPartialOrder }
+
+-- Chains mixing _≃_, _≤_ and _<_: begin … ∎ proves x ≤ y, begin-strict
+-- … ∎ proves x < y, begin-equality … ∎ proves x ≃ y.
+module ≤-Reasoning where
+  open import Relation.Binary.Reasoning.Base.Triple
+    ≤-isPreorder <-asym <-trans <-resp-≃ <⇒≤ <-≤-trans ≤-<-trans public
+
+------------------------------------------------------------------------
+-- Comparing terms
+
+-- x < y and x ≤ y are statements about the terms y_{2n} - x_{2n} only,
+-- so they transfer along pointwise equalities of those differences.
+<-by-terms : ∀ {x y u v} → (∀ k → y [ k ] ℚ.- x [ k ] ≡ v [ k ] ℚ.- u [ k ]) → x < y → u < v
+<-by-terms {x} {y} {u} {v} eq (mk< n b) = mk< n (subst (1/[1+ n ] ℚ.<_) (eq (1 ·⁺ n)) b)
+
+≤-by-terms : ∀ {x y u v} → (∀ k → y [ k ] ℚ.- x [ k ] ≡ v [ k ] ℚ.- u [ k ]) → x ≤ y → u ≤ v
+≤-by-terms {x} {y} {u} {v} eq (mk≤ b) = mk≤ λ n → subst (ℚ.- 1/[1+ n ] ℚ.≤_) (eq (1 ·⁺ n)) (b n)
+
+neg-antimono-< : ∀ {x y} → x < y → - y < - x
+neg-antimono-< {x} {y} = <-by-terms {x} {y} { - y} { - x} λ k →
+  solve 2 (λ a b → b :- a := (:- a) :- (:- b)) refl (x [ k ]) (y [ k ])
+
+neg-antimono-≤ : ∀ {x y} → x ≤ y → - y ≤ - x
+neg-antimono-≤ {x} {y} = ≤-by-terms {x} {y} { - y} { - x} λ k →
+  solve 2 (λ a b → b :- a := (:- a) :- (:- b)) refl (x [ k ]) (y [ k ])
+
+neg-<0 : ∀ {x} → x < 0ℝ → 0ℝ < - x
+neg-<0 {x} = <-by-terms {x} {0ℝ} {0ℝ} { - x} λ k →
+  solve 1 (λ a → con ℚ.0ℚ :- a := (:- a) :- con ℚ.0ℚ) refl (x [ k ])
+  where open +-*-Solver using (con)
+
+neg-0< : ∀ {x} → 0ℝ < x → - x < 0ℝ
+neg-0< {x} = <-by-terms {0ℝ} {x} { - x} {0ℝ} λ k →
+  solve 1 (λ a → a :- con ℚ.0ℚ := con ℚ.0ℚ :- (:- a)) refl (x [ k ])
+  where open +-*-Solver using (con)
+
+neg-<0⇒0< : ∀ {x} → - x < 0ℝ → 0ℝ < x
+neg-<0⇒0< {x} = <-by-terms { - x} {0ℝ} {0ℝ} {x} λ k →
+  solve 1 (λ a → con ℚ.0ℚ :- (:- a) := a :- con ℚ.0ℚ) refl (x [ k ])
+  where open +-*-Solver using (con)
+
+neg-0<⇒<0 : ∀ {x} → 0ℝ < - x → x < 0ℝ
+neg-0<⇒<0 {x} = <-by-terms {0ℝ} { - x} {x} {0ℝ} λ k →
+  solve 1 (λ a → (:- a) :- con ℚ.0ℚ := con ℚ.0ℚ :- a) refl (x [ k ])
+  where open +-*-Solver using (con)
+
+------------------------------------------------------------------------
+-- Nonnegativity
+
+nonNegative⇒0≤ : ∀ {x} → NonNegative x → 0ℝ ≤ x
+nonNegative⇒0≤ {x} h = mk≤ λ n → ℚ.≤-trans
+  (ℚ.neg-antimono-≤ (Q.1/[1+]-antimono (i≤j·⁺i 1 n)))
+  (ℚ.≤-trans (h (1 ·⁺ n)) (ℚ.≤-reflexive (sym (ℚ.+-identityʳ (x [ 1 ·⁺ n ])))))
+
+-- -1/m ≤ x_{2m} for all m spreads, by regularity, to -1/n ≤ xₙ.
+0≤⇒nonNegative : ∀ {x} → 0ℝ ≤ x → NonNegative x
+0≤⇒nonNegative {x} (mk≤ h) n = Q.≤-from-1/[1+] λ j →
+  let m = 1 ·⁺ j
+      k = 1 ·⁺ m
+  in Q.nonNeg-arith {x [ k ]} {x [ n ]} {1/[1+ n ]} {1/[1+ m ]} {1/[1+ k ]} {1/[1+ j ]}
+       (h m) (regular x n k) (Q.1/[1+]-antimono (i≤j·⁺i 1 m)) (Q.1/[1+1·⁺]-half j)
+
 ------------------------------------------------------------------------
 -- Compatibility with arithmetic
 
@@ -295,32 +367,6 @@ positive⇒0< {x} p = eventually-< {0ℝ} {x} N N bound
   bound m N≤m = ℚ.≤-trans (proj₂ e (1 ·⁺ m) (ℕ.≤-trans N≤m (i≤j·⁺i 1 m)))
     (ℚ.≤-reflexive (solve 3 (λ x y z → y :- x := (y :+ z) :- (x :+ z)) refl
       (x [ 1 ·⁺ (1 ·⁺ m) ]) (y [ 1 ·⁺ (1 ·⁺ m) ]) (z [ 1 ·⁺ (1 ·⁺ m) ])))
-
-opaque
-  unfolding *-seq
-
-  *-pos : ∀ {x y} → 0ℝ < x → 0ℝ < y → 0ℝ < x * y
-  *-pos {x} {y} 0<x 0<y = positive⇒0< {x * y}
-    (eventually-pos (x * y) (N₁ ·⁺ N₂) (N₁ ℕ.⊔ N₂) bound)
-    where
-    e₁ : Σ ℕ λ N → Above (seq x) N N
-    e₁ = pos-eventually x (0<⇒positive {x} 0<x)
-    e₂ : Σ ℕ λ N → Above (seq y) N N
-    e₂ = pos-eventually y (0<⇒positive {y} 0<y)
-    N₁ N₂ : ℕ
-    N₁ = proj₁ e₁
-    N₂ = proj₁ e₂
-    bound : ∀ m → N₁ ℕ.⊔ N₂ ℕ.≤ m →
-            1/[1+ N₁ ·⁺ N₂ ] ℚ.≤ x [ *-index x y m ] ℚ.* y [ *-index x y m ]
-    bound m le = ℚ.≤-trans (ℚ.≤-reflexive (Q.1/[1+]-·⁺ N₁ N₂))
-      (Q.*-mono-≤-nonNeg (Q.1/[1+]-nonNeg N₁) (Q.1/[1+]-nonNeg N₂)
-        (proj₂ e₁ i (ℕ.≤-trans (ℕ.m≤m⊔n N₁ N₂) M≤i))
-        (proj₂ e₂ i (ℕ.≤-trans (ℕ.m≤n⊔m N₁ N₂) M≤i)))
-      where
-      i : ℕ
-      i = *-index x y m
-      M≤i : N₁ ℕ.⊔ N₂ ℕ.≤ i
-      M≤i = ℕ.≤-trans le (n≤*-index x y m)
 
 ------------------------------------------------------------------------
 -- Absolute value, max and min
@@ -369,9 +415,23 @@ awayFromZero⇒#0 {x} (awayFromZero N bnd) = sign (ℚ.∣p∣≡p∨∣p∣≡-
   sign (inj₂ eq) = inj₁ (mk< M
     (subst (1/[1+ M ] ℚ.<_) (trans eq (sym (ℚ.+-identityˡ (ℚ.- x [ k ])))) lt))
 
+#-respʳ-≃ : ∀ {x y y′} → y ≃ y′ → x # y → x # y′
+#-respʳ-≃ {x} {y} {y′} eq (inj₁ x<y) = inj₁ (<-respʳ-≃ {x} {y} {y′} eq x<y)
+#-respʳ-≃ {x} {y} {y′} eq (inj₂ y<x) = inj₂ (<-respˡ-≃ {y} {y′} {x} eq y<x)
+
+#-respˡ-≃ : ∀ {x x′ y} → x ≃ x′ → x # y → x′ # y
+#-respˡ-≃ {x} {x′} {y} eq x#y = #-sym {y} {x′} (#-respʳ-≃ {y} {x} {x′} eq (#-sym {x} {y} x#y))
+
+#-resp-≃ : _#_ Respects₂ _≃_
+#-resp-≃ = (λ {x} {y} {y′} → #-respʳ-≃ {x} {y} {y′})
+         , (λ {y} {x} {x′} → #-respˡ-≃ {x} {x′} {y})
+
 #-isApartnessRelation : IsApartnessRelation _#_
 #-isApartnessRelation = record
   { irrefl = #-irrefl ; sym = #-sym ; cotrans = #-cotrans }
+
+#-apartnessRelation : ApartnessRelation 0ℓ 0ℓ 0ℓ
+#-apartnessRelation = record { isApartnessRelation = #-isApartnessRelation }
 
 -- ¬ (x # y) gives x ≤ y and y ≤ x by ≤⇔≯; antisymmetry gives x ≃ y.
 #-tight : Tight _≃_ _#_
@@ -410,3 +470,42 @@ opaque
 
 0<-* : ∀ {x y} → 0ℝ < x → 0ℝ < y → 0ℝ < x * y
 0<-* {x} {y} p q = positive⇒0< {x * y} (*-positive x y (0<⇒positive {x} p) (0<⇒positive {y} q))
+
+------------------------------------------------------------------------
+-- Factors of positive products are apart from zero
+
+opaque
+  unfolding *-seq
+
+  -- If w z > 0 then w is bounded away from 0, since ∣z∣ is bounded.
+  positive-*⇒awayFromZeroˡ : ∀ w z → Positive (w * z) → AwayFromZero w
+  positive-*⇒awayFromZeroˡ w z p = awayFromZero-intro w i lt
+    where
+    e : Σ ℕ λ N → Above (seq (w * z)) N N
+    e = pos-eventually (w * z) p
+    N C m i : ℕ
+    N = proj₁ e
+    C = canonicalBound⁻ z
+    m = N ℕ.⊔ (C ·⁺ (1 ·⁺ N))
+    i = *-index w z m
+    K : ℚ
+    K = ℕ→ℚ (ℕ.suc C)
+    lt : 1/[1+ i ] ℚ.< ℚ.∣ w [ i ] ∣
+    lt = ℚ.*-cancelˡ-<-nonNeg K {{ℚ.nonNegative (Q.0≤ℕ→ℚ (ℕ.suc C))}} (begin-strict
+      K ℚ.* 1/[1+ i ]                   ≤⟨ Q.scale-bound K C (1 ·⁺ N) i (ℚ.≤-refl {K})
+                                               (ℕ.≤-trans (ℕ.m≤n⊔m N (C ·⁺ (1 ·⁺ N))) (n≤*-index w z m)) ⟩
+      1/[1+ 1 ·⁺ N ]                    <⟨ Q.1/[1+1·⁺]<1/[1+] N ⟩
+      1/[1+ N ]                         ≤⟨ proj₂ e m (ℕ.m≤m⊔n N (C ·⁺ (1 ·⁺ N))) ⟩
+      w [ i ] ℚ.* z [ i ]               ≤⟨ Q.p≤∣p∣ (w [ i ] ℚ.* z [ i ]) ⟩
+      ℚ.∣ w [ i ] ℚ.* z [ i ] ∣         ≡⟨ ℚ.∣p*q∣≡∣p∣*∣q∣ (w [ i ]) (z [ i ]) ⟩
+      ℚ.∣ w [ i ] ∣ ℚ.* ℚ.∣ z [ i ] ∣   ≤⟨ ℚ.*-monoˡ-≤-nonNeg ℚ.∣ w [ i ] ∣
+                                              {{ℚ.nonNegative (ℚ.0≤∣p∣ (w [ i ]))}}
+                                              (canonicalBound-bound z i) ⟩
+      ℚ.∣ w [ i ] ∣ ℚ.* K               ≡⟨ ℚ.*-comm ℚ.∣ w [ i ] ∣ K ⟩
+      K ℚ.* ℚ.∣ w [ i ] ∣               ∎)
+      where open ℚ.≤-Reasoning
+
+-- Negation preserves being bounded away from zero.
+awayFromZero-neg : ∀ {x} → AwayFromZero (- x) → AwayFromZero x
+awayFromZero-neg {x} (awayFromZero N bnd) = awayFromZero N λ m N≤m →
+  subst (1/[1+ N ] ℚ.≤_) (ℚ.∣-p∣≡∣p∣ (x [ m ])) (bnd m N≤m)

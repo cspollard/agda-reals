@@ -3,7 +3,9 @@
 ------------------------------------------------------------------------
 -- Distance bounds ∣ x - y ∣ ≤ c for rational c: their relation to the
 -- terms of x and y, symmetry, the triangle inequality, and x ≃ y when
--- the distance is arbitrarily small (Bishop–Bridges, Ch. 2).
+-- the distance is arbitrarily small (Bishop–Bridges, Ch. 2). Equal
+-- reals are at distance zero, and bounds add under sums (dist-+) and
+-- survive negation (dist-neg).
 ------------------------------------------------------------------------
 
 module Reals.Bishop.Properties.Distance where
@@ -12,6 +14,7 @@ open import Data.Nat.Base as ℕ using (ℕ)
 import Data.Nat.Properties as ℕ
 open import Data.Rational.Base as ℚ using (ℚ)
 import Data.Rational.Properties as ℚ
+open import Relation.Binary.PropositionalEquality.Core using (cong; sym)
 
 open import Reals.Bishop.Base
 open import Reals.Bishop.Properties.Order using (≤-trans)
@@ -76,3 +79,37 @@ dist-zero {x} {y} h = mk≃ λ n → Q.≤-from-1/[1+] (step n)
   step : ∀ n k → ℚ.∣ x [ n ] ℚ.- y [ n ] ∣ ℚ.≤ 2/[1+ n ] ℚ.+ 1/[1+ k ]
   step n k = ℚ.≤-trans (dist-terms {x} {y} {1/[1+ k ]} (h k) n n)
                        (ℚ.≤-reflexive (Q.dist-zero-arith 1/[1+ k ] n))
+
+-- Equal reals are at distance zero: ∣ xₖ - yₖ ∣ ≤ 2/k at k = 4m.
+≃⇒dist : ∀ {x y} → x ≃ y → ∣ x - y ∣ ≤ fromℚ ℚ.0ℚ
+≃⇒dist {x} {y} (mk≃ h) = dist-from-terms {x} {y} {ℚ.0ℚ} step
+  where
+  step : ∀ m → ℚ.∣ x [ 1 ·⁺ (1 ·⁺ m) ] ℚ.- y [ 1 ·⁺ (1 ·⁺ m) ] ∣ ℚ.≤ ℚ.0ℚ ℚ.+ 1/[1+ m ]
+  step m = ℚ.≤-trans (h (1 ·⁺ (1 ·⁺ m)))
+             (ℚ.≤-trans (ℚ.≤-reflexive (cong (ℚ._+ K) (sym (ℚ.+-identityˡ K)))) (Q.sym-arith ℚ.0ℚ m))
+    where
+    K : ℚ
+    K = 1/[1+ 1 ·⁺ (1 ·⁺ m) ]
+
+-- Distance bounds add under sums and are preserved by negation.
+dist-+ : ∀ {x y u v c d} → ∣ x - y ∣ ≤ fromℚ c → ∣ u - v ∣ ≤ fromℚ d →
+         ∣ (x + u) - (y + v) ∣ ≤ fromℚ (c ℚ.+ d)
+dist-+ {x} {y} {u} {v} {c} {d} xy uv = dist-from-terms {x + u} {y + v} {c ℚ.+ d} step
+  where
+  step : ∀ m → ℚ.∣ (x + u) [ 1 ·⁺ (1 ·⁺ m) ] ℚ.- (y + v) [ 1 ·⁺ (1 ·⁺ m) ] ∣ ℚ.≤ (c ℚ.+ d) ℚ.+ 1/[1+ m ]
+  step m = ℚ.≤-trans (Q.∣[p+q]-[r+s]∣≤ (x [ k ]) (u [ k ]) (y [ k ]) (v [ k ]))
+             (ℚ.≤-trans (ℚ.+-mono-≤ (dist-terms {x} {y} {c} xy k k) (dist-terms {u} {v} {d} uv k k))
+                        (Q.plus-arith c d m))
+    where
+    k : ℕ
+    k = 1 ·⁺ (1 ·⁺ (1 ·⁺ m))
+
+dist-neg : ∀ {x y c} → ∣ x - y ∣ ≤ fromℚ c → ∣ (- x) - (- y) ∣ ≤ fromℚ c
+dist-neg {x} {y} {c} h = dist-from-terms { - x} { - y} {c} step
+  where
+  step : ∀ m → ℚ.∣ ℚ.- x [ 1 ·⁺ (1 ·⁺ m) ] ℚ.- ℚ.- y [ 1 ·⁺ (1 ·⁺ m) ] ∣ ℚ.≤ c ℚ.+ 1/[1+ m ]
+  step m = ℚ.≤-trans (ℚ.≤-reflexive (Q.∣-p--q∣≡∣p-q∣ (x [ k ]) (y [ k ])))
+             (ℚ.≤-trans (dist-terms {x} {y} {c} h k k) (Q.sym-arith c m))
+    where
+    k : ℕ
+    k = 1 ·⁺ (1 ·⁺ m)

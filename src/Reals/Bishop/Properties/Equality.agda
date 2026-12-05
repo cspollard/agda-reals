@@ -9,7 +9,7 @@ module Reals.Bishop.Properties.Equality where
 
 open import Data.Nat.Base as ℕ using (ℕ)
 import Data.Nat.Properties as ℕ
-open import Data.Product.Base using (∃-syntax; _,_; proj₁; proj₂)
+open import Data.Product.Base using (∃-syntax; _×_; _,_; proj₁; proj₂)
 import Data.Integer.Base as ℤ
 import Data.Rational.Base as ℚ
 import Data.Rational.Properties as ℚ
@@ -35,10 +35,16 @@ EventuallyClose x y =
   (subst (2/[1+ n ] ℚ.≤_) (Q.1/[1+1·⁺]-half j)
     (ℚ.+-mono-≤ (Q.1/[1+]-antimono N≤n) (Q.1/[1+]-antimono N≤n)))
 
--- (⇐) For every j, pick m large and estimate
+-- Closeness at one index spreads to all indices: if for every j there is
+-- an index m ≥ 4j with ∣ xₘ - yₘ ∣ ≤ 1/(4j), then x ≃ y, estimating
 --   ∣ xₙ - yₙ ∣ ≤ ∣ xₙ - xₘ ∣ + ∣ xₘ - yₘ ∣ + ∣ yₘ - yₙ ∣ ≤ 2/n + 1/j.
-eventuallyClose⇒≃ : ∀ {x y} → EventuallyClose x y → x ≃ y
-eventuallyClose⇒≃ {x} {y} close = mk≃ λ n → Q.≤-from-1/[1+] (bound n)
+-- (Shared by eventuallyClose⇒≃ and ≤-antisym.)
+CloseSomewhere : ℝ → ℝ → Set
+CloseSomewhere x y = ∀ j → ∃[ m ] (1 ·⁺ (1 ·⁺ j) ℕ.≤ m ×
+  ℚ.∣ x [ m ] ℚ.- y [ m ] ∣ ℚ.≤ 1/[1+ 1 ·⁺ (1 ·⁺ j) ])
+
+spread-close : ∀ {x y} → CloseSomewhere x y → x ≃ y
+spread-close {x} {y} close = mk≃ λ n → Q.≤-from-1/[1+] (bound n)
   where
   bound : ∀ n j → ℚ.∣ x [ n ] ℚ.- y [ n ] ∣ ℚ.≤ 2/[1+ n ] ℚ.+ 1/[1+ j ]
   bound n j = begin
@@ -51,18 +57,19 @@ eventuallyClose⇒≃ {x} {y} close = mk≃ λ n → Q.≤-from-1/[1+] (bound n)
       ≤⟨ ℚ.+-mono-≤ (regular x n m) (ℚ.+-monoʳ-≤ ℚ.∣ x [ m ] ℚ.- y [ m ] ∣ (regular y m n)) ⟩
     (1/[1+ n ] ℚ.+ 1/[1+ m ]) ℚ.+ (ℚ.∣ x [ m ] ℚ.- y [ m ] ∣ ℚ.+ (1/[1+ m ] ℚ.+ 1/[1+ n ]))
       ≤⟨ Q.close-arith {1/[1+ n ]} {1/[1+ m ]} {ℚ.∣ x [ m ] ℚ.- y [ m ] ∣} j
-           (Q.1/[1+]-antimono (ℕ.m≤n⊔m N j′)) cₘ ⟩
+           (Q.1/[1+]-antimono (proj₁ (proj₂ (close j)))) (proj₂ (proj₂ (close j))) ⟩
     2/[1+ n ] ℚ.+ 1/[1+ j ] ∎
     where
     open ℚ.≤-Reasoning
-    j′ : ℕ
-    j′ = 1 ·⁺ (1 ·⁺ j)
-    N : ℕ
-    N = proj₁ (close j′)
     m : ℕ
-    m = N ℕ.⊔ j′
-    cₘ : ℚ.∣ x [ m ] ℚ.- y [ m ] ∣ ℚ.≤ 1/[1+ j′ ]
-    cₘ = proj₂ (close j′) m (ℕ.m≤m⊔n N j′)
+    m = proj₁ (close j)
+
+-- (⇐) For every j, pick m ≥ 4j large enough that xₘ, yₘ are 1/(4j)-close.
+eventuallyClose⇒≃ : ∀ {x y} → EventuallyClose x y → x ≃ y
+eventuallyClose⇒≃ {x} {y} close = spread-close {x} {y} λ j →
+  let j′ = 1 ·⁺ (1 ·⁺ j)
+      N  = proj₁ (close j′)
+  in N ℕ.⊔ j′ , ℕ.m≤n⊔m N j′ , proj₂ (close j′) (N ℕ.⊔ j′) (ℕ.m≤m⊔n N j′)
 
 ≃⇔eventuallyClose : ∀ {x y} → x ≃ y ⇔ EventuallyClose x y
 ≃⇔eventuallyClose = mk⇔ ≃⇒eventuallyClose eventuallyClose⇒≃
