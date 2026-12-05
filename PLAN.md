@@ -751,8 +751,8 @@ reuses this one).
   products), `Analysis/Recentre.agda`, `Analysis/Elementary.agda` (instances).
 *Status: in progress* — headline types declared with holes (types-first pass,
 2026-12-05). `PowerSeries` proved (`--safe`, 13 s / 1.6 GB); `Elementary` proved
-(11 s / 1.5 GB, `--safe` once `PowerSeriesContinuity` lands); `PowerSeriesAlgebra`,
-`PowerSeriesContinuity` and `Recentre` in progress.
+(`--safe`, 11 s / 1.5 GB); `PowerBounds` + `PowerSeriesContinuity` proved (`--safe`,
+8 s / 1.0 GB and 14 s / 1.6 GB); `PowerSeriesAlgebra` and `Recentre` in progress.
 
 ## 6. Risks and open questions
 
