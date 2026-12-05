@@ -48,6 +48,8 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
   - `PowerObject`: `ext-⇔`, `∈-resp`, `∈-stable`.
 
 ### 3.2 `Categories.Object` (18 files)
+**Status (2026-12-05): done.** `·-nonneg` is `0≤-·`; `·-monoˡ/ʳ-≤`, `0≤-·`, `0≤-half` now live in `OrderedField/Properties` (Estimates re-exports them). ℚ's `inv-neg`/`inv-·`/`inv-inv` need `# 0#` (false at 0, as `invQ 0 = 1`); they and `maxQ` are in the new `Rationals/Properties`, `maxQ` via a generic `max-by` (the direct proof took over 3 minutes). Skipped: rewriting Order's `ν`/`cases` with the new `by-cases₀` (churn only).
+
 - **Simplicity & Ergonomics**:
   - Deduplicate `elim!`, `intro-η`/`η-id`, `pushˡ′`, `glue-≈`/`cover-≈`, `q₁`/`q₂` (in `Integers.agda`), and `gf`/`cancel` (in `Rationals/Ordered.agda`).
   - Provide morphism-level `N-cases` / `by-cases₀` in `NaturalNumbers/Order.agda` to avoid `A = ⊤` + `identityʳ` boilerplate.
@@ -60,6 +62,8 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
   - `Rationals`: `invQ-cong`/`inv-neg`/`inv-·`/`inv-inv`, `maxQ : Max`, `hom-≤`, `hom-OrderedField⇒`.
 
 ### 3.3 `Reals.Bishop`, `Reals.Rational`, & `Reals.RingSolver` (13 files)
+**Status (2026-12-05): done**, with new modules `Bishop/Properties/Monotone` and `Bishop/Properties/Lattice`. `≤-Reasoning` handles strict steps, so there is no separate `<-Reasoning`. `RingSolver` needed nothing. Still open: product limits (`limit-*`) in `Completeness`, which need bounds on the sequences.
+
 - **Simplicity & Ergonomics**:
   - Remove/alias duplicate `*-pos` vs `0<-*` in [Bishop/Properties/Order.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Bishop/Properties/Order.agda#L302-L412); simplify `away-bound` via `pos-bound` in [Rational.agda](file:///Users/cspollard/Math/agda-reals/src/Reals/Rational.agda#L381-L391); extract shared `spread-close` from `eventuallyClose⇒≃` and `≤-antisym`.
   - Move `≤-respˡ-≃`/`≤-respʳ-≃` from `Properties/Abs.agda` to `Properties/Order.agda`, and `sub-add` (from `Properties/Field.agda`)/`neg-sub` to `Properties/Ring.agda`.

@@ -217,6 +217,7 @@ src/
     Integers.agda, Integers/Universal.agda  -- Z ≅ N + N; initial commutative ring
     Rationals.agda                     -- Q as the splitting of `reduce` on Z × N⁺; IsRationals
     Rationals/Ordered.agda             -- any rationals object is an ordered field
+    Rationals/Properties.agda          -- concrete ℚ: inverse laws where x # 0, maxQ
     OrderedField.agda                  -- pseudo-order, apartness, Heyting field object; OrderedField⇒, id⇒ᴼ, _∘⇒ᴼ_, _≅ᴼ_
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
@@ -225,6 +226,7 @@ src/
     Specification.agda                 -- IsArchimedean, IsCauchyComplete, IsDedekindComplete; bundles
     Properties/Density.agda            -- ℚ dense in an Archimedean field
     Properties/Images.agda             -- images across Archimedean fields; fromImages
+    Properties/{ImageLaws,CutValue}.agda -- more image laws; values of cuts (stability, uniqueness)
     Properties/Dedekind.agda           -- Dedekind reals terminal (toDedekind)
     Properties/Cauchy.agda             -- Cauchy reals initial (fromCauchy); Dedekind ⇒ Cauchy
     Properties/Uniqueness.agda         -- up-to-iso theorems
@@ -261,6 +263,7 @@ src/
     Construction/Dedekind/Field.agda   -- M7: orderedFieldᴰ, Archimedean
     Construction/Dedekind/Reals.agda   -- M7: Dedekind complete; dedekindReals
     Properties/MaxDedekind.agda        -- M9: Dedekind reals have max (L_x ∪ L_y, U_x ∩ U_y)
+    Properties/RealCuts.agda           -- cut notation shared by MaxDedekind and SupDedekind
     Properties/SupDedekind.agda        -- M9: sup of inhabited, bounded, upper-located sets
     Properties/MaxCauchy.agda          -- M9: Cauchy reals have max (max of rational sequences)
     Analysis/Within.agda               -- M9: Within ε a b (|a − b| ≤ ε) as a metric; separation; max-within, min-within
@@ -295,6 +298,7 @@ src/
     RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
     Bishop/Properties/{Equality,Order,Abs,Distance,Ring,Field,Rational}.agda -- M1 laws
+    Bishop/Properties/{Monotone,Lattice}.agda -- monotonicity/cancellation; max and min as bounds
     Bishop/Completeness.agda           -- M1: regular sequences of reals converge
     Rational.agda                      -- ℚ estimates for M1
   Reals/Instance/Setoids/
