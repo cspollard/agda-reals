@@ -13,6 +13,7 @@ import Reals.Analysis.Alternating
 import Reals.Analysis.Binomial
 import Reals.Analysis.Bridge
 import Reals.Analysis.Cauchy
+import Reals.Analysis.CauchyProduct
 import Reals.Analysis.Continuity
 import Reals.Analysis.Descent
 import Reals.Analysis.Elementary
