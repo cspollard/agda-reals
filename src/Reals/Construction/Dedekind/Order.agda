@@ -158,11 +158,11 @@ between-at {x = x} {y} {D} g p = go (to ⊩-< (<-stable g p))
     where
     pb = pullback-cover d (cover c)
     d′ : Cover (Γ′ c)
-    d′ = proj₁ pb
+    d′ = PulledBack.cov pb
     k : Γ′ d′ ⇒ Γ′ d
-    k = proj₁ (proj₂ pb)
+    k = PulledBack.lift pb
     sq : cover c ∘ cover d′ ≈ cover d ∘ k
-    sq = proj₂ (proj₂ pb)
+    sq = PulledBack.square pb
     g : Γ′ d′ ⇒ Γ
     g = cover c ∘ cover d′
 

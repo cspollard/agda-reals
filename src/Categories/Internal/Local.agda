@@ -20,7 +20,8 @@
 --
 -- Local evidence on the two pieces of a binary cover glues to local
 -- evidence on the stage when the statement glues over coproducts
--- (Glues, glueᴸ).
+-- (Glues, glueᴸ). Two local facts about stable statements combine on a
+-- common refinement of their covers (zipᴸ, bothᴸ).
 --
 -- Stage-indexed statements are families P : ∀ {Δ} → Δ ⇒ Γ → Set p over
 -- the maps into Γ (Kripke-style). Then cover (c ⊙ d) = cover c ∘ cover d
@@ -42,6 +43,7 @@ open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Category.Complete.Finitely 𝒞 using (FinitelyComplete)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 
 open import Categories.Internal.Subobject.Lattice regular extensive
 open import Categories.Internal.Cover regular extensive
@@ -63,7 +65,7 @@ open BinaryCover using (e₁; e₂)
 
 private
   variable
-    p q s : Level
+    p q r s : Level
     Γ Δ X Y : Obj
     S : Set s
 
@@ -127,6 +129,10 @@ Stable {Γ = Γ} P = ∀ {Δ Δ′} {k : Δ ⇒ Γ} {k′ : Δ′ ⇒ Γ} (j : �
 ⊩⟨⟩-Stable {φ = φ} j eq p =
   ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ (assoc ○ (refl⟩∘⟨ eq)) (assoc ○ (refl⟩∘⟨ eq))) (⊩-later {φ = φ} j p)
 
+-- Equations between elements are stable.
+≈-Stable : ∀ {f g : Γ ⇒ X} → Stable (λ k → f ∘ k ≈ g ∘ k)
+≈-Stable j eq p = (refl⟩∘⟨ ⟺ eq) ○ sym-assoc ○ (p ⟩∘⟨refl) ○ assoc ○ (refl⟩∘⟨ eq)
+
 ------------------------------------------------------------------------
 -- The "locally" modality: P holds on some cover of Γ.
 
@@ -160,8 +166,26 @@ module _ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} where
   restrictᴸ : Stable P → (g : Δ ⇒ Γ) → Locally P → Locally (λ j → P (g ∘ j))
   restrictᴸ st g (c ▸ x) = go (pullback-cover c g)
     where
-    go : Σ[ d ∈ Cover _ ] Σ[ m ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ m → Locally (λ j → P (g ∘ j))
-    go (d , m , eq) = d ▸ st m (⟺ eq) x
+    go : PulledBack c g → Locally (λ j → P (g ∘ j))
+    go (pulled d m eq) = d ▸ st m (⟺ eq) x
+
+  -- Locally P is stable when P is: pull the cover back.
+  Locally-Stable : Stable P → Stable (λ k → Locally (λ j → P (k ∘ j)))
+  Locally-Stable st {k = k} {k′} j eq (c ▸ x) = go (pullback-cover c j)
+    where
+    go : PulledBack c j → Locally (λ i → P (k′ ∘ i))
+    go (pulled d m sq) = d ▸ st m (pullʳ (⟺ sq) ○ sym-assoc ○ (eq ⟩∘⟨refl)) x
+
+-- Combining two local facts, on a common refinement of their covers.
+zipᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} {Q : ∀ {Δ} → Δ ⇒ Γ → Set q} {R : ∀ {Δ} → Δ ⇒ Γ → Set r} →
+       Stable P → Stable Q → (∀ {Δ} (k : Δ ⇒ Γ) → P k → Q k → R k) →
+       Locally P → Locally Q → Locally R
+zipᴸ stP stQ f m n = m >>=ᴸ λ k x →
+  mapᴸ (λ j y → f (k ∘ j) (stP j Equiv.refl x) y) (restrictᴸ stQ k n)
+
+bothᴸ : {P : ∀ {Δ} → Δ ⇒ Γ → Set p} {Q : ∀ {Δ} → Δ ⇒ Γ → Set q} →
+        Stable P → Stable Q → Locally P → Locally Q → Locally (λ k → P k × Q k)
+bothᴸ stP stQ = zipᴸ stP stQ (λ _ x y → x , y)
 
 -- Gluing over a binary cover. A statement Glues when it passes from the
 -- two summands of a coproduct of stages to the coproduct, i.e. it is a
@@ -246,6 +270,19 @@ open Refute public using (refuteᴿ)
 
 module _ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} where
 
+  -- Refute is contravariant.
+  mapᴿ : {Q : ∀ {Δ} → Δ ⇒ Γ → Set q} → (∀ {Δ} (k : Δ ⇒ Γ) → Q k → P k) → Refute P → Refute Q
+  mapᴿ f r = refuted λ k x → refuteᴿ r k (f k x)
+
+  -- Everything is refuted at an initial stage.
+  initial⇒Refute : IsInitial Γ → Refute P
+  initial⇒Refute i = refuted λ k _ → initial-from-map i k
+
+  -- Refute P is stable when P is.
+  Refute-Stable : Stable P → Stable (λ k → Refute (λ j → P (k ∘ j)))
+  Refute-Stable st {k = k} {k′} j eq r = refuted λ i x →
+    refuteᴿ r (j ∘ i) (st id (identityʳ ○ (⟺ eq ⟩∘⟨refl) ○ assoc) x)
+
   -- P here and its refutation: the stage is empty.
   absurdᴿ : Refute P → P id → IsInitial Γ
   absurdᴿ r x = refuteᴿ r id x
@@ -261,9 +298,8 @@ module _ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} where
   refute-local : Stable P → Locally (λ k → Refute (λ j → P (k ∘ j))) → Refute P
   refute-local st (c ▸ r) = refuted λ {Δ} k x → go k x (pullback-cover c k)
     where
-    go : ∀ {Δ} (k : Δ ⇒ Γ) → P k → Σ[ d ∈ Cover Δ ] Σ[ m ∈ Γ′ d ⇒ Γ′ c ] k ∘ cover d ≈ cover c ∘ m →
-         IsInitial Δ
-    go k x (d , m , eq) = initial-local d (refuteᴿ r m (st (cover d) eq x))
+    go : ∀ {Δ} (k : Δ ⇒ Γ) → P k → PulledBack c k → IsInitial Δ
+    go k x (pulled d m eq) = initial-local d (refuteᴿ r m (st (cover d) eq x))
 
   Refute-descends : Stable P → Descends (λ k → Refute (λ j → P (k ∘ j))) (Refute P)
   Refute-descends st c r = refute-local st (c ▸ r)

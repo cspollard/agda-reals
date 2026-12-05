@@ -103,7 +103,7 @@ qcover = record { Γ′ = R ; cover = q ; covers = Qt.q-epi }
 -- every element of ℝ is locally a class
 opaque
   liftq : (x : Γ ⇒ ℝ) → Locally (λ {Δ} k → Σ[ a ∈ Δ ⇒ R ] q ∘ a ≈ x ∘ k)
-  liftq x = let (d , m , eq) = pullback-cover qcover x in d ▸ (m , ⟺ eq)
+  liftq x = let pulled d m eq = pullback-cover qcover x in d ▸ (m , ⟺ eq)
 
 -- equality is local
 ≈-local : ∀ {f g : Γ ⇒ X} → Locally (λ k → f ∘ k ≈ g ∘ k) → f ≈ g
@@ -241,9 +241,8 @@ module Descend (f : R ×ᶜ R ⇒ R) (compat : Compat f) where
     opℝ-β : ∀ (u v : Γ ⇒ R) → opℝ ∘ ⟨ q ∘ u , q ∘ v ⟩ ≈ q ∘ f ∘ ⟨ u , v ⟩
     opℝ-β u v = go (pullback-cover c ⟨ q ∘ u , q ∘ v ⟩)
       where
-      go : Σ[ d ∈ Cover _ ] Σ[ m ∈ Cover.Γ′ d ⇒ Cover.Γ′ c ] ⟨ q ∘ u , q ∘ v ⟩ ∘ cover d ≈ C ∘ m →
-           opℝ ∘ ⟨ q ∘ u , q ∘ v ⟩ ≈ q ∘ f ∘ ⟨ u , v ⟩
-      go (d , m , e) = cover-epi d (begin
+      go : PulledBack c ⟨ q ∘ u , q ∘ v ⟩ → opℝ ∘ ⟨ q ∘ u , q ∘ v ⟩ ≈ q ∘ f ∘ ⟨ u , v ⟩
+      go (pulled d m e) = cover-epi d (begin
           (opℝ ∘ ⟨ q ∘ u , q ∘ v ⟩) ∘ cover d   ≈⟨ pullʳ e ⟩
           opℝ ∘ C ∘ m                            ≈⟨ pullˡ (proj₂ D) ⟩
           (q ∘ f ∘ ⟨ a , b ⟩) ∘ m               ≈⟨ push f m ⟩

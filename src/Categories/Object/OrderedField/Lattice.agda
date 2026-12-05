@@ -215,9 +215,8 @@ module _ {x y m : Γ ⇒ Carrier} where
   maxOf-local c M {Δ} g z = go (pullback-cover c g)
     where
     C = Cover.cover c
-    go : Σ[ d ∈ Cover Δ ] Σ[ k ∈ Cover.Γ′ d ⇒ Cover.Γ′ c ] g ∘ Cover.cover d ≈ C ∘ k →
-         m ∘ g < z ⇔ (x ∘ g < z × y ∘ g < z)
-    go (d , k , sq) = mk⇔
+    go : PulledBack c g → m ∘ g < z ⇔ (x ∘ g < z × y ∘ g < z)
+    go (pulled d k sq) = mk⇔
       (λ p → let (a , b) = to (M k (z ∘ D)) (<-resp-≈ (⟺ (eq m)) refl (<-stable D p))
              in loc (<-resp-≈ (eq x) refl a) , loc (<-resp-≈ (eq y) refl b))
       (λ (a , b) → loc (<-resp-≈ (eq m) refl

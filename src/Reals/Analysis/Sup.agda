@@ -155,12 +155,12 @@ module _ {f : Γ ×ᶜ C ⇒ C} {a b : Γ ⇒ C} where
   sup-local : ∀ {s : Γ ⇒ C} (c : Cover Γ) →
               IsSup (f ∘ (cover c ⁂ id)) (a ∘ cover c) (b ∘ cover c) (s ∘ cover c) → IsSup f a b s
   sup-local {s} c p = record
-    { upper  = λ {Δ} g {y} (l , u) → let (d , m , E) = pullback-cover c g in
+    { upper  = λ {Δ} g {y} (l , u) → let pulled d m E = pullback-cover c g in
         ≤-local d (≤-resp-≈ F (at-⁂ f (cover c) m (y ∘ cover d) ○ (refl⟩∘⟨ (⟨⟩-cong₂ (⟺ E) refl ○ ⟺ ⟨⟩∘)) ○ sym-assoc)
                     (assoc ○ (refl⟩∘⟨ ⟺ E) ○ sym-assoc)
           (IsSup.upper p m (≤-resp-≈ F (lift a E) refl (≤-stable (cover d) l)
                            , ≤-resp-≈ F refl (lift b E) (≤-stable (cover d) u))))
-    ; approx = λ {Δ} g {ε} q → let (d , m , E) = pullback-cover c g in
+    ; approx = λ {Δ} g {ε} q → let pulled d m E = pullback-cover c g in
         fix d m E (IsSup.approx p m (<-resp-≈ (∘-0 (cover d)) refl (<-stable (cover d) q)))
     }
     where

@@ -61,6 +61,28 @@ module HeytingSubobjects-Properties (H : HeytingSubobjects) where
     counit : f ^* ∀ₛ f φ ≤ₛ φ
     counit = from (^*⊣∀ f {∀ₛ f φ} {φ}) (≤ₛ-refl {x = ∀ₛ f φ})
 
+  -- Using ∀ at the current stage.
+  ⊩-∀-now : ∀ {a : Γ ⇒ Y} (f : X ⇒ Y) {φ} → a ⊩ ∀ₛ f φ → (b : Γ ⇒ X) → f ∘ b ≈ a → b ⊩ φ
+  ⊩-∀-now f {φ} p b eq = to (⊩-∀ f {φ}) p id b (eq ○ ⟺ identityʳ)
+
+  ∀-cong : ∀ (f : X ⇒ Y) {S T} → S ≅ₛ T → ∀ₛ f S ≅ₛ ∀ₛ f T
+  ∀-cong f {S} {T} eq = ⊩-ext {φ = ∀ₛ f S} {∀ₛ f T} (mk⇔
+    (λ h → from (⊩-∀ f {T}) λ g b e → ⊩-≅ {φ = S} {T} eq (to (⊩-∀ f {S}) h g b e))
+    (λ h → from (⊩-∀ f {S}) λ g b e → ⊩-≅ {φ = T} {S} (≅ₛ-sym {x = S} {T} eq) (to (⊩-∀ f {T}) h g b e)))
+
+  ∀-id : ∀ {S : Sub X} → ∀ₛ id S ≅ₛ S
+  ∀-id {S = S} = ⊩-ext {φ = ∀ₛ id S} {S} (mk⇔
+    (λ h → ⊩-∀-now id {S} h _ identityˡ)
+    (λ h → from (⊩-∀ id {S}) λ g b e → ⊩-resp-≈ (⟺ e ○ identityˡ) (⊩-stable g h)))
+
+  ∀-∘ : ∀ {Z} (f : X ⇒ Y) (g : Y ⇒ Z) {S} → ∀ₛ (g ∘ f) S ≅ₛ ∀ₛ g (∀ₛ f S)
+  ∀-∘ f g {S} = ⊩-ext {φ = ∀ₛ (g ∘ f) S} {∀ₛ g (∀ₛ f S)} λ {_} {a} → mk⇔
+    (λ h → from (⊩-∀ g {∀ₛ f S}) λ k c e → from (⊩-∀ f {S}) λ k′ b e′ →
+       to (⊩-∀ (g ∘ f) {S}) h (k ∘ k′) b
+         (assoc ○ (refl⟩∘⟨ e′) ○ extendʳ e))
+    (λ h → from (⊩-∀ (g ∘ f) {S}) λ k b e →
+       ⊩-∀-now f {S} (to (⊩-∀ g {∀ₛ f S}) h k (f ∘ b) (sym-assoc ○ e)) b Equiv.refl)
+
   infixr 5 _⇨ₛ_
 
   -- Implication: S ⇨ T = ∀_{ι S} (ι S)^* T (Elephant A1.4.13).
@@ -78,6 +100,11 @@ module HeytingSubobjects-Properties (H : HeytingSubobjects) where
        ⊩-resp-≈ fac (to (⊩-^* (ιₛ φ) {ψ}) (to (⊩-∀ (ιₛ φ) {ιₛ φ ^* ψ}) a⊩ g w fac)))
     (λ h → from (⊩-∀ (ιₛ φ) {ιₛ φ ^* ψ}) λ g b eq →
        from (⊩-^* (ιₛ φ) {ψ}) (⊩-resp-≈ (⟺ eq) (h {_} g (mk⊩ b eq))))
+
+  -- Using ⇨ at the current stage.
+  ⊩-⇨-now : ∀ {a : Γ ⇒ X} {φ ψ} → a ⊩ φ ⇨ₛ ψ → a ⊩ φ → a ⊩ ψ
+  ⊩-⇨-now {φ = φ} {ψ} p x =
+    ⊩-resp-≈ identityʳ (to (⊩-⇨ {φ = φ} {ψ}) p id (⊩-resp-≈ (⟺ identityʳ) x))
 
   ∀-mono : ∀ (f : X ⇒ Y) {S T} → S ≤ₛ T → ∀ₛ f S ≤ₛ ∀ₛ f T
   ∀-mono f {S} {T} p = ⊩⇒≤ {φ = ∀ₛ f S} {∀ₛ f T} (from (⊩-∀ f {T}) λ g b eq →
@@ -105,6 +132,18 @@ module HeytingSubobjects-Properties (H : HeytingSubobjects) where
        ⊩-resp-≈ {φ = T} sym-assoc (to (⊩-^* {a = a ∘ g} f {T})
          (to (⊩-⇨ {a = a} {φ = f ^* S} {f ^* T}) h g
            (from (⊩-^* {a = a ∘ g} f {S}) (⊩-resp-≈ {φ = S} assoc aS))))))
+
+  ^*-¬ : ∀ (f : X ⇒ Y) {S} → f ^* (¬ₛ S) ≅ₛ ¬ₛ (f ^* S)
+  ^*-¬ f {S} = ⊩-ext λ {_} {a} → mk⇔
+    (λ h → from (⊩-⇨ {a = a} {φ = f ^* S}) λ g x →
+       ⊥-move (to (⊩-⇨ {a = f ∘ a} {φ = S}) (to (⊩-^* {a = a} f {¬ₛ S}) h) g
+         (⊩-resp-≈ {φ = S} sym-assoc (to (⊩-^* {a = a ∘ g} f {S}) x))))
+    (λ h → from (⊩-^* {a = a} f {¬ₛ S}) (from (⊩-⇨ {a = f ∘ a} {φ = S}) λ g x →
+       ⊥-move (to (⊩-⇨ {a = a} {φ = f ^* S}) h g
+         (from (⊩-^* {a = a ∘ g} f {S}) (⊩-resp-≈ {φ = S} assoc x)))))
+    where
+    ⊥-move : ∀ {Δ A B} {b : Δ ⇒ A} {c : Δ ⇒ B} → b ⊩ ⊥ₛ → c ⊩ ⊥ₛ
+    ⊥-move {b = b} {c} p = from (⊩-⊥ {a = c}) (to (⊩-⊥ {a = b}) p)
 
   ∀-Beck–Chevalley : ∀ {A B C} {f : A ⇒ B} {g : C ⇒ B} (p : Pullback f g) {S} →
                      g ^* ∀ₛ f S ≅ₛ ∀ₛ (Pullback.p₂ p) (Pullback.p₁ p ^* S)

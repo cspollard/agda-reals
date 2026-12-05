@@ -5,6 +5,9 @@
 -- stage compose, pull back along any map, and are effective, so that an
 -- element given on a cover and unique there descends.
 --
+-- pullback-cover c g returns a PulledBack record, pulled d m square,
+-- with square : g ∘ cover d ≈ cover c ∘ m.
+--
 -- Cover and BinaryCover themselves are defined in Subobject.Base, beside
 -- the local character of forcing (⊩-local).
 ------------------------------------------------------------------------
@@ -16,6 +19,7 @@ open import Categories.Category.Extensive using (Extensive)
 module Categories.Internal.Cover
   {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞) where
 
+open import Level using (_⊔_)
 open import Data.Product.Base using (_,_; Σ-syntax)
 
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
@@ -115,14 +119,28 @@ swapᵇ b = record
 ------------------------------------------------------------------------
 -- Covers pull back along any map.
 
-pullback-cover : ∀ {Δ} (c : Cover Γ) (g : Δ ⇒ Γ) →
-                 Σ[ d ∈ Cover Δ ] Σ[ k ∈ Γ′ d ⇒ Γ′ c ] g ∘ cover d ≈ cover c ∘ k
-pullback-cover c g =
-    record { cover  = P.p₂
-           ; covers = Regular.pullback-of-regularepi-is-regularepi regular (cover c) (Cover.covers c) pb }
-  , P.p₁ , ⟺ P.commute
+-- Pullbacks, opaque so that conversion never unfolds agda-categories'
+-- product-and-equaliser construction (as in Subobject.Lattice).
+private
+  opaque
+    pullback : ∀ {A B C} (f : A ⇒ C) (g : B ⇒ C) → Pullback f g
+    pullback = FinitelyComplete.pullback (Regular.finitely-complete regular)
+
+-- A cover d of Δ over the cover c of Γ, along g : Δ ⇒ Γ.
+record PulledBack {Δ} (c : Cover Γ) (g : Δ ⇒ Γ) : Set (o ⊔ ℓ ⊔ e) where
+  constructor pulled
+  field
+    cov    : Cover Δ
+    lift   : Γ′ cov ⇒ Γ′ c
+    square : g ∘ cover cov ≈ cover c ∘ lift
+
+pullback-cover : ∀ {Δ} (c : Cover Γ) (g : Δ ⇒ Γ) → PulledBack c g
+pullback-cover c g = pulled
+  (record { cover  = P.p₂
+          ; covers = Regular.pullback-of-regularepi-is-regularepi regular (cover c) (Cover.covers c) pb })
+  P.p₁ (⟺ P.commute)
   where
-  pb = FinitelyComplete.pullback (Regular.finitely-complete regular) (cover c) g
+  pb = pullback (cover c) g
   module P = Pullback pb
 
 ------------------------------------------------------------------------

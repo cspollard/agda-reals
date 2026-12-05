@@ -66,7 +66,10 @@ _≅ₛ_ {X} = Poset._≈_ (Subobjects X)
 module _ {X : Obj} where
   open Poset (Subobjects X) public
     using () renaming (refl to ≤ₛ-refl; trans to ≤ₛ-trans; antisym to ≤ₛ-antisym;
-                       reflexive to ≅ₛ⇒≤ₛ; isPartialOrder to ≤ₛ-isPartialOrder)
+                       reflexive to ≅ₛ⇒≤ₛ; isPartialOrder to ≤ₛ-isPartialOrder;
+                       isEquivalence to ≅ₛ-isEquivalence)
+  open Poset.Eq (Subobjects X) public
+    using () renaming (refl to ≅ₛ-refl; sym to ≅ₛ-sym; trans to ≅ₛ-trans)
 
 ------------------------------------------------------------------------
 -- Forcing
@@ -99,6 +102,13 @@ open _⊩_ public
 
 ≤⇒⊩ : ∀ {φ ψ : Sub X} → φ ≤ₛ ψ → ιₛ φ ⊩ ψ
 ≤⇒⊩ {φ = φ} p = ⊩-≤ p (⊩-ι φ)
+
+⊩-≅ : ∀ {a : Γ ⇒ X} {φ ψ} → φ ≅ₛ ψ → a ⊩ φ → a ⊩ ψ
+⊩-≅ {φ = φ} {ψ} eq = ⊩-≤ {φ = φ} {ψ} (≅ₛ⇒≤ₛ eq)
+
+-- The witness is unique, since ιₛ φ is mono.
+⊩-witness-unique : ∀ {a : Γ ⇒ X} {φ} (p q : a ⊩ φ) → witness p ≈ witness q
+⊩-witness-unique {φ = φ} p q = ιₛ-mono φ _ _ (factors p ○ ⟺ (factors q))
 
 ------------------------------------------------------------------------
 -- Covers of a stage: a single regular epi (for ∃), and a pair that is
