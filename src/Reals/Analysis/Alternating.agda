@@ -50,7 +50,7 @@ open import Categories.Object.OrderedField.Properties regular extensive
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·; ·-monoˡ-≤; 0≤-sq; 0≤-half)
+open import Reals.Analysis.Estimates regular extensive F using (0≤-·; ·-monoˡ-≤; 0≤-sq; 0≤-half)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; mkCauchy)
 open import Reals.Analysis.Bridge regular extensive pnno F using (r-odd; ≈-ind)
 open import Reals.Analysis.Series regular extensive pnno F M

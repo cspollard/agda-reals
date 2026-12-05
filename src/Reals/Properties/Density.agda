@@ -61,7 +61,7 @@ module _ (F : OrderedField) where
     0<1 = OFP.0<1′ F
 
     <+1 = OFP.<+1 F
-    +1-∘ = OFP.+1-∘ F
+    ∘-+1 = OFP.∘-+1 F
     add-sub = OFP.add-sub F
     sub-add = OFP.sub-add F
 
@@ -135,7 +135,7 @@ module _ (F : OrderedField) where
       let (c , k , k<z+1 , z<k+1) = near-ℕ F 0<z z+1<b
           g = cover c
           (l , r) = step (X ∘ g) (Y ∘ g) (z ∘ g) (n₂ ∘ g) k (shift g zz)
-                      (F.<-resp-≈ (+1-∘ (X F.+ F.1#) g ○ H.+-congʳ _ (+1-∘ X g)) refl (F.<-stable g X+2<Y))
+                      (F.<-resp-≈ (∘-+1 (X F.+ F.1#) g ○ H.+-congʳ _ (∘-+1 X g)) refl (F.<-stable g X+2<Y))
                       k<z+1 z<k+1
       in c , sucᴺ k , n₂ ∘ g , l , r
 
@@ -146,9 +146,9 @@ module _ (F : OrderedField) where
       let (c ▸ (b , z+1<b)) = IsArchimedean.archimedean arch (z F.+ F.1#)
           g = cover c
       in reindex c (stage₃ (X ∘ g) (Y ∘ g) (z ∘ g) (a ∘ g) b (shift g zz)
-                     (F.<-resp-≈ (+1-∘ (X F.+ F.1#) g ○ H.+-congʳ _ (+1-∘ X g)) refl (F.<-stable g X+2<Y))
+                     (F.<-resp-≈ (∘-+1 (X F.+ F.1#) g ○ H.+-congʳ _ (∘-+1 X g)) refl (F.<-stable g X+2<Y))
                      (F.<-resp-≈ (F.∘-0 g) refl (F.<-stable g 0<z))
-                     (F.<-resp-≈ (+1-∘ z g) refl z+1<b))
+                     (F.<-resp-≈ (∘-+1 z g) refl z+1<b))
 
   -- Between X and Y > X + 2 lies a difference of naturals, locally.
   between-ℕ : IsArchimedean F → ∀ {Δ} (X Y : Δ ⇒ F.Carrier) → X F.+ F.1# F.+ F.1# F.< Y → Between X Y
@@ -161,7 +161,7 @@ module _ (F : OrderedField) where
                 (H.+-congˡ _ (HP.-‿involutive _ (X ∘ g)) ○ H.+-comm _ (ι ∘ a) (X ∘ g))
                 (OFP.<⇒0<- F (F.<-resp-≈ (F.∘-- X g) refl -X<a))
     in reindex c (stage₂ arch (X ∘ g) (Y ∘ g) z a refl
-                   (F.<-resp-≈ (+1-∘ (X F.+ F.1#) g ○ H.+-congʳ _ (+1-∘ X g)) refl (F.<-stable g X+2<Y))
+                   (F.<-resp-≈ (∘-+1 (X F.+ F.1#) g ○ H.+-congʳ _ (∘-+1 X g)) refl (F.<-stable g X+2<Y))
                    0<z)
 
 ------------------------------------------------------------------------

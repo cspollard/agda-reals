@@ -48,7 +48,7 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ)
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·; ·-monoʳ-≤; 0<2; half; two-half; half-pos; halves; half-∘; half<1; 0≤half)
+open import Reals.Analysis.Estimates regular extensive F using (0≤-·; ·-monoʳ-≤; 0<2; half; two-half; half-pos; halves; half-∘; half<1; 0≤half)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; mkCauchy)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-+)
 open import Reals.Analysis.Series regular extensive pnno F M
@@ -64,7 +64,7 @@ open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; g-η) renaming (_×_ to _×ᶜ_)
 open OF.OrderedField F
-open Lattice.Lattice regular extensive F M using (∣_∣; ∣∣-∘; ∣∣-cong)
+open Lattice.Lattice regular extensive F M using (∣_∣; ∘-∣∣; ∣∣-cong)
 
 private
   variable
@@ -221,7 +221,7 @@ module _ {Γ} {a : Γ ×ᶜ N ⇒ C}
     u : Γ ×ᶜ N ⇒ C
     u = ∣ a - 0# ∣
     u-at : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → u ∘ ⟨ g , n ⟩ ≈ ∣ a ∘ ⟨ g , n ⟩ - 0# ∣
-    u-at {Δ} g n = ∣∣-∘ _ _ ○ ∣∣-cong (∘-+ a (- 0#) _ ○ H.+-congˡ Δ (∘-- 0# _ ○ H.-‿cong Δ (∘-0 _)))
+    u-at {Δ} g n = ∘-∣∣ _ _ ○ ∣∣-cong (∘-+ a (- 0#) _ ○ H.+-congˡ Δ (∘-- 0# _ ○ H.-‿cong Δ (∘-0 _)))
     base : ∀ {Δ} (g : Δ ⇒ Γ) → u ∘ ⟨ g , ℕ.zero ⟩ ≤ P ∘ ⟨ g , ℕ.zero ⟩
     base g = ≤-resp-≈ F (⟺ (u-at g ℕ.zero)) (⟺ (pow-zero half g)) (to (within⇔dist M) (start g))
     stp : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → u ∘ ⟨ g , n ⟩ ≤ P ∘ ⟨ g , n ⟩ →

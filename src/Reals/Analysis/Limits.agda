@@ -290,13 +290,13 @@ limit-squeeze {x = x} {y} {z} {l} cx cz sq g ε p =
 -- argument (Within.max-within), so they commute with limits.
 
 module _ (Mx : Lattice.Max) where
-  open Lattice.Lattice Mx using (max; min; min-def; max-∘; ∣_∣)
+  open Lattice.Lattice Mx using (max; min; min-def; ∘-max; ∣_∣)
 
   limit-max : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
               Converges (max x y) (max l m)
   limit-max {x = x} {y} {l} {m} cx cy g ε p =
     mapᴸ (λ k (M , t , u) → M , mkTail λ h j →
-           within-resp refl (⟺ (max-∘ x y _)) (⟺ (max-∘ l m _))
+           within-resp refl (⟺ (∘-max x y _)) (⟺ (∘-max l m _))
              (max-within Mx (tail t h j) (tail u h j)))
          (converges-pair cx cy g ε ε p p)
 

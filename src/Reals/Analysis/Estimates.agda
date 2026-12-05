@@ -14,13 +14,10 @@
 open import Categories.Category.Core using (Category)
 open import Categories.Category.Regular using (Regular)
 open import Categories.Category.Extensive using (Extensive)
-open import Categories.Category.Complete.Finitely using (FinitelyComplete)
-open import Categories.Object.NaturalNumbers.Parametrized using (ParametrizedNNO)
 import Categories.Object.OrderedField as OF
 
 module Reals.Analysis.Estimates
   {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞)
-  (pnno : ParametrizedNNO 𝒞 (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   (F : OF.OrderedField regular extensive)
   where
 
@@ -33,9 +30,8 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField.Properties regular extensive
-  using (≤-resp-≈; +-mono-≤; +-mono-<-<; ≤⇒0≤-; 0≤-⇒≤; neg-pos; ·-#0ˡ; 0<1′; inv-pos)
+  using (Within; mkWithin; ≤-resp-≈; +-mono-≤; +-mono-<-<; ≤⇒0≤-; 0≤-⇒≤; neg-pos; ·-#0ˡ; 0<1′; inv-pos)
 import Categories.Object.OrderedField.Properties regular extensive as P
-open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 import Reals.RingSolver as RingSolver
 
 open Category 𝒞

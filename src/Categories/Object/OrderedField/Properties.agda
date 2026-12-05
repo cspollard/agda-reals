@@ -16,6 +16,7 @@ open import Categories.Category.Extensive using (Extensive)
 module Categories.Object.OrderedField.Properties
   {o ℓ e} {𝒞 : Category o ℓ e} (regular : Regular 𝒞) (extensive : Extensive 𝒞) where
 
+open import Level using () renaming (_⊔_ to _⊔ˡ_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
@@ -54,6 +55,15 @@ module _ (F : OrderedField) where
     module RS (Γ : Obj) = RingSolver (homRing Γ)
 
   ----------------------------------------------------------------------
+  -- |a − b| ≤ ε, as two inequalities (re-exported by Reals.Specification)
+
+  record Within {Γ} (ε a b : Γ ⇒ Carrier) : Set (o ⊔ˡ ℓ ⊔ˡ e) where
+    constructor mkWithin
+    field
+      upper : a - b ≤ ε
+      lower : b - a ≤ ε
+
+  ----------------------------------------------------------------------
   -- Ring identities used throughout
 
   -- (u + a) − a = u
@@ -75,8 +85,8 @@ module _ (F : OrderedField) where
       H.+-congʳ Γ (H.sym Γ eq ○ H.+-comm Γ r s) ○ H.+-assoc Γ s r (- r)
     ○ H.+-congˡ Γ (H.-‿inverseʳ Γ r) ○ H.+-identityʳ Γ s
 
-  +1-∘ : ∀ (u : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → (u + 1#) ∘ g ≈ u ∘ g + 1#
-  +1-∘ {Δ = Δ} u g = ∘-+ u 1# g ○ H.+-congˡ Δ (∘-1 g)
+  ∘-+1 : ∀ (u : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → (u + 1#) ∘ g ≈ u ∘ g + 1#
+  ∘-+1 {Δ = Δ} u g = ∘-+ u 1# g ○ H.+-congˡ Δ (∘-1 g)
 
   0<1′ : 0# {Γ} < 1#
   0<1′ = <-resp-≈ (∘-0 !) (∘-1 !) (<-stable ! 0<1)

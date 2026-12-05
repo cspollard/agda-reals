@@ -53,7 +53,7 @@ open import Categories.Object.OrderedField.Properties regular extensive
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean; IsCauchyComplete; IsRegular; IsLimit)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (·-monoˡ-≤)
+open import Reals.Analysis.Estimates regular extensive F using (·-monoˡ-≤)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-·; ι-+; ι-suc; ι-nonneg; ι-mono; r-odd; r-scale)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (small)
 open import Reals.Analysis.Extreme regular extensive pnno F M using (evt-core)

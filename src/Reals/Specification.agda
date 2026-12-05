@@ -62,6 +62,8 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
+open import Categories.Object.OrderedField.Properties regular extensive public
+  using (Within; module Within; mkWithin)
 open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
   using (N; s) renaming (zero to zeroᴺ)
@@ -119,12 +121,6 @@ module _ (F : OrderedField) where
     one = assoc ○ fromℕᴿ-suc {F.commutativeRing} zeroᴺ
         ○ H.+-congʳ (fromℕᴿ-zero {F.commutativeRing}) ○ H.+-identityˡ F.1#
 
-  -- |a − b| ≤ ε, as two inequalities.
-  record Within {Γ} (ε a b : Γ ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where
-    constructor mkWithin
-    field
-      upper : a F.- b F.≤ ε
-      lower : b F.- a F.≤ ε
 
   ----------------------------------------------------------------------
   -- Archimedean
@@ -141,12 +137,12 @@ module _ (F : OrderedField) where
   record IsRegular {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where
     field
       modulus : ∀ {Δ} (g : Δ ⇒ Γ) (m n : Δ ⇒ N) →
-                Within (1/[1+ m ] F.+ 1/[1+ n ]) (x ∘ ⟨ g , m ⟩) (x ∘ ⟨ g , n ⟩)
+                Within F (1/[1+ m ] F.+ 1/[1+ n ]) (x ∘ ⟨ g , m ⟩) (x ∘ ⟨ g , n ⟩)
 
   -- |xₙ − l| ≤ 1/(n+1).
   record IsLimit {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) (l : Γ ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where
     field
-      converges : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → Within 1/[1+ n ] (x ∘ ⟨ g , n ⟩) (l ∘ g)
+      converges : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → Within F 1/[1+ n ] (x ∘ ⟨ g , n ⟩) (l ∘ g)
 
   -- Limits exist locally (internal ∃). In an Archimedean field they are
   -- unique, so they descend to Γ.

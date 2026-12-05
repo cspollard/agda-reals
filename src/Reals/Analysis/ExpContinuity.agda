@@ -59,14 +59,14 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fr
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean; IsCauchyComplete)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (bound-·; 0≤-·; within-nonneg; ·-monoˡ-≤)
+open import Reals.Analysis.Estimates regular extensive F using (bound-·; 0≤-·; within-nonneg; ·-monoˡ-≤)
 open import Reals.Analysis.Limits regular extensive pnno F
   using (Converges; limit-resp; limit-const; limit-stable; limit-shift; limit-≤; limit-within)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-suc; ≈-ind)
 open import Reals.Analysis.Series regular extensive pnno F M using (psum; psum-zero; psum-suc; ≤-ind; dominate)
 open import Reals.Analysis.Continuity regular extensive pnno F M using (Continuous; lipschitz-cont)
 open import Reals.Analysis.Exp regular extensive pnno F M using (term; term-zero; term-suc; expS; exp; exp-converges)
-open Lattice.Lattice regular extensive F M using (∣_∣; ∣∣-∘; ∣∣-cong)
+open Lattice.Lattice regular extensive F M using (∣_∣; ∘-∣∣; ∣∣-cong)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
@@ -119,10 +119,10 @@ private
        W (ε ∘ ⟨ a , ℕ.suc n ⟩) (u ∘ ⟨ a , ℕ.suc n ⟩) 0#) →
     ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → W (ε ∘ ⟨ a , n ⟩) (u ∘ ⟨ a , n ⟩) 0#
   within-ind ε u base step a n =
-    from W-abs (≤-resp-≈ F (∣∣-∘ u _) refl (≤-ind ∣ u ∣ ε
-      (λ b → ≤-resp-≈ F (⟺ (∣∣-∘ u _)) refl (to W-abs (base b)))
-      (λ b m p → ≤-resp-≈ F (⟺ (∣∣-∘ u _)) refl
-                   (to W-abs (step b m (from W-abs (≤-resp-≈ F (∣∣-∘ u _) refl p)))))
+    from W-abs (≤-resp-≈ F (∘-∣∣ u _) refl (≤-ind ∣ u ∣ ε
+      (λ b → ≤-resp-≈ F (⟺ (∘-∣∣ u _)) refl (to W-abs (base b)))
+      (λ b m p → ≤-resp-≈ F (⟺ (∘-∣∣ u _)) refl
+                   (to W-abs (step b m (from W-abs (≤-resp-≈ F (∘-∣∣ u _) refl p)))))
       a n))
 
   -- a sequence in n at a point x of stage Δ

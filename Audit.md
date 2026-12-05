@@ -19,6 +19,8 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
 ## 2. Cross-Cutting Findings
 
 ### 2.1 API Consistency
+**Status (2026-12-05): done.** Precomposition lemmas renamed to `∘-op`: `∘-max`, `∘-min`, `∘-∣∣`, `∘-quot`, `∘-rem`, `∘-euclid`, `∘-num`, `∘-den`, `∘-+1`. `Within` moved to `OrderedField/Properties`, and `Estimates` no longer takes `pnno`. Kept as intended: `OrderedField/Properties` takes `F` per lemma, since modules such as Images, Uniqueness and Transport use it for two fields. The 3- vs 5-parameter split in `Reals.Properties` reflects which modules need ℚ. See PLAN §6.
+
 - **Inconsistent module parameterization**:
   - `OrderedField/Properties.agda` takes `F` per-definition (`module _ (F : OrderedField)`), whereas `Bounds.agda` and `Lattice.agda` take `F` at the module header.
   - `Reals.Properties.*` splits between 3-parameter (`regular, extensive, pnno`) and 5-parameter (`regular, extensive, pnno, ℚ, isRationals`) modules.

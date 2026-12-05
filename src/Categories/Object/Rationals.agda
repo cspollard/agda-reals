@@ -49,7 +49,7 @@ module ℕ = ℤ.ℕ
 open ℕ using (N; s; 𝟚; if_then_else_)
 open ℤ using (Z; fromℕ; abs; sgn)
 open import Categories.Object.NaturalNumbers.Division regular extensive pnno
-  using (quot; quot-∘; quot-cong; scale; suc-scale; rem-zero-exact; lden; lden-∘; lden-cong; lden-divides; lden-resp)
+  using (quot; ∘-quot; quot-cong; scale; suc-scale; rem-zero-exact; lden; lden-∘; lden-cong; lden-divides; lden-resp)
 
 open Category 𝒞
 open HomReasoning
@@ -80,11 +80,11 @@ private
   module ZR (Γ : Obj) = Alg.CommutativeRing (ℤ.homRing Γ)
   module ZS (Γ : Obj) = CSProps (ZR.*-commutativeSemigroup Γ)
 
-  num-∘ : ∀ (f : Γ ⇒ Frac) (k : Δ ⇒ Γ) → num f ∘ k ≈ num (f ∘ k)
-  num-∘ f k = assoc
+  ∘-num : ∀ (f : Γ ⇒ Frac) (k : Δ ⇒ Γ) → num f ∘ k ≈ num (f ∘ k)
+  ∘-num f k = assoc
 
-  den-∘ : ∀ (f : Γ ⇒ Frac) (k : Δ ⇒ Γ) → den f ∘ k ≈ den (f ∘ k)
-  den-∘ f k = assoc ○ (refl⟩∘⟨ (assoc ○ (refl⟩∘⟨ assoc)))
+  ∘-den : ∀ (f : Γ ⇒ Frac) (k : Δ ⇒ Γ) → den f ∘ k ≈ den (f ∘ k)
+  ∘-den f k = assoc ○ (refl⟩∘⟨ (assoc ○ (refl⟩∘⟨ assoc)))
 
 -- Equality of fractions.
 infix 4 _~_
@@ -109,8 +109,8 @@ f ~ g = num f ℤ.· den g ≈ num g ℤ.· den f
 
 ~-stable : ∀ {f g : Γ ⇒ Frac} (k : Δ ⇒ Γ) → f ~ g → f ∘ k ~ g ∘ k
 ~-stable {f = f} {g} k p =
-    ZR.*-cong _ (⟺ (num-∘ f k)) (⟺ (den-∘ g k)) ○ ⟺ (ℤ.∘-· _ _ k)
-  ○ (p ⟩∘⟨refl) ○ ℤ.∘-· _ _ k ○ ZR.*-cong _ (num-∘ g k) (den-∘ f k)
+    ZR.*-cong _ (⟺ (∘-num f k)) (⟺ (∘-den g k)) ○ ⟺ (ℤ.∘-· _ _ k)
+  ○ (p ⟩∘⟨refl) ○ ℤ.∘-· _ _ k ○ ZR.*-cong _ (∘-num g k) (∘-den f k)
 
 ------------------------------------------------------------------------
 -- The normal form: least denominator.
@@ -135,7 +135,7 @@ private
 
   rnum-∘ : ∀ (p : Γ ⇒ Z) (q : Γ ⇒ N) (k : Δ ⇒ Γ) → rnum p q ∘ k ≈ rnum (p ∘ k) (q ∘ k)
   rnum-∘ p q k = ℤ.∘-· _ _ k ○ ZR.*-cong _ assoc
-    (assoc ○ (refl⟩∘⟨ (quot-∘ _ _ k ○ quot-cong refl
+    (assoc ○ (refl⟩∘⟨ (∘-quot _ _ k ○ quot-cong refl
       (ℕ.∘-· _ _ k ○ ℕ.·-cong assoc (ℕ.∘-suc _ k ○ (refl⟩∘⟨ rden-∘ p q k))))))
 
   reduce-elt : ∀ (f : Γ ⇒ Frac) → reduce ∘ f ≈ ⟨ rnum (num f) (π₂ ∘ f) , rden (num f) (π₂ ∘ f) ⟩
@@ -276,10 +276,10 @@ private
   numʳ = pullʳ project₂
 
   denˡ : ∀ {f g : Γ ⇒ Frac} → den π₁ ∘ ⟨ f , g ⟩ ≈ den f
-  denˡ = den-∘ π₁ _ ○ den-cong project₁
+  denˡ = ∘-den π₁ _ ○ den-cong project₁
 
   denʳ : ∀ {f g : Γ ⇒ Frac} → den π₂ ∘ ⟨ f , g ⟩ ≈ den g
-  denʳ = den-∘ π₂ _ ○ den-cong project₂
+  denʳ = ∘-den π₂ _ ○ den-cong project₂
 
 num-⊞ : ∀ (f g : Γ ⇒ Frac) → num (f ⊞ g) ≈ num f ℤ.· den g ℤ.+ num g ℤ.· den f
 num-⊞ f g = sym-assoc ○ (project₁ ⟩∘⟨refl) ○ ℤ.∘-+ _ _ _
@@ -527,7 +527,7 @@ private
 
   cross-∘ : ∀ (f g : Γ ⇒ Frac) (k : Δ ⇒ Γ) →
             (num f ℤ.· den g) ∘ k ≈ num (f ∘ k) ℤ.· den (g ∘ k)
-  cross-∘ f g k = ℤ.∘-· _ _ k ○ ZR.*-cong _ (num-∘ f k) (den-∘ g k)
+  cross-∘ f g k = ℤ.∘-· _ _ k ○ ZR.*-cong _ (∘-num f k) (∘-den g k)
 
   cross-elt : ∀ (x y : Γ ⇒ Q) →
               cross ∘ ⟨ x , y ⟩ ≈ ⟨ num (ι ∘ x) ℤ.· den (ι ∘ y) , num (ι ∘ y) ℤ.· den (ι ∘ x) ⟩
@@ -676,7 +676,7 @@ private
   num-pos h = from <-cross (<F-resp-~ (~-sym ι-0) ~-refl (from 0<F⇔ h))
 
   nι-∘ : ∀ (x : Γ ⇒ Q) (g : Δ ⇒ Γ) → num (ι ∘ x) ∘ g ≈ num (ι ∘ x ∘ g)
-  nι-∘ x g = num-∘ _ g ○ (refl⟩∘⟨ assoc)
+  nι-∘ x g = ∘-num _ g ○ (refl⟩∘⟨ assoc)
 
   #-split : ∀ {x : Γ ⇒ Q} → x QR.# 0# →
             Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c QR.< 0# × 0# QR.< x ∘ e₂ c)

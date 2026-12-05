@@ -40,7 +40,7 @@ open import Categories.Object.OrderedField.Properties regular extensive
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean; IsCauchyComplete)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (bound-·; 0≤-·; ·-monoˡ-≤)
+open import Reals.Analysis.Estimates regular extensive F using (bound-·; 0≤-·; ·-monoˡ-≤)
 open import Reals.Analysis.Limits regular extensive pnno F
   using (Converges; limit-stable; limit-double; limit-neg; limit-−; limit-≤)
 open import Reals.Analysis.Products regular extensive pnno F using (limit-·)

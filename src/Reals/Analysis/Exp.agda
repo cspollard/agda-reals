@@ -54,7 +54,7 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ)
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean; IsCauchyComplete)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; bound-·; 0≤-·; ·-monoʳ-≤; half; two-half; half-pos)
+open import Reals.Analysis.Estimates regular extensive F using (sq-bound; bound-·; 0≤-·; ·-monoʳ-≤; half; two-half; half-pos)
 open import Reals.Analysis.Limits regular extensive pnno F
   using (Converges; Tail; mkTail; tail; limit-resp; limit-const; limit-+)
 open import Reals.Analysis.Products regular extensive pnno F using (limit-·)

@@ -123,7 +123,7 @@ module _ (F : OrderedField) where
 
     0<1 = OFP.0<1′ F
     <+1 = OFP.<+1 F
-    +1-∘ = OFP.+1-∘ F
+    ∘-+1 = OFP.∘-+1 F
 
 
   near-ℕ : ∀ {Γ} {z : Γ ⇒ F.Carrier} {b : Γ ⇒ N} → F.0# F.< z → z F.+ F.1# F.< ι ∘ b →
@@ -165,16 +165,16 @@ module _ (F : OrderedField) where
       at-z = pullʳ project₁
 
       R-in : R′ a m → ⟨ a , m ⟩ ⊩ Rₛ
-      R-in r = from (^*< _ _ _) (F.<-resp-≈ (⟺ at-ι) (⟺ (+1-∘ _ _ ○ H.+-congʳ _ at-z)) r)
+      R-in r = from (^*< _ _ _) (F.<-resp-≈ (⟺ at-ι) (⟺ (∘-+1 _ _ ○ H.+-congʳ _ at-z)) r)
 
       R-out : ⟨ a , m ⟩ ⊩ Rₛ → R′ a m
-      R-out p = F.<-resp-≈ at-ι (+1-∘ _ _ ○ H.+-congʳ _ at-z) (to (^*< _ _ _) p)
+      R-out p = F.<-resp-≈ at-ι (∘-+1 _ _ ○ H.+-congʳ _ at-z) (to (^*< _ _ _) p)
 
       U-in : U′ a m → ⟨ a , m ⟩ ⊩ Uₛ
-      U-in u = from (^*< _ _ _) (F.<-resp-≈ (⟺ at-z) (⟺ (+1-∘ _ _ ○ H.+-congʳ _ at-ι)) u)
+      U-in u = from (^*< _ _ _) (F.<-resp-≈ (⟺ at-z) (⟺ (∘-+1 _ _ ○ H.+-congʳ _ at-ι)) u)
 
       U-out : ⟨ a , m ⟩ ⊩ Uₛ → U′ a m
-      U-out p = F.<-resp-≈ at-z (+1-∘ _ _ ○ H.+-congʳ _ at-ι) (to (^*< _ _ _) p)
+      U-out p = F.<-resp-≈ at-z (∘-+1 _ _ ○ H.+-congʳ _ at-ι) (to (^*< _ _ _) p)
 
       E-in : R′ a m → U′ a m → a ⊩ Eₛ
       E-in r u = ⊩-resp-≈ project₁ (⊩-∃-intro π₁ {Sₛ} (from (⊩-∧ {φ = Rₛ} {Uₛ}) (R-in r , U-in u)))
@@ -196,10 +196,10 @@ module _ (F : OrderedField) where
       glue-φ c p q = ⊩-glue c (⊩-resp-≈ (⟺ ⟨⟩∘) p) (⊩-resp-≈ (⟺ ⟨⟩∘) q)
 
     R-stable : ∀ {Δ Δ′} {a : Δ ⇒ Γ} {m : Δ ⇒ N} (g : Δ′ ⇒ Δ) → R′ a m → R′ (a ∘ g) (m ∘ g)
-    R-stable {a = a} g r = F.<-resp-≈ assoc (+1-∘ (z ∘ a) g ○ H.+-congʳ _ assoc) (F.<-stable g r)
+    R-stable {a = a} g r = F.<-resp-≈ assoc (∘-+1 (z ∘ a) g ○ H.+-congʳ _ assoc) (F.<-stable g r)
 
     b-bound : ∀ (c : BinaryCover Γ) → z ∘ id ∘ e₂ c F.+ F.1# F.< ι ∘ b ∘ e₂ c
-    b-bound c = F.<-resp-≈ (+1-∘ z _ ○ H.+-congʳ _ (refl⟩∘⟨ ⟺ identityˡ)) assoc (F.<-stable _ z+1<b)
+    b-bound c = F.<-resp-≈ (∘-+1 z _ ○ H.+-congʳ _ (refl⟩∘⟨ ⟺ identityˡ)) assoc (F.<-stable _ z+1<b)
 
     base : ∀ {Δ} (a : Δ ⇒ Γ) → ⟨ a , zeroᴺ ⟩ ⊩ φ
     base a = φ-intro₂ (F.<-resp-≈ (⟺ (fromℕᴿ-zero {F.commutativeRing})) refl
@@ -214,7 +214,7 @@ module _ (F : OrderedField) where
              (F.<-resp-≈ (H.+-congʳ _ assoc ○ ⟺ (fromℕᴿ-suc {F.commutativeRing} (m ∘ e₁ c)))
                          (H.+-congʳ _ assoc) (F.+-mono-< F.1# l))))
            (φ-intro₁ (E-in (R-stable (e₂ c) r)
-             (F.<-resp-≈ assoc (+1-∘ _ _ ○ H.+-congʳ _ assoc) u)))
+             (F.<-resp-≈ assoc (∘-+1 _ _ ○ H.+-congʳ _ assoc) u)))
 
     step : ∀ {Δ} (a : Δ ⇒ Γ) (m : Δ ⇒ N) → ⟨ a , m ⟩ ⊩ φ → ⟨ a , sucᴺ m ⟩ ⊩ φ
     step a m p =

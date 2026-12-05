@@ -266,24 +266,24 @@ record Max : Set (o ⊔ ℓ ⊔ e) where
 module Lattice (M : Max) where
   open Max M public
 
-  max-∘ : ∀ (x y : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → max x y ∘ g ≈ max (x ∘ g) (y ∘ g)
-  max-∘ x y g = pullʳ ⟨⟩∘
+  ∘-max : ∀ (x y : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → max x y ∘ g ≈ max (x ∘ g) (y ∘ g)
+  ∘-max x y g = pullʳ ⟨⟩∘
 
   max-cong : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≈ x′ → y ≈ y′ → max x y ≈ max x′ y′
   max-cong p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
 
   ≤-maxˡ : ∀ (x y : Γ ⇒ Carrier) → x ≤ max x y
-  ≤-maxˡ x y = mk≤ λ g p → <-irrefl (proj₁ (to max-< (<-resp-≈ (max-∘ x y g) refl p)))
+  ≤-maxˡ x y = mk≤ λ g p → <-irrefl (proj₁ (to max-< (<-resp-≈ (∘-max x y g) refl p)))
 
   ≤-maxʳ : ∀ (x y : Γ ⇒ Carrier) → y ≤ max x y
-  ≤-maxʳ x y = mk≤ λ g p → <-irrefl (proj₂ (to max-< (<-resp-≈ (max-∘ x y g) refl p)))
+  ≤-maxʳ x y = mk≤ λ g p → <-irrefl (proj₂ (to max-< (<-resp-≈ (∘-max x y g) refl p)))
 
   -- max is the join for ≤.
   max-≤ : ∀ {x y z : Γ ⇒ Carrier} → max x y ≤ z ⇔ (x ≤ z × y ≤ z)
   max-≤ {x = x} {y} {z} = mk⇔
     (λ p → ≤-trans (≤-maxˡ x y) p , ≤-trans (≤-maxʳ x y) p)
     (λ (mk≤ f , mk≤ h) → mk≤ λ g p →
-      let (c , l , r) = to <-max (<-resp-≈ refl (max-∘ x y g) p)
+      let (c , l , r) = to <-max (<-resp-≈ refl (∘-max x y g) p)
       in initial-glue c (f (g ∘ e₁ c) (<-assoc l)) (h (g ∘ e₂ c) (<-assoc r)))
 
   max-comm : ∀ (x y : Γ ⇒ Carrier) → max x y ≈ max y x
@@ -331,8 +331,8 @@ module Lattice (M : Max) where
   max-·-nonneg : ∀ (x y : Γ ⇒ Carrier) {c : Γ ⇒ Carrier} → 0# ≤ c → max x y · c ≈ max (x · c) (y · c)
   max-·-nonneg x y {c} hc = ≤-antisym
     (mk≤ λ {Δ} g p →
-      let (a , b) = to max-< (<-resp-≈ (max-∘ _ _ g ○ max-cong (∘-· x c g) (∘-· y c g))
-                                       (∘-· _ c g ○ H.*-cong Δ (max-∘ x y g) refl) p)
+      let (a , b) = to max-< (<-resp-≈ (∘-max _ _ g ○ max-cong (∘-· x c g) (∘-· y c g))
+                                       (∘-· _ c g ○ H.*-cong Δ (∘-max x y g) refl) p)
           c≥0 = ≤-resp-≈ F (∘-0 g) refl (≤-stable F g hc)
       in <-irrefl (from max-< (·-cancelʳ-< F c≥0 a , ·-cancelʳ-< F c≥0 b)))
     (from max-≤ (·-monoʳ-≤ F hc (≤-maxˡ x y) , ·-monoʳ-≤ F hc (≤-maxʳ x y)))
@@ -349,8 +349,8 @@ module Lattice (M : Max) where
   min-def : ∀ (x y : Γ ⇒ Carrier) → min x y ≈ - max (- x) (- y)
   min-def x y = pullʳ (pullʳ ⁂∘⟨⟩)
 
-  min-∘ : ∀ (x y : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → min x y ∘ g ≈ min (x ∘ g) (y ∘ g)
-  min-∘ x y g = pullʳ ⟨⟩∘
+  ∘-min : ∀ (x y : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → min x y ∘ g ≈ min (x ∘ g) (y ∘ g)
+  ∘-min x y g = pullʳ ⟨⟩∘
 
   min-cong : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≈ x′ → y ≈ y′ → min x y ≈ min x′ y′
   min-cong p q = refl⟩∘⟨ ⟨⟩-cong₂ p q
@@ -392,10 +392,10 @@ module Lattice (M : Max) where
     }
 
   min-≤ˡ : ∀ (x y : Γ ⇒ Carrier) → min x y ≤ x
-  min-≤ˡ x y = mk≤ λ g p → <-irrefl (proj₁ (to (IsMin.<-min isMin) (<-resp-≈ refl (min-∘ x y g) p)))
+  min-≤ˡ x y = mk≤ λ g p → <-irrefl (proj₁ (to (IsMin.<-min isMin) (<-resp-≈ refl (∘-min x y g) p)))
 
   min-≤ʳ : ∀ (x y : Γ ⇒ Carrier) → min x y ≤ y
-  min-≤ʳ x y = mk≤ λ g p → <-irrefl (proj₂ (to (IsMin.<-min isMin) (<-resp-≈ refl (min-∘ x y g) p)))
+  min-≤ʳ x y = mk≤ λ g p → <-irrefl (proj₂ (to (IsMin.<-min isMin) (<-resp-≈ refl (∘-min x y g) p)))
 
   ≤-min : ∀ {x y z : Γ ⇒ Carrier} → z ≤ min x y ⇔ (z ≤ x × z ≤ y)
   ≤-min {x = x} {y} {z} = mk⇔
@@ -464,8 +464,8 @@ module Lattice (M : Max) where
   ∣_∣ : Γ ⇒ Carrier → Γ ⇒ Carrier
   ∣ x ∣ = max x (- x)
 
-  ∣∣-∘ : ∀ (x : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → ∣ x ∣ ∘ g ≈ ∣ x ∘ g ∣
-  ∣∣-∘ x g = max-∘ x (- x) g ○ max-cong refl (∘-- x g)
+  ∘-∣∣ : ∀ (x : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → ∣ x ∣ ∘ g ≈ ∣ x ∘ g ∣
+  ∘-∣∣ x g = ∘-max x (- x) g ○ max-cong refl (∘-- x g)
 
   ∣∣-cong : ∀ {x y : Γ ⇒ Carrier} → x ≈ y → ∣ x ∣ ≈ ∣ y ∣
   ∣∣-cong {Γ} p = max-cong p (H.-‿cong Γ p)
@@ -484,7 +484,7 @@ module Lattice (M : Max) where
 
   ∣∣-nonneg : ∀ (x : Γ ⇒ Carrier) → 0# ≤ ∣ x ∣
   ∣∣-nonneg x = mk≤ λ g p →
-    let (a , b) = to ∣∣-< (<-resp-≈ (∣∣-∘ x g) refl p)
+    let (a , b) = to ∣∣-< (<-resp-≈ (∘-∣∣ x g) refl p)
     in <-asym (neg-pos F (<-resp-≈ refl (∘-0 g) a)) (<-resp-≈ refl (∘-0 g) b)
 
   ∣-∣ : ∀ (x : Γ ⇒ Carrier) → ∣ - x ∣ ≈ ∣ x ∣
@@ -509,9 +509,9 @@ module Lattice (M : Max) where
                   (#-inl (pos-neg F (<-resp-≈ (∘-0 _) (∘-- x _) r)))))
     (λ p → let (c , l , r) = to #⇔ p
            in glue⟨⟩ {φ = <ₛ} c
-                (<-resp-≈ (⟺ (∘-0 _)) (⟺ (∣∣-∘ x _))
+                (<-resp-≈ (⟺ (∘-0 _)) (⟺ (∘-∣∣ x _))
                   (<-≤-trans (neg-pos F (<-resp-≈ refl (∘-0 _) l)) (-≤-∣∣ _)))
-                (<-resp-≈ refl (⟺ (∣∣-∘ x _)) (<-≤-trans r (≤-∣∣ _))))
+                (<-resp-≈ refl (⟺ (∘-∣∣ x _)) (<-≤-trans r (≤-∣∣ _))))
 
   -- The distance |x − y|.
   dist : Γ ⇒ Carrier → Γ ⇒ Carrier → Γ ⇒ Carrier
@@ -540,7 +540,7 @@ module Lattice (M : Max) where
   dist-refl {Γ} x = ∣∣-cong (H.-‿inverseʳ Γ x) ○ ∣0∣
 
   dist-∘ : ∀ (x y : Γ ⇒ Carrier) (g : Δ ⇒ Γ) → dist x y ∘ g ≈ dist (x ∘ g) (y ∘ g)
-  dist-∘ x y g = ∣∣-∘ (x - y) g ○ ∣∣-cong (∘-− x y g)
+  dist-∘ x y g = ∘-∣∣ (x - y) g ○ ∣∣-cong (∘-− x y g)
 
   dist-cong : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≈ x′ → y ≈ y′ → dist x y ≈ dist x′ y′
   dist-cong {Γ} p q = ∣∣-cong (H.+-cong Γ p (H.-‿cong Γ q))
@@ -583,12 +583,12 @@ module Lattice (M : Max) where
   ∣∣-· {Γ} x y = ≤-antisym (from ∣∣-≤ (upper₁ , upper₂)) (mk≤ λ {Δ} g p →
     let x′ = x ∘ g
         y′ = y ∘ g
-        p′ = <-resp-≈ (∣∣-∘ _ g ○ ∣∣-cong (∘-· x y g))
-               (∘-· _ _ g ○ H.*-cong Δ (∣∣-∘ x g) (∣∣-∘ y g) ○ max-·-nonneg x′ (- x′) (∣∣-nonneg y′)) p
+        p′ = <-resp-≈ (∘-∣∣ _ g ○ ∣∣-cong (∘-· x y g))
+               (∘-· _ _ g ○ H.*-cong Δ (∘-∣∣ x g) (∘-∣∣ y g) ○ max-·-nonneg x′ (- x′) (∣∣-nonneg y′)) p
         (c , l , r) = to <-max p′
     in initial-glue c
-         (pos-side (<-resp-≈ (∣∣-∘ _ _ ○ ∣∣-cong (∘-· _ _ _)) (re x′ y′ _) l))
-         (pos-side (<-resp-≈ (∣∣-∘ _ _ ○ ∣∣-cong (∘-· _ _ _) ○ ∣∣-flip _ _ (∘-- x′ _))
+         (pos-side (<-resp-≈ (∘-∣∣ _ _ ○ ∣∣-cong (∘-· _ _ _)) (re x′ y′ _) l))
+         (pos-side (<-resp-≈ (∘-∣∣ _ _ ○ ∣∣-cong (∘-· _ _ _) ○ ∣∣-flip _ _ (∘-- x′ _))
                              (re (- x′) y′ _) r)))
     where
     neg-· : ∀ {Δ} (u v : Δ ⇒ Carrier) → (- u) · v ≈ - (u · v)
@@ -599,7 +599,7 @@ module Lattice (M : Max) where
     ∣∣-flip {Δ} u v e = ⟺ (∣-∣ (u · v)) ○ ∣∣-cong (⟺ (neg-· u v) ○ H.*-cong Δ (⟺ e) refl)
 
     re : ∀ {Δ E} (u v : Δ ⇒ Carrier) (e : E ⇒ Δ) → (u · ∣ v ∣) ∘ e ≈ (u ∘ e) · ∣ v ∘ e ∣
-    re {E = E} u v e = ∘-· u ∣ v ∣ e ○ H.*-cong E refl (∣∣-∘ v e)
+    re {E = E} u v e = ∘-· u ∣ v ∣ e ○ H.*-cong E refl (∘-∣∣ v e)
 
     -- |u v| < u |v| is absurd: then 0 < u, so u |v| = max (v u) (− v u).
     pos-side : ∀ {Δ} {u v : Δ ⇒ Carrier} → ∣ u · v ∣ < u · ∣ v ∣ → IsInitial Δ

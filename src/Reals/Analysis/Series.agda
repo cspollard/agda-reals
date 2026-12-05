@@ -56,7 +56,7 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fr
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·; ·-monoˡ-≤)
+open import Reals.Analysis.Estimates regular extensive F using (0≤-·; ·-monoˡ-≤)
 open import Reals.Analysis.Limits regular extensive pnno F using (Converges; Tail; mkTail)
 open import Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; mkCauchy; cauchy; LimitRate; mkRate)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-mono; ι-·; r-odd; r≤2r; ≈-ind; rate⇒cauchy)
@@ -71,7 +71,7 @@ open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; π₁; π₂; project₁; project₂; ⟨⟩∘; ⟨⟩-cong₂; g-η; _⁂_; ⁂∘⟨⟩) renaming (_×_ to _×ᶜ_)
 open OF.OrderedField F
-open Lattice.Lattice regular extensive F M using (max; max-∘; max-≤; ≤-maxˡ; ≤-maxʳ; max-right)
+open Lattice.Lattice regular extensive F M using (max; ∘-max; max-≤; ≤-maxˡ; ≤-maxʳ; max-right)
 
 private
   variable
@@ -122,9 +122,9 @@ private
   φ : Sub (A ×ᶜ N)
   φ = ⟨ w , v ⟩ ^* E
   into : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → u ∘ ⟨ b , m ⟩ ≤ v ∘ ⟨ b , m ⟩ → ⟨ b , m ⟩ ⊩ φ
-  into b m p = from (⊩-^* ⟨ w , v ⟩ {E}) (⊩-resp-≈ {φ = E} (⟺ ⟨⟩∘) (from ⊩-Eq (max-∘ u v _ ○ max-right p)))
+  into b m p = from (⊩-^* ⟨ w , v ⟩ {E}) (⊩-resp-≈ {φ = E} (⟺ ⟨⟩∘) (from ⊩-Eq (∘-max u v _ ○ max-right p)))
   out : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ φ → u ∘ ⟨ b , m ⟩ ≤ v ∘ ⟨ b , m ⟩
-  out b m q = max⇒le (⟺ (max-∘ u v _) ○ to ⊩-Eq (⊩-resp-≈ {φ = E} ⟨⟩∘ (to (⊩-^* ⟨ w , v ⟩ {E}) q)))
+  out b m q = max⇒le (⟺ (∘-max u v _) ○ to ⊩-Eq (⊩-resp-≈ {φ = E} ⟨⟩∘ (to (⊩-^* ⟨ w , v ⟩ {E}) q)))
 
 
 ------------------------------------------------------------------------

@@ -132,11 +132,11 @@ quot rem : (d n : Γ ⇒ N) → Γ ⇒ N
 quot d n = π₁ ∘ divmod ∘ ⟨ d , n ⟩
 rem  d n = π₂ ∘ divmod ∘ ⟨ d , n ⟩
 
-quot-∘ : ∀ (d n : Γ ⇒ N) (g : Δ ⇒ Γ) → quot d n ∘ g ≈ quot (d ∘ g) (n ∘ g)
-quot-∘ d n g = assoc ○ (refl⟩∘⟨ pullʳ ⟨⟩∘)
+∘-quot : ∀ (d n : Γ ⇒ N) (g : Δ ⇒ Γ) → quot d n ∘ g ≈ quot (d ∘ g) (n ∘ g)
+∘-quot d n g = assoc ○ (refl⟩∘⟨ pullʳ ⟨⟩∘)
 
-rem-∘ : ∀ (d n : Γ ⇒ N) (g : Δ ⇒ Γ) → rem d n ∘ g ≈ rem (d ∘ g) (n ∘ g)
-rem-∘ d n g = assoc ○ (refl⟩∘⟨ pullʳ ⟨⟩∘)
+∘-rem : ∀ (d n : Γ ⇒ N) (g : Δ ⇒ Γ) → rem d n ∘ g ≈ rem (d ∘ g) (n ∘ g)
+∘-rem d n g = assoc ○ (refl⟩∘⟨ pullʳ ⟨⟩∘)
 
 quot-cong : ∀ {d d′ n n′ : Γ ⇒ N} → d ≈ d′ → n ≈ n′ → quot d n ≈ quot d′ n′
 quot-cong p q = refl⟩∘⟨ refl⟩∘⟨ ⟨⟩-cong₂ p q
@@ -147,10 +147,10 @@ rem-cong p q = refl⟩∘⟨ refl⟩∘⟨ ⟨⟩-cong₂ p q
 private
   -- At the generic element.
   quot-nat : ∀ (d n : Γ ⇒ N) → quot π₁ π₂ ∘ ⟨ d , n ⟩ ≈ quot d n
-  quot-nat d n = quot-∘ π₁ π₂ ⟨ d , n ⟩ ○ quot-cong project₁ project₂
+  quot-nat d n = ∘-quot π₁ π₂ ⟨ d , n ⟩ ○ quot-cong project₁ project₂
 
   rem-nat : ∀ (d n : Γ ⇒ N) → rem π₁ π₂ ∘ ⟨ d , n ⟩ ≈ rem d n
-  rem-nat d n = rem-∘ π₁ π₂ ⟨ d , n ⟩ ○ rem-cong project₁ project₂
+  rem-nat d n = ∘-rem π₁ π₂ ⟨ d , n ⟩ ○ rem-cong project₁ project₂
 
 divmod-zero : ∀ (d : Γ ⇒ N) → divmod ∘ ⟨ d , zero ⟩ ≈ ⟨ zero , zero ⟩
 divmod-zero d = rec-zero d ○ ⟨⟩∘ ○ ⟨⟩-cong₂ (∘-zero d) (∘-zero d)
@@ -247,14 +247,14 @@ rem-≤ d n = from ≤-correct (by-ind {A = N}
 -- Uniqueness
 
 private
-  euclid-∘ : ∀ (q d r : Γ ⇒ N) (h : Δ ⇒ Γ) →
+  ∘-euclid : ∀ (q d r : Γ ⇒ N) (h : Δ ⇒ Γ) →
              (q · suc d + r) ∘ h ≈ q ∘ h · suc (d ∘ h) + r ∘ h
-  euclid-∘ q d r h = ∘-+ _ _ _ ○ +-cong (∘-· _ _ _ ○ ·-cong refl (∘-suc d h)) refl
+  ∘-euclid q d r h = ∘-+ _ _ _ ○ +-cong (∘-· _ _ _ ○ ·-cong refl (∘-suc d h)) refl
 
   restrict : ∀ {d q q′ r r′ : Γ ⇒ N} (h : Δ ⇒ Γ) → q · suc d + r ≈ q′ · suc d + r′ →
              q ∘ h · suc (d ∘ h) + r ∘ h ≈ q′ ∘ h · suc (d ∘ h) + r′ ∘ h
   restrict {d = d} {q} {q′} {r} {r′} h eq =
-    ⟺ (euclid-∘ q d r h) ○ (eq ⟩∘⟨refl) ○ euclid-∘ q′ d r′ h
+    ⟺ (∘-euclid q d r h) ○ (eq ⟩∘⟨refl) ○ ∘-euclid q′ d r′ h
 
   -- q′ < q is impossible when q (d + 1) + r = q′ (d + 1) + r′ and r′ ≤ d:
   -- then (d + 1) + q′ (d + 1) ≤ q (d + 1) ≤ r′ + q′ (d + 1).
@@ -360,7 +360,7 @@ private
 
   test-def : ∀ (P : Γ ⇒ N ×ᶜ N) (m : Γ ⇒ N) →
              test P m ≈ isZero ∘ rem (π₂ ∘ P) ((π₁ ∘ P) · suc m)
-  test-def P m = assoc ○ (refl⟩∘⟨ (rem-∘ _ _ _
+  test-def P m = assoc ○ (refl⟩∘⟨ (∘-rem _ _ _
     ○ rem-cong (pullʳ project₁) (∘-· _ _ _ ○ ·-cong (pullʳ project₁) (∘-suc _ _ ○ (refl⟩∘⟨ project₂)))))
 
   test-cong : ∀ {P : Γ ⇒ N ×ᶜ N} {m m′ : Γ ⇒ N} → m ≈ m′ → test P m ≈ test P m′

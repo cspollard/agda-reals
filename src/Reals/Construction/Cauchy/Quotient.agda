@@ -50,7 +50,7 @@ open Cover using (cover)
 open Seq regular extensive pnno using (IsEquivalenceₛ; module Quotient)
 open OF regular extensive using (cartesian; IsCommutativeRing; ElementLaws; fromElementLaws)
 open import Categories.Object.OrderedField.Properties regular extensive using (≤-resp-≈; +-mono-≤)
-open import Reals.Analysis.Estimates regular extensive pnno F using (0≤-·)
+open import Reals.Analysis.Estimates regular extensive F using (0≤-·)
 open import Reals.Construction.Cauchy.Sequences regular extensive pnno F
 open import Reals.Construction.Cauchy.Formulas regular extensive pnno heyting F seqs
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ

@@ -760,14 +760,20 @@ reuses this one).
 - **Cleanup: consolidate `glue⟨⟩`.** Done: the gluing lemmas are defined once in
   `Categories.Internal.Local` and the cover algebra in `Categories.Internal.Cover`, both
   re-exported by Logic (see Logic.md §4).
-- **Cleanup: work through `Audit.md`.** Partly done. The duplicated helpers are
+- **Cleanup: work through `Audit.md`.** Done. The duplicated helpers are
   consolidated (ordered-field identities in `OrderedField/Properties`, `⊩-⁂` in Logic,
-  covers via `Image`), each subsystem has an index module, `max-within` lives in `Within`,
-  `SetoidsQ` in its own module, and the docs list the newer modules. Still open: API
-  conventions (module parameters, `∘-op` vs `op-∘`) and the per-subsystem convenience
-  lemmas. Of the analysis gaps (Audit §3.7) the limit, Cauchy, continuity, IVT and
-  series lemmas are done, as are continuity on [a, b] (by clamping) and the non-strict
-  IVT (with `glueᴸ`), the explicit geometric rate and the alternating series test.
+  covers via `Image`), and each subsystem has an index module. Every subsystem's
+  convenience lemmas are added (Audit §3; deliberate skips are noted there), as are the
+  analysis gaps of §3.7. Conventions (§2.1):
+  - Precomposition lemmas are named `∘-op`: `op x y ∘ g ≈ op (x ∘ g) (y ∘ g)`. Examples
+    are `∘-max`, `∘-quot`, `∘-num`. Names like `pt-∘` or `⟦⟧-∘` are about semantics,
+    not operations, and keep their names. `if-∘` is postcomposition.
+  - `OrderedField/Properties` takes the field per lemma (`≤-resp-≈ F`), since many
+    modules use it for two fields at once (Images, Uniqueness, Transport). `Bounds` and
+    `Lattice` build structure for one field, so they take it in the module header.
+  - `Within` lives in `OrderedField/Properties` (re-exported by `Specification`), so
+    `Estimates` needs no NNO.
+  - `Reals.Properties.*` modules take ℚ and `isRationals` only when they need them.
 
 ## 7. References
 

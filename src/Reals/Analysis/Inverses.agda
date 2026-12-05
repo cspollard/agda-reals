@@ -38,7 +38,7 @@ open import Categories.Object.OrderedField.Properties regular extensive
   using (≤-resp-≈; +-mono-≤; +-mono-<-≤; +-mono-<-<; ≤⇒0≤-; 0≤-⇒≤; neg-≤; pos-cancel; inv-pos; 0<1′)
 open import Reals.Specification regular extensive pnno using (Within; mkWithin)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F
+open import Reals.Analysis.Estimates regular extensive F
 open import Reals.Analysis.Limits regular extensive pnno F
 open import Reals.Analysis.Products regular extensive pnno F using (choose; module Small)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ

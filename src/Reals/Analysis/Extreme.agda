@@ -64,7 +64,7 @@ open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fr
 import Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; mkWithin; IsArchimedean)
 open import Reals.Analysis.Within regular extensive pnno F
-open import Reals.Analysis.Estimates regular extensive pnno F using (sq-bound; within-nonneg; 0≤-·; half; half-pos; halves)
+open import Reals.Analysis.Estimates regular extensive F using (sq-bound; within-nonneg; 0≤-·; half; half-pos; halves)
 open import Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc)
 open import Reals.Analysis.Continuity regular extensive pnno F M
   using (Continuous; modulus; modulus-pos; continuous; pt)
@@ -82,7 +82,7 @@ open BinaryProducts (Cartesian.products cartesian)
 open BinaryCover using (e₁; e₂)
 open OF.OrderedField F
 open Lattice.Lattice regular extensive F M
-  using (max; max-∘; max-cong; max-<; ≤-maxˡ; ≤-maxʳ; max-≤; max-comm; max-right; min; min-def; min-≤ˡ; min-≤ʳ; ≤-min; min-cong; min-left; min-right)
+  using (max; ∘-max; max-cong; max-<; ≤-maxˡ; ≤-maxʳ; max-≤; max-comm; max-right; min; min-def; min-≤ˡ; min-≤ʳ; ≤-min; min-cong; min-left; min-right)
 
 private
   variable
@@ -315,7 +315,7 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
     Mx-zero j = ℕ.primrec-zero j ○ pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ identityˡ (ℕ.∘-zero j))
 
     Mx-suc : ∀ {E} (j : E ⇒ Δ) (i : E ⇒ N) → Mx ∘ ⟨ j , ℕ.suc i ⟩ ≈ max (Mx ∘ ⟨ j , i ⟩) (fP ∘ ⟨ j , ℕ.suc i ⟩)
-    Mx-suc j i = ℕ.primrec-suc j i ○ max-∘ _ _ _
+    Mx-suc j i = ℕ.primrec-suc j i ○ ∘-max _ _ _
                ○ max-cong (pullʳ project₂ ○ project₂)
                           (pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ project₁ (pullʳ (pullʳ project₂ ○ project₁))))
 
@@ -371,7 +371,7 @@ module _ {Γ} {f : Γ ×ᶜ C ⇒ C} where
       Ys-at = pullʳ (⟨⟩∘ ○ ⟨⟩-cong₂ assoc refl)
 
       ŷ-at : ŷ ∘ p ≈ min (b ∘ (π₁ ∘ p)) (max (a ∘ (π₁ ∘ p)) (π₂ ∘ p))
-      ŷ-at = pullʳ ⟨⟩∘ ○ min-cong assoc (max-∘ _ _ _ ○ max-cong assoc refl)
+      ŷ-at = pullʳ ⟨⟩∘ ○ min-cong assoc (∘-max _ _ _ ○ max-cong assoc refl)
 
       ŷ-lo : a ∘ (π₁ ∘ p) ≤ ŷ ∘ p
       ŷ-lo = ≤-resp-≈ F refl (⟺ ŷ-at) (from ≤-min (≤-stable (π₁ ∘ p) a≤b , ≤-maxˡ _ _))
