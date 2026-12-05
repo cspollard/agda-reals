@@ -581,8 +581,9 @@ The M7 modules check in about 25 s once their dependencies are built (warm cache
 *Stretch:* deriving the assumptions from `Topos` (Paré's theorem for finite colimits).
 
 **M8 (stretch).** Existence of Cauchy reals in a Π-pretopos / exact LCCC with PNNO (the
-comparison `R_C ⇒ R_D` is `compare` in `Reals/Properties/Category.agda`; it is mono in general and an iso
-under countable choice); continuity of
+comparison `R_C ⇒ R_D` is `compare` in `Reals/Properties/Category.agda`; done: it is mono
+in general (`compare-mono`, as every ordered-field map is, `hom-mono`) and an iso under
+countable choice (`compare-iso`)); continuity of
 operations; locales/formal-topology reals for the point-free setting.
 
 **Cauchy reals done** (`Reals/Construction/Cauchy.agda`). Given regular + extensive + PNNO,
@@ -593,8 +594,10 @@ initial among such fields (`fromCauchyᶜ`). Under `CountableChoice` (a cover of
 splits on a cover of Γ), it is Cauchy complete and a `CauchyReals`. That step is
 field-generic (`Properties/CountableChoice.agda`, `choice⇒cauchy`), using `within-slack`
 (Bridge): in an Archimedean field, a bound that holds up to every 1/(j+1) holds exactly.
-Open: that `compare` from the construction's ℝᶜ to ℝᴰ is mono, and an iso under
-countable choice; an instance of the construction
+Countable choice also makes any Archimedean field rationally approximable
+(`choice⇒approximable`), so a Dedekind reals object is then a Cauchy reals object
+(`dedekind⇒cauchyReals`) and `compare` is an iso (`compare-iso`); without choice `compare`
+is still mono (`compare-mono`). Open: an instance of the construction
 (e.g. Setoids, which satisfies countable choice in MLTT).
 
 **M9 – Analysis.** Elementary analysis for any ordered field object F (Bishop–Bridges

@@ -27,7 +27,7 @@ in a realizability topos, or in any other model with enough structure.
   - The Cauchy reals are its initial object, and the Dedekind reals its terminal object.
   - So each is unique up to unique isomorphism, and the comparison map from the Cauchy
     reals to the Dedekind reals is the unique arrow from the initial object to the
-    terminal one.
+    terminal one. It is monic, and an isomorphism under countable choice.
   - Conversely, once each kind exists, every initial object is a Cauchy reals object and
     every terminal object a Dedekind reals object, so the two are characterised by
     their position in `ℝ-Fields`.
@@ -59,7 +59,7 @@ in a realizability topos, or in any other model with enough structure.
 | `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, induction over a PNNO. See [Logic.md](Logic.md). |
 | `Categories.Object.{NumberObjects,OrderedField,Rationals.*}` | Ring and ordered-field objects; ℕ, ℤ and ℚ objects with their universal properties and arithmetic. |
 | `Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |
-| `Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, and countable choice ⇒ Cauchy completeness. `Category` has the category `ℝ-Fields`, with `cauchy-initial`, `dedekind-terminal`, `compare` and the converses `initial⇒cauchy`, `terminal⇒dedekind`. |
+| `Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, and countable choice ⇒ Cauchy completeness. `Category` has the category `ℝ-Fields`, with `cauchy-initial`, `dedekind-terminal`, `compare` (`compare-mono`, `compare-iso`) and the converses `initial⇒cauchy`, `terminal⇒dedekind`. |
 | `Reals.Construction.Dedekind.*` | The Dedekind reals in a category with ∀, ⇒ and a power object of ℚ (`dedekindReals`). |
 | `Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
 | `Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |

@@ -17,6 +17,12 @@
 -- whose limit l is the limit of x: |xₙ − l| ≤ 1/(n+1) + 1/(j+1) for
 -- every j (route through z at a late index), so |xₙ − l| ≤ 1/(n+1)
 -- (within-slack, Archimedean).
+--
+-- Countable choice also gives rational approximability itself, for any
+-- Archimedean F (choice⇒approximable): at stage Γ × N, density gives a
+-- rational within 1/(n+1) of x locally, and choice makes the
+-- approximations a sequence, locally over Γ. So under countable choice
+-- every Dedekind reals object is a Cauchy reals object.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -49,7 +55,9 @@ open import Reals.Specification regular extensive pnno
   using (Within; IsArchimedean; IsRegular; IsLimit; IsCauchyComplete; IsRationallyApproximable;
          IsRationallyCauchyComplete; embed)
 open import Reals.Analysis.Within regular extensive pnno F
-  using (1/[1+_]; 2/[1+_]; within-trans; within-sym; within-resp)
+  using (1/[1+_]; 2/[1+_]; r-pos; within-trans; within-sym; within-resp; within-stable)
+open import Reals.Properties.Density regular extensive pnno using (density)
+import Categories.Object.OrderedField.Properties regular extensive as OFP
 open import Reals.Analysis.Bridge regular extensive pnno F using (r-odd; within-slack)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
@@ -164,3 +172,61 @@ module _ (cc : CountableChoice) (arch : IsArchimedean F)
   -- rationally Cauchy-complete field is Cauchy complete.
   choice⇒cauchy : IsCauchyComplete F
   choice⇒cauchy = record { limit = λ x rx → Lim.limit x rx }
+
+------------------------------------------------------------------------
+-- Countable choice ⇒ rational approximability
+
+module _ (cc : CountableChoice) (arch : IsArchimedean F) where
+
+  private
+    -- a < b < a + ε, so b is within ε of a
+    close : ∀ {Γ} {a b ε : Γ ⇒ Carrier} → a < b → b < a + ε → 0# < ε → W ε b a
+    close {Γ} {a} {b} {ε} l u ε>0 = record
+      { upper = <⇒≤ (<-resp-≈ refl (solve 2 (λ a e → (a :+ e) :- a := e) refl a ε) (+-mono-< (- a) u))
+      ; lower = <⇒≤ (<-trans (<-resp-≈ refl (H.-‿inverseʳ Γ b) (+-mono-< (- b) l)) ε>0)
+      }
+      where open RS Γ
+
+    -- Opaque: unfolding the witness into density's proof exhausts the heap.
+    opaque
+      -- at stage Γ × N, locally a rational within 1/(n+1) of x
+      near : ∀ {Γ} (x : Γ ⇒ Carrier) →
+             Locally (λ {Δ} (k : Δ ⇒ Γ ×ᶜ N) → Σ[ q ∈ Δ ⇒ Qᶜ ] W 1/[1+ π₂ ∘ k ] ⌜ q ⌝ (x ∘ π₁ ∘ k))
+      near {Γ} x = mapᴸ (λ k (q , l , u) →
+                          q , close (<-resp-≈ assoc refl l)
+                                    (<-resp-≈ refl (∘-+ _ _ k ○ H.+-cong _ assoc assoc) u)
+                                    (r-pos (π₂ ∘ k)))
+                        (density isRationals F arch lt)
+        where
+        lt : x ∘ π₁ < x ∘ π₁ + 1/[1+ π₂ ]
+        lt = <-resp-≈ (H.+-identityʳ _ _) refl (OFP.+-monoˡ-< F (x ∘ π₁) (r-pos π₂))
+
+    module Approx {Γ} (x : Γ ⇒ Carrier) where
+      A = near x
+      c = Locally.cov A
+      y = proj₁ (Locally.val A)
+      Wy = proj₂ (Locally.val A)
+
+      module Step {Δ} (k : Δ ⇒ Γ) (σ : Δ ×ᶜ N ⇒ Γ′ c) (cσ : cover c ∘ σ ≈ k ⁂ id) where
+
+        z : Δ ×ᶜ N ⇒ Qᶜ
+        z = y ∘ σ
+
+        approx-at : ∀ {E} (h : E ⇒ Δ) (n : E ⇒ N) → W 1/[1+ n ] (⌜ z ⌝ ∘ ⟨ h , n ⟩) (x ∘ k ∘ h)
+        approx-at h n =
+          within-resp (assoc ○ (refl⟩∘⟨ (assoc ○ (refl⟩∘⟨ cσ′) ○ project₂)))
+                      (assoc ○ (refl⟩∘⟨ sym-assoc) ○ sym-assoc)
+                      (assoc ○ (refl⟩∘⟨ (assoc ○ (refl⟩∘⟨ cσ′) ○ project₁)))
+            (within-stable (σ ∘ ⟨ h , n ⟩) Wy)
+          where
+          cσ′ : cover c ∘ σ ∘ ⟨ h , n ⟩ ≈ ⟨ k ∘ h , n ⟩
+          cσ′ = sym-assoc ○ (cσ ⟩∘⟨refl) ○ ⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ
+
+        result : Σ[ q ∈ Δ ×ᶜ N ⇒ Qᶜ ] (IsRegular F ⌜ q ⌝ × IsLimit F ⌜ q ⌝ (x ∘ k))
+        result = z
+               , record { modulus = λ h m n → within-trans (approx-at h m) (within-sym (approx-at h n)) }
+               , record { converges = λ h n → within-resp refl refl (⟺ assoc) (approx-at h n) }
+
+  choice⇒approximable : IsRationallyApproximable isRationals F
+  choice⇒approximable = record { approximate = λ x →
+    mapᴸ (λ k (σ , cσ) → Approx.Step.result x k σ cσ) (cc (Approx.c x)) }

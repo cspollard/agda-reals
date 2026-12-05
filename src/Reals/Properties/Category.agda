@@ -23,6 +23,12 @@
 -- Dedekind reals object (terminal⇒dedekind), by transport along the
 -- isomorphism (Transport).
 --
+-- The comparison is monic in 𝒞 (compare-mono), as is every map of
+-- ordered fields (hom-mono: tightness, and maps preserve #). Under
+-- countable choice every Dedekind reals object is a Cauchy reals object
+-- (dedekind⇒cauchyReals, via CountableChoice.choice⇒approximable), so
+-- compare is an isomorphism (compare-iso).
+--
 -- Terminality of ℝᴰ holds among all Archimedean fields, and initiality
 -- of ℝᶜ among the rationally Cauchy-complete ones (Uniqueness); the
 -- category records the common setting.
@@ -57,10 +63,29 @@ open import Reals.Properties.Uniqueness regular extensive pnno
   renaming (isArchimedean to cauchy-archimedean)
 open import Reals.Properties.Transport regular extensive pnno
   using (approximable-transport; dedekind-transport)
+open import Categories.Internal.Logic regular extensive using (⊩-resp-≈)
+open import Categories.Internal.Sequence regular extensive pnno using (CountableChoice)
+import Reals.Properties.CountableChoice regular extensive pnno as CC
+open import Categories.Category.Cartesian 𝒞 using (Cartesian)
+open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 
 open Category 𝒞
 open HomReasoning
 open OrderedField⇒ using (arr)
+open BinaryProducts (Cartesian.products cartesian) using (⟨⟩-cong₂)
+
+------------------------------------------------------------------------
+-- Maps of ordered fields are monic in 𝒞: if f x = f y, then x # y only
+-- at initial stages (f preserves #, and # is irreflexive), so x = y by
+-- tightness.
+
+hom-mono : ∀ {F G : OrderedField} (f : OrderedField⇒ F G) → Mor.Mono 𝒞 (arr f)
+hom-mono {F} {G} f x y eq = F.#-tight λ g p →
+  G.#-irrefl (⊩-resp-≈ (⟨⟩-cong₂ Equiv.refl (sym-assoc ○ (⟺ eq ⟩∘⟨refl) ○ assoc))
+                       (OrderedField⇒.preserves-# f p))
+  where
+  module F = OrderedField F
+  module G = OrderedField G
 
 ------------------------------------------------------------------------
 -- The category
@@ -208,3 +233,34 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     ; isArchimedean      = isArchimedean T
     ; isDedekindComplete = terminal⇒dedekindComplete D T ter
     }
+
+  ----------------------------------------------------------------------
+  -- The comparison is monic, and an isomorphism under countable choice.
+
+  compare-mono : (C : CauchyReals isRationals) (D : DedekindReals isRationals) →
+                 Mor.Mono 𝒞 (arr (compare C D))
+  compare-mono C D = hom-mono (compare C D)
+
+  -- Countable choice makes a Dedekind reals object rationally
+  -- approximable, hence a Cauchy reals object.
+  dedekind⇒cauchyReals : CountableChoice → DedekindReals isRationals → CauchyReals isRationals
+  dedekind⇒cauchyReals cc D = record
+    { orderedField             = DedekindReals.orderedField D
+    ; isCauchyComplete         = isCauchyComplete (dedekindField D)
+    ; isRationallyApproximable = CC.choice⇒approximable isRationals (DedekindReals.orderedField D)
+                                   cc (DedekindReals.isArchimedean D)
+    }
+
+  -- Then ℝᴰ is initial too, and the arrow back makes compare an iso.
+  compare-iso : CountableChoice → (C : CauchyReals isRationals) (D : DedekindReals isRationals) →
+                Mor.IsIso ℝ-Fields {cauchyField C} {dedekindField D} (compare C D)
+  compare-iso cc C D = record
+    { inv = back
+    ; iso = record
+      { isoˡ = thin {cauchyField C} {cauchyField C} (back ∘⇒ᴼ compare C D) id⇒ᴼ
+      ; isoʳ = thin {dedekindField D} {dedekindField D} (compare C D ∘⇒ᴼ back) id⇒ᴼ
+      }
+    }
+    where
+    back : dedekindField D ⇒ᴿ cauchyField C
+    back = fromCauchyᴿ (dedekind⇒cauchyReals cc D) (cauchyField C)
