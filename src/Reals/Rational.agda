@@ -140,25 +140,38 @@ opaque
 
 opaque
   unfolding ℕ→ℚ
-  /1-mono-≤ : ∀ {m n} → m ℕ.≤ n → ℕ→ℚ m ≤ ℕ→ℚ n
-  /1-mono-≤ {m} {n} m≤n = /-≤ {+ m} {+ n} {0} {0}
+  ℕ→ℚ-mono-≤ : ∀ {m n} → m ℕ.≤ n → ℕ→ℚ m ≤ ℕ→ℚ n
+  ℕ→ℚ-mono-≤ {m} {n} m≤n = /-≤ {+ m} {+ n} {0} {0}
     (subst₂ ℤ._≤_ (sym (ℤ.*-identityʳ (+ m))) (sym (ℤ.*-identityʳ (+ n))) (ℤ.+≤+ m≤n))
 
 opaque
   unfolding ℕ→ℚ
-  /1-homo-+ : ∀ m n → ℕ→ℚ m + ℕ→ℚ n ≡ ℕ→ℚ (m ℕ.+ n)
-  /1-homo-+ m n = toℚᵘ-injective (ℚᵘ.≃-trans (toℚᵘ-homo-+ (ℕ→ℚ m) (ℕ→ℚ n))
+  ℕ→ℚ-homo-+ : ∀ m n → ℕ→ℚ m + ℕ→ℚ n ≡ ℕ→ℚ (m ℕ.+ n)
+  ℕ→ℚ-homo-+ m n = toℚᵘ-injective (ℚᵘ.≃-trans (toℚᵘ-homo-+ (ℕ→ℚ m) (ℕ→ℚ n))
     (ℚᵘ.≃-trans (ℚᵘ.+-cong (toℚᵘ-/ (+ m) 0) (toℚᵘ-/ (+ n) 0))
     (ℚᵘ.≃-trans (ℚᵘ.*≡* (trans (ℤ.*-identityʳ _)
                   (trans (cong₂ ℤ._+_ (ℤ.*-identityʳ (+ m)) (ℤ.*-identityʳ (+ n)))
                   (trans (sym (ℤ.pos-+ m n)) (sym (ℤ.*-identityʳ _))))))
     (ℚᵘ.≃-sym (toℚᵘ-/ (+ (m ℕ.+ n)) 0)))))
 
+-- ℕ→ℚ on zero, one and successor.
+opaque
+  unfolding ℕ→ℚ
+
+  ℕ→ℚ-zero : ℕ→ℚ 0 ≡ 0ℚ
+  ℕ→ℚ-zero = refl
+
+  ℕ→ℚ-one : ℕ→ℚ 1 ≡ 1ℚ
+  ℕ→ℚ-one = refl
+
+ℕ→ℚ-suc : ∀ n → ℕ→ℚ (suc n) ≡ 1ℚ + ℕ→ℚ n
+ℕ→ℚ-suc n = trans (sym (ℕ→ℚ-homo-+ 1 n)) (cong (_+ ℕ→ℚ n) ℕ→ℚ-one)
+
 -- (m+1) · 1/(m+1) = 1
 opaque
   unfolding 1/[1+_] ℕ→ℚ
-  [1+m]/1*1/[1+m] : ∀ m → ℕ→ℚ (suc m) * 1/[1+ m ] ≡ 1ℚ
-  [1+m]/1*1/[1+m] m = toℚᵘ-injective (ℚᵘ.≃-trans (toℚᵘ-homo-* (ℕ→ℚ (suc m)) 1/[1+ m ])
+  ℕ→ℚ[1+m]*1/[1+m] : ∀ m → ℕ→ℚ (suc m) * 1/[1+ m ] ≡ 1ℚ
+  ℕ→ℚ[1+m]*1/[1+m] m = toℚᵘ-injective (ℚᵘ.≃-trans (toℚᵘ-homo-* (ℕ→ℚ (suc m)) 1/[1+ m ])
     (ℚᵘ.≃-trans (ℚᵘ.*-cong (toℚᵘ-/ (+ suc m) 0) (toℚᵘ-/ (+ 1) m))
     (ℚᵘ.*≡* (trans (ℤ.*-identityʳ _) (trans (ℤ.*-identityʳ _)
       (trans (cong (λ k → + suc k) (sym (ℕ.+-identityʳ m))) (sym (ℤ.*-identityˡ _))))))))
@@ -186,6 +199,17 @@ p≤∣p∣ p@(mkℚ ℤ.-[1+ _ ] _ _) = ≤-trans (nonPositive⁻¹ p) (0≤∣
   [ (λ eq → subst (_≤ _) (sym eq) p≤e)
   , (λ eq → subst (_≤ _) (sym eq) -p≤e)
   ]′ (∣p∣≡p∨∣p∣≡-p p)
+
+-- The absolute value is the maximum of p and - p.
+∣p∣≡p⊔-p : ∀ p → ∣ p ∣ ≡ p ⊔ - p
+∣p∣≡p⊔-p p = ≤-antisym
+  (∣p∣≤e-intro (p≤p⊔q p (- p)) (p≤q⊔p p (- p)))
+  (⊔-lub (p≤∣p∣ p) (-p≤∣p∣ p))
+
+-- The numerator of ∣ p ∣ has the absolute value of the numerator of p.
+∣↥∣p∣∣≡∣↥p∣ : ∀ p → ℤ.∣ ↥ ∣ p ∣ ∣ ≡ ℤ.∣ ↥ p ∣
+∣↥∣p∣∣≡∣↥p∣ (mkℚ (+ _)      _ _) = refl
+∣↥∣p∣∣≡∣↥p∣ (mkℚ ℤ.-[1+ _ ] _ _) = refl
 
 ------------------------------------------------------------------------
 -- Moving terms across an inequality
@@ -323,7 +347,7 @@ p-e≤q⇒p≤q+e {p} {e} {q} h = begin
 opaque
   unfolding ℕ→ℚ
   0≤ℕ→ℚ : ∀ n → 0ℚ ≤ ℕ→ℚ n
-  0≤ℕ→ℚ n = /1-mono-≤ {0} {n} z≤n
+  0≤ℕ→ℚ n = ℕ→ℚ-mono-≤ {0} {n} z≤n
 
 -- The arithmetic behind regularity of products (Bishop–Bridges'
 -- choice of the subsequence x_{2kn}): with K = k+1,
@@ -339,7 +363,7 @@ opaque
     ≡⟨ solve 4 (λ K c hm hn → K :* (c :* hm :+ c :* hn) :+ K :* (c :* hm :+ c :* hn)
                           := (K :* c) :* ((hm :+ hm) :+ (hn :+ hn))) refl K c hm hn ⟩
   (K * c) * ((hm + hm) + (hn + hn))
-    ≡⟨ cong₂ _*_ ([1+m]/1*1/[1+m] k) (cong₂ _+_ (1/[1+1·⁺]-half m) (1/[1+1·⁺]-half n)) ⟩
+    ≡⟨ cong₂ _*_ (ℕ→ℚ[1+m]*1/[1+m] k) (cong₂ _+_ (1/[1+1·⁺]-half m) (1/[1+1·⁺]-half n)) ⟩
   1ℚ * (1/[1+ m ] + 1/[1+ n ])
     ≡⟨ *-identityˡ _ ⟩
   1/[1+ m ] + 1/[1+ n ] ∎
@@ -376,20 +400,6 @@ opaque
 ∃2/[1+]≤ p 0<p with ∃1/[1+]≤ p 0<p
 ... | M , 1/M≤p = 1 ·⁺ M , subst (_≤ p) (sym (1/[1+1·⁺]-half M)) 1/M≤p
 
--- If a is more than 2/N + 1/i away from 0 and b is within 1/i + 1/m of a,
--- with m ≥ N, then b is at least 1/N away from 0.
-away-bound : ∀ {a b} i m N → N ℕ.≤ m →
-             2/[1+ N ] ≤ ∣ a ∣ - 1/[1+ i ] →
-             ∣ a - b ∣ ≤ 1/[1+ i ] + 1/[1+ m ] →
-             1/[1+ N ] ≤ ∣ b ∣
-away-bound {a} {b} i m N N≤m h ∣a-b∣≤ = begin
-  1/[1+ N ]                        ≡⟨ solve 1 (λ u → u := (u :+ u) :- u) refl 1/[1+ N ] ⟩
-  2/[1+ N ] - 1/[1+ N ]            ≤⟨ +-monoˡ-≤ (- 1/[1+ N ]) h ⟩
-  ∣ a ∣ - 1/[1+ i ] - 1/[1+ N ]    ≤⟨ +-monoʳ-≤ (∣ a ∣ - 1/[1+ i ]) (neg-antimono-≤ (1/[1+]-antimono N≤m)) ⟩
-  ∣ a ∣ - 1/[1+ i ] - 1/[1+ m ]    ≡⟨ solve 3 (λ a u v → a :- u :- v := a :- (u :+ v)) refl ∣ a ∣ 1/[1+ i ] 1/[1+ m ] ⟩
-  ∣ a ∣ - (1/[1+ i ] + 1/[1+ m ])  ≤⟨ p≤q+e⇒p-e≤q (≤-trans (∣p∣≤∣q∣+∣p-q∣ a b) (+-monoʳ-≤ ∣ b ∣ ∣a-b∣≤)) ⟩
-  ∣ b ∣                            ∎
-
 1/[1+]≤∣p∣⇒nonZero : ∀ {N} p → 1/[1+ N ] ≤ ∣ p ∣ → NonZero p
 1/[1+]≤∣p∣⇒nonZero {N} p h = ≢-nonZero {p} λ p≡0 →
   <-irrefl {0ℚ} refl (<-≤-trans (1/[1+]-pos N) (≤-trans h (≤-reflexive (cong ∣_∣ p≡0))))
@@ -397,7 +407,7 @@ away-bound {a} {b} i m N N≤m h ∣a-b∣≤ = begin
 -- If ∣p∣ ≥ 1/(N+1) and p q = 1 then ∣q∣ ≤ N+1.
 recip-bound : ∀ N p q → 1/[1+ N ] ≤ ∣ p ∣ → p * q ≡ 1ℚ → ∣ q ∣ ≤ ℕ→ℚ (suc N)
 recip-bound N p q h pq≡1 = begin
-  ∣ q ∣                     ≡⟨ sym (trans (cong (_* ∣ q ∣) ([1+m]/1*1/[1+m] N)) (*-identityˡ ∣ q ∣)) ⟩
+  ∣ q ∣                     ≡⟨ sym (trans (cong (_* ∣ q ∣) (ℕ→ℚ[1+m]*1/[1+m] N)) (*-identityˡ ∣ q ∣)) ⟩
   (K * c) * ∣ q ∣           ≡⟨ *-assoc K c ∣ q ∣ ⟩
   K * (c * ∣ q ∣)           ≤⟨ *-monoˡ-≤-nonNeg K {{nonNegative (0≤ℕ→ℚ (suc N))}}
                                  (*-monoʳ-≤-nonNeg ∣ q ∣ {{∣-∣-nonNeg q}} h) ⟩
@@ -421,7 +431,7 @@ inv-regular-arith : ∀ N m → 1/[1+ (N ·⁺ N) ·⁺ m ] * ((ℕ→ℚ (suc N
 inv-regular-arith N m = begin-equality
   1/[1+ (N ·⁺ N) ·⁺ m ] * (K * K)  ≡⟨ cong (_* (K * K)) (trans (1/[1+]-·⁺ (N ·⁺ N) m) (cong (_* u) (1/[1+]-·⁺ N N))) ⟩
   (c * c * u) * (K * K)            ≡⟨ solve 3 (λ K c u → (c :* c :* u) :* (K :* K) := (K :* c) :* (K :* c) :* u) refl K c u ⟩
-  (K * c) * (K * c) * u            ≡⟨ cong (λ w → w * w * u) ([1+m]/1*1/[1+m] N) ⟩
+  (K * c) * (K * c) * u            ≡⟨ cong (λ w → w * w * u) (ℕ→ℚ[1+m]*1/[1+m] N) ⟩
   1ℚ * 1ℚ * u                      ≡⟨ *-identityˡ u ⟩
   u                                ∎
   where K = ℕ→ℚ (suc N); c = 1/[1+ N ]; u = 1/[1+ m ]
@@ -475,13 +485,13 @@ close-arith {a} {b} {c} j b≤ε c≤ε = begin
 
 -- Every rational lies below some natural number.
 ≤ℕ→ℚ : ∀ p → p ≤ ℕ→ℚ (suc ℤ.∣ ↥ p ∣)
-≤ℕ→ℚ p = ≤-trans (p≤∣p∣ p) (≤-trans (∣p∣≤∣↥p∣ p) (/1-mono-≤ (ℕ.n≤1+n _)))
+≤ℕ→ℚ p = ≤-trans (p≤∣p∣ p) (≤-trans (∣p∣≤∣↥p∣ p) (ℕ→ℚ-mono-≤ (ℕ.n≤1+n _)))
 
 scale-arith : ∀ C j → ℕ→ℚ (suc C) * 1/[1+ C ·⁺ j ] ≡ 1/[1+ j ]
 scale-arith C j = begin-equality
   K * 1/[1+ C ·⁺ j ]              ≡⟨ cong (K *_) (1/[1+]-·⁺ C j) ⟩
   K * (1/[1+ C ] * 1/[1+ j ])     ≡⟨ sym (*-assoc K 1/[1+ C ] 1/[1+ j ]) ⟩
-  (K * 1/[1+ C ]) * 1/[1+ j ]     ≡⟨ cong (_* 1/[1+ j ]) ([1+m]/1*1/[1+m] C) ⟩
+  (K * 1/[1+ C ]) * 1/[1+ j ]     ≡⟨ cong (_* 1/[1+ j ]) (ℕ→ℚ[1+m]*1/[1+m] C) ⟩
   1ℚ * 1/[1+ j ]                  ≡⟨ *-identityˡ 1/[1+ j ] ⟩
   1/[1+ j ]                       ∎
   where
@@ -547,6 +557,15 @@ pos-bound {a} {b} i m N N≤m h ∣a-b∣≤ = begin
   a - 1/[1+ i ] - 1/[1+ m ]      ≡⟨ solve 3 (λ a u v → a :- u :- v := a :- (u :+ v)) refl a 1/[1+ i ] 1/[1+ m ] ⟩
   a - (1/[1+ i ] + 1/[1+ m ])    ≤⟨ p≤q+e⇒p-e≤q {a} {b} (∣p-q∣≤e⇒p≤q+e {a} {b} ∣a-b∣≤) ⟩
   b                              ∎
+
+-- If a is more than 2/N + 1/i away from 0 and b is within 1/i + 1/m of a,
+-- with m ≥ N, then b is at least 1/N away from 0: pos-bound for ∣a∣, ∣b∣.
+away-bound : ∀ {a b} i m N → N ℕ.≤ m →
+             2/[1+ N ] ≤ ∣ a ∣ - 1/[1+ i ] →
+             ∣ a - b ∣ ≤ 1/[1+ i ] + 1/[1+ m ] →
+             1/[1+ N ] ≤ ∣ b ∣
+away-bound {a} {b} i m N N≤m h ∣a-b∣≤ =
+  pos-bound {∣ a ∣} {∣ b ∣} i m N N≤m h (≤-trans (∣∣p∣-∣q∣∣≤∣p-q∣ a b) ∣a-b∣≤)
 
 -- Two gaps of at least 1/n add up to more than 1/n.
 sum-pos : ∀ {a b c} n → 1/[1+ n ] ≤ c - b → 1/[1+ n ] ≤ b - a → 1/[1+ n ] < c - a
@@ -662,7 +681,7 @@ arch-arith a K h = begin-strict
   1ℚ + 1ℚ                      ≡⟨ solve 2 (λ t k → t := (t :+ k) :- k) refl (1ℚ + 1ℚ) (ℕ→ℚ K) ⟩
   (1ℚ + 1ℚ + ℕ→ℚ K) - ℕ→ℚ K    ≤⟨ +-monoʳ-≤ (1ℚ + 1ℚ + ℕ→ℚ K) (neg-antimono-≤ (≤-trans (p≤∣p∣ a) h)) ⟩
   (1ℚ + 1ℚ + ℕ→ℚ K) - a        ≡⟨ cong (λ t → (t + ℕ→ℚ K) - a) (sym ℕ→ℚ2≡1+1) ⟩
-  (ℕ→ℚ 2 + ℕ→ℚ K) - a          ≡⟨ cong (_- a) (/1-homo-+ 2 K) ⟩
+  (ℕ→ℚ 2 + ℕ→ℚ K) - a          ≡⟨ cong (_- a) (ℕ→ℚ-homo-+ 2 K) ⟩
   ℕ→ℚ (2 ℕ.+ K) - a            ∎
 
 -- Density (Bishop–Bridges 2.18), with q = a + h/2 where h ≤ b - a:
@@ -827,3 +846,33 @@ bound-arith e m = begin
 cauchy-arith : ∀ k m n → 1 ·⁺ k ℕ.≤ m → 1 ·⁺ k ℕ.≤ n → 1/[1+ m ] + 1/[1+ n ] ≤ 1/[1+ k ]
 cauchy-arith k m n km kn = ≤-trans (+-mono-≤ (1/[1+]-antimono km) (1/[1+]-antimono kn))
                                    (≤-reflexive (1/[1+1·⁺]-half k))
+
+-- With ε = 1/(8m): ((c + ε) + ε) + ((d + ε) + ε) ≤ (c + d) + 1/m.
+plus-arith : ∀ c d m → let ε = 1/[1+ 1 ·⁺ (1 ·⁺ (1 ·⁺ m)) ] in
+  ((c + ε) + ε) + ((d + ε) + ε) ≤ (c + d) + 1/[1+ m ]
+plus-arith c d m = begin
+  ((c + ε) + ε) + ((d + ε) + ε)  ≡⟨ solve 3 (λ c d e → ((c :+ e) :+ e) :+ ((d :+ e) :+ e)
+                                       := (c :+ d) :+ ((e :+ e) :+ (e :+ e))) refl c d ε ⟩
+  (c + d) + ((ε + ε) + (ε + ε))  ≡⟨ cong (λ t → (c + d) + t) (1/[1+]-quarter (1 ·⁺ m)) ⟩
+  (c + d) + 1/[1+ 1 ·⁺ m ]       ≤⟨ +-monoʳ-≤ (c + d) (<⇒≤ (1/[1+1·⁺]<1/[1+] m)) ⟩
+  (c + d) + 1/[1+ m ]            ∎
+  where
+  ε : ℚ
+  ε = 1/[1+ 1 ·⁺ (1 ·⁺ (1 ·⁺ m)) ]
+
+-- The defining estimate of 0 ≤ x at index 2m, spread to index n
+-- through regularity: with h + h = e,
+--   - h ≤ a - 0, ∣ b - a ∣ ≤ u + h′, h′ ≤ h  give  - u ≤ b + e.
+nonNeg-arith : ∀ {a b u h h′ e} → - h ≤ a - 0ℚ → ∣ b - a ∣ ≤ u + h′ → h′ ≤ h →
+               h + h ≡ e → - u ≤ b + e
+nonNeg-arith {a} {b} {u} {h} {h′} {e} -h≤a ∣b-a∣≤ h′≤h hh≡e = begin
+  - u                          ≡⟨ solve 2 (λ u h → :- u := ((:- h) :- (u :+ h)) :+ (h :+ h)) refl u h ⟩
+  ((- h) - (u + h)) + (h + h)  ≤⟨ +-monoˡ-≤ (h + h) (+-monoˡ-≤ (- (u + h)) -h≤a) ⟩
+  ((a - 0ℚ) - (u + h)) + (h + h) ≤⟨ +-monoˡ-≤ (h + h) (p≤q+e⇒p-e≤q {a - 0ℚ} {b} {u + h} a≤) ⟩
+  b + (h + h)                  ≡⟨ cong (λ t → b + t) hh≡e ⟩
+  b + e                        ∎
+  where
+  a≤ : a - 0ℚ ≤ b + (u + h)
+  a≤ = ≤-trans (≤-reflexive (+-identityʳ a))
+         (≤-trans (∣p-q∣≤e⇒p≤q+e {a} {b} (∣p-q∣≤e-sym {b} {a} ∣b-a∣≤))
+                  (+-monoʳ-≤ b (+-monoʳ-≤ u h′≤h)))

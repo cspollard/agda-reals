@@ -19,7 +19,7 @@ open import Data.Rational.Unnormalised.Base as ℚᵘ using (ℚᵘ; mkℚᵘ; *
 import Data.Rational.Unnormalised.Properties as ℚᵘ
 open import Relation.Binary.PropositionalEquality
 
-open import Reals.Rational using (1/[1+_]; ℕ→ℚ; toℚᵘ-/; /1-homo-+)
+open import Reals.Rational using (1/[1+_]; ℕ→ℚ; toℚᵘ-/)
 
 -- The positive and negative parts of an integer.
 posPart negPart : ℤ → ℕ
@@ -63,16 +63,3 @@ represent p@(mkℚ n d _) = toℚᵘ-injective
   (ℚᵘ.≃-trans (ℚᵘ.*-cong (sub-ᵘ (posPart n) (negPart n)) (recip-ᵘ d))
   (ℚᵘ.≃-trans (scale-ᵘ (+ posPart n ℤ.- + negPart n) d)
   (*≡* (cong (ℤ._* + suc d) (posPart-negPart n))))))
-
--- ℕ→ℚ on zero and successor.
-opaque
-  unfolding ℕ→ℚ
-
-  ℕ→ℚ-zero : ℕ→ℚ 0 ≡ 0ℚ
-  ℕ→ℚ-zero = refl
-
-  ℕ→ℚ-one : ℕ→ℚ 1 ≡ 1ℚ
-  ℕ→ℚ-one = refl
-
-ℕ→ℚ-suc : ∀ n → ℕ→ℚ (suc n) ≡ 1ℚ + ℕ→ℚ n
-ℕ→ℚ-suc n = trans (sym (/1-homo-+ 1 n)) (cong (_+ ℕ→ℚ n) ℕ→ℚ-one)

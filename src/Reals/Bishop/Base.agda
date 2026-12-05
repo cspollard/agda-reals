@@ -165,7 +165,7 @@ canonicalBound-bound x n = begin
                                                         (ℚ.+-mono-≤ (Q.1/[1+]≤1 n) (Q.1/[1+]≤1 0))) ⟩
   ℕ→ℚ a ℚ.+ (ℚ.1ℚ ℚ.+ ℚ.1ℚ)                    ≡⟨ ℚ.+-comm (ℕ→ℚ a) _ ⟩
   (ℚ.1ℚ ℚ.+ ℚ.1ℚ) ℚ.+ ℕ→ℚ a                    ≡⟨ cong (ℚ._+ ℕ→ℚ a) (sym Q.ℕ→ℚ2≡1+1) ⟩
-  ℕ→ℚ 2 ℚ.+ ℕ→ℚ a                              ≡⟨ Q./1-homo-+ 2 a ⟩
+  ℕ→ℚ 2 ℚ.+ ℕ→ℚ a                              ≡⟨ Q.ℕ→ℚ-homo-+ 2 a ⟩
   ℕ→ℚ (canonicalBound x)                       ∎
   where open ℚ.≤-Reasoning; a = ℤ.∣ ℚ.↥ (x [ 0 ]) ∣
 
@@ -203,10 +203,10 @@ opaque
     ε = ℚ.∣ x [ a ] ∣ ℚ.* ℚ.∣ y [ a ] ℚ.- y [ b ] ∣ ℚ.+ ℚ.∣ y [ b ] ∣ ℚ.* ℚ.∣ x [ a ] ℚ.- x [ b ] ∣
     boundˣ : ∀ i → ℚ.∣ x [ i ] ∣ ℚ.≤ ℕ→ℚ (suc k)
     boundˣ i = ℚ.≤-trans (canonicalBound-bound x i)
-      (Q./1-mono-≤ (s≤s (ℕ.m≤m⊔n (canonicalBound⁻ x) (canonicalBound⁻ y))))
+      (Q.ℕ→ℚ-mono-≤ (s≤s (ℕ.m≤m⊔n (canonicalBound⁻ x) (canonicalBound⁻ y))))
     boundʸ : ∀ i → ℚ.∣ y [ i ] ∣ ℚ.≤ ℕ→ℚ (suc k)
     boundʸ i = ℚ.≤-trans (canonicalBound-bound y i)
-      (Q./1-mono-≤ (s≤s (ℕ.m≤n⊔m (canonicalBound⁻ x) (canonicalBound⁻ y))))
+      (Q.ℕ→ℚ-mono-≤ (s≤s (ℕ.m≤n⊔m (canonicalBound⁻ x) (canonicalBound⁻ y))))
 
 _*_ : ℝ → ℝ → ℝ
 x * y = mkℝ (*-seq x y) (*-regular x y)

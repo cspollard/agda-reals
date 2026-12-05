@@ -7,7 +7,7 @@
 -- indices ≥ n; the estimates ∣ xᵢ - xⱼ ∣ ≤ 2/n (regular-≥) and the
 -- canonical bounds give ∣ lhsₙ - rhsₙ ∣ ≤ c/n, which suffices by
 -- ≃-by-bound.  Left-handed laws give the right-handed ones by
--- commutativity.
+-- commutativity. Also the subtraction laws sub-add, add-sub, neg-sub.
 ------------------------------------------------------------------------
 
 module Reals.Bishop.Properties.Ring where
@@ -33,7 +33,7 @@ open import Algebra.Structures _≃_
   using (IsMagma; IsSemigroup; IsMonoid; IsGroup; IsAbelianGroup;
          IsRing; IsCommutativeRing)
 
-open +-*-Solver using (solve; _:=_; _:+_; _:-_; _:*_; con)
+open +-*-Solver using (solve; _:=_; _:+_; _:-_; _:*_; :-_; con)
 
 private
   -- The canonical bound of x as a rational.
@@ -127,6 +127,20 @@ opaque
 
 -‿inverseʳ : ∀ x → x - x ≃ 0ℝ
 -‿inverseʳ x = ≃-trans (+-comm x (- x)) (-‿inverseˡ x)
+
+sub-add : ∀ x y → (x - y) + y ≃ x
+sub-add x y = ≃-trans {(x - y) + y} {x + (- y + y)} {x} (+-assoc x (- y) y)
+  (≃-trans {x + (- y + y)} {x + 0ℝ} {x}
+    (+-cong {x} {x} { - y + y } {0ℝ} (≃-refl {x}) (-‿inverseˡ y)) (+-identityʳ x))
+
+add-sub : ∀ x y → (x + y) - y ≃ x
+add-sub x y = ≃-trans {(x + y) + - y} {x + (y + - y)} {x} (+-assoc x y (- y))
+  (≃-trans {x + (y + - y)} {x + 0ℝ} {x}
+    (+-cong {x} {x} {y + - y} {0ℝ} (≃-refl {x}) (-‿inverseʳ y)) (+-identityʳ x))
+
+neg-sub : ∀ x y → - (x - y) ≃ y - x
+neg-sub x y = pointwise-≃ { - (x - y)} {y - x} λ n →
+  solve 2 (λ p q → :- (p :+ :- q) := q :+ :- p) refl (x [ 1 ·⁺ n ]) (y [ 1 ·⁺ n ])
 
 +-isAbelianGroup : IsAbelianGroup _+_ 0ℝ (-_)
 +-isAbelianGroup = record

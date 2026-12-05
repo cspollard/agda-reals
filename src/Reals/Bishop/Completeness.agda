@@ -3,7 +3,8 @@
 ------------------------------------------------------------------------
 -- Cauchy completeness of the Bishop reals (Bishop–Bridges, Ch. 2):
 -- every regular sequence of reals has a limit, and every Cauchy
--- sequence with a modulus converges.
+-- sequence with a modulus converges. Limits are unique, respect _≃_,
+-- and commute with constants, negation and sums.
 ------------------------------------------------------------------------
 
 module Reals.Bishop.Completeness where
@@ -15,6 +16,7 @@ open import Data.Rational.Base as ℚ using (ℚ)
 import Data.Rational.Properties as ℚ
 
 open import Reals.Bishop.Base
+open import Reals.Bishop.Properties.Equality using (≃-refl)
 open import Reals.Bishop.Properties.Distance
 import Reals.Rational as Q
 
@@ -131,3 +133,31 @@ limit-unique {xs} {x} {y} cx cy = dist-zero {x} {y} step
     j n : ℕ
     j = 1 ·⁺ k
     n = proj₁ (cx j) ℕ.⊔ proj₁ (cy j)
+
+------------------------------------------------------------------------
+-- Limits respect equality, and limit arithmetic
+
+ConvergesTo-resp-≃ : ∀ {xs x y} → x ≃ y → ConvergesTo xs x → ConvergesTo xs y
+ConvergesTo-resp-≃ {xs} {x} {y} x≃y cx k = proj₁ (cx k) , λ n N≤n →
+  dist-weaken {xs n} {y} (ℚ.≤-reflexive (ℚ.+-identityʳ 1/[1+ k ]))
+    (dist-trans {xs n} {x} {y} (proj₂ (cx k) n N≤n) (≃⇒dist {x} {y} x≃y))
+
+limit-const : ∀ x → ConvergesTo (λ _ → x) x
+limit-const x k = 0 , λ _ _ →
+  dist-weaken {x} {x} (ℚ.<⇒≤ (Q.1/[1+]-pos k)) (≃⇒dist {x} {x} (≃-refl {x}))
+
+limit-neg : ∀ {xs x} → ConvergesTo xs x → ConvergesTo (λ n → - xs n) (- x)
+limit-neg {xs} {x} cx k = proj₁ (cx k) , λ n N≤n → dist-neg {xs n} {x} (proj₂ (cx k) n N≤n)
+
+-- Run both sequences to within 1/j, j = 2k, and add the bounds.
+limit-+ : ∀ {xs ys x y} → ConvergesTo xs x → ConvergesTo ys y →
+          ConvergesTo (λ n → xs n + ys n) (x + y)
+limit-+ {xs} {ys} {x} {y} cx cy k = N , λ n N≤n →
+  dist-weaken {xs n + ys n} {x + y} (ℚ.≤-reflexive (Q.1/[1+1·⁺]-half k))
+    (dist-+ {xs n} {x} {ys n} {y}
+      (proj₂ (cx j) n (ℕ.≤-trans (ℕ.m≤m⊔n (proj₁ (cx j)) (proj₁ (cy j))) N≤n))
+      (proj₂ (cy j) n (ℕ.≤-trans (ℕ.m≤n⊔m (proj₁ (cx j)) (proj₁ (cy j))) N≤n)))
+  where
+  j N : ℕ
+  j = 1 ·⁺ k
+  N = proj₁ (cx j) ℕ.⊔ proj₁ (cy j)

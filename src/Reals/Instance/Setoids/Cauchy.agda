@@ -30,7 +30,7 @@ import Relation.Binary.PropositionalEquality as ≡
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 import Data.Rational.Base as ℚ
 import Data.Rational.Properties as ℚ
-open import Reals.Rational using (/1-homo-+)
+open import Reals.Rational using (ℕ→ℚ-homo-+)
 
 open import Categories.Category.Core using (Category)
 open import Categories.Category.Instance.Properties.Setoids.Exact using (Setoids-Regular)
@@ -39,8 +39,8 @@ open import Categories.Category.BinaryProducts using (module BinaryProducts)
 open import Categories.Category.Cartesian using (Cartesian)
 
 import Reals.Bishop as B
-open import Reals.Rational using (1/[1+_]; ℕ→ℚ; [1+m]/1*1/[1+m])
-open import Reals.Rational.Represent using (numPos; numNeg; den; represent; ℕ→ℚ-zero; ℕ→ℚ-one)
+open import Reals.Rational using (1/[1+_]; ℕ→ℚ; ℕ→ℚ[1+m]*1/[1+m]; ℕ→ℚ-zero; ℕ→ℚ-one)
+open import Reals.Rational.Represent using (numPos; numNeg; den; represent)
 open import Reals.Instance.Setoids.Ring 0ℓ using (negate-≈)
 open import Reals.Instance.Setoids.NaturalNumbers 0ℓ using (ℕₛ; Setoids-PNNO)
 open import Reals.Instance.Setoids.Rationals 0ℓ using (module SetoidsQ)
@@ -99,7 +99,7 @@ fromℕ-pt (suc k) =
                  {B.fromℚ (ℕ→ℚ (suc k))}
         (fromℚ-+ (ℕ→ℚ k) (ℕ→ℚ 1))
         (B.pointwise-≃ {B.fromℚ (ℕ→ℚ k ℚ.+ ℕ→ℚ 1)} {B.fromℚ (ℕ→ℚ (suc k))} λ _ →
-           ≡.trans (ℚ.+-comm (ℕ→ℚ k) (ℕ→ℚ 1)) (/1-homo-+ 1 k)))
+           ≡.trans (ℚ.+-comm (ℕ→ℚ k) (ℕ→ℚ 1)) (ℕ→ℚ-homo-+ 1 k)))
 
 -- The inverse of n + 1 in M1 is the constant 1/(n+1).
 inv-unique : ∀ k v → B.fromℚ (ℕ→ℚ (suc k)) B.* v B.≃ B.1ℝ → v B.≃ B.fromℚ 1/[1+ k ]
@@ -119,7 +119,7 @@ inv-unique k v e = begin
   uK = B.≃-trans {u B.* K} {B.fromℚ (1/[1+ k ] ℚ.* ℕ→ℚ (suc k))} {B.1ℝ}
          (B.≃-sym {B.fromℚ (1/[1+ k ] ℚ.* ℕ→ℚ (suc k))} {u B.* K} (B.fromℚ-*-homo 1/[1+ k ] (ℕ→ℚ (suc k))))
          (B.pointwise-≃ {B.fromℚ (1/[1+ k ] ℚ.* ℕ→ℚ (suc k))} {B.1ℝ} λ _ →
-            ≡.trans (ℚ.*-comm 1/[1+ k ] (ℕ→ℚ (suc k))) ([1+m]/1*1/[1+m] k))
+            ≡.trans (ℚ.*-comm 1/[1+ k ] (ℕ→ℚ (suc k))) (ℕ→ℚ[1+m]*1/[1+m] k))
 
 -- Any inverse of n ↦ n + 1 is pointwise 1/(n+1).
 inv-pt : ∀ (r : ℕₛ ⇒ ℝₛ) → (fromℕᴿ ℝᴿ ∘ s) · r ≈ 1# → ∀ k → r ⟨$⟩ lift k B.≃ B.fromℚ 1/[1+ k ]

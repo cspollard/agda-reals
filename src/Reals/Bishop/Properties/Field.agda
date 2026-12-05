@@ -3,6 +3,10 @@
 ------------------------------------------------------------------------
 -- Bishop reals form a Heyting field (Bishop–Bridges, Ch. 2;
 -- Troelstra–van Dalen, Ch. 5; stdlib's Algebra.Apartness).
+--
+-- Also: division _/_, uniqueness of inverses (inv-unique) and the
+-- inverse laws inv-1, inv-involutive, inv-*, inv-neg, 0<-inv, inv<0;
+-- #-*-cancel says both factors of a product apart from 0 are too.
 ------------------------------------------------------------------------
 
 module Reals.Bishop.Properties.Field where
@@ -10,12 +14,14 @@ module Reals.Bishop.Properties.Field where
 open import Algebra.Apartness.Bundles using (HeytingField)
 open import Data.Nat.Base as ℕ using (ℕ)
 import Data.Nat.Properties as ℕ
-open import Data.Product.Base using (Σ; _,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ; _,_; proj₁; proj₂; _×_)
 open import Data.Rational.Base as ℚ using (ℚ)
 import Data.Rational.Properties as ℚ
 open import Data.Rational.Solver using (module +-*-Solver)
+open import Data.Empty using (⊥-elim)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Level using (0ℓ)
+open import Relation.Nullary.Negation.Core using (¬_)
 open import Relation.Binary.PropositionalEquality.Core using (_≡_; refl; cong)
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
@@ -23,12 +29,22 @@ open import Reals.Bishop.Base
 open import Reals.Bishop.Properties.Equality
 open import Reals.Bishop.Properties.Ring
 open import Reals.Bishop.Properties.Order
+open import Reals.Bishop.Properties.Monotone
+  using (positive-*⇒awayFromZeroʳ; *-monoˡ-<-pos; *-monoʳ-<-pos)
+open import Algebra.Bundles using (CommutativeRing)
+open import Algebra.Properties.Ring (CommutativeRing.ring +-*-commutativeRing)
+  using (-‿distribˡ-*; -‿distribʳ-*; -‿involutive)
+open import Algebra.Properties.CommutativeSemigroup
+  (CommutativeRing.*-commutativeSemigroup +-*-commutativeRing)
+  using () renaming (interchange to *-interchange)
 import Reals.Rational as Q
 open import Algebra.Apartness.Structures _≃_ _#_ _+_ _*_ (-_) 0ℝ 1ℝ
   using (IsHeytingCommutativeRing; IsHeytingField)
 open import Algebra.Definitions _≃_ using (Invertible)
 
 open +-*-Solver using (solve; _:=_; _:+_; _:*_)
+open CommutativeRing +-*-commutativeRing using ()
+  renaming (zeroˡ to *-zeroˡ; zeroʳ to *-zeroʳ)
 
 ------------------------------------------------------------------------
 -- Inverses
@@ -100,11 +116,6 @@ inv-cong {x} {y} x#0 y#0 x≃y =
 #⇒-#0 {x} {y} (inj₂ y<x) =
   inj₂ (<-respˡ-≃ {y - y} {0ℝ} {x - y} (-‿inverseʳ y) (+-monoˡ-< (- y) {y} {x} y<x))
 
-sub-add : ∀ x y → (x - y) + y ≃ x
-sub-add x y = ≃-trans {(x - y) + y} {x + (- y + y)} {x} (+-assoc x (- y) y)
-  (≃-trans {x + (- y + y)} {x + 0ℝ} {x}
-    (+-cong {x} {x} { - y + y } {0ℝ} (≃-refl {x}) (-‿inverseˡ y)) (+-identityʳ x))
-
 -#0⇒# : ∀ {x y} → (x - y) # 0ℝ → x # y
 -#0⇒# {x} {y} (inj₁ lt) = inj₁
   (<-respˡ-≃ {(x - y) + y} {x} {y} (sub-add x y)
@@ -112,37 +123,6 @@ sub-add x y = ≃-trans {(x - y) + y} {x + (- y + y)} {x} (+-assoc x (- y) y)
 -#0⇒# {x} {y} (inj₂ lt) = inj₂
   (<-respʳ-≃ {y} {(x - y) + y} {x} (sub-add x y)
     (<-respˡ-≃ {0ℝ + y} {y} {(x - y) + y} (+-identityˡ y) (+-monoˡ-< y {0ℝ} {x - y} lt)))
-
-opaque
-  unfolding *-seq
-
-  -- If w z > 0 then w is bounded away from 0, since ∣z∣ is bounded.
-  positive-*⇒awayFromZeroˡ : ∀ w z → Positive (w * z) → AwayFromZero w
-  positive-*⇒awayFromZeroˡ w z p = awayFromZero-intro w i lt
-    where
-    e : Σ ℕ λ N → Above (seq (w * z)) N N
-    e = pos-eventually (w * z) p
-    N C m i : ℕ
-    N = proj₁ e
-    C = canonicalBound⁻ z
-    m = N ℕ.⊔ (C ·⁺ (1 ·⁺ N))
-    i = *-index w z m
-    K : ℚ
-    K = ℕ→ℚ (ℕ.suc C)
-    lt : 1/[1+ i ] ℚ.< ℚ.∣ w [ i ] ∣
-    lt = ℚ.*-cancelˡ-<-nonNeg K {{ℚ.nonNegative (Q.0≤ℕ→ℚ (ℕ.suc C))}} (begin-strict
-      K ℚ.* 1/[1+ i ]                   ≤⟨ Q.scale-bound K C (1 ·⁺ N) i (ℚ.≤-refl {K})
-                                               (ℕ.≤-trans (ℕ.m≤n⊔m N (C ·⁺ (1 ·⁺ N))) (n≤*-index w z m)) ⟩
-      1/[1+ 1 ·⁺ N ]                    <⟨ Q.1/[1+1·⁺]<1/[1+] N ⟩
-      1/[1+ N ]                         ≤⟨ proj₂ e m (ℕ.m≤m⊔n N (C ·⁺ (1 ·⁺ N))) ⟩
-      w [ i ] ℚ.* z [ i ]               ≤⟨ Q.p≤∣p∣ (w [ i ] ℚ.* z [ i ]) ⟩
-      ℚ.∣ w [ i ] ℚ.* z [ i ] ∣         ≡⟨ ℚ.∣p*q∣≡∣p∣*∣q∣ (w [ i ]) (z [ i ]) ⟩
-      ℚ.∣ w [ i ] ∣ ℚ.* ℚ.∣ z [ i ] ∣   ≤⟨ ℚ.*-monoˡ-≤-nonNeg ℚ.∣ w [ i ] ∣
-                                              {{ℚ.nonNegative (ℚ.0≤∣p∣ (w [ i ]))}}
-                                              (canonicalBound-bound z i) ⟩
-      ℚ.∣ w [ i ] ∣ ℚ.* K               ≡⟨ ℚ.*-comm ℚ.∣ w [ i ] ∣ K ⟩
-      K ℚ.* ℚ.∣ w [ i ] ∣               ∎)
-      where open ℚ.≤-Reasoning
 
 #⇒invertible : ∀ {x y} → x # y → Invertible 1ℝ _*_ (x - y)
 #⇒invertible {x} {y} x#y =
@@ -155,6 +135,101 @@ invertible⇒# : ∀ {x y} → Invertible 1ℝ _*_ (x - y) → x # y
 invertible⇒# {x} {y} (z , _ , wz≃1) = -#0⇒# {x} {y} (awayFromZero⇒#0 {x - y}
   (positive-*⇒awayFromZeroˡ (x - y) z (0<⇒positive {(x - y) * z}
     (<-respʳ-≃ {0ℝ} {1ℝ} {(x - y) * z} (≃-sym wz≃1) 0<1))))
+
+------------------------------------------------------------------------
+-- Division and further laws of inverses
+
+_/_ : (x y : ℝ) → y # 0ℝ → ℝ
+(x / y) y#0 = x * inv y y#0
+
+inv-inverseˡ : ∀ x (x#0 : x # 0ℝ) → inv x x#0 * x ≃ 1ℝ
+inv-inverseˡ x x#0 = ≃-trans {inv x x#0 * x} {x * inv x x#0} {1ℝ} (*-comm (inv x x#0) x) (inv-inverseʳ x x#0)
+
+-- A right inverse is the inverse.
+inv-unique : ∀ {x y} (x#0 : x # 0ℝ) → x * y ≃ 1ℝ → y ≃ inv x x#0
+inv-unique {x} {y} x#0 xy≃1 =
+  let ix = inv x x#0
+  in begin
+  y                 ≈⟨ ≃-sym (*-identityˡ y) ⟩
+  1ℝ * y            ≈⟨ *-cong {1ℝ} {ix * x} {y} {y} (≃-sym (inv-inverseˡ x x#0)) (≃-refl {y}) ⟩
+  (ix * x) * y      ≈⟨ *-assoc ix x y ⟩
+  ix * (x * y)      ≈⟨ *-cong {ix} {ix} {x * y} {1ℝ} (≃-refl {ix}) xy≃1 ⟩
+  ix * 1ℝ           ≈⟨ *-identityʳ ix ⟩
+  ix                ∎
+  where open SetoidReasoning ≃-setoid
+
+-- A factor of a product equal to one is apart from zero.
+*≃1⇒#0 : ∀ {x y} → x * y ≃ 1ℝ → x # 0ℝ
+*≃1⇒#0 {x} {y} xy≃1 = awayFromZero⇒#0 {x} (positive-*⇒awayFromZeroˡ x y
+  (0<⇒positive {x * y} (<-respʳ-≃ {0ℝ} {1ℝ} {x * y} (≃-sym xy≃1) 0<1)))
+
+inv-#0 : ∀ x (x#0 : x # 0ℝ) → inv x x#0 # 0ℝ
+inv-#0 x x#0 = *≃1⇒#0 {inv x x#0} {x} (inv-inverseˡ x x#0)
+
+private
+  1≮0 : ¬ (1ℝ < 0ℝ)
+  1≮0 = <-asym {0ℝ} {1ℝ} 0<1
+
+0<-inv : ∀ {x} (x#0 : x # 0ℝ) → 0ℝ < x → 0ℝ < inv x x#0
+0<-inv {x} x#0 0<x = go (inv-#0 x x#0)
+  where
+  ix = inv x x#0
+  go : ix # 0ℝ → 0ℝ < ix
+  go (inj₁ ix<0) = ⊥-elim (1≮0
+    (<-respˡ-≃ {x * ix} {1ℝ} {0ℝ} (inv-inverseʳ x x#0)
+      (<-respʳ-≃ {x * ix} {x * 0ℝ} {0ℝ} (*-zeroʳ x) (*-monoˡ-<-pos x {ix} {0ℝ} 0<x ix<0))))
+  go (inj₂ 0<ix) = 0<ix
+
+inv<0 : ∀ {x} (x#0 : x # 0ℝ) → x < 0ℝ → inv x x#0 < 0ℝ
+inv<0 {x} x#0 x<0 = go (inv-#0 x x#0)
+  where
+  ix = inv x x#0
+  go : ix # 0ℝ → ix < 0ℝ
+  go (inj₁ ix<0) = ix<0
+  go (inj₂ 0<ix) = ⊥-elim (1≮0
+    (<-respˡ-≃ {x * ix} {1ℝ} {0ℝ} (inv-inverseʳ x x#0)
+      (<-respʳ-≃ {x * ix} {0ℝ * ix} {0ℝ} (*-zeroˡ ix) (*-monoʳ-<-pos ix {x} {0ℝ} 0<ix x<0))))
+
+inv-1 : (1#0 : 1ℝ # 0ℝ) → inv 1ℝ 1#0 ≃ 1ℝ
+inv-1 1#0 = ≃-sym {1ℝ} {inv 1ℝ 1#0} (inv-unique {1ℝ} {1ℝ} 1#0 (*-identityʳ 1ℝ))
+
+inv-involutive : ∀ {x} (x#0 : x # 0ℝ) (ix#0 : inv x x#0 # 0ℝ) → inv (inv x x#0) ix#0 ≃ x
+inv-involutive {x} x#0 ix#0 =
+  ≃-sym {x} {inv (inv x x#0) ix#0} (inv-unique {inv x x#0} {x} ix#0 (inv-inverseˡ x x#0))
+
+inv-* : ∀ {x y} (x#0 : x # 0ℝ) (y#0 : y # 0ℝ) (xy#0 : (x * y) # 0ℝ) →
+        inv (x * y) xy#0 ≃ inv x x#0 * inv y y#0
+inv-* {x} {y} x#0 y#0 xy#0 =
+  let ix = inv x x#0
+      iy = inv y y#0
+  in ≃-sym {ix * iy} {inv (x * y) xy#0} (inv-unique {x * y} {ix * iy} xy#0 (begin
+    (x * y) * (ix * iy)   ≈⟨ *-interchange x y ix iy ⟩
+    (x * ix) * (y * iy)   ≈⟨ *-cong {x * ix} {1ℝ} {y * iy} {1ℝ} (inv-inverseʳ x x#0) (inv-inverseʳ y y#0) ⟩
+    1ℝ * 1ℝ               ≈⟨ *-identityʳ 1ℝ ⟩
+    1ℝ                    ∎))
+  where open SetoidReasoning ≃-setoid
+
+inv-neg : ∀ {x} (x#0 : x # 0ℝ) (nx#0 : (- x) # 0ℝ) → inv (- x) nx#0 ≃ - inv x x#0
+inv-neg {x} x#0 nx#0 =
+  let ix = inv x x#0
+  in ≃-sym { - ix} {inv (- x) nx#0} (inv-unique { - x} { - ix} nx#0 (begin
+    (- x) * (- ix)        ≈⟨ ≃-sym (-‿distribʳ-* (- x) ix) ⟩
+    - ((- x) * ix)        ≈⟨ -‿cong {(- x) * ix} { - (x * ix)} (≃-sym (-‿distribˡ-* x ix)) ⟩
+    - (- (x * ix))        ≈⟨ -‿involutive (x * ix) ⟩
+    x * ix                ≈⟨ inv-inverseʳ x x#0 ⟩
+    1ℝ                    ∎))
+  where open SetoidReasoning ≃-setoid
+
+-- Both factors of a product apart from zero are apart from zero.
+#-*-cancel : ∀ {x y} → (x * y) # 0ℝ → x # 0ℝ × y # 0ℝ
+#-*-cancel {x} {y} (inj₂ 0<xy) =
+  let p = 0<⇒positive {x * y} 0<xy
+  in awayFromZero⇒#0 {x} (positive-*⇒awayFromZeroˡ x y p) , awayFromZero⇒#0 {y} (positive-*⇒awayFromZeroʳ x y p)
+#-*-cancel {x} {y} (inj₁ xy<0) =
+  let p = 0<⇒positive {(- x) * y}
+            (<-respʳ-≃ {0ℝ} { - (x * y)} {(- x) * y} (-‿distribˡ-* x y) (neg-<0 {x * y} xy<0))
+  in awayFromZero⇒#0 {x} (awayFromZero-neg {x} (positive-*⇒awayFromZeroˡ (- x) y p))
+   , awayFromZero⇒#0 {y} (positive-*⇒awayFromZeroʳ (- x) y p)
 
 ------------------------------------------------------------------------
 -- Bundles
