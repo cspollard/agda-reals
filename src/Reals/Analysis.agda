@@ -15,6 +15,7 @@ import Reals.Analysis.Bridge
 import Reals.Analysis.Cauchy
 import Reals.Analysis.Continuity
 import Reals.Analysis.Descent
+import Reals.Analysis.Elementary
 import Reals.Analysis.Estimates
 import Reals.Analysis.Exp
 import Reals.Analysis.ExpAdd
@@ -23,8 +24,12 @@ import Reals.Analysis.Extreme
 import Reals.Analysis.IVT
 import Reals.Analysis.Inverses
 import Reals.Analysis.Limits
+import Reals.Analysis.PowerSeries
+import Reals.Analysis.PowerSeriesAlgebra
+import Reals.Analysis.PowerSeriesContinuity
 import Reals.Analysis.Products
 import Reals.Analysis.Ratio
+import Reals.Analysis.Recentre
 import Reals.Analysis.Series
 import Reals.Analysis.SeriesLimits
 import Reals.Analysis.Sums

@@ -286,6 +286,11 @@ src/
     Analysis/Binomial.agda             -- M9: binomial theorem for terms; product of partial sums
     Analysis/ExpAdd.agda               -- M9: exp (x + y) = exp x · exp y
     Analysis/Sup.agda                  -- M9: exact sup on [a, b] for a uniform ℕ-modulus
+    Analysis/PowerSeries.agda          -- M10: IsRadius, partial sums, convergence, sumOn (|x| ≤ s < r), entire series
+    Analysis/PowerSeriesContinuity.agda -- M10: bound, Lipschitz, continuity of sumOn and entireSum
+    Analysis/PowerSeriesAlgebra.agda   -- M10: sums, multiples, Cauchy product
+    Analysis/Recentre.agda             -- M10: re-centring (Taylor expansion about a, |a| < r)
+    Analysis/Elementary.agda           -- M10: exp, geometric, cos, sin, log (1 + x) as power series
     Construction/Cauchy.agda           -- M8: Cauchy reals ℝᶜ = R/Null from ℚ^N + effective quotients;
                                        --     Archimedean, approximable, rationally complete, initial;
                                        --     Cauchy complete under countable choice
@@ -739,9 +744,11 @@ reuses this one).
   of an absolutely convergent double series, dominated as in `ExpAdd`.
 - *Instances.* `exp` (radius any r, via an Archimedean bound on rⁿ/n!), the geometric
   series 1/(1 − x) on |x| < 1, and then sin, cos, log (1 + x) as new functions.
-- *Layout.* `Analysis/PowerSeries.agda` (data, partial sums, convergence),
-  `Analysis/PowerSeriesAlgebra.agda` (sums, products), `Analysis/Recentre.agda`.
-*Status: planned.*
+- *Layout.* `Analysis/PowerSeries.agda` (data, partial sums, convergence, entire series),
+  `Analysis/PowerSeriesContinuity.agda`, `Analysis/PowerSeriesAlgebra.agda` (sums,
+  products), `Analysis/Recentre.agda`, `Analysis/Elementary.agda` (instances).
+*Status: in progress* — headline types declared with holes (types-first pass,
+2026-12-05); proofs not started.
 
 ## 6. Risks and open questions
 
