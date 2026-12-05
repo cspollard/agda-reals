@@ -289,6 +289,7 @@ src/
     Analysis/PowerSeries.agda          -- M10: IsRadius, partial sums, convergence, sumOn (|x| ≤ s < r), entire series
     Analysis/PowerBounds.agda          -- M10: |xⁿ⁺¹ − yⁿ⁺¹| ≤ (n+1) sⁿ |x − y|; (1 − q)² Σ (i+1) qⁱ ≤ 1
     Analysis/PowerSeriesContinuity.agda -- M10: bound, Lipschitz, continuity of sumOn and entireSum
+    Analysis/CauchyProduct.agda        -- M10: Cauchy product of sequences: commutativity, gap triangle, geometric bounds
     Analysis/PowerSeriesAlgebra.agda   -- M10: sums, multiples, Cauchy product
     Analysis/Recentre.agda             -- M10: re-centring (Taylor expansion about a, |a| < r)
     Analysis/Elementary.agda           -- M10: exp, geometric, cos, sin, log (1 + x) as power series
@@ -747,12 +748,13 @@ reuses this one).
   series 1/(1 − x) on |x| < 1, and then sin, cos, log (1 + x) as new functions.
 - *Layout.* `Analysis/PowerSeries.agda` (data, partial sums, convergence, entire series),
   `Analysis/PowerBounds.agda` (estimates on powers), `Analysis/PowerSeriesContinuity.agda`,
-  `Analysis/PowerSeriesAlgebra.agda` (sums,
-  products), `Analysis/Recentre.agda`, `Analysis/Elementary.agda` (instances).
+  `Analysis/PowerSeriesAlgebra.agda` (sums, products; helpers in `Analysis/CauchyProduct.agda`),
+  `Analysis/Recentre.agda`, `Analysis/Elementary.agda` (instances).
 *Status: in progress* — headline types declared with holes (types-first pass,
 2026-12-05). `PowerSeries` proved (`--safe`, 13 s / 1.6 GB); `Elementary` proved
 (`--safe`, 11 s / 1.5 GB); `PowerBounds` + `PowerSeriesContinuity` proved (`--safe`,
-8 s / 1.0 GB and 14 s / 1.6 GB); `PowerSeriesAlgebra` and `Recentre` in progress.
+8 s / 1.0 GB and 14 s / 1.6 GB); `CauchyProduct` + `PowerSeriesAlgebra` proved (`--safe`, 19 s / 1.8 GB and
+11 s / 1.6 GB); `Recentre` in progress.
 
 ## 6. Risks and open questions
 
