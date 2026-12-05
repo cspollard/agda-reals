@@ -13,10 +13,10 @@
 --   It is enough that regular sequences of rationals converge in F
 --   (IsRationallyCauchyComplete).
 --
--- Hence each is unique up to unique isomorphism, and
--- Archimedean + Dedekind complete ⇒ Cauchy complete gives the canonical
--- comparison ℝᶜ ⇒ ℝᴰ (`compare`). That it is an iso exactly when ℝᴰ
--- is a CauchyReals is not proved here.
+-- Hence each is unique up to unique isomorphism. Reals.Properties.Category
+-- packages this: in the category of Archimedean, Cauchy-complete ordered
+-- fields, ℝᶜ is initial, ℝᴰ is terminal, and the comparison ℝᶜ ⇒ ℝᴰ is
+-- the unique arrow between them.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -252,10 +252,3 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     S-arch = isArchimedean S
     R-cc = cauchy⇒rationally isRationals R.orderedField R.isCauchyComplete
     S-cc = cauchy⇒rationally isRationals S.orderedField S.isCauchyComplete
-
-  ----------------------------------------------------------------------
-  -- The comparison map ℝᶜ ⇒ ℝᴰ
-
-  compare : (C : CauchyReals isRationals) (D : DedekindReals isRationals) →
-            OrderedField⇒ (CauchyReals.orderedField C) (DedekindReals.orderedField D)
-  compare C D = toDedekind D (CauchyReals.orderedField C) (isArchimedean C)

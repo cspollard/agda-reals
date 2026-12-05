@@ -51,6 +51,8 @@ import Reals.Properties.Density
 import Reals.Properties.Images
 import Reals.Properties.Cauchy
 import Reals.Properties.Uniqueness
+import Reals.Properties.Category
+import Reals.Properties.Transport
 import Reals.Properties.CountableChoice
 import Categories.Internal.Sequence
 import Reals.Construction.Cauchy.Sequences

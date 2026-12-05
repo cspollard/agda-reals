@@ -21,11 +21,19 @@ in a realizability topos, or in any other model with enough structure.
   universal property (`IsIntegers`, `IsRationals`, `CauchyReals`, `DedekindReals`).
   Concrete constructions are instances of it, and downstream code accepts any object
   that satisfies it.
-- **Two kinds of reals, both unique.**
-  - The Dedekind reals are terminal among Archimedean ordered fields.
-  - The Cauchy reals are initial among Archimedean, Cauchy-complete ordered fields.
-  - So any two Dedekind reals objects are isomorphic, and so are any two Cauchy reals
-    objects. A canonical comparison map runs from the Cauchy reals to the Dedekind reals.
+- **Two kinds of reals, as initial and terminal objects.** Archimedean, Cauchy-complete
+  ordered fields form a category `ℝ-Fields`. It is thin: there is at most one map
+  between any two such fields.
+  - The Cauchy reals are its initial object, and the Dedekind reals its terminal object.
+  - So each is unique up to unique isomorphism, and the comparison map from the Cauchy
+    reals to the Dedekind reals is the unique arrow from the initial object to the
+    terminal one.
+  - Conversely, once each kind exists, every initial object is a Cauchy reals object and
+    every terminal object a Dedekind reals object, so the two are characterised by
+    their position in `ℝ-Fields`.
+  - The individual statements are slightly sharper. The Dedekind reals are terminal
+    among all Archimedean ordered fields. The Cauchy reals are initial among those in
+    which every regular sequence of rationals converges.
 - **Constructions in general categories:**
   - The Dedekind reals are built as two-sided cuts. This needs ∀, ⇒ and a power object
     of ℚ, which any topos with an NNO has.
@@ -51,7 +59,7 @@ in a realizability topos, or in any other model with enough structure.
 | `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, induction over a PNNO. See [Logic.md](Logic.md). |
 | `Categories.Object.{NumberObjects,OrderedField,Rationals.*}` | Ring and ordered-field objects; ℕ, ℤ and ℚ objects with their universal properties and arithmetic. |
 | `Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |
-| `Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, the comparison map, and countable choice ⇒ Cauchy completeness. |
+| `Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, and countable choice ⇒ Cauchy completeness. `Category` has the category `ℝ-Fields`, with `cauchy-initial`, `dedekind-terminal`, `compare` and the converses `initial⇒cauchy`, `terminal⇒dedekind`. |
 | `Reals.Construction.Dedekind.*` | The Dedekind reals in a category with ∀, ⇒ and a power object of ℚ (`dedekindReals`). |
 | `Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
 | `Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |

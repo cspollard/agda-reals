@@ -179,7 +179,7 @@ Bundles and theorems:
   any two are isomorphic. Initiality only uses limits of regular sequences of *rationals* in
   the target (`IsRationallyCauchyComplete`, implied by `IsCauchyComplete`). Archimedes follows from approximability.
 - Archimedean + Dedekind ⇒ Cauchy complete, in general.
-- The comparison `R_C ⇒ R_D` is proved abstractly in M5 (`compare`, from initiality).
+- The comparison `R_C ⇒ R_D` is the unique arrow from the initial to the terminal object of `ℝ-Fields` (`compare`, `Reals/Properties/Category.agda`).
   Whether a Cauchy-reals object *exists* without countable choice is an M8 question.
 
 ## 4. Module layout
@@ -225,6 +225,9 @@ src/
     Properties/Dedekind.agda           -- Dedekind reals terminal (toDedekind)
     Properties/Cauchy.agda             -- Cauchy reals initial (fromCauchy); Dedekind ⇒ Cauchy
     Properties/Uniqueness.agda         -- up-to-iso theorems
+    Properties/Category.agda           -- ℝ-Fields (thin); ℝᶜ initial, ℝᴰ terminal, compare = the unique ℝᶜ ⇒ ℝᴰ;
+                                       --   conversely initial ⇒ Cauchy reals, terminal ⇒ Dedekind reals
+    Properties/Transport.agda          -- approximability, Dedekind completeness along ordered-field isos
     Properties/CountableChoice.agda    -- M8: countable choice + rationally complete ⇒ Cauchy complete
     Properties/Cuts.agda               -- U upward closed, L downward closed, L < U
     Construction/Dedekind/Cut.agda     -- M7: ℝᴰ ⊆ PQ × PQ, the object of cuts (cut-⇔)
@@ -455,8 +458,15 @@ preserve `<` (`Ordered.archimedean`, `hom-pos`, `hom-<`, via the concrete `pos-f
 density in G plus cotransitivity in F), which gives `toDedekind-unique` and
 `fromCauchy-unique`. Initial stages descend along covers (`initial-local`, `initial-glue`,
 and cover composition `_⊙_`, in `Categories/Internal/Logic.agda`). `id⇒ᴼ`, `_∘⇒ᴼ_`,
-`dedekind-unique`, `cauchy-unique` and the comparison `compare : ℝᶜ ⇒ ℝᴰ` follow from
-`archimedean-dedekind⇒cauchy` and `fromCauchy`.
+`dedekind-unique` and `cauchy-unique` follow from `archimedean-dedekind⇒cauchy` and
+`fromCauchy`. `Reals/Properties/Category.agda` repackages this: Archimedean,
+Cauchy-complete ordered fields form a thin category `ℝ-Fields`, in which ℝᶜ is initial
+(`cauchy-initial`) and ℝᴰ is terminal (`dedekind-terminal`). The comparison
+`compare : ℝᶜ ⇒ ℝᴰ` is defined as the unique arrow from initial to terminal. Conversely
+(given that each kind exists), an initial object is a `CauchyReals` (`initial⇒cauchy`) and
+a terminal object a `DedekindReals` (`terminal⇒dedekind`): it is isomorphic to the known
+one, and approximability / Dedekind completeness transport along ordered-field isos
+(`Reals/Properties/Transport.agda`).
 *Descent of local values* (`descend`, `cover-epi`, `pullback-cover` in
 `Categories/Internal/Logic.agda`): an element defined on a cover, unique where defined,
 descends along the regular epi (kernel-pair argument).
@@ -571,7 +581,7 @@ The M7 modules check in about 25 s once their dependencies are built (warm cache
 *Stretch:* deriving the assumptions from `Topos` (Paré's theorem for finite colimits).
 
 **M8 (stretch).** Existence of Cauchy reals in a Π-pretopos / exact LCCC with PNNO (the
-comparison `R_C ⇒ R_D` is M5's abstract `compare`; it is mono in general and an iso
+comparison `R_C ⇒ R_D` is `compare` in `Reals/Properties/Category.agda`; it is mono in general and an iso
 under countable choice); continuity of
 operations; locales/formal-topology reals for the point-free setting.
 
@@ -583,7 +593,8 @@ initial among such fields (`fromCauchyᶜ`). Under `CountableChoice` (a cover of
 splits on a cover of Γ), it is Cauchy complete and a `CauchyReals`. That step is
 field-generic (`Properties/CountableChoice.agda`, `choice⇒cauchy`), using `within-slack`
 (Bridge): in an Archimedean field, a bound that holds up to every 1/(j+1) holds exactly.
-Open: the comparison with the Dedekind reals, and an instance of the construction
+Open: that `compare` from the construction's ℝᶜ to ℝᴰ is mono, and an iso under
+countable choice; an instance of the construction
 (e.g. Setoids, which satisfies countable choice in MLTT).
 
 **M9 – Analysis.** Elementary analysis for any ordered field object F (Bishop–Bridges
