@@ -290,8 +290,13 @@ src/
     Analysis/PowerBounds.agda          -- M10: |xⁿ⁺¹ − yⁿ⁺¹| ≤ (n+1) sⁿ |x − y|; (1 − q)² Σ (i+1) qⁱ ≤ 1
     Analysis/PowerSeriesContinuity.agda -- M10: bound, Lipschitz, continuity of sumOn and entireSum
     Analysis/CauchyProduct.agda        -- M10: Cauchy product of sequences: commutativity, gap triangle, geometric bounds
+    Analysis/CauchyProductCore.agda    -- M10: Cauchy product definitions and exact identities (re-exported by CauchyProduct)
     Analysis/PowerSeriesAlgebra.agda   -- M10: sums, multiples, Cauchy product
+    Analysis/Binom.agda                -- M10: binomial coefficients B(n,k), factorial facts, B(n,k) sⁿσᵏ ≤ (s+σ)^{n+k}
     Analysis/Recentre.agda             -- M10: re-centring (Taylor expansion about a, |a| < r)
+    Analysis/RecentreCore.agda         -- M10: re-centred coefficients exist, column tails, their radius
+    Analysis/RecentreTriangle.agda     -- M10: triangle identity Σₖ (Σ_{n<M−k} rterm) hᵏ = Σ_{m<M} cₘ xᵐ
+    Analysis/RecentreSum.agda          -- M10: the re-centred series converges to the original sum
     Analysis/Elementary.agda           -- M10: exp, geometric, cos, sin, log (1 + x) as power series
     Construction/Cauchy.agda           -- M8: Cauchy reals ℝᶜ = R/Null from ℚ^N + effective quotients;
                                        --     Archimedean, approximable, rationally complete, initial;
@@ -749,12 +754,13 @@ reuses this one).
 - *Layout.* `Analysis/PowerSeries.agda` (data, partial sums, convergence, entire series),
   `Analysis/PowerBounds.agda` (estimates on powers), `Analysis/PowerSeriesContinuity.agda`,
   `Analysis/PowerSeriesAlgebra.agda` (sums, products; helpers in `Analysis/CauchyProduct.agda`),
-  `Analysis/Recentre.agda`, `Analysis/Elementary.agda` (instances).
-*Status: in progress* — headline types declared with holes (types-first pass,
-2026-12-05). `PowerSeries` proved (`--safe`, 13 s / 1.6 GB); `Elementary` proved
-(`--safe`, 11 s / 1.5 GB); `PowerBounds` + `PowerSeriesContinuity` proved (`--safe`,
-8 s / 1.0 GB and 14 s / 1.6 GB); `CauchyProduct` + `PowerSeriesAlgebra` proved (`--safe`, 19 s / 1.8 GB and
-11 s / 1.6 GB); `Recentre` in progress.
+  `Analysis/Recentre.agda` (helpers in `Analysis/Binom.agda`, `Analysis/RecentreCore.agda`,
+  `Analysis/RecentreTriangle.agda`, `Analysis/RecentreSum.agda`), `Analysis/Elementary.agda` (instances).
+*Status: done* (2026-12-06) — all modules `--safe`, `make check` passes. Types
+declared first (2026-12-05), then proved. Helper modules split off to stay under
+the 2 GB budget: `PowerBounds`, `CauchyProductCore`/`CauchyProduct`, `Binom`,
+`RecentreCore`, `RecentreTriangle`, `RecentreSum`. Slowest: CauchyProduct and
+RecentreCore (~12–13 s, ~1.5 GB).
 
 ## 6. Risks and open questions
 

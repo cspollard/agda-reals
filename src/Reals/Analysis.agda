@@ -10,10 +10,12 @@
 module Reals.Analysis where
 
 import Reals.Analysis.Alternating
+import Reals.Analysis.Binom
 import Reals.Analysis.Binomial
 import Reals.Analysis.Bridge
 import Reals.Analysis.Cauchy
 import Reals.Analysis.CauchyProduct
+import Reals.Analysis.CauchyProductCore
 import Reals.Analysis.Continuity
 import Reals.Analysis.Descent
 import Reals.Analysis.Elementary
@@ -32,6 +34,9 @@ import Reals.Analysis.PowerSeriesContinuity
 import Reals.Analysis.Products
 import Reals.Analysis.Ratio
 import Reals.Analysis.Recentre
+import Reals.Analysis.RecentreCore
+import Reals.Analysis.RecentreSum
+import Reals.Analysis.RecentreTriangle
 import Reals.Analysis.Series
 import Reals.Analysis.SeriesLimits
 import Reals.Analysis.Sums
