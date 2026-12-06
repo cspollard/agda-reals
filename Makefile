@@ -4,7 +4,8 @@ RAMLIMIT ?= 2G
 ifeq ($(RAMLIMIT),0)
 AGDA_RTS :=
 else
-AGDA_RTS ?= +RTS -M$(RAMLIMIT) -RTS
+# -c (compacting GC) keeps the aggregate Everything.agda check under the limit.
+AGDA_RTS ?= +RTS -M$(RAMLIMIT) -c -RTS
 endif
 AGDA_FILES := $(shell find src -name '*.agda')
 
