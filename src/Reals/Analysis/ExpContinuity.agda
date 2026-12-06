@@ -71,6 +71,9 @@ import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (minus0; within-self; W∘)
+open import Reals.Analysis.KitMax regular extensive pnno F M using (W-abs; within-ind)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -91,39 +94,9 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
 
-  minus0 : ∀ (u : Γ ⇒ C) → u - 0# ≈ u
-  minus0 {Γ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Γ
-
-  -- |y| ≤ y for 0 ≤ y
-  within-self : ∀ {y : Γ ⇒ C} → 0# ≤ y → W y y 0#
-  within-self {Γ} {y} p = mkWithin (≤-resp-≈ F (⟺ (minus0 y)) refl (≤-refl {x = y}))
-    (0≤-⇒≤ F (≤-resp-≈ F (H.+-identityʳ Γ 0#) y+y (+-mono-≤ F p p)))
-    where
-    open RS Γ
-    y+y : y + y ≈ y - (0# - y)
-    y+y = solve 1 (λ y → y :+ y := y :- (con (+ 0) :- y)) refl y
-
   -- scaling a bound by c ≥ 0
   within-scale : ∀ {ε a c : Γ ⇒ C} → W ε a 0# → 0# ≤ c → W (c · ε) (c · a) 0#
   within-scale w q = bound-· w (within-self q)
-
-  W-abs : ∀ {ε u : Γ ⇒ C} → W ε u 0# ⇔ ∣ u ∣ ≤ ε
-  W-abs {u = u} = mk⇔ (λ w → ≤-resp-≈ F (∣∣-cong (minus0 u)) refl (to (within⇔dist M) w))
-                      (λ p → from (within⇔dist M) (≤-resp-≈ F (∣∣-cong (⟺ (minus0 u))) refl p))
-
-  -- Induction on N for |u n| ≤ ε n.
-  within-ind : ∀ {A} (ε u : A ×ᶜ N ⇒ C) →
-    (∀ {Δ} (a : Δ ⇒ A) → W (ε ∘ ⟨ a , ℕ.zero ⟩) (u ∘ ⟨ a , ℕ.zero ⟩) 0#) →
-    (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → W (ε ∘ ⟨ a , n ⟩) (u ∘ ⟨ a , n ⟩) 0# →
-       W (ε ∘ ⟨ a , ℕ.suc n ⟩) (u ∘ ⟨ a , ℕ.suc n ⟩) 0#) →
-    ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → W (ε ∘ ⟨ a , n ⟩) (u ∘ ⟨ a , n ⟩) 0#
-  within-ind ε u base step a n =
-    from W-abs (≤-resp-≈ F (∘-∣∣ u _) refl (≤-ind ∣ u ∣ ε
-      (λ b → ≤-resp-≈ F (⟺ (∘-∣∣ u _)) refl (to W-abs (base b)))
-      (λ b m p → ≤-resp-≈ F (⟺ (∘-∣∣ u _)) refl
-                   (to W-abs (step b m (from W-abs (≤-resp-≈ F (∘-∣∣ u _) refl p)))))
-      a n))
 
   -- a sequence in n at a point x of stage Δ
   at : ∀ {Y} (f : C ×ᶜ N ⇒ Y) (x : Δ ⇒ C) → Δ ×ᶜ N ⇒ Y
@@ -136,9 +109,6 @@ private
   -- x ≤ K from |x| ≤ K
   bnd-nonneg : ∀ {K x : Γ ⇒ C} → W K x 0# → 0# ≤ K
   bnd-nonneg = within-nonneg
-
-  W∘ : ∀ {K x : Γ ⇒ C} (g : Δ ⇒ Γ) → W K x 0# → W (K ∘ g) (x ∘ g) 0#
-  W∘ g w = within-resp refl refl (∘-0 g) (within-stable g w)
 
 ------------------------------------------------------------------------
 -- Terms

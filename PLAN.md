@@ -298,6 +298,7 @@ src/
     Analysis/RecentreTriangle.agda     -- M10: triangle identity Σₖ (Σ_{n<M−k} rterm) hᵏ = Σ_{m<M} cₘ xᵐ
     Analysis/RecentreSum.agda          -- M10: the re-centred series converges to the original sum
     Analysis/Elementary.agda           -- M10: exp, geometric, cos, sin, log (1 + x) as power series
+    Analysis/{Kit,KitMax}.agda         -- shared proof kit: minus0, 0≤∘, W∘, W-hi/lo, within-self, ext, ⁂-at (Kit); W-abs, within-ind (KitMax)
     Construction/Cauchy.agda           -- M8: Cauchy reals ℝᶜ = R/Null from ℚ^N + effective quotients;
                                        --     Archimedean, approximable, rationally complete, initial;
                                        --     Cauchy complete under countable choice

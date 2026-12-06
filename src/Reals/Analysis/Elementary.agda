@@ -70,6 +70,9 @@ import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (minus0; neg0; 0≤1; within-self; W-hi; W-lo; ext)
+open import Reals.Analysis.KitMax regular extensive pnno F M using (W-abs)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -99,29 +102,6 @@ private
   κ-at : ∀ (a : N ⇒ C) (g : Δ ⇒ ⊤) (n : Δ ⇒ N) → κ a ∘ ⟨ g , n ⟩ ≈ a ∘ n
   κ-at a g n = pullʳ project₂
 
-  minus0 : ∀ (u : Γ ⇒ C) → u - 0# ≈ u
-  minus0 {Γ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Γ
-
-  neg0 : - 0# {Γ} ≈ 0#
-  neg0 {Γ} = solve 1 (λ u → :- con (+ 0) := con (+ 0)) refl (0# {Γ})
-    where open RS Γ
-
-  0≤1 : 0# {Γ} ≤ 1#
-  0≤1 = <⇒≤ (0<1′ F)
-
-  within-self : ∀ {y : Γ ⇒ C} → 0# ≤ y → W y y 0#
-  within-self {Γ} {y} p = mkWithin (≤-resp-≈ F (⟺ (minus0 y)) refl (≤-refl {x = y}))
-    (0≤-⇒≤ F (≤-resp-≈ F (H.+-identityʳ Γ 0#) y+y (+-mono-≤ F p p)))
-    where
-    open RS Γ
-    y+y : y + y ≈ y - (0# - y)
-    y+y = solve 1 (λ y → y :+ y := y :- (con (+ 0) :- y)) refl y
-
-  W-abs : ∀ {ε u : Γ ⇒ C} → W ε u 0# ⇔ ∣ u ∣ ≤ ε
-  W-abs {u = u} = mk⇔ (λ w → ≤-resp-≈ F (∣∣-cong (minus0 u)) refl (to (within⇔dist M) w))
-                      (λ p → from (within⇔dist M) (≤-resp-≈ F (∣∣-cong (⟺ (minus0 u))) refl p))
-
   -- 0 < 1/(n+1) ≤ 1
   r≤1 : ∀ (n : Γ ⇒ N) → 1/[1+ n ] ≤ 1#
   r≤1 {Γ} n = ≤-resp-≈ F (H.*-identityʳ Γ _) (H.*-comm Γ _ _ ○ inv-at n)
@@ -129,13 +109,6 @@ private
 
   W-r : ∀ (n : Γ ⇒ N) → W 1# 1/[1+ n ] 0#
   W-r n = within-mono (r≤1 n) (within-self (<⇒≤ (r-pos n)))
-
-  W-hi : ∀ {s x : Γ ⇒ C} → W s x 0# → x ≤ s
-  W-hi {x = x} w = ≤-resp-≈ F (minus0 x) refl (Within.upper w)
-
-  W-lo : ∀ {s x : Γ ⇒ C} → W s x 0# → - s ≤ x
-  W-lo {Γ} {x = x} w = ≤-resp-≈ F refl (solve 1 (λ x → :- (con (+ 0) :- x) := x) refl x) (neg-≤ F (Within.lower w))
-    where open RS Γ
 
   W-1 : W 1# (1# {Γ}) 0#
   W-1 = within-self 0≤1
@@ -224,8 +197,6 @@ module _ (cc : IsCauchyComplete F) (arch : IsArchimedean F) where
     A : ∀ {E D} (e : E ⇒ _) (e′ : D ⇒ E) (i : D ⇒ N) →
         (ifact ∘ π₂ · pow x) ∘ ⟨ e ∘ e′ , i ⟩ ≈ ifact ∘ i · ((x ∘ e) ∘ e′) ^ i
     A {D = D} e e′ i = ∘-· _ _ _ ○ H.*-cong D (pullʳ project₂) (pow-at x _ i ○ ^-cong i sym-assoc)
-    ext : ∀ {u v : Δ ×ᶜ N ⇒ C} → (∀ {E} (a : E ⇒ Δ) (n : E ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩) → u ≈ v
-    ext p = ⟺ identityʳ ○ (refl⟩∘⟨ ⟺ η) ○ p π₁ π₂ ○ (refl⟩∘⟨ η) ○ identityʳ
 
   exp-entireSum : entireSum cc arch exp-entire ≈ exp cc arch ∘ π₂
   exp-entireSum = ⟺ identityʳ ○ (refl⟩∘⟨ ⟺ η)
@@ -246,8 +217,6 @@ geo-sum {Δ} arch {s} {x} {ρ} hx s<1 inv =
     (limit-resp (ext y-eq) refl
       (limit-· (limit-const ρ) (limit-− (limit-const 1#) xⁿ→0)))
   where
-  ext : ∀ {u v : Δ ×ᶜ N ⇒ C} → (∀ {E} (a : E ⇒ Δ) (n : E ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩) → u ≈ v
-  ext p = ⟺ identityʳ ○ (refl⟩∘⟨ ⟺ η) ○ p π₁ π₂ ○ (refl⟩∘⟨ η) ○ identityʳ
   c∘ : ∀ (k : Δ ⇒ C) {E} (e : E ⇒ Δ) (n : E ⇒ N) → (k ∘ π₁) ∘ ⟨ e , n ⟩ ≈ k ∘ e
   c∘ k e n = pullʳ project₁
   minus0′ : ρ · (1# - 0#) ≈ ρ

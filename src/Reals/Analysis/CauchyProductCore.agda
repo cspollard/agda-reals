@@ -52,6 +52,8 @@ import Categories.Object.NaturalNumbers.Order regular extensive pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (ext; 0≤∘)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -71,11 +73,6 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
 
-  -- a morphism out of A × N is determined by its values at generalised elements
-  ext : ∀ {u v : A ×ᶜ N ⇒ C} →
-        (∀ {E} (b : E ⇒ A) (n : E ⇒ N) → u ∘ ⟨ b , n ⟩ ≈ v ∘ ⟨ b , n ⟩) → u ≈ v
-  ext {u = u} {v} f = ⟺ ((refl⟩∘⟨ η) ○ identityʳ) ○ f π₁ π₂ ○ (refl⟩∘⟨ η) ○ identityʳ
-
   -- (k + i) ∸ i = k and (k + i) ∸ k = i
   ki∸i : ∀ (k i : Γ ⇒ N) → (k ℕ.+ i) ℕ.∸ i ≈ k
   ki∸i k i = ℕ.+-∸ k i
@@ -86,9 +83,6 @@ private
   -- n = (n ∸ i) + (n ∸ (n ∸ i))
   ∸-split : ∀ (n i : Γ ⇒ N) → n ≈ (n ℕ.∸ i) ℕ.+ (n ℕ.∸ (n ℕ.∸ i))
   ∸-split n i = ⟺ (ℕ.max-sym (n ℕ.∸ i) n ○ ℕ.+-cong refl (ℕ.∸-+-comm n i n ○ ℕ.∸-+ˡ-zero n i) ○ ℕ.+-zeroʳ n)
-
-  0≤∘ : ∀ {Δ} {x : Γ ⇒ C} (h : Δ ⇒ Γ) → 0# ≤ x → 0# ≤ x ∘ h
-  0≤∘ h p = ≤-resp-≈ F (∘-0 h) refl (≤-stable h p)
 
 ------------------------------------------------------------------------
 -- The Cauchy product

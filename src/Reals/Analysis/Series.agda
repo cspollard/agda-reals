@@ -64,6 +64,8 @@ import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (minus0; 0≤1; 0≤∘)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -87,10 +89,6 @@ private
 
   suc∘ : ∀ {Δ E} (m : Δ ⇒ N) (h : E ⇒ Δ) → ℕ.suc m ∘ h ≈ ℕ.suc (m ∘ h)
   suc∘ m h = assoc
-
-  minus0 : ∀ (x : Γ ⇒ C) → x - 0# ≈ x
-  minus0 {Γ} x = solve 1 (λ z → z :- con (+ 0) := z) refl x
-    where open RS Γ
 
   zero-minus : ∀ (x : Γ ⇒ C) → 0# - x ≈ - x
   zero-minus {Γ} x = solve 1 (λ z → con (+ 0) :- z := :- z) refl x
@@ -277,12 +275,6 @@ module _ {Γ} {a b : Γ ×ᶜ N ⇒ C}
 private
   0≤-+ : ∀ {x y : Γ ⇒ C} → 0# ≤ x → 0# ≤ y → 0# ≤ x + y
   0≤-+ {Γ} px py = ≤-resp-≈ F (H.+-identityʳ Γ 0#) refl (+-mono-≤ F px py)
-
-  0≤1 : 0# {Γ} ≤ 1#
-  0≤1 = <⇒≤ (0<1′ F)
-
-  0≤∘ : ∀ {x : Γ ⇒ C} (h : Δ ⇒ Γ) → 0# ≤ x → 0# ≤ x ∘ h
-  0≤∘ h p = ≤-resp-≈ F (∘-0 h) refl (≤-stable h p)
 
   -- if 0 ≤ y then x − y ≤ x
   sub-≤ : ∀ {x y : Γ ⇒ C} → 0# ≤ y → x - y ≤ x

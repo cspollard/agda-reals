@@ -68,6 +68,8 @@ import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (minus0; within-self; W∘)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -93,10 +95,6 @@ private
 -- Small facts
 
 private
-  minus0 : ∀ (u : Γ ⇒ C) → u - 0# ≈ u
-  minus0 {Γ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Γ
-
   zero-minus : ∀ (u : Γ ⇒ C) → 0# - u ≈ - u
   zero-minus {Γ} u = solve 1 (λ u → con (+ 0) :- u := :- u) refl u
     where open RS Γ
@@ -108,23 +106,11 @@ private
   nonneg∘ : ∀ {K : Γ ⇒ C} → 0# ≤ K → (a : Δ ⇒ Γ) → 0# ≤ K ∘ a
   nonneg∘ p a = ≤-resp-≈ F (∘-0 a) refl (≤-stable a p)
 
-  -- |y| ≤ y for 0 ≤ y
-  within-self : ∀ {y : Γ ⇒ C} → 0# ≤ y → W y y 0#
-  within-self {Γ} {y} p = mkWithin (≤-resp-≈ F (⟺ (minus0 y)) refl (≤-refl {x = y}))
-    (0≤-⇒≤ F (≤-resp-≈ F (H.+-identityʳ Γ 0#) y+y (+-mono-≤ F p p)))
-    where
-    open RS Γ
-    y+y : y + y ≈ y - (0# - y)
-    y+y = solve 1 (λ y → y :+ y := y :- (con (+ 0) :- y)) refl y
-
   -- −K ≤ z ≤ K gives |z| ≤ K
   within-bounds : ∀ {K z : Γ ⇒ C} → - K ≤ z → z ≤ K → W K z 0#
   within-bounds {Γ} {K} {z} lo hi = mkWithin (≤-resp-≈ F (⟺ (minus0 z)) refl hi)
     (≤-resp-≈ F (⟺ (zero-minus z)) (solve 1 (λ k → :- (:- k) := k) refl K) (neg-≤ F lo))
     where open RS Γ
-
-  W∘ : ∀ {K x : Γ ⇒ C} (g : Δ ⇒ Γ) → W K x 0# → W (K ∘ g) (x ∘ g) 0#
-  W∘ g w = within-resp refl refl (∘-0 g) (within-stable g w)
 
 ------------------------------------------------------------------------
 -- The estimates at a stage, for coefficients c bounded by K at a radius

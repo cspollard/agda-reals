@@ -67,6 +67,8 @@ import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (within-self)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -85,17 +87,6 @@ private
 
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
-
-  -- |y| ≤ y for 0 ≤ y
-  within-self : ∀ {y : Γ ⇒ C} → 0# ≤ y → W y y 0#
-  within-self {Γ} {y} p = mkWithin (≤-resp-≈ F (⟺ y-0) refl (≤-refl {x = y}))
-    (0≤-⇒≤ F (≤-resp-≈ F (H.+-identityʳ Γ 0#) y+y (+-mono-≤ F p p)))
-    where
-    open RS Γ
-    y-0 : y - 0# ≈ y
-    y-0 = solve 1 (λ y → y :- con (+ 0) := y) refl y
-    y+y : y + y ≈ y - (0# - y)
-    y+y = solve 1 (λ y → y :+ y := y :- (con (+ 0) :- y)) refl y
 
   le-suc : ∀ (m : Γ ⇒ N) → ι ∘ m ≤ ι ∘ ℕ.suc m
   le-suc {Γ} m = ≤-resp-≈ F (H.+-identityʳ Γ _) (⟺ (ι-suc m)) (+-monoˡ-≤ F (ι ∘ m) (<⇒≤ (0<1′ F)))

@@ -72,6 +72,8 @@ import Categories.Object.NaturalNumbers.Order regular extensive pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (minus0; 0≤1; 0≤∘; 0<∘; within-self; W∘; W-hi; W-lo; ext)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -96,40 +98,6 @@ private
 -- Small helpers
 
 private
-  minus0 : ∀ (u : Γ ⇒ C) → u - 0# ≈ u
-  minus0 {Γ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Γ
-
-  0≤1 : 0# {Γ} ≤ 1#
-  0≤1 = <⇒≤ (0<1′ F)
-
-  0≤∘ : ∀ {x : Γ ⇒ C} (h : Δ ⇒ Γ) → 0# ≤ x → 0# ≤ x ∘ h
-  0≤∘ h p = ≤-resp-≈ F (∘-0 h) refl (≤-stable h p)
-
-  0<∘ : ∀ {x : Γ ⇒ C} (h : Δ ⇒ Γ) → 0# < x → 0# < x ∘ h
-  0<∘ h p = <-resp-≈ (∘-0 h) refl (<-stable h p)
-
-  within-self : ∀ {y : Γ ⇒ C} → 0# ≤ y → W y y 0#
-  within-self {Γ} {y} p = mkWithin (≤-resp-≈ F (⟺ (minus0 y)) refl (≤-refl {x = y}))
-    (0≤-⇒≤ F (≤-resp-≈ F (H.+-identityʳ Γ 0#) y+y (+-mono-≤ F p p)))
-    where
-    open RS Γ
-    y+y : y + y ≈ y - (0# - y)
-    y+y = solve 1 (λ y → y :+ y := y :- (con (+ 0) :- y)) refl y
-
-  W∘ : ∀ {K x : Γ ⇒ C} (g : Δ ⇒ Γ) → W K x 0# → W (K ∘ g) (x ∘ g) 0#
-  W∘ g w = within-resp refl refl (∘-0 g) (within-stable g w)
-
-  W-hi : ∀ {s x : Γ ⇒ C} → W s x 0# → x ≤ s
-  W-hi {x = x} w = ≤-resp-≈ F (minus0 x) refl (Within.upper w)
-
-  W-lo : ∀ {s x : Γ ⇒ C} → W s x 0# → - s ≤ x
-  W-lo {Γ} {x = x} w = ≤-resp-≈ F refl (solve 1 (λ x → :- (con (+ 0) :- x) := x) refl x) (neg-≤ F (Within.lower w))
-    where open RS Γ
-
-  ext : ∀ {A Y} {u v : A ×ᶜ N ⇒ Y} → (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩) → u ≈ v
-  ext p = ⟺ identityʳ ○ (refl⟩∘⟨ ⟺ η) ○ p π₁ π₂ ○ (refl⟩∘⟨ η) ○ identityʳ
-
   ^-cong₂ : ∀ {x y : Δ ⇒ C} {n m : Δ ⇒ N} → x ≈ y → n ≈ m → x ^ n ≈ y ^ m
   ^-cong₂ {n = n} p q = ^-cong n p ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl q)
 

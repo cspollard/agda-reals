@@ -26,6 +26,8 @@ import Reals.Analysis.ExpContinuity
 import Reals.Analysis.Extreme
 import Reals.Analysis.IVT
 import Reals.Analysis.Inverses
+import Reals.Analysis.Kit
+import Reals.Analysis.KitMax
 import Reals.Analysis.Limits
 import Reals.Analysis.PowerBounds
 import Reals.Analysis.PowerSeries

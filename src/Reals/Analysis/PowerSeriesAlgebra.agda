@@ -59,6 +59,8 @@ import Categories.Object.NaturalNumbers.Order regular extensive pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (ext; minus0; within-self; W∘)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -82,10 +84,6 @@ private
   at-η : ∀ {A X} (f : A ×ᶜ N ⇒ X) → f ∘ ⟨ π₁ , π₂ ⟩ ≈ f
   at-η f = (refl⟩∘⟨ η) ○ identityʳ
 
-  ext : ∀ {A} {u v : A ×ᶜ N ⇒ C} →
-        (∀ {E} (b : E ⇒ A) (n : E ⇒ N) → u ∘ ⟨ b , n ⟩ ≈ v ∘ ⟨ b , n ⟩) → u ≈ v
-  ext {u = u} {v} f = ⟺ (at-η u) ○ f π₁ π₂ ○ at-η v
-
   psum-resp : ∀ {A} {u v : A ×ᶜ N ⇒ C} → u ≈ v → psum u ≈ psum v
   psum-resp {u = u} {v} e = ext λ b n → psum-cong u v b b (λ h i → e ⟩∘⟨refl) n
 
@@ -93,22 +91,6 @@ private
   pt-pt : ∀ (c : Γ ×ᶜ N ⇒ C) {E} (b : E ⇒ Γ ×ᶜ C) (n : E ⇒ N) →
           pterm c ∘ ⟨ b , n ⟩ ≈ c ∘ ⟨ π₁ ∘ b , n ⟩ · pow π₂ ∘ ⟨ b , n ⟩
   pt-pt {Γ} c {E} b n = ∘-· _ _ _ ○ H.*-congʳ E (pullʳ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ))
-
-  minus0 : ∀ (u : Γ ⇒ C) → u - 0# ≈ u
-  minus0 {Γ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Γ
-
-  -- |y| ≤ y for 0 ≤ y
-  within-self : ∀ {y : Γ ⇒ C} → 0# ≤ y → W y y 0#
-  within-self {Γ} {y} p = mkWithin (≤-resp-≈ F (⟺ (minus0 y)) refl (≤-refl {x = y}))
-    (0≤-⇒≤ F (≤-resp-≈ F (H.+-identityʳ Γ 0#) y+y (+-mono-≤ F p p)))
-    where
-    open RS Γ
-    y+y : y + y ≈ y - (0# - y)
-    y+y = solve 1 (λ y → y :+ y := y :- (con (+ 0) :- y)) refl y
-
-  W∘ : ∀ {K x : Γ ⇒ C} (g : Δ ⇒ Γ) → W K x 0# → W (K ∘ g) (x ∘ g) 0#
-  W∘ g w = within-resp refl refl (∘-0 g) (within-stable g w)
 
   -- q = s / t, with q t = s, 0 ≤ q < 1 and (1 − q) ρ = 1, for 0 ≤ s < t
   module Ratio {Δ} {s t : Δ ⇒ C} (0≤s : 0# ≤ s) (s<t : s < t) where

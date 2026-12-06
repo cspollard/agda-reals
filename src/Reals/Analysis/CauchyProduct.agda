@@ -69,6 +69,8 @@ import Reals.RingSolver as RingSolver
 
 open import Reals.Analysis.CauchyProductCore regular extensive pnno F M public
 
+open import Reals.Analysis.Kit regular extensive pnno F using (ext; 0≤∘; minus0)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -88,11 +90,6 @@ private
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
 
-  -- a morphism out of A × N is determined by its values at generalised elements
-  ext : ∀ {u v : A ×ᶜ N ⇒ C} →
-        (∀ {E} (b : E ⇒ A) (n : E ⇒ N) → u ∘ ⟨ b , n ⟩ ≈ v ∘ ⟨ b , n ⟩) → u ≈ v
-  ext {u = u} {v} f = ⟺ ((refl⟩∘⟨ η) ○ identityʳ) ○ f π₁ π₂ ○ (refl⟩∘⟨ η) ○ identityʳ
-
   -- (k + i) ∸ i = k and (k + i) ∸ k = i
   ki∸i : ∀ (k i : Γ ⇒ N) → (k ℕ.+ i) ℕ.∸ i ≈ k
   ki∸i k i = ℕ.+-∸ k i
@@ -103,9 +100,6 @@ private
   -- n = (n ∸ i) + (n ∸ (n ∸ i))
   ∸-split : ∀ (n i : Γ ⇒ N) → n ≈ (n ℕ.∸ i) ℕ.+ (n ℕ.∸ (n ℕ.∸ i))
   ∸-split n i = ⟺ (ℕ.max-sym (n ℕ.∸ i) n ○ ℕ.+-cong refl (ℕ.∸-+-comm n i n ○ ℕ.∸-+ˡ-zero n i) ○ ℕ.+-zeroʳ n)
-
-  0≤∘ : ∀ {Δ} {x : Γ ⇒ C} (h : Δ ⇒ Γ) → 0# ≤ x → 0# ≤ x ∘ h
-  0≤∘ h p = ≤-resp-≈ F (∘-0 h) refl (≤-stable h p)
 
 ------------------------------------------------------------------------
 -- Geometric estimates, for 0 ≤ q < 1 and (1 − q) ρ = 1
@@ -331,8 +325,6 @@ npow-vanish arch {q} {ρ} 0≤q q<1 inv {Δ} g ε 0<ε =
     ηat = assoc ○ ∘-· _ _ _
       ○ H.*-cong D′ (∘-· _ _ _ ○ H.*-cong D′ sym-assoc (half-∘ _))
                     (assoc ○ (refl⟩∘⟨ sym-assoc) ○ ∘-− _ _ _ ○ H.+-congʳ D′ (∘-1 _))
-    minus0 : ∀ (x : D′ ⇒ C) → x - 0# ≈ x
-    minus0 x = solve 1 (λ x → x :- con (+ 0) := x) refl x
     tailP : ∀ (i : D′ ⇒ N) → pow q ∘ ⟨ G , m ℕ.+ i ⟩ ≤ Eta
     tailP i = ≤-resp-≈ F (H.+-congˡ D′ (H.-‿cong D′ (∘-0 _)) ○ minus0 _) ηat (Within.upper (tail t h i))
     Pm≤ : Pm ≤ Eta

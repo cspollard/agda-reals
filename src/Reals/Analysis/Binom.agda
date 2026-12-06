@@ -59,6 +59,8 @@ import Categories.Object.NaturalNumbers.Order regular extensive pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (minus0; 0≤1; within-self; W-hi; 0≤∘)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -78,24 +80,6 @@ private
 
   W : ∀ {Γ} (ε a b : Γ ⇒ C) → Set _
   W = Within F
-
-  minus0 : ∀ (u : Γ ⇒ C) → u - 0# ≈ u
-  minus0 {Γ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Γ
-
-  0≤1 : 0# {Γ} ≤ 1#
-  0≤1 = <⇒≤ (0<1′ F)
-
-  within-self : ∀ {y : Γ ⇒ C} → 0# ≤ y → W y y 0#
-  within-self {Γ} {y} p = mkWithin (≤-resp-≈ F (⟺ (minus0 y)) refl (≤-refl {x = y}))
-    (0≤-⇒≤ F (≤-resp-≈ F (H.+-identityʳ Γ 0#) y+y (+-mono-≤ F p p)))
-    where
-    open RS Γ
-    y+y : y + y ≈ y - (0# - y)
-    y+y = solve 1 (λ y → y :+ y := y :- (con (+ 0) :- y)) refl y
-
-  W-hi : ∀ {s x : Γ ⇒ C} → W s x 0# → x ≤ s
-  W-hi {x = x} w = ≤-resp-≈ F (minus0 x) refl (Within.upper w)
 
 ------------------------------------------------------------------------
 -- n!, 1/n! and xⁿ/n!
@@ -211,9 +195,6 @@ ifact-nonneg : ∀ (n : Δ ⇒ N) → 0# ≤ ifact ∘ n
 ifact-nonneg n = ≤-resp-≈ F refl (⟺ (ifact-at n)) (term-nonneg 0≤1 n)
 
 private
-  0≤∘ : ∀ {x : Γ ⇒ C} (h : Δ ⇒ Γ) → 0# ≤ x → 0# ≤ x ∘ h
-  0≤∘ h p = ≤-resp-≈ F (∘-0 h) refl (≤-stable h p)
-
   0≤+ : ∀ {x y : Γ ⇒ C} → 0# ≤ x → 0# ≤ y → 0# ≤ x + y
   0≤+ {Γ} p q = ≤-resp-≈ F (H.+-identityʳ Γ 0#) refl (+-mono-≤ F p q)
 

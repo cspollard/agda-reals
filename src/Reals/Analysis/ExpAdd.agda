@@ -56,6 +56,8 @@ import Categories.Object.NaturalNumbers.Order regular extensive pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (minus0)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -89,10 +91,6 @@ private
              (ℕ.suc k ℕ.+ i) ℕ.+ ((ℕ.suc k ℕ.+ i) ℕ.∸ i) ≈ ((ℕ.suc k ℕ.+ i) ℕ.+ (ℕ.suc k ℕ.+ i)) ℕ.∸ i
   double-∸ i k = ℕ.+-cong refl (ℕ.+-∸ (ℕ.suc k) i)
     ○ ⟺ (ℕ.∸-cong (⟺ (ℕ.+-assoc _ (ℕ.suc k) i)) refl ○ ℕ.+-∸ _ i)
-
-  minus0 : ∀ (u : Δ ⇒ C) → u - 0# ≈ u
-  minus0 {Δ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Δ
 
   neg-sub : ∀ (u : Δ ⇒ C) → - (0# - u) ≈ u
   neg-sub {Δ} u = solve 1 (λ u → :- (con (+ 0) :- u) := u) refl u

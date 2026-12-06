@@ -55,6 +55,9 @@ import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Reals.RingSolver as RingSolver
 
+open import Reals.Analysis.Kit regular extensive pnno F using (minus0; W∘)
+open import Reals.Analysis.KitMax regular extensive pnno F M using (W-abs; within-ind)
+
 open Category 𝒞
 open HomReasoning
 open Equiv using (refl)
@@ -80,35 +83,11 @@ private
 -- Small facts
 
 private
-  minus0 : ∀ (u : Γ ⇒ C) → u - 0# ≈ u
-  minus0 {Γ} u = solve 1 (λ u → u :- con (+ 0) := u) refl u
-    where open RS Γ
-
   0≤-+ : ∀ {x y : Γ ⇒ C} → 0# ≤ x → 0# ≤ y → 0# ≤ x + y
   0≤-+ {Γ} px py = ≤-resp-≈ F (H.+-identityʳ Γ 0#) refl (+-mono-≤ F px py)
 
   le-+ : ∀ {x y : Γ ⇒ C} → 0# ≤ y → x ≤ x + y
   le-+ {Γ} {x} p = ≤-resp-≈ F (H.+-identityʳ Γ x) refl (+-mono-≤ F (≤-refl {x = x}) p)
-
-  W∘ : ∀ {K x : Γ ⇒ C} (g : Δ ⇒ Γ) → W K x 0# → W (K ∘ g) (x ∘ g) 0#
-  W∘ g w = within-resp refl refl (∘-0 g) (within-stable g w)
-
-  W-abs : ∀ {ε u : Γ ⇒ C} → W ε u 0# ⇔ ∣ u ∣ ≤ ε
-  W-abs {u = u} = mk⇔ (λ w → ≤-resp-≈ F (∣∣-cong (minus0 u)) refl (to (within⇔dist M) w))
-                      (λ p → from (within⇔dist M) (≤-resp-≈ F (∣∣-cong (⟺ (minus0 u))) refl p))
-
-  -- Induction on N for |u n| ≤ ε n.
-  within-ind : ∀ {A} (ε u : A ×ᶜ N ⇒ C) →
-    (∀ {Δ} (a : Δ ⇒ A) → W (ε ∘ ⟨ a , ℕ.zero ⟩) (u ∘ ⟨ a , ℕ.zero ⟩) 0#) →
-    (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → W (ε ∘ ⟨ a , n ⟩) (u ∘ ⟨ a , n ⟩) 0# →
-       W (ε ∘ ⟨ a , ℕ.suc n ⟩) (u ∘ ⟨ a , ℕ.suc n ⟩) 0#) →
-    ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → W (ε ∘ ⟨ a , n ⟩) (u ∘ ⟨ a , n ⟩) 0#
-  within-ind ε u base step a n =
-    from W-abs (≤-resp-≈ F (∘-∣∣ u _) refl (≤-ind ∣ u ∣ ε
-      (λ b → ≤-resp-≈ F (⟺ (∘-∣∣ u _)) refl (to W-abs (base b)))
-      (λ b m p → ≤-resp-≈ F (⟺ (∘-∣∣ u _)) refl
-                   (to W-abs (step b m (from W-abs (≤-resp-≈ F (∘-∣∣ u _) refl p)))))
-      a n))
 
   -- |pow x| ≤ pow s at any point, for |x| ≤ s
   pow-bound : ∀ {s x : Δ ⇒ C} → W s x 0# → ∀ {D} (a : D ⇒ Δ) (n : D ⇒ N) →
