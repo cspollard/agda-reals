@@ -11,6 +11,7 @@ module Reals.Instance.Setoids where
 import Reals.Instance.Setoids.Cauchy
 import Reals.Instance.Setoids.CauchyConstruction
 import Reals.Instance.Setoids.Comparison
+import Reals.Instance.Setoids.Headline
 import Reals.Instance.Setoids.NaturalNumbers
 import Reals.Instance.Setoids.OrderedField
 import Reals.Instance.Setoids.Rationals

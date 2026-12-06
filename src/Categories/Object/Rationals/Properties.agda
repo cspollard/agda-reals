@@ -38,7 +38,7 @@ open import Categories.Object.Boolean regular extensive
   using (𝟚; true; false; if_then_else_; split; true≢false; ∘-if; if-cong; if-true; if-false; ∘-false)
 open import Categories.Object.Rationals regular extensive pnno
   using (Q; ℚ; invQ; inv-correct; lt?; <?-correct)
-import Reals.RingSolver as RingSolver
+import Data.Real.Algebra.Solver.Ring as RingSolver
 
 open Category 𝒞
 open HomReasoning

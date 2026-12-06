@@ -48,7 +48,7 @@ long time. Almost every fix below keeps Agda from unfolding ℚ arithmetic.
 | Problem | Symptom | Fix |
 | --- | --- | --- |
 | Reflection ring solver (`Tactic.RingSolver`) on ℚ | Stuck on gcd normalisation | Use `Data.Rational.Solver` (`solve n (λ … → lhs := rhs) refl …`). |
-| Concrete fractions such as `+ 1 / suc i`, and `ℕ→ℚ` | Every lemma mentioning them unfolds gcd code; Base took over 300s | Make them `opaque`. Only the few lemmas in `Reals.Rational` that need the definition say `unfolding`. Everything else uses those lemmas. |
+| Concrete fractions such as `+ 1 / suc i`, and `ℕ→ℚ` | Every lemma mentioning them unfolds gcd code; Base took over 300s | Make them `opaque`. Only the few lemmas in `Data.Real.Rational` that need the definition say `unfolding`. Everything else uses those lemmas. |
 | Untyped `where` binding (`a = #0⇒awayFromZero x#0` in `inv`) | 66s of inference for one definition | Give the binding a type signature: `a : AwayFromZero x`. Base went from 78s to 6s. |
 | Implicit arguments under non-injective ℚ operations (`∣_∣`, `_+_`, `_-_`) | Slow or unsolved metas | Pass the implicits explicitly, and give `subst` motives explicitly. |
 | `_<_` on ℝ as a plain definition `Positive (y - x)` | Unifying `x < y` with metas unfolds `_-_` on ℝ, then ℚ arithmetic. `IsStrictPartialOrder`'s `trans` field alone ran for minutes; `Properties.Order` (all holes) never finished | Make the relation a **record**. Record type constructors are injective, so `x < y =?= _i < _j` solves the metas directly. |
@@ -164,7 +164,7 @@ fractions inside Setoid maps.
   `ProductAssoc` at 23 s.
 - **The stdlib ring solver (`Algebra.Solver.Ring.NonReflective`)** over
   `fromCommutativeRing … (λ _ → nothing)` can't cancel `x − x` (no zero test), so the
-  two normal forms differ and the proof fails. Fixed by `Reals.RingSolver`: use ℤ as the
+  two normal forms differ and the proof fails. Fixed by `Data.Real.Algebra.Solver.Ring`: use ℤ as the
   coefficient ring (n ↦ n × 1), whose equality is decidable; then `solve n (λ … → … := …)
   refl` proves any commutative-ring identity in about a second.
 - **Generic cut lemmas with forcing hypotheses.** State laws such as `0 + x ≈ x` once,
@@ -194,10 +194,10 @@ fractions inside Setoid maps.
   now `opaque` copies (`plus`, `times`, `negate`), so the step reduces to `plus a b` and
   stops. `plus-≈` and friends get back to the ring's operations, and the law proofs
   `unfold` the copies in their own opaque block.
-- **Specialising a cut value to `π₁`, `π₂` too early** (`Reals.Properties.MaxDedekind`).
+- **Specialising a cut value to `π₁`, `π₂` too early** (`Categories.Object.Reals.Properties.MaxDedekind`).
   Computing the value of the max cut directly at `π₁`, `π₂` took 4:42. Proving it for
   variables x, y first and then specialising takes 14 s (Logic.md §4, Gotchas).
-- **A local witness used in a type** (`Reals.Properties.CountableChoice`). `Locally.val
+- **A local witness used in a type** (`Categories.Object.Reals.Properties.CountableChoice`). `Locally.val
   (near x)` appears in the types of later lemmas. With `near` transparent, Agda unfolded
   it into the proof of `density` and went over 2 GB. With `near` `opaque` the module
   checks in well under the budget.
@@ -230,7 +230,7 @@ fractions inside Setoid maps.
   `π₁`, `π₂` only after proving it for variables: see Logic.md §4 (Rollout to the Dedekind
   modules, Gotchas) for the 30 s to 76 s and 4:42 cases.
 - A morphism obtained by descent (`proj₁` of a Σ built from `Locally` binds) should come from
-  an `opaque` Σ. In `Reals.Analysis.Exp`, `exp-converges = proj₂ (limit-descend …)` exhausted
+  an `opaque` Σ. In `Categories.Object.Reals.Analysis.Exp`, `exp-converges = proj₂ (limit-descend …)` exhausted
   2 GB in 48 s, because Agda unfolded the whole local construction to compare the two
   sides. With the Σ `opaque` (`exp-sum`) the module checks in 9 s and 1.5 GB. Also pass
   the sequence explicitly (`limit-descend {x = expS}`), so it is not inferred by unification.

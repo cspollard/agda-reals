@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8: the Cauchy-reals construction (Reals.Construction.Cauchy),
+-- M8: the Cauchy-reals construction (Categories.Object.Reals.Construction.Cauchy),
 -- instantiated in Setoids.
 --
 -- Setoids is regular, extensive and Heyting, with a PNNO and the
@@ -48,8 +48,8 @@ open import Categories.Internal.Sequence (Setoids-Regular ℓ) (Setoids-Extensiv
   using (SequenceObject; IsEquivalenceₛ; Quotient; EffectiveQuotients; CountableChoice)
 open import Categories.Object.OrderedField (Setoids-Regular ℓ) (Setoids-Extensive ℓ)
   using (cartesian)
-import Reals.Specification (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO as S
-import Reals.Construction.Cauchy as Construction
+import Categories.Object.Reals.Specification (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO as S
+import Categories.Object.Reals.Construction.Cauchy as Construction
 
 open Category 𝒮 using (Obj; _⇒_)
 open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩) renaming (_×_ to _×ᶜ_)

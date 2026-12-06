@@ -21,7 +21,7 @@ open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 import Algebra.Properties.Ring as RingProperties
-import Reals.RingSolver as RingSolver
+import Data.Real.Algebra.Solver.Ring as RingSolver
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -55,7 +55,7 @@ module _ (F : OrderedField) where
     module RS (Γ : Obj) = RingSolver (homRing Γ)
 
   ----------------------------------------------------------------------
-  -- |a − b| ≤ ε, as two inequalities (re-exported by Reals.Specification)
+  -- |a − b| ≤ ε, as two inequalities (re-exported by Categories.Object.Reals.Specification)
 
   record Within {Γ} (ε a b : Γ ⇒ Carrier) : Set (o ⊔ˡ ℓ ⊔ˡ e) where
     constructor mkWithin

@@ -19,9 +19,9 @@ open import Reals.Instance.Setoids.NaturalNumbers 0ℓ using (Setoids-PNNO)
 open import Reals.Instance.Setoids.Rationals 0ℓ using (module SetoidsQ)
 import Reals.Instance.Setoids.Cauchy as Bishop
 import Reals.Instance.Setoids.CauchyConstruction 0ℓ as Quotient
-import Reals.Specification (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO as S
+import Categories.Object.Reals.Specification (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO as S
 open import Categories.Object.OrderedField (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) using (_≅ᴼ_)
-open import Reals.Properties.Uniqueness (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO
+open import Categories.Object.Reals.Properties.Uniqueness (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO
   using (cauchy-unique)
 
 bishop≅quotient : S.CauchyReals.orderedField Bishop.cauchyReals ≅ᴼ

@@ -32,7 +32,7 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField.Properties regular extensive
   using (<⇒0<-; 0<-⇒<; neg-pos; ·-#0ˡ; pos-cancel; inv-pos; +-monoˡ-<; 0<1′; dense; ·-monoʳ-<)
-import Reals.RingSolver as RingSolver
+import Data.Real.Algebra.Solver.Ring as RingSolver
 
 open Category 𝒞
 open HomReasoning

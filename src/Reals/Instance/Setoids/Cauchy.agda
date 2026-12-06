@@ -30,7 +30,7 @@ import Relation.Binary.PropositionalEquality as ≡
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 import Data.Rational.Base as ℚ
 import Data.Rational.Properties as ℚ
-open import Reals.Rational using (ℕ→ℚ-homo-+)
+open import Data.Real.Rational using (ℕ→ℚ-homo-+)
 
 open import Categories.Category.Core using (Category)
 open import Categories.Category.Instance.Properties.Setoids.Exact using (Setoids-Regular)
@@ -38,9 +38,9 @@ open import Categories.Category.Instance.Properties.Setoids.Extensive using (Set
 open import Categories.Category.BinaryProducts using (module BinaryProducts)
 open import Categories.Category.Cartesian using (Cartesian)
 
-import Reals.Bishop as B
-open import Reals.Rational using (1/[1+_]; ℕ→ℚ; ℕ→ℚ[1+m]*1/[1+m]; ℕ→ℚ-zero; ℕ→ℚ-one)
-open import Reals.Rational.Represent using (numPos; numNeg; den; represent)
+import Data.Real.Bishop as B
+open import Data.Real.Rational using (1/[1+_]; ℕ→ℚ; ℕ→ℚ[1+m]*1/[1+m]; ℕ→ℚ-zero; ℕ→ℚ-one)
+open import Data.Real.Rational.Represent using (numPos; numNeg; den; represent)
 open import Reals.Instance.Setoids.Ring 0ℓ using (negate-≈)
 open import Reals.Instance.Setoids.NaturalNumbers 0ℓ using (ℕₛ; Setoids-PNNO)
 open import Reals.Instance.Setoids.Rationals 0ℓ using (module SetoidsQ)
@@ -52,7 +52,7 @@ open import Categories.Object.NumberObjects cartesian Setoids-PNNO
   using (fromℕᴿ; fromℕᴿ-zero; fromℕᴿ-suc; fromℕᴿ-natural; arr-+; arr-·; arr-neg; PositivesInvertible; PositivesInvertible-⇒; IsRationals)
 open import Categories.Object.NaturalNumbers.Recursion cartesian Setoids-PNNO
   using (s)
-import Reals.Specification (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO as S
+import Categories.Object.Reals.Specification (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ) Setoids-PNNO as S
 
 open Category 𝒮 using (Obj; _⇒_; _∘_; id; _≈_)
 open BinaryProducts (Cartesian.products cartesian) using (⟨_,_⟩; _⁂_) renaming (_×_ to _×ᶜ_)

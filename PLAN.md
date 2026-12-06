@@ -44,7 +44,7 @@ A library that, for any category `𝒞` with "enough structure", provides
   split it or make the culprit `opaque`.
   - Definitions that unfold into stdlib's gcd-based normalisation of ℚ should be `opaque`,
     with `unfolding` only in the lemmas that need the definition. Examples: `1/[1+_]` and
-    `ℕ→ℚ` in `Reals.Rational`.
+    `ℕ→ℚ` in `Data.Real.Rational`.
   - Give `where`/`let` bindings type signatures. In `inv`, one untyped binding cost 66s
     of inference.
   - Pass implicit arguments explicitly when they sit under non-injective operations
@@ -179,7 +179,7 @@ Bundles and theorems:
   any two are isomorphic. Initiality only uses limits of regular sequences of *rationals* in
   the target (`IsRationallyCauchyComplete`, implied by `IsCauchyComplete`). Archimedes follows from approximability.
 - Archimedean + Dedekind ⇒ Cauchy complete, in general.
-- The comparison `R_C ⇒ R_D` is the unique arrow from the initial to the terminal object of `ℝ-Fields` (`compare`, `Reals/Properties/Category.agda`).
+- The comparison `R_C ⇒ R_D` is the unique arrow from the initial to the terminal object of `ℝ-Fields` (`compare`, `Categories/Object/Reals/Properties/Category.agda`).
   Whether a Cauchy-reals object *exists* without countable choice is an M8 question.
 
 ## 4. Module layout
@@ -191,7 +191,7 @@ agda-reals.agda-lib          depend: standard-library-2.3 agda-categories
 src/
   Everything.agda                      -- reaches every module through the index modules (Makefile targets)
   Categories/Internal.agda, Categories/Object/{Numbers,Algebra}.agda,
-  Reals/{Construction,Properties,Analysis}.agda, Reals/Instance/Setoids.agda
+  Categories/Object/Reals/{Construction,Properties,Analysis}.agda, Reals/Instance/Setoids.agda
                                        -- index modules: import every submodule (parameterised, so no re-export)
   Categories/Internal/                 -- general infrastructure, could be upstreamed
     Image.agda                         -- image factorisation, regular epis
@@ -222,7 +222,7 @@ src/
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
     OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
-  Reals/
+  Categories/Object/Reals/
     Specification.agda                 -- IsArchimedean, IsCauchyComplete, IsDedekindComplete; bundles
     Properties/Density.agda            -- ℚ dense in an Archimedean field
     Properties/Images.agda             -- images across Archimedean fields; fromImages
@@ -309,12 +309,14 @@ src/
     Construction/Cauchy/Quotient.agda  -- M8: ℝ = R/Null and its ring structure
     Construction/Cauchy/Order.agda     -- M8: the order; ℝ is an ordered field
     Construction/Cauchy/Embedding.agda -- M8: ℚ ⇒ ℝ, classes of regular sequences, limits
-    RingSolver.agda                    -- complete solver for any commutative ring (ℤ coefficients)
+  Data/Real/                           -- stdlib side: imports no Categories.* (the Makefile `layout` target guards it)
+    Algebra/Solver/Ring.agda           -- complete solver for any commutative ring (ℤ coefficients); stdlib only
     Bishop.agda, Bishop/Base.agda      -- M1: Bishop reals over stdlib (regular sequences)
     Bishop/Properties/{Equality,Order,Abs,Distance,Ring,Field,Rational}.agda -- M1 laws
     Bishop/Properties/{Monotone,Lattice}.agda -- monotonicity/cancellation; max and min as bounds
     Bishop/Completeness.agda           -- M1: regular sequences of reals converge
     Rational.agda                      -- ℚ estimates for M1
+    Rational/Represent.agda            -- p = (a − b) · 1/(d+1), for naming ℚ in Q
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
     Rationals.agda                     -- SetoidsQ: the rationals object of M4 in Setoids
@@ -323,7 +325,7 @@ src/
     Cauchy.agda                        -- M6: … and a CauchyReals (cauchyReals)
     CauchyConstruction.agda            -- M8: the quotient construction in Setoids
     Comparison.agda                    -- M8: … isomorphic to Bishop's reals
-  Reals/Rational/Represent.agda        -- p = (a − b) · 1/(d+1), for naming ℚ in Q
+    Headline.agda                      -- M12: the headline theorem (Bishop ≅ quotient reals) in one place
 ```
 
 ## 5. Milestones
@@ -340,7 +342,7 @@ sequences `ℕ → ℚ` with `|xₘ − xₙ| ≤ 1/m + 1/n`; equality, `<`, `#`
 inverse of apart elements; `HeytingField` bundle; Archimedean; Cauchy completeness.
 Delivers a usable library on its own and validates the axiom list concretely.
 Lean on `Data.Rational.Unnormalised` + its solver for arithmetic proofs.
-*Status: done* (`src/Reals/Bishop/…`, plus ℚ estimates in `src/Reals/Rational.agda`).
+*Status: done* (`src/Data/Real/Bishop/…`, plus ℚ estimates in `src/Data/Real/Rational.agda`).
 The whole `--safe` build checks in about 10s from clean.
 
 **M2 – Internal logic layer.** Image factorisation and subobject lattice for
@@ -468,10 +470,10 @@ the uniqueness theorems.
 - `Categories/Object/Rationals/Ordered.agda`: any rationals object is an ordered field,
   with the order transported along the unique ring iso to the concrete Q (`rationals-unique`),
   so order, `#`, decidability and the Archimedean property hold for every rationals object.
-- `Reals/Specification.agda`: positives invertible in an ordered field (needs induction on
+- `Categories/Object/Reals/Specification.agda`: positives invertible in an ordered field (needs induction on
   subobjects of N), the embedding of ℚ, `IsArchimedean`, `IsCauchyComplete`,
   `IsDedekindComplete`, `IsRationallyApproximable`, `DedekindReals`, `CauchyReals`.
-- `Reals/Properties/Uniqueness.agda`: isomorphisms of ordered fields; Dedekind terminal,
+- `Categories/Object/Reals/Properties/Uniqueness.agda`: isomorphisms of ordered fields; Dedekind terminal,
   Cauchy initial, `dedekind-unique`, `cauchy-unique`, Archimedean + Dedekind ⇒ Cauchy.
 *Status: done* (no holes; every module under 20 s and 1.7 GB). Proved: `transport` (Ordered); `positivesInvertible` and
 `fromℕ-suc-pos` (`Categories/Object/OrderedField/Naturals.agda`, by induction on subobjects
@@ -479,24 +481,24 @@ of N, `Categories/Internal/Induction.agda`); order arithmetic
 (`Categories/Object/OrderedField/Properties.agda`); ℚ Archimedean and ring maps ℚ ⇒ F
 preserve `<` (`Ordered.archimedean`, `hom-pos`, `hom-<`, via the concrete `pos-fraction`);
 `approximable⇒archimedean`; density of ℚ in an Archimedean F, with room
-(`Reals/Properties/Density.agda`: x < y ⇒ locally x < ⌜q⌝ and ⌜q + 1/(m+1)⌝ < y, via
+(`Categories/Object/Reals/Properties/Density.agda`: x < y ⇒ locally x < ⌜q⌝ and ⌜q + 1/(m+1)⌝ < y, via
 `near-ℕ`, a finite search over N); `⇒-unique` (two maps F ⇒ G into an Archimedean G agree:
 density in G plus cotransitivity in F), which gives `toDedekind-unique` and
 `fromCauchy-unique`. Initial stages descend along covers (`initial-local`, `initial-glue`,
 and cover composition `_⊙_`, in `Categories/Internal/Logic.agda`). `id⇒ᴼ`, `_∘⇒ᴼ_`,
 `dedekind-unique` and `cauchy-unique` follow from `archimedean-dedekind⇒cauchy` and
-`fromCauchy`. `Reals/Properties/Category.agda` repackages this: Archimedean,
+`fromCauchy`. `Categories/Object/Reals/Properties/Category.agda` repackages this: Archimedean,
 Cauchy-complete ordered fields form a thin category `ℝ-Fields`, in which ℝᶜ is initial
 (`cauchy-initial`) and ℝᴰ is terminal (`dedekind-terminal`). The comparison
 `compare : ℝᶜ ⇒ ℝᴰ` is defined as the unique arrow from initial to terminal. Conversely
 (given that each kind exists), an initial object is a `CauchyReals` (`initial⇒cauchy`) and
 a terminal object a `DedekindReals` (`terminal⇒dedekind`): it is isomorphic to the known
 one, and approximability / Dedekind completeness transport along ordered-field isos
-(`Reals/Properties/Transport.agda`).
+(`Categories/Object/Reals/Properties/Transport.agda`).
 *Descent of local values* (`descend`, `cover-epi`, `pullback-cover` in
 `Categories/Internal/Logic.agda`): an element defined on a cover, unique where defined,
 descends along the regular epi (kernel-pair argument).
-**`toDedekind` done** (`Reals/Properties/Dedekind.agda`, 22 s, 1.7 GB): x ∈ F has the cut
+**`toDedekind` done** (`Categories/Object/Reals/Properties/Dedekind.agda`, 22 s, 1.7 GB): x ∈ F has the cut
 L = {q | ⌜q⌝ < x}, U = {q | x < ⌜q⌝}; its value is unique (`image-unique`) so it descends
 from local covers (`image`). `+` and `<` by comparing cuts; `·` first for positive factors
 (approximate by positive rationals: `prod-below`/`prod-above`), then in general by shifting
@@ -510,11 +512,11 @@ use `NaturalCoefficients.Default` on negation-free identities.
 Performance: in a `let`, Agda must not solve `x`, `y` from `⟨ x , y ⟩ ⊩ <ₛ` (`⟨_,_⟩` is
 not injective, so this can run for minutes). Pass `{x = …} {y = …}`, or destructure in a
 typed helper.
-*Images* (`Reals/Properties/Images.agda`): the part of `toDedekind` that does not depend
+*Images* (`Categories/Object/Reals/Properties/Images.agda`): the part of `toDedekind` that does not depend
 on cuts. v : Γ ⇒ G is an image of x : Γ ⇒ F when the same rationals lie below and above;
 images are unique, stable, local, respect 0, 1, +, <, and (given locally) ·, and assemble
 into `fromImages : OrderedField⇒ F G`. Dedekind.agda instantiates it with cut values.
-**`fromCauchy` done** (`Reals/Properties/Cauchy.agda`): x ∈ C is locally the limit of a
+**`fromCauchy` done** (`Categories/Object/Reals/Properties/Cauchy.agda`): x ∈ C is locally the limit of a
 regular rational sequence; the same sequence is regular in F (`regular-transfer`) with a
 limit l, and a rational is below x iff below l (`lim-below`/`lim-above`), so l is the image.
 **`dedekind⇒cauchy` done** (same module): a regular x gives the cut
@@ -535,7 +537,7 @@ field object) and `Reals.Instance.Setoids.Cauchy.cauchyReals : CauchyReals Q.isR
 for the generic rationals object Q of Setoids. Both completeness and approximation are
 proved on the discrete cover of the stage, where a map may use a chosen representative's
 sequence: the limit of a regular sequence is M1's `limit`, and x is approximated by its own
-terms xₙ, each named in Q as (a − b) · 1/(d+1) (`Reals.Rational.Represent`). The Dedekind
+terms xₙ, each named in Q as (a − b) · 1/(d+1) (`Data.Real.Rational.Represent`). The Dedekind
 instance (countable choice) is not done. Timing: Cauchy 10 s under `+RTS -M2G`.
 
 **M7 – Dedekind reals in a topos.** Given `Topos 𝒞` and an NNO, construct `R_D` as the
@@ -567,7 +569,7 @@ Negation`: L₋ₓ = −U x, U₋ₓ = −L x) with `negᴰ`; `0<1ᴰ`. Timings:
 Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s,
 Dedekind/Negation 19 s. The additive group laws (`Properties/SumLaws`, 6 s;
 `Construction/Dedekind/Group`, 11 s): 0 + x ≈ x, x + (−x) ≈ 0, associativity, and
-x < y ⇒ x + z < y + z. `Reals.RingSolver` (3 s) is a complete solver for any commutative
+x < y ⇒ x + z < y + z. `Data.Real.Algebra.Solver.Ring` (3 s) is a complete solver for any commutative
 ring, with ℤ coefficients. Multiplication: the product cut (`Properties/Product`) has
 L = {q | some box a < x < b, c < y < d has q below all four corners ac, ad, bc, bd}, U
 dually, which avoids min/max and case splits on signs. Inhabited, rounded and disjoint
@@ -607,12 +609,12 @@ The M7 modules check in about 25 s once their dependencies are built (warm cache
 *Stretch:* deriving the assumptions from `Topos` (Paré's theorem for finite colimits).
 
 **M8 (stretch).** Existence of Cauchy reals in a Π-pretopos / exact LCCC with PNNO (the
-comparison `R_C ⇒ R_D` is `compare` in `Reals/Properties/Category.agda`; done: it is mono
+comparison `R_C ⇒ R_D` is `compare` in `Categories/Object/Reals/Properties/Category.agda`; done: it is mono
 in general (`compare-mono`, as every ordered-field map is, `hom-mono`) and an iso under
 countable choice (`compare-iso`)); continuity of
 operations; locales/formal-topology reals for the point-free setting.
 
-**Cauchy reals done** (`Reals/Construction/Cauchy.agda`). Given regular + extensive + PNNO,
+**Cauchy reals done** (`Categories/Object/Reals/Construction/Cauchy.agda`). Given regular + extensive + PNNO,
 ∀ (HeytingSubobjects), the object ℚ^N and effective quotients: ℝᶜ = R/Null, where R ⊆ ℚ^N
 is the linearly regular sequences and Null is "x − y → 0". Without choice, ℝᶜ is an
 Archimedean ordered field, rationally approximable and rationally Cauchy complete, so
@@ -789,27 +791,28 @@ only the proofs and the definitions of the subobjects move.
 **M12 – Library layout.** Separate the stdlib-based development from the categorical one,
 joined by the isomorphism in Setoids. Done after M11, so renames do not collide with proof
 changes. Pure renaming: no statement or proof changes.
-- *Stdlib side.* `Data/Real/Bishop/…` (now `Reals/Bishop/*`) and `Data/Real/Rational.agda`
-  (now `Reals/Rational.agda`, `Rational/Represent.agda`). These import no `Categories.*`.
+- *Stdlib side.* `Data/Real/Bishop/…`, `Data/Real/Rational.agda` and `Rational/Represent.agda`
+  (formerly `Reals/Bishop/*`, `Reals/Rational*`). These import no `Categories.*`.
   The root name is a project prefix, since `Data.Real` may collide with a future stdlib
   module.
 - *Categorical side.* `Categories/Internal/…` unchanged. `Categories/Object/Reals/{Specification,
-  Construction,Properties,Analysis}` for what is now `Reals/{Specification,Construction,
-  Properties,Analysis}`. `RingSolver`, which is generic, moves to the shared root.
+  Construction,Properties,Analysis}` (formerly `Reals/{Specification,Construction,
+  Properties,Analysis}`). `RingSolver`, which is generic and stdlib-only, is now `Data/Real/Algebra/Solver/Ring.agda`.
 - *Bridge.* `Reals/Instance/Setoids/…` stays, with `Comparison.agda` as the headline
   theorem: Bishop's reals, as a Cauchy reals object in Setoids 0ℓ 0ℓ, are isomorphic as
-  an ordered field to the quotient construction (`cauchy-unique`). Add a module stating this
-  theorem in one place, with the definitions it relies on.
+  an ordered field to the quotient construction (`cauchy-unique`). `Headline.agda` states
+  this theorem in one place, with the two fields it relates.
 - *Mechanics.* Rename with `git mv`; update imports, `agda-reals.agda-lib`, the Makefile,
   `Everything.agda`, the index modules, PLAN.md §4, Logic.md §7 and Audit.md. Check with
   `make check`, and confirm times and memory are unchanged.
-- *Done when* nothing under `Data/Real` imports `Categories.*` (a grep in the Makefile
-  guards it) and `make check` passes.
-*Status: not started.*
+- *Done when* nothing under `Data/Real` imports `Categories.*` (the `layout` target of the
+  Makefile, a prerequisite of `check`, guards it) and `make check` passes.
+*Status: done (2026-12-06).* The move and rewrite are scripted in `scripts/m12-rename.py`.
+No statement or proof changed. `Reals.Instance.Setoids.*` stays as the bridge.
 
 ## 6. Risks and open questions
 
-- **Proof style for sequences.** `Reals.Analysis.Seq` (Logic.md §4, "Sequences as
+- **Proof style for sequences.** `Categories.Object.Reals.Analysis.Seq` (Logic.md §4, "Sequences as
   evaluators") is the preferred way to write new inductions on n over arithmetic
   summands and families needing `-at` lemmas; trials gave 32–42% shorter proofs there.
   Point algebra and estimates stay morphism-level. Existing proofs are not migrated,
@@ -842,7 +845,7 @@ changes. Pure renaming: no statement or proof changes.
     `Lattice` build structure for one field, so they take it in the module header.
   - `Within` lives in `OrderedField/Properties` (re-exported by `Specification`), so
     `Estimates` needs no NNO.
-  - `Reals.Properties.*` modules take ℚ and `isRationals` only when they need them.
+  - `Categories.Object.Reals.Properties.*` modules take ℚ and `isRationals` only when they need them.
 
 ## 7. References
 

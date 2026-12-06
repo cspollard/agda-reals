@@ -14,8 +14,8 @@
 --   z < max x y  ⇔  z < x ∨ z < y          (∨ on a binary cover)
 --
 -- It is unique when it exists (max-unique). The Dedekind reals have one
--- (Reals.Properties.MaxDedekind: the cut L_x ∪ L_y, U_x ∩ U_y), and so
--- do the Cauchy reals (Reals.Properties.MaxCauchy: a limit of maxima of
+-- (Categories.Object.Reals.Properties.MaxDedekind: the cut L_x ∪ L_y, U_x ∩ U_y), and so
+-- do the Cauchy reals (Categories.Object.Reals.Properties.MaxCauchy: a limit of maxima of
 -- rational approximations).
 --
 -- Derived: min x y = − max (− x) (− y), with the dual property;
@@ -50,7 +50,7 @@ open import Categories.Object.OrderedField.Properties regular extensive
   using (≤-resp-≈; +-monoʳ-≤; +-mono-≤; neg-<; neg-<⁻; neg-≤; neg-≤⁻; neg-pos; pos-neg;
          add-sub; sub-add; 0<1′; <⇒0<-; 0<-⇒<; ≤⇒0≤-; 0≤-⇒≤; 0≤-·; 0≤-half; ·-monoʳ-≤; ·-cancelʳ-<; ≤-stable)
 open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ; elimʳ)
-import Reals.RingSolver as RingSolver
+import Data.Real.Algebra.Solver.Ring as RingSolver
 
 open Category 𝒞
 open HomReasoning

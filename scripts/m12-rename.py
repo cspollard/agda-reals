@@ -20,7 +20,7 @@ PREFIXES = {
     "Reals.Construction": "Categories.Object.Reals.Construction",
     "Reals.Properties": "Categories.Object.Reals.Properties",
     "Reals.Analysis": "Categories.Object.Reals.Analysis",
-    "Reals.RingSolver": "RingSolver",
+    "Reals.RingSolver": "Data.Real.Algebra.Solver.Ring",
 }  # Reals.Instance.* is deliberately absent: it stays.
 
 
@@ -60,9 +60,14 @@ salt = "|".join(sorted((re.escape(k) for k in slash), key=len, reverse=True))
 SLASH_RE = re.compile(r'(?<![\w/])(' + salt + r')(?![\w])')
 
 
+SRC_SLASH_RE = re.compile(r'src/(' + salt + r')(?![\w])')
+
+
 def rewrite(text, doc):
     text = (DOC_RE if doc else AGDA_RE).sub(lambda m: PREFIXES[m.group(1)], text)
     if doc:
+        # src/Reals/X paths (e.g. file:// links) first, then bare Reals/X paths
+        text = SRC_SLASH_RE.sub(lambda m: "src/" + slash[m.group(1)], text)
         text = SLASH_RE.sub(lambda m: slash[m.group(1)], text)
     return text
 

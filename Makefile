@@ -8,14 +8,14 @@ AGDA_RTS ?= +RTS -M$(RAMLIMIT) -RTS
 endif
 AGDA_FILES := $(shell find src -name '*.agda')
 
-.PHONY: check progress clean html htmlserve
+.PHONY: check layout progress clean html htmlserve
 
 # Full check: every module must be hole-free and pass --safe.
 # A module still marked WIP (OPTIONS --allow-unsolved-metas) fails here with
 # "Cannot set OPTIONS pragma --allow-unsolved-metas with safe flag".
 # One Agda process per module (scripts/check-each.py): a single process
 # checking everything from cold goes over the 2 GB limit.
-check:
+check: layout
 	python3 scripts/check-each.py $(AGDA) $(AGDA_RTS) --safe
 
 # Work-in-progress check: no --safe, so WIP modules with open holes load.
@@ -35,3 +35,8 @@ htmlserve: html
 
 clean:
 	find . -name '_build' -type d -prune -exec rm -rf {} +
+
+# Layout guard (PLAN.md M12): the stdlib-only side must not import Categories.*.
+layout:
+	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Categories\.' src/Data/Real; then \
+	  echo "layout: src/Data/Real must not import Categories.*"; exit 1; fi

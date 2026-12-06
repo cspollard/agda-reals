@@ -58,20 +58,20 @@ in a realizability topos, or in any other model with enough structure.
 |---|---|
 | `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, induction over a PNNO. See [Logic.md](Logic.md). |
 | `Categories.Object.{NumberObjects,OrderedField,Rationals.*}` | Ring and ordered-field objects; ℕ, ℤ and ℚ objects with their universal properties and arithmetic. |
-| `Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |
-| `Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, and countable choice ⇒ Cauchy completeness. `Category` has the category `ℝ-Fields`, with `cauchy-initial`, `dedekind-terminal`, `compare` (`compare-mono`, `compare-iso`) and the converses `initial⇒cauchy`, `terminal⇒dedekind`. |
-| `Reals.Construction.Dedekind.*` | The Dedekind reals in a category with ∀, ⇒ and a power object of ℚ (`dedekindReals`). |
-| `Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
-| `Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `SeriesLimits`, `Alternating`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |
-| `Reals.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, and `Comparison` shows it is isomorphic to Bishop's reals. |
-| `Reals.RingSolver` | A complete solver for commutative rings, used throughout. |
+| `Categories.Object.Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |
+| `Categories.Object.Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, and countable choice ⇒ Cauchy completeness. `Category` has the category `ℝ-Fields`, with `cauchy-initial`, `dedekind-terminal`, `compare` (`compare-mono`, `compare-iso`) and the converses `initial⇒cauchy`, `terminal⇒dedekind`. |
+| `Categories.Object.Reals.Construction.Dedekind.*` | The Dedekind reals in a category with ∀, ⇒ and a power object of ℚ (`dedekindReals`). |
+| `Categories.Object.Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
+| `Categories.Object.Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `SeriesLimits`, `Alternating`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |
+| `Data.Real.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, and `Comparison` shows it is isomorphic to Bishop's reals. |
+| `Data.Real.Algebra.Solver.Ring` | A complete solver for commutative rings, used throughout. |
 
 Each subsystem has an index module (`Categories.Internal`, `Categories.Object.Numbers`,
-`Categories.Object.Algebra`, `Reals.Construction`, `Reals.Properties`, `Reals.Analysis`,
+`Categories.Object.Algebra`, `Categories.Object.Reals.Construction`, `Categories.Object.Reals.Properties`, `Categories.Object.Reals.Analysis`,
 `Reals.Instance.Setoids`) listing its submodules. They are parameterised by the ambient
 structure, so these import rather than re-export; `Everything` goes through them.
 
-As a taste, here are the headline results of `Reals.Construction.Cauchy`. They are
+As a taste, here are the headline results of `Categories.Object.Reals.Construction.Cauchy`. They are
 proved for any category with the required structure:
 
 ```agda

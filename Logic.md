@@ -104,7 +104,7 @@ nested steps use `c ⊙ d`. A case split on `<-cotrans` gives a `BinaryCover`, c
 `⊩-glue` (`glue⟨⟩` for a pair) or `initial-glue`.
 
 The same step through the `Locally` modality (`Categories.Internal.Local`), from
-`rL→` in `Reals/Properties/Cauchy.agda`: unpack a cut witness, pick a rational, and the covers compose
+`rL→` in `Categories/Object/Reals/Properties/Cauchy.agda`: unpack a cut witness, pick a rational, and the covers compose
 themselves:
 
 ```agda
@@ -141,7 +141,7 @@ to (⊩-^* _ {<ₛ}) bφ  -- : ⟨…⟩ ∘ b ⊩ <ₛ, then ⟨⟩∘ to get a
 ## 4. Are they ergonomic?
 
 **Partly.** The *semantics* is the right one and the *statements* read well; the *proofs*
-carry a lot of plumbing. Rough measure: the M5 proofs (`src/Reals/Properties/`, about
+carry a lot of plumbing. Rough measure: the M5 proofs (`src/Categories/Object/Reals/Properties/`, about
 2100 lines) contain ~210 uses of `assoc`, 18 of `⟨⟩∘`, 64 typed `go` helpers to
 destructure cover-Σs, and 17 explicit `{φ = …}` annotations. Only 3 mention `∃ₛ`/`∨ₛ`
 directly.
@@ -206,7 +206,7 @@ Where it hurts:
   right-nested (`g ∘ k ∘ j`), matching covers and `Locally`; the `⟨⟩-cong₂ assoc …`
   re-association steps disappear.
 
-Pilot: the cut proofs of `Reals/Properties/Cauchy.agda` (`L-elim`, `U-elim`, `rL→`, `rL←`, `rU→`, `rU←`,
+Pilot: the cut proofs of `Categories/Object/Reals/Properties/Cauchy.agda` (`L-elim`, `U-elim`, `rL→`, `rL←`, `rU→`, `rU←`,
 `disj`) use `Locally` now. The ad hoc `Lw`/`Uw` Σ types became stage families
 `LAt`/`UAt`, and the manual `c ⊙ d` and nested `⊩-glue` calls are gone. The module is 11
 lines shorter and typechecks in the same time and memory (14.7 s, 1.6 GB cold). (Since
@@ -304,7 +304,7 @@ Two Agda snags, each with a local workaround:
   keeps one `Q⁴` witness with named projections: four `∃` binders would put four nested
   covers in `Mul-elim`.
 
-- **Shared atoms.** `Reals.Specification` provides the term formers `‵⌜_⌝` (ℚ ⇒ F),
+- **Shared atoms.** `Categories.Object.Reals.Specification` provides the term formers `‵⌜_⌝` (ℚ ⇒ F),
   `‵⌜_⌝ℕ` and `‵1/[1+_]` beside `⌜_⌝`, `⌜_⌝ℕ` and `1/[1+_]`; each interprets
   definitionally as its map. Cauchy's `‵ε` and `‵⌜_⌝F` are short names for them.
 
@@ -394,7 +394,7 @@ Two Agda snags, each with a local workaround:
 - **Sequences as evaluators** (pain point 1, for sequences). A sequence is a morphism
   `Γ × N ⇒ C`, and its value at stage g, index n is `u ∘ ⟨ g , n ⟩`, which Agda cannot
   compute. So every evaluation step (`pullʳ`, `project₁/₂`, `⟨⟩∘`, `∘-·`, `pow-at`) is
-  cited by hand, usually in a `U-at`/`V-at` helper per proof. `Reals.Analysis.Seq` makes
+  cited by hand, usually in a `U-at`/`V-at` helper per proof. `Categories.Object.Reals.Analysis.Seq` makes
   evaluation Agda function application:
   ```agda
   record Seq (Γ : Obj) : Set _ where
@@ -564,7 +564,7 @@ Snapshot of `src/` (a count of hand-built uses outside `Categories/Internal/`).
    `N-ind-⊨` would remove the `from (sound …)` / `to (sound …)` wrapping at base and step.
 
 **Not gaps.**
-- `Reals/Rational.agda` and `Rational/Represent.agda` are stdlib-ℚ facts (unit fractions,
+- `Data/Real/Rational.agda` and `Rational/Represent.agda` are stdlib-ℚ facts (unit fractions,
   estimates on ∣ p - q ∣), with no internal logic to use.
 - Integer/ℚ arithmetic proofs are equations between morphisms; Term/`⟦⟧-∘` is the tool
   there, not Formula.
@@ -594,7 +594,7 @@ Each is a localised change and can be checked with the module's own typecheck bu
 | `Categories/Internal/Instance/Setoids.agda` | the Setoids model: forcing is membership (`⊩⇔∈`), discrete covers, `Setoids-Heyting` |
 | `Categories/Internal.agda` | index of the modules above (they are parameterised, so it does not re-export) |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |
-| `Reals/Analysis/Seq.agda` | sequences as evaluators: `Seq` (`mor`/`at`/`spec`), `_≈ˢ_`, `_≤ˢ_`, combinators, `≈-indˢ`, `≤-indˢ`, `ev`; ternary families `Tm` with `sub`, `bind` |
+| `Categories/Object/Reals/Analysis/Seq.agda` | sequences as evaluators: `Seq` (`mor`/`at`/`spec`), `_≈ˢ_`, `_≤ˢ_`, combinators, `≈-indˢ`, `≤-indˢ`, `ev`; ternary families `Tm` with `sub`, `bind` |
 
 References: Johnstone, *Elephant* A1.4 and D1.2; Mac Lane–Moerdijk, *Sheaves in Geometry
 and Logic* VI.6–7.

@@ -31,7 +31,7 @@ open import Categories.Category.Instance.Properties.Setoids.Extensive using (Set
 open import Categories.Category.BinaryProducts using (module BinaryProducts)
 open import Categories.Category.Cartesian using (Cartesian)
 
-import Reals.Bishop as B
+import Data.Real.Bishop as B
 open import Reals.Instance.Setoids.Ring 0ℓ using (ringObject; plus-≈; times-≈)
 open import Categories.Internal.Instance.Setoids 0ℓ
 open import Categories.Internal.Logic (Setoids-Regular 0ℓ) (Setoids-Extensive 0ℓ)
