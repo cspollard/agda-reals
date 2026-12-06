@@ -391,7 +391,143 @@ Two Agda snags, each with a local workaround:
     `Eqₛ`. `Series.≤-ind` proves u ≤ v at every n this way; Bernoulli's inequality and the
     comparison test are instances.
 
-## 5. Where to look
+## 5. How to use the four modules
+
+All four are parameterised by `regular : Regular 𝒞` and `extensive : Extensive 𝒞`
+(`Induction` also by `pnno`). They are not re-exported by `Categories.Internal`, so a
+module opens them itself:
+
+```agda
+open import Categories.Internal.Logic regular extensive          -- also re-exports Local, Cover, Lattice, Heyting
+open import Categories.Internal.Formula regular extensive        -- needs Logic's Sub/⊩; open it for Fm, ⟦_⟧ᶠ, _⊨_, sound
+open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊩; N-ind-⊩₀; N-ind-⊨)
+```
+
+`Local` is already included by `Logic` (`open import Categories.Internal.Local …` is only
+needed for `using` lists or `Locally-do`). Heyting structure (`∀`, `⇨`, `¬`) is a
+separate parameter `H : HeytingSubobjects`; without it only the coherent fragment is
+available.
+
+### 5.1 `Logic`: forcing and the connective clauses
+
+Use it when a statement is a subobject `φ : Sub X` and you must prove or use `a ⊩ φ`.
+
+- Go **into** a connective with `from (⊩-∧ …)`, `⊩-∨₁/₂`, `⊩-∃-intro`; go **out** with
+  `to (⊩-∨ {a = …} {φ} {ψ}) p`, which gives `(c , l , r)`, a `BinaryCover` and evidence on
+  each half. `to`/`from` come from `open Equivalence using (to; from)`.
+- Pass `{a = …} {φ = …}` explicitly: `⟨_,_⟩` is not injective, so they do not infer.
+- Equality: `⊩-Eq : ⟨ a , b ⟩ ⊩ Eqₛ X ⇔ a ≈ b`. Negation (with `H`): `⊩-¬ H`.
+- Move along a cover with `⊩-local c`; restrict with `⊩-stable g`; transport along `≈`
+  with `⊩-resp-≈ {φ = φ}`.
+
+Use this layer directly only for a one-off subobject (a pullback `f ^* φ`). If the
+predicate has quantifiers or ∨, write a formula (5.3).
+
+### 5.2 `Local`: covers as a monad
+
+Use it whenever a proof produces a cover (∃, ∨, `density`, `archimedean`) and you must
+carry on under it.
+
+- `Locally P` = P holds on some cover; `P : ∀ {Δ} → Δ ⇒ Γ → Set` is indexed by the
+  restriction map. Build with `pureᴸ`, `c ▸ x`; combine with `mapᴸ`, `_>>=ᴸ_`, `zipᴸ`,
+  `bothᴸ`, `joinᴸ`; restrict with `restrictᴸ` (needs `Stable P`).
+- `open Locally-do` for `do (k , n , w) ← …` blocks.
+- **Exit** a `Locally` only into something that descends: `runᴸ (⊩-descends …) m`,
+  `initial-descends`, `Refute-descends`, `Locally-descends`; or `unpackᴸ` for the Σ form.
+- Case splits: `glueᴸ` with a `Glues P` proof over a `BinaryCover`. For forcing use
+  `⊩-glue`/`glue⟨⟩`, for contradictions `initial-glue`, for ≤ `refute-+`.
+- Negation: `Refute P`, with `absurdᴿ`, `refute-later`, `refute-local`, `refute-Locally`.
+- Write a new property `P` with a `Stable` proof first; most of the library's families
+  (`LAt`, `Btw`, …) need one.
+
+### 5.3 `Formula`: writing predicates as syntax
+
+Use it to *define* a predicate with ∃, ∨, ∧, ∀, ⇒, ¬ over several variables, instead of
+building pullbacks by hand.
+
+1. **Context.** `∙ ▹ A ▹ B` is the context of two variables; environments `((tt , a) , b)`
+   are `⟨ a , b ⟩` definitionally.
+2. **Formula.** In the coherent fragment `Fm Γ`: `∃ᶠ[ q ∶ Qᶜ ] …`, `∧ᶠ`, `∨ᶠ`, atoms
+   `t ∈ᶠ S` and `s ≐ t`, with terms such as `x ⊚ ‵⟨ v₂ , v₀ ⟩`. With `H`, `Fmᴴ H Γ` also
+   has `⇒ᶠ`, `⇔ᶠ`, `¬ᶠ`, `∀ᶠ[ … ]`. Open the context with `Λᶠ[ c ∶ X ]` and name
+   variables with `var n` (`x : Var 0`, `y : Var 1`, one signature each).
+3. **Subobject.** `S = ⟦ φ ⟧ᶠ`. Make it `opaque` if the formula is large (see the
+   performance notes in §4); expose it only through a `S-⇔` lemma built from `sound`.
+4. **Use.** `sound φ ρ : ⟦ ρ ⟧ᵉ ⊩ ⟦ φ ⟧ᶠ ⇔ ρ ⊨ φ`. `to (sound φ ρ) p` eliminates,
+   `from (sound φ ρ) q` introduces. `ρ ⊨ φ` computes to plain Agda types (Σ, ×,
+   functions, `Locally`), so after `to` you pattern-match with `let (c ▸ …) = …`
+   (not `with`: it is slow). Helpers: `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now`, `⊨-stable`,
+   `⊨-local`, `⊨-resp`.
+5. **Hypotheses.** `⟪ φ ⟫` is the object of environments satisfying φ; a map `k` into it
+   is a named context carrying the hypothesis (`⟪⟫-holds`, `⟪⟫-intro`, `⟪⟫-β`).
+
+### 5.4 `Induction`: induction on N
+
+- `N-ind-⊩ φ hz hs a n` for `φ : Sub (A × N)`: `hz a : ⟨ a , zero ⟩ ⊩ φ`, and
+  `hs a n : ⟨ a , n ⟩ ⊩ φ → ⟨ a , suc n ⟩ ⊩ φ`, both at every stage. Result is at every `a`, `n`.
+- `N-ind-⊩₀` is the same with no parameter.
+- `N-ind-⊨ φ hz hs ρ n` for a formula whose last variable is in N: the same, read through
+  `⊨`, so base and step are stated as plain Agda types.
+- Only subobjects can be inducted on. For `≤` or `Within`, rephrase as an equation or as a
+  disjunction first (see M9 patterns in §4).
+- For a "search" use a disjunction "found ∨ not yet" as `φ` and split each step by
+  cotransitivity.
+
+### 5.5 A recipe
+
+To define and use a new predicate over the reals: write the formula in `Formula`; set
+`S = ⟦ φ ⟧ᶠ` (opaque); get its reading from `sound`; prove consumers in `do` over
+`Locally`; leave through `runᴸ`/`⊩-local` once, at the end.
+
+## 6. Audit: is the machinery used for ℚ and ℝ?
+
+Snapshot of `src/` (a count of hand-built uses outside `Categories/Internal/`).
+
+**Where it is used as intended.**
+- Dedekind `Cut`, `Order` (`<ᶠ`), `Sum`, `Witness`, `Locate`, `Product`, and Cauchy
+  `Formulas` (`Nullᶠ`, `Ltᶠ`, `Regᶠ`) define their predicates as formulas; `Locally` and `do`
+  are used throughout the Dedekind and Cauchy construction and the cut proofs.
+- `N-ind-⊩` is used in M9 (`IVT`, `Series`, `Extreme`, `Bridge`, `Locate`); `Extreme` and
+  `Locate` combine it with a formula.
+
+**Gaps, most worthwhile first.**
+1. **`Categories/Object/Rationals.agda`, `Rationals/Ordered.agda`,
+   `Object/Integers.agda`** (≈2300 lines). `<ₛ`, `≤ₛ′`, `#ₛ` are hand-built `^*`/`∨ₛ`
+   subobjects; `#-split`, `≟-split′`, `#-intro/inl/inr` call `⊩-∨`, `⊩-∨₁/₂` with explicit
+   `{a}{φ}{ψ}`. Cases like `x # y` could be `<ᶠ ∨ᶠ …` with `sound`, which removes the
+   `swap ^*` plumbing. `Locally` is barely used here (3 and 2 mentions) and `Formula` not
+   at all. These sit below the field axioms, so a formula for `#` would be reused by
+   every consumer.
+2. **`Dedekind/Order.agda` `<-cotrans`** (lines ~181–217). It defines `φ₁ φ₂ : Sub Γ` and
+   proves `id ⊩ φ₁ ∨ₛ φ₂` with `⊩-local` twice, although `<ᶠ` is already a formula in the
+   same file. A `∨ᶠ` formula with `sound` (or `Locally` plus `glueᴸ`) would replace the
+   manual covers.
+3. **`Properties/Cauchy.agda` ~433–500** repeats the same hand-written `φ₁ ∨ₛ φ₂` for
+   the Dedekind located axiom, with `⊩-∨₁/₂` at `C ∘ E₁`, `C ∘ E₂`.
+4. **`Cauchy/Order.agda`**. `<ℝₛ = ∃ₛ (q ⁂ q) Ltₛ` is a hand-built image (with
+   `lt-intro`, `lt-elim`) and the ∨-split at lines ~227–253 is manual `⊩-glue`. `Ltₛ`
+   itself is a formula, but the quantification over the representative (`q ⁂ q`) is not.
+   This is the shape the formula layer was built for, if `q`/`rep` can be a term.
+5. **`Dedekind/Rational.agda`, `Multiplication`, `CommRing`, `Inverse`.** Lᵠ/Uᵠ,
+   `MulLₛ`, `L⁻`, `Lp/Up′` are `^*` subobjects with hand-written `⊩-Lᵠ`-style lemmas
+   (`⟨ π₂ , q ∘ π₁ ⟩ ∘ ⟨ g , r ⟩ ≈ …`). `Inverse` mentions `∃ₛ` and `∨ₛ`. These are the
+   remaining de Bruijn projections of pain point 4, and `Negₛ` was left on purpose.
+6. **`N-ind-⊨`** has no callers. Where `N-ind-⊩` is used with a formula (`Extreme`, `Bridge`),
+   `N-ind-⊨` would remove the `from (sound …)` / `to (sound …)` wrapping at base and step.
+
+**Not gaps.**
+- `Reals/Rational.agda` and `Rational/Represent.agda` are stdlib-ℚ facts (unit fractions,
+  estimates on ∣ p - q ∣), with no internal logic to use.
+- Integer/ℚ arithmetic proofs are equations between morphisms; Term/`⟦⟧-∘` is the tool
+  there, not Formula.
+- `Dedekind/Negation`, `Addition`, `Ring`, `Group` use only `Locally` and re-exported
+  lemmas, and are small.
+
+**Suggested order.** (1) a `#`/`<` formula pair for ℤ and ℚ; (2)+(3) replace the two
+hand-written ∨ splits; (4) make `<ℝₛ` a formula; (7) convert `Extreme`/`Bridge` to `N-ind-⊨`.
+Each is a localised change and can be checked with the module's own typecheck budget.
+
+## 7. Where to look
 
 | Module | Contents |
 |---|---|

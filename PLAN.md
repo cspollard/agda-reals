@@ -762,6 +762,49 @@ the 2 GB budget: `PowerBounds`, `CauchyProductCore`/`CauchyProduct`, `Binom`,
 `RecentreCore`, `RecentreTriangle`, `RecentreSum`. Slowest: CauchyProduct and
 RecentreCore (~12–13 s, ~1.5 GB).
 
+**M11 – Use the internal logic where it was left out.** Logic.md §6 audits where ℚ and ℝ
+are defined or proved with hand-built subobjects, `⊩-∨`/`⊩-glue` calls and explicit covers
+rather than `Formula`, `Locally` and `Induction`. This milestone closes those gaps, with
+no change to any public statement. Types first: each item keeps its exported types, and
+only the proofs and the definitions of the subobjects move.
+- *ℤ and ℚ order.* `<`, `≤`, `#` on `Categories.Object.{Integers,Rationals}` and
+  `Rationals/Ordered` as formulas (`#` as `<ᶠ ∨ᶠ` its converse), with `#-split`, `≟-split′`,
+  `#-intro/inl/inr` going through `sound`. Removes the `swap ^*` plumbing.
+- *Dedekind order.* `<-cotrans` in `Construction/Dedekind/Order` and the located axiom in
+  `Properties/Cauchy` proved through a `∨ᶠ` formula or `glueᴸ`, not manual `⊩-local`.
+- *Cauchy order.* `<ℝₛ` in `Construction/Cauchy/Order` as a formula (the representative
+  `q ⁂ q` as a term); `lt-intro`/`lt-elim` and the ∨-split by `sound` and `glueᴸ`.
+- *Dedekind rationals and products.* `Lᵠ/Uᵠ`, `MulLₛ`, `L⁻`, `Lp/Up′` as formulas, with
+  `Negₛ` left alone.
+- *`N-ind-⊨`.* Use it in `Extreme` and `Bridge`, so base and step are stated through `⊨`.
+- *Budget.* Each touched module stays under 1 min and 2 GB (`Performance.md`). Large
+  formula readings stay `opaque`. A conversion that makes a module slower or bigger is
+  reverted and the reason recorded.
+- *Done when* `make check` passes, Logic.md §6 lists no gap, and line counts and times are
+  recorded per module.
+*Status: not started.*
+
+**M12 – Library layout.** Separate the stdlib-based development from the categorical one,
+joined by the isomorphism in Setoids. Done after M11, so renames do not collide with proof
+changes. Pure renaming: no statement or proof changes.
+- *Stdlib side.* `Data/Real/Bishop/…` (now `Reals/Bishop/*`) and `Data/Real/Rational.agda`
+  (now `Reals/Rational.agda`, `Rational/Represent.agda`). These import no `Categories.*`.
+  The root name is a project prefix, since `Data.Real` may collide with a future stdlib
+  module.
+- *Categorical side.* `Categories/Internal/…` unchanged. `Categories/Object/Reals/{Specification,
+  Construction,Properties,Analysis}` for what is now `Reals/{Specification,Construction,
+  Properties,Analysis}`. `RingSolver`, which is generic, moves to the shared root.
+- *Bridge.* `Reals/Instance/Setoids/…` stays, with `Comparison.agda` as the headline
+  theorem: Bishop's reals, as a Cauchy reals object in Setoids 0ℓ 0ℓ, are isomorphic as
+  an ordered field to the quotient construction (`cauchy-unique`). Add a module stating this
+  theorem in one place, with the definitions it relies on.
+- *Mechanics.* Rename with `git mv`; update imports, `agda-reals.agda-lib`, the Makefile,
+  `Everything.agda`, the index modules, PLAN.md §4, Logic.md §7 and Audit.md. Check with
+  `make check`, and confirm times and memory are unchanged.
+- *Done when* nothing under `Data/Real` imports `Categories.*` (a grep in the Makefile
+  guards it) and `make check` passes.
+*Status: not started.*
+
 ## 6. Risks and open questions
 
 - **Internal logic effort.** M2 is the bulk of the categorical work, since agda-categories
