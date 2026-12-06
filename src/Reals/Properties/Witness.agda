@@ -84,7 +84,7 @@ module _ {Γ} (φ : Sub (Γ ×ᶜ Qᶜ)) (ρ : Sub (Qᶜ ×ᶜ Qᶜ)) where
 
     Wit-elim : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Witₛ →
                Locally (λ k → Σ[ u ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , u ⟩ ⊩ φ × ⟨ q ∘ k , u ⟩ ⊩ ρ))
-    Wit-elim g q h = let (c ▸ (u , l , m)) = to (sound Witᶠ ((tt , g) , q)) h in c ▸ (u , l , m)
+    Wit-elim g q h = to (sound Witᶠ ((tt , g) , q)) h
 
 ------------------------------------------------------------------------
 -- Roundedness of Witₛ φ ρ, for a relation R on the first argument of

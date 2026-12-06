@@ -97,7 +97,7 @@ module _ {Γ} (L U : Sub (Γ ×ᶜ Qᶜ)) where
 
     Gap-elim : ∀ {Δ} (g : Δ ⇒ Γ) (δ : Δ ⇒ Qᶜ) → ⟨ g , δ ⟩ ⊩ Gapₛ →
                Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ L × ⟨ g ∘ k , a ℚ.+ δ ∘ k ⟩ ⊩ U))
-    Gap-elim g δ h = let (c ▸ (a , l , u)) = to (sound Gapᶠ ((tt , g) , δ)) h in c ▸ (a , l , u)
+    Gap-elim g δ h = to (sound Gapᶠ ((tt , g) , δ)) h
 
 ------------------------------------------------------------------------
 -- The walk.

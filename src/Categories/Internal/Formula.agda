@@ -424,6 +424,13 @@ sound {Γ = Γ} {Δ = Δ} (∀ᶠ {H = H} X φ) ρ = mk⇔
 ⊨-∃-intro {Γ = Γ} φ {ρ} b p = to (sound (∃ᶠ _ φ) ρ)
   (⊩-resp-≈ (wk-pair Γ) (⊩-∃-intro (wk Γ) {⟦ φ ⟧ᶠ} (from (sound φ (ρ , b)) p)))
 
+-- Eliminating ∃ : the witness is a Locally value, so it can be used
+-- directly in do-blocks (open Locally-do). The inverse of ⊨-∃-intro; φ is
+-- explicit for the same reason.
+⊨-∃-elim : (φ : Formula fr (Γ ▹ X)) (ρ : Env Δ Γ) → ⟦ ρ ⟧ᵉ ⊩ ⟦ ∃ᶠ X φ ⟧ᶠ →
+           Locally (λ {Δ′} k → Σ[ b ∈ Δ′ ⇒ X ] ((ρ ∘ᵉ k , b) ⊨ φ))
+⊨-∃-elim φ ρ = to (sound (∃ᶠ _ φ) ρ)
+
 -- Every formula holds at an initial stage.
 ⊨-initial : (φ : Formula fr Γ) {ρ : Env Δ Γ} → IsInitial Δ → ρ ⊨ φ
 ⊨-initial φ {ρ} i = to (sound φ ρ) (⊩-initial {φ = ⟦ φ ⟧ᶠ} i)

@@ -105,7 +105,7 @@ module _ {Γ} (φ ψ : Sub (Γ ×ᶜ Qᶜ)) where
 
     Sum-elim : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ Sumₛ →
                Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ × ⟨ g ∘ k , q ∘ k ℚ.- r ⟩ ⊩ ψ))
-    Sum-elim g q h = let (c ▸ (r , l , m)) = to (sound Sumᶠ ((tt , g) , q)) h in c ▸ (r , l , m)
+    Sum-elim g q h = to (sound Sumᶠ ((tt , g) , q)) h
 
   Sum-intro′ : ∀ {Δ} (g : Δ ⇒ Γ) {q r s : Δ ⇒ Qᶜ} →
                ⟨ g , r ⟩ ⊩ φ → ⟨ g , s ⟩ ⊩ ψ → r ℚ.+ s ≈ q → ⟨ g , q ⟩ ⊩ Sumₛ

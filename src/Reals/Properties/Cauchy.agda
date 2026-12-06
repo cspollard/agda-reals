@@ -37,7 +37,7 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 open import Categories.Internal.Formula regular extensive
-  using (Fm; ∙; _▹_; ∃ᶠ; v₀; v₁; v₂; ⟦_⟧ᶠ; sound; ⊨-∃-intro)
+  using (Fm; ∙; _▹_; ∃ᶠ; v₀; v₁; v₂; ⟦_⟧ᶠ; sound; ⊨-∃-intro; ⊨-∃-elim)
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) renaming (zero to zeroᴺ)
 open import Categories.Object.NumberObjects cartesian pnno
 open import Reals.Specification regular extensive pnno
@@ -327,10 +327,10 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       UAt g q {D′} k = Σ[ n ∈ D′ ⇒ N ] x ∘ ⟨ g ∘ k , n ⟩ F.+ ε n F.< ⌜ q ∘ k ⌝F
 
       L-elim : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L → Locally (LAt g q)
-      L-elim g q = to (sound Lᶠ ((_ , g) , q))
+      L-elim g q = ⊨-∃-elim Lₙ ((_ , g) , q)
 
       U-elim : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U → Locally (UAt g q)
-      U-elim g q = to (sound Uᶠ ((_ , g) , q))
+      U-elim g q = ⊨-∃-elim Uₙ ((_ , g) , q)
 
     module _ {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) (reg : IsRegular F x) where
       open Seq x
