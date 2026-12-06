@@ -49,6 +49,7 @@ open Spec using (Within; IsArchimedean; IsCauchyComplete)
 open import Reals.Analysis.Limits regular extensive pnno F using (Converges)
 open import Reals.Analysis.Series regular extensive pnno F M using (psum)
 open import Reals.Analysis.PowerSeries regular extensive pnno F M
+open import Reals.Analysis.Binom regular extensive pnno F M using (binom-zeroˡ; binom-zeroʳ; binom-pascal)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 
@@ -74,15 +75,15 @@ B : N ×ᶜ N ⇒ C
 B = fact ∘ (π₁ ℕ.+ π₂) · ifact ∘ π₁ · ifact ∘ π₂
 
 B-zeroˡ : ∀ (k : Δ ⇒ N) → B ∘ ⟨ ℕ.zero , k ⟩ ≈ 1#
-B-zeroˡ = {!!}
+B-zeroˡ = binom-zeroˡ
 
 B-zeroʳ : ∀ (n : Δ ⇒ N) → B ∘ ⟨ n , ℕ.zero ⟩ ≈ 1#
-B-zeroʳ = {!!}
+B-zeroʳ = binom-zeroʳ
 
 -- Pascal: B (n + 1, k + 1) = B (n, k + 1) + B (n + 1, k)
 B-pascal : ∀ (n k : Δ ⇒ N) →
            B ∘ ⟨ ℕ.suc n , ℕ.suc k ⟩ ≈ B ∘ ⟨ n , ℕ.suc k ⟩ + B ∘ ⟨ ℕ.suc n , k ⟩
-B-pascal = {!!}
+B-pascal = binom-pascal
 
 ------------------------------------------------------------------------
 -- The re-centred coefficients
