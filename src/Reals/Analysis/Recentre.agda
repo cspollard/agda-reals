@@ -50,6 +50,7 @@ open import Reals.Analysis.Limits regular extensive pnno F using (Converges)
 open import Reals.Analysis.Series regular extensive pnno F M using (psum)
 open import Reals.Analysis.PowerSeries regular extensive pnno F M
 open import Reals.Analysis.Binom regular extensive pnno F M using (binom-zeroˡ; binom-zeroʳ; binom-pascal)
+open import Reals.Analysis.RecentreCore regular extensive pnno F M using (recoeff-exists′; radius′)
 import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 
@@ -98,7 +99,7 @@ module _ (cc : IsCauchyComplete F) (arch : IsArchimedean F)
 
   opaque
     recoeff-exists : Σ[ b ∈ Γ ×ᶜ N ⇒ C ] Converges (psum (rterm c a)) b
-    recoeff-exists = {!!}
+    recoeff-exists = recoeff-exists′ R a t |a|≤t t<r cc arch
 
   recoeff : Γ ×ᶜ N ⇒ C
   recoeff = proj₁ recoeff-exists
@@ -107,7 +108,7 @@ module _ (cc : IsCauchyComplete F) (arch : IsArchimedean F)
   recoeff-converges = proj₂ recoeff-exists
 
   recentre-radius : ∀ {ρ : Γ ⇒ C} → 0# < ρ → t + ρ < r → IsRadius recoeff ρ
-  recentre-radius = {!!}
+  recentre-radius = radius′ R a t |a|≤t t<r recoeff recoeff-converges
 
   -- Σₖ bₖ (x − a)ᵏ = Σₘ cₘ xᵐ for |x − a| ≤ ρ, t + ρ < r
   recentre : ∀ (g : Δ ⇒ Γ) {ρ x l : Δ ⇒ C} → W ρ x (a ∘ g) → t ∘ g + ρ < r ∘ g →
