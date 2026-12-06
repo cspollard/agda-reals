@@ -391,6 +391,54 @@ Two Agda snags, each with a local workaround:
     `Eqₛ`. `Series.≤-ind` proves u ≤ v at every n this way; Bernoulli's inequality and the
     comparison test are instances.
 
+- **Sequences as evaluators** (pain point 1, for sequences). A sequence is a morphism
+  `Γ × N ⇒ C`, and its value at stage g, index n is `u ∘ ⟨ g , n ⟩`, which Agda cannot
+  compute. So every evaluation step (`pullʳ`, `project₁/₂`, `⟨⟩∘`, `∘-·`, `pow-at`) is
+  cited by hand, usually in a `U-at`/`V-at` helper per proof. `Reals.Analysis.Seq` makes
+  evaluation Agda function application:
+  ```agda
+  record Seq (Γ : Obj) : Set _ where
+    field
+      mor  : Γ ×ᶜ N ⇒ C
+      at   : ∀ {Δ} → Δ ⇒ Γ → Δ ⇒ N → Δ ⇒ C
+      spec : ∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → mor ∘ ⟨ g , n ⟩ ≈ at g n
+  ```
+  - Combinators (`⌜_⌝ +ˢ ·ˢ -ˢ ∣_∣ˢ maxˢ constˢ idxˢ _^ˢ powˢ psumˢ`) have a
+    β-reducing `at` and a one- or two-line `spec`. Their `mor` is the morphism-level term
+    by definition (`⌜ f ⌝ .mor = f`, `psumˢ s .mor = psum (s .mor)`), so existing lemmas
+    apply to `s .mor` with no adapter. Naturality (`at-∘`) and congruence (`at-cong`) are
+    derived once from `spec`.
+  - `≈-indˢ` and `≤-indˢ` state base and step at `.at g n`, so the goals Agda shows are
+    the mathematics (`term ∘ ⟨ x ∘ g , suc m ⟩ ≈ ifact ∘ suc m · (x ∘ g) ^ suc m`).
+    `ev` reads a Seq-form equation `u ≈ˢ v` back at the morphism level. `_≈ˢ_` and `_≤ˢ_`
+    are records (field `pt`), so `u` and `v` are inferable; Seq-form lemmas are written
+    `foo .pt g n = …`.
+  - `Tm A B X` is the same for families over `((A × B) × N)`, with the components as
+    separate arguments: `var₁ var₂ var₃`, `_∘ᵗ_`, `_∸ᵗ_`, `_·ᵗ_`, `_^ᵗ_`, `sub`
+    (substitute components), `ptermᵗ`, `psumᵗ`, `psumᵗ-cong`, and `bind` back to `Seq`.
+    A function defined by such a term has its `-at` lemma as its `specᵗ`.
+
+  Trials (branches `dev/seq-trial`, `dev/seq2-trial`), lines per proof including helpers:
+
+  | proof | original | Seq |
+  |---|---|---|
+  | `term-pow` (Binom) | 19 | 11 (−42%) |
+  | `cs-bound` (Elementary) | 28 | 19 (−32%) |
+  | `T-at`/`T₂-at` cluster (RecentreTriangle) | 21 | 13 (−38%) |
+  | `At-κ` (Elementary) | 7 | 6 (−14%) |
+  | `y-eq` in `geo-sum` (Elementary) | 7 | 10 (+43%) |
+
+  It pays off for inductions on n over arithmetic summands and for clusters of `-at`
+  helpers. It does not shorten point algebra (pushing `∘ d` through hypotheses with
+  `∘-1`, `∘-−`, then `solve`) or estimate reasoning, and each library lemma used inside a
+  Seq proof needs a Seq-form restatement (as `geo-closedˢ`, `psumˢ-cong`). So it is an
+  optional style for new proofs of the first kind, not a rewrite of existing ones.
+  Two earlier attempts were dropped: a syntactic term language for real expressions
+  (`dev/expr-dsl-trial`; proofs ~18% longer, since one has to predict what the
+  interpretation reduces to), and a `Seq` without the `mor` field (`dev/seq-trial`;
+  `⌊ ⌜ f ⌝ ⌋` was only provably `f`, so every statement mentioning a morphism paid a
+  conversion).
+
 ## 5. How to use the four modules
 
 All four are parameterised by `regular : Regular 𝒞` and `extensive : Extensive 𝒞`
@@ -546,6 +594,7 @@ Each is a localised change and can be checked with the module's own typecheck bu
 | `Categories/Internal/Instance/Setoids.agda` | the Setoids model: forcing is membership (`⊩⇔∈`), discrete covers, `Setoids-Heyting` |
 | `Categories/Internal.agda` | index of the modules above (they are parameterised, so it does not re-export) |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |
+| `Reals/Analysis/Seq.agda` | sequences as evaluators: `Seq` (`mor`/`at`/`spec`), `_≈ˢ_`, `_≤ˢ_`, combinators, `≈-indˢ`, `≤-indˢ`, `ev`; ternary families `Tm` with `sub`, `bind` |
 
 References: Johnstone, *Elephant* A1.4 and D1.2; Mac Lane–Moerdijk, *Sheaves in Geometry
 and Logic* VI.6–7.

@@ -299,6 +299,7 @@ src/
     Analysis/RecentreSum.agda          -- M10: the re-centred series converges to the original sum
     Analysis/Elementary.agda           -- M10: exp, geometric, cos, sin, log (1 + x) as power series
     Analysis/{Kit,KitMax}.agda         -- shared proof kit: minus0, 0≤∘, W∘, W-hi/lo, within-self, ext, ⁂-at (Kit); W-abs, within-ind (KitMax)
+    Analysis/Seq.agda                  -- sequences as evaluators (Seq: mor/at/spec), ≈-indˢ/≤-indˢ, ternary families Tm (Logic.md §4)
     Construction/Cauchy.agda           -- M8: Cauchy reals ℝᶜ = R/Null from ℚ^N + effective quotients;
                                        --     Archimedean, approximable, rationally complete, initial;
                                        --     Cauchy complete under countable choice
@@ -808,6 +809,11 @@ changes. Pure renaming: no statement or proof changes.
 
 ## 6. Risks and open questions
 
+- **Proof style for sequences.** `Reals.Analysis.Seq` (Logic.md §4, "Sequences as
+  evaluators") is the preferred way to write new inductions on n over arithmetic
+  summands and families needing `-at` lemmas; trials gave 32–42% shorter proofs there.
+  Point algebra and estimates stay morphism-level. Existing proofs are not migrated,
+  except opportunistically when a module is being changed anyway.
 - **Internal logic effort.** M2 is the bulk of the categorical work, since agda-categories
   has no internal language. Keeping formulas shallow (Kripke–Joyal over generalised
   elements) keeps it tractable; a deep-embedded internal type theory is out of scope.

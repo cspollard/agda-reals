@@ -39,6 +39,7 @@ import Reals.Analysis.Recentre
 import Reals.Analysis.RecentreCore
 import Reals.Analysis.RecentreSum
 import Reals.Analysis.RecentreTriangle
+import Reals.Analysis.Seq
 import Reals.Analysis.Series
 import Reals.Analysis.SeriesLimits
 import Reals.Analysis.Sums
