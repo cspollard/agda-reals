@@ -35,6 +35,7 @@ import Data.Real.Abstract.Complete
 import Data.Real.Abstract.Complete.Bundles
 import Data.Real.Abstract.Derivative
 import Data.Real.Abstract.Continuity
+import Data.Real.Abstract.Continuity.Bounded
 import Data.Real.Abstract.Inverse.Approx
 import Data.Real.Abstract.Inverse
 import Data.Real.Abstract.Root

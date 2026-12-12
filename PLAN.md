@@ -340,7 +340,9 @@ src/
     Abstract/Archimedean.agda          -- M13d: fromℕ and IsArchimedean (F a module parameter, as in Complete)
     Abstract/Complete.agda             -- M13d: 1/[1+_], Within, IsRegular, IsLimit, IsCauchyComplete, limit-unique
     Abstract/Complete/Bundles.agda     -- M13d: CauchyCompleteArchimedeanField
-    Abstract/Derivative/{Theorems,Inverse,Elementary}.agda -- (planned) M16: Bishop's theorems, inverse rule, log′, √′, power derivatives
+    Abstract/Continuity/Bounded.agda   -- M16: uc⇒bounded (uniformly continuous maps are bounded on [ l , u ])
+    Abstract/Derivative/{Theorems,BoundFree,Inverse,Increasing}.agda -- M16: derivative⇒uc′/bounded/uc, bound-free product/quotient/chain rules, inverse rule, f′ ≥ c ⇒ strictly increasing
+    Abstract/Derivative/Elementary.agda, Elementary/{Log,Root,Power}.agda -- M16: log′, (t ^ n)′, √′, n-th root′, ∂ₓ and ∂ᵧ of x ^ʳ y
     Abstract/Series.agda, Trig/{Structures,Properties,Pi,Tan,Arc}.agda, Derivative/Trig.agda -- (planned) M17: series, sin/cos, π, tan/arctan, arcsin/arccos
     Bishop/Instances/Trig.agda         -- (planned) M17g: trigonometry for Bishop's reals
     Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
@@ -1297,6 +1299,23 @@ run.
     `∂ₓ = y · x ^ʳ (y - 1)` and `∂ᵧ = log x · x ^ʳ y`.
 - *Done when* `make check` and `make layout` pass, and no explicit bound hypothesis remains
   necessary in the rules.
+- *Status: done (2026-12-12, unattended run).* Modules: `Continuity/Bounded`,
+  `Derivative/{Theorems,BoundFree,Inverse,Increasing}`, `Derivative/Elementary/{Log,Root,Power}`
+  (index `Derivative/Elementary`). Each checks in under 10 s. Deviations:
+  - `uc⇒bounded` lives in `Continuity/Bounded` and is `opaque` (a `with` on the transparent
+    body blew up to >100 s / 2 GB); `derivative⇒uc` uses projections, not `with`.
+  - Bound-free quotient rule keeps the lower bound `1/[1+ K ] ≤ ∣ g ∣` (it is what makes the
+    quotient defined); bounds of h, h′, g′ are derived.
+  - `inverse-derivative` is stated for any right inverse g of f (not only `Inverse.f⁻¹`) and
+    takes strict increase as a hypothesis; `Derivative/Increasing` derives strict increase from
+    `1/[1+ K ] ≤ f′` and gives `f⁻¹-derivative′` without it.
+  - log: not via `f⁻¹`; the inverse rule is applied to `exp` on `[ - a⁻¹ , b ]` directly. Stated
+    for any total `lg` agreeing with `log` on `[ a , b ]`, plus the clamped `log⁺`.
+  - Roots: `root-derivative` needs `a < b`; `√′` does not. All by specification
+    (`g′ x * (…) ≈ 1#`). `x ^ʳ y`: `∂ᵧ` on `l < u`, `∂ₓ` on `0 < a < b` via `log⁺`, with `P`, `P′`
+    total functions agreeing with the power.
+  - Deferred: nothing weakened. `Everything` stays at about 1.99 GB, so no split of the check.
+
 
 **M17 – Trigonometry.** `sin`, `cos`, `π`, `tan`, `arctan`, `arcsin` and `arccos` for the
 abstract reals, in `Data/Real/Abstract` under the M13 constraints. Every Cauchy-complete
