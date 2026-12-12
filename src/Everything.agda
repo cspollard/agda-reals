@@ -13,6 +13,7 @@ import Data.Real.Bishop
 import Data.Real.Rational
 import Data.Real.Rational.Represent
 import Data.Real.Algebra.Solver.Ring
+import Data.Real.Abstract
 import Categories.Object.Reals.Specification
 import Categories.Object.Reals.Construction
 import Categories.Object.Reals.Properties

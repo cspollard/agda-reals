@@ -41,3 +41,5 @@ clean:
 layout:
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Categories\.' src/Data/Real; then \
 	  echo "layout: src/Data/Real must not import Categories.*"; exit 1; fi
+	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+(Data\.Rational|Data\.Real\.(Rational|Bishop|Algebra)|Categories\.)' src/Data/Real/Abstract; then \
+	  echo "layout: src/Data/Real/Abstract must be stdlib-only (no Data.Rational, Data.Real.{Rational,Bishop,Algebra}, Categories.*)"; exit 1; fi

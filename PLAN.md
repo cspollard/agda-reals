@@ -317,8 +317,9 @@ src/
     Bishop/Completeness.agda           -- M1: regular sequences of reals converge
     Rational.agda                      -- ℚ estimates for M1
     Rational/Represent.agda            -- p = (a − b) · 1/(d+1), for naming ℚ in Q
-    Abstract/Order/{Structures,Bundles,Properties}.agda   -- (planned) M13a: pseudo-orders
-    Abstract/Lattice/{Structures,Bundles,Properties}.agda -- (planned) M13a: pseudo-ordered lattices
+    Abstract.agda                      -- M13: index of the abstract layer (stdlib only; `layout` guards it)
+    Abstract/Order/{Structures,Bundles,Properties}.agda   -- M13a: pseudo-orders, apartness pseudo-orders, canonical
+    Abstract/Lattice/{Structures,Bundles,Properties}.agda -- M13a: pseudo-ordered lattices; distributive lattice
     Abstract/Lattice/Bottom.agda       -- (planned) M13e: lemmas for stdlib's Add.Infimum / Add.Identity (−∞)
     Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- (planned) M13b: ordered Heyting fields, division
     Abstract/Exp/{Structures,Bundles,Properties}.agda     -- (planned) M13c: exp, log
@@ -950,7 +951,11 @@ bridge, Bishop exp) → d → e. The first three give agda-mlir everything excep
 of `exp`.
 *Done when* `make check` passes; `layout` guards `Abstract`; every abstract module checks
 in seconds, with times recorded in Performance.md; Bishop's ℝ is an instance of a, b and c.
-*Status: not started.* Design agreed 2026-12-12.
+*Status: a done (2026-12-12).* Design agreed 2026-12-12. In a, the derived order lemmas
+are members of the records, as in stdlib, so `Order/Properties` holds only `canonical`.
+The lattice axioms are `x≤x⊔y`, `y≤x⊔y`, `⊔-<-split` and their `⊓` duals. Additions:
+`⊔-lub-<`, `⊓-glb-<`. Distributivity holds constructively, through cotransitivity and the
+split axioms. Each module checks cold in under 1 s and 180 MB.
 
 ## 6. Risks and open questions
 
