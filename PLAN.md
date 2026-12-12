@@ -325,7 +325,8 @@ src/
     Abstract/Exp/{Structures,Bundles,Properties}.agda     -- (planned) M13c: exp, log
     Abstract/{Archimedean,Complete}.agda                  -- (planned) M13d: predicates without ℚ
     Specification.agda                 -- (planned) M13d: CauchyReals, DedekindReals over stdlib ℚ
-    Bishop/Instances.agda              -- (planned) M13f: Bishop's ℝ as an instance of the abstract layer
+    Bishop/Instances.agda              -- M13f: Bishop's ℝ as pseudo-order, lattice and ordered Heyting field (not re-exported by Data.Real.Bishop)
+    Bishop/Instances/{Order,Lattice,Field}.agda -- M13f: the three instances and their bundles
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
     Rationals.agda                     -- SetoidsQ: the rationals object of M4 in Setoids
@@ -964,6 +965,14 @@ re-exported by the bundle; extras: `*-reflects-<-pos`, `0<*⇒#0{ˡ,ʳ}`, `*-<�
 `+-reflects-{<,≤}`, `⁻¹-#0`, `0<*⇒0<{ˡ,ʳ}`. `Field/Lattice` takes an `IsOrderedHeytingField`
 and an `IsPseudoOrderedLattice` as two parameters sharing `_≈_`/`_<_` (no combined record).
 Lesson: `with` inside large `where` contexts cost 20 s there; eliminators instead.
+*Status: f (Bishop as field and lattice) done (2026-12-12);* c, d and the rest of f (CauchyReals, exp, external ordered fields) open.
+`Bishop/Instances/{Order,Lattice,Field}` give `isPseudoOrder`, `isApartnessPseudoOrder`, `isPseudoOrderedLattice`,
+`isOrderedHeytingField` and the bundles `pseudoOrder`, `apartnessPseudoOrder`, `pseudoOrderedLattice`,
+`orderedHeytingField` (all at `0ℓ`), re-exported by `Bishop/Instances` and not by `Data.Real.Bishop`. All fields are
+existing Bishop lemmas except `Bishop.Properties.Lattice.⊔-<-split` and `⊓-<-split` (new, five lines each: at the
+witness index the ℚ max/min is one of its arguments). Deviations: none in the abstract layer; `_#_` is Bishop's own
+`x < y ⊎ y < x`, so `#⇔<⊎>` is `mk⇔ id id`; the field's `#⇒invertible` uses `inv`/`inv-inverseʳ`, not the stdlib-shaped
+`Field.#⇒invertible`. Each Instances module checks cold in about 6 s and 0.8 GB (almost all of it loading Bishop).
 
 ## 6. Risks and open questions
 

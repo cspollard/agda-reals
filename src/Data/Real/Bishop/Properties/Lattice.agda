@@ -10,7 +10,7 @@ module Data.Real.Bishop.Properties.Lattice where
 open import Data.Nat.Base using (ℕ)
 open import Data.Rational.Base as ℚ using (ℚ)
 import Data.Rational.Properties as ℚ
-open import Data.Sum.Base using (inj₁; inj₂)
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality.Core using (sym; subst)
 
 open import Data.Real.Bishop.Base
@@ -93,3 +93,25 @@ x⊓y≤x⊔y x y = ≤-trans {x ⊓ y} {x} {x ⊔ y} (x⊓y≤x x y) (x≤x⊔y
 
 ⊓-absorbs-⊔ : ∀ x y → x ⊓ (x ⊔ y) ≃ x
 ⊓-absorbs-⊔ x y = pointwise-≃ {x ⊓ (x ⊔ y)} {x} λ n → ℚ.⊓-absorbs-⊔ (x [ n ]) (y [ n ])
+
+------------------------------------------------------------------------
+-- Constructive lub/glb: z < x ⊔ y splits, since at each index the max
+-- is one of its arguments.
+
+⊔-<-split : ∀ {x y z} → z < x ⊔ y → z < x ⊎ z < y
+⊔-<-split {x} {y} {z} (mk< n b) = go (ℚ.⊔-sel (x [ 1 ·⁺ n ]) (y [ 1 ·⁺ n ]))
+  where
+  P : ℚ → Set
+  P a = 1/[1+ n ] ℚ.< a ℚ.- z [ 1 ·⁺ n ]
+  go : _ → z < x ⊎ z < y
+  go (inj₁ eq) = inj₁ (mk< n (subst P eq b))
+  go (inj₂ eq) = inj₂ (mk< n (subst P eq b))
+
+⊓-<-split : ∀ {x y z} → x ⊓ y < z → x < z ⊎ y < z
+⊓-<-split {x} {y} {z} (mk< n b) = go (ℚ.⊓-sel (x [ 1 ·⁺ n ]) (y [ 1 ·⁺ n ]))
+  where
+  P : ℚ → Set
+  P a = 1/[1+ n ] ℚ.< z [ 1 ·⁺ n ] ℚ.- a
+  go : _ → x < z ⊎ y < z
+  go (inj₁ eq) = inj₁ (mk< n (subst P eq b))
+  go (inj₂ eq) = inj₂ (mk< n (subst P eq b))

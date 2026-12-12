@@ -1,0 +1,14 @@
+{-# OPTIONS --without-K --safe #-}
+
+------------------------------------------------------------------------
+-- Bishop's reals as an instance of the abstract structures of
+-- Data.Real.Abstract: a pseudo-order with apartness, a pseudo-ordered
+-- lattice (max, min) and an ordered Heyting field.  Not re-exported from
+-- Data.Real.Bishop, which stays import-light.
+------------------------------------------------------------------------
+
+module Data.Real.Bishop.Instances where
+
+open import Data.Real.Bishop.Instances.Order public
+open import Data.Real.Bishop.Instances.Lattice public
+open import Data.Real.Bishop.Instances.Field public

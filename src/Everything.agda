@@ -10,6 +10,7 @@ import Categories.Internal
 import Categories.Object.Algebra
 import Categories.Object.Numbers
 import Data.Real.Bishop
+import Data.Real.Bishop.Instances
 import Data.Real.Rational
 import Data.Real.Rational.Represent
 import Data.Real.Algebra.Solver.Ring
