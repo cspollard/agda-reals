@@ -340,6 +340,9 @@ src/
     Abstract/Archimedean.agda          -- M13d: fromℕ and IsArchimedean (F a module parameter, as in Complete)
     Abstract/Complete.agda             -- M13d: 1/[1+_], Within, IsRegular, IsLimit, IsCauchyComplete, limit-unique
     Abstract/Complete/Bundles.agda     -- M13d: CauchyCompleteArchimedeanField
+    Abstract/Derivative/{Theorems,Inverse,Elementary}.agda -- (planned) M16: Bishop's theorems, inverse rule, log′, √′, power derivatives
+    Abstract/Series.agda, Trig/{Structures,Properties,Pi,Tan,Arc}.agda, Derivative/Trig.agda -- (planned) M17: series, sin/cos, π, tan/arctan, arcsin/arccos
+    Bishop/Instances/Trig.agda         -- (planned) M17g: trigonometry for Bishop's reals
     Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
     Specification/Cut.agda             -- M13d: IsCut on predicates of ℚ (no field)
     Specification/Bundles.agda         -- M13d: CauchyReals, DedekindReals
@@ -1262,7 +1265,125 @@ Still to be done internally:
    morphism from the subobject `0 < x`), and `x ^ʳ y`. The internal `log (1 + x)` series
    (`Analysis/Elementary`, `|x| < 1`) should agree with it.
 
-Order: 1 and 2 first, since they are cheap; then 3; then 4, which 5 and 6 need.
+7. **Trigonometry (M17):** `sin` and `cos` as internal series (they already exist in
+   `Analysis/Elementary`), the `IsTrig` laws, `π`, and the inverse functions.
+
+Order: 1 and 2 first, since they are cheap; then 3; then 4, which 5–7 need.
+
+**M16 – Derivative follow-ups.** The items M14b and M15 deferred, all in
+`Data/Real/Abstract` under the M13 constraints. Requested 2026-12-12, for an unattended
+run.
+- *Bishop's theorems* (`Derivative/Base` or a new `Derivative/Theorems`, Bishop–Bridges
+  ch. 2 §6):
+  - `derivative⇒uc′`: a derivative is uniformly continuous on `[a, b]`. Add the two
+    estimates at `x` and `y`; for `∣ y - x ∣` too small, compare both with a third point
+    at distance about `1/[1+ ω n ]`, which needs `a < b`.
+  - `derivative⇒bounded`: `f′` is bounded on `[a, b]`. It is uniformly continuous, so
+    use a finite grid of `[a, b]`; Archimedean.
+  - `derivative⇒uc`: `f` is Lipschitz, so uniformly continuous (`derivative⇒lip` and
+    `lip⇒uc`).
+  - Then remove the explicit bound hypotheses from the product, quotient and chain rules,
+    as derived corollaries. Keep the old statements: they are cheaper to use when bounds
+    are at hand.
+- *Inverse rule* (`Derivative/Inverse`): for `f` with `f′ ≥ c > 0` on `[a, b]`, `f⁻¹`
+  (M15a) is differentiable on `[f a, f b]` with `(f⁻¹)′ = 1 / (f′ ∘ f⁻¹)`, stated by
+  specification as the quotient rule is (a `g` with `g y * f′ (f⁻¹ y) ≈ 1#`).
+- *Elementary derivatives* (`Derivative/Elementary`), on `[a, b]` with `0 < a` where
+  needed:
+  - `log′ = 1 / x`. `log` is not `Inverse.f⁻¹` (M15c builds it pointwise), so prove it
+    directly: `log y - log x = log (y / x)` and the bounds of `log` from `1 + h ≤ exp h`,
+    or the inverse rule after showing `log` agrees with `f⁻¹` on the interval.
+  - `√′ = 1 / (2 √ x)`, `root n′`, and `x ^ʳ y` in each argument:
+    `∂ₓ = y · x ^ʳ (y - 1)` and `∂ᵧ = log x · x ^ʳ y`.
+- *Done when* `make check` and `make layout` pass, and no explicit bound hypothesis remains
+  necessary in the rules.
+
+**M17 – Trigonometry.** `sin`, `cos`, `π`, `tan`, `arctan`, `arcsin` and `arccos` for the
+abstract reals, in `Data/Real/Abstract` under the M13 constraints. Every Cauchy-complete
+Archimedean field with a lattice gets them from abstract power series, with no categorical
+work. Bishop's reals get them in `Data/Real/Bishop/Instances/Trig`. Requested 2026-12-12,
+for an unattended run after M16.
+
+*a. Abstract series* (`Abstract/Series`).
+- Partial sums.
+- Convergence of series dominated by a regular bound: comparison with `C · rⁿ` for
+  `0 ≤ r < 1`, and with `Kⁿ / n!`.
+- Limits through `IsCauchyComplete`, with sums, scalar multiples and the Cauchy product
+  of absolutely convergent series where the addition formulas need it.
+- Optional: an abstract series `exp` that is an `IsNaturalExp`, giving every
+  Cauchy-complete Archimedean field its `exp`, and therefore `log` (M15c), with no
+  categorical model. Do this only if it falls out cheaply from the machinery for
+  `sin` and `cos`.
+
+*b. The structure* (`Abstract/Trig/Structures`, `Trig/Properties`).
+- `IsTrig F L sin cos` with these fields:
+  - congruence of `sin` and `cos`;
+  - the addition formulas `sin (x + y) ≈ sin x cos y + cos x sin y` and
+    `cos (x + y) ≈ cos x cos y - sin x sin y`;
+  - `sin x * sin x + cos x * cos x ≈ 1#`;
+  - small-angle bounds that pin the functions down, the analogue of `1 + x ≤ exp x`:
+    for `∣ h ∣ ≤ 1`, `∣ sin h - h ∣ ≤ ∣ h ∣ ^ 3` (or `≤ h * h`) and
+    `∣ cos h - 1 ∣ ≤ h * h`. Choose the weakest bounds that still give the derivatives.
+- A smart constructor from a minimal set of fields, as `mkIsNaturalExp` does for `exp`.
+- Derived:
+  - `sin 0 ≈ 0`, `cos 0 ≈ 1`, parity, the double-angle formulas;
+  - `∣ sin x ∣ ≤ 1` and `∣ cos x ∣ ≤ 1`;
+  - `∣ sin x - sin y ∣ ≤ ∣ x - y ∣`, hence uniform continuity;
+  - the bounds `x - x³/6 ≤ sin x ≤ x` and `1 - x²/2 ≤ cos x` for `0 ≤ x`, where the
+    model gives them.
+
+*c. Derivatives* (`Derivative/Trig`): `sin′ = cos` and `cos′ = -sin` on every `[a, b]`,
+in the style of `Derivative/Exp`.
+
+*d. π* (`Abstract/Trig/Pi`).
+- `cos 0 ≈ 1` and `cos 2 < 0`, from the series bounds (`cos 2 ≤ -1/3`).
+- `sin > 0` on `(0, 2]`, so `cos` is strictly decreasing on `[0, 2]`.
+- `π/2` is the exact zero of `cos` there, by M15a's exact IVT applied to `-cos`.
+- Then:
+  - `sin (π/2) ≈ 1` and `cos (π/2) ≈ 0`;
+  - `sin (x + π/2) ≈ cos x`;
+  - periodicity `sin (x + 2π) ≈ sin x`;
+  - `sin (π - x) ≈ sin x`;
+  - `0 < cos` on `(-π/2, π/2)`.
+- Bounds on `π`, such as `3 < π < 4`, if cheap.
+
+*e. tan and arctan* (`Abstract/Trig/Tan`).
+- `tan x p = sin x / cos x` for `p : 0 < cos x`, proof-carrying like `log`. Laws:
+  - independence from the proof `p`;
+  - `tan′ = 1 + tan²` on `[a, b] ⊂ (-π/2, π/2)`;
+  - `tan` is strictly increasing there.
+- `arctan : A → A`, total: for each `x`, one exact IVT on `[-c, c] ⊂ (-π/2, π/2)` with
+  `tan (-c) ≤ x ≤ tan c`, as M15c does for `log`. Laws:
+  - `tan (arctan x) ≈ x` and `arctan (tan x) ≈ x`;
+  - monotone and uniformly continuous;
+  - `arctan′ = 1 / (1 + x²)` on every `[a, b]`.
+
+*f. arcsin and arccos* (`Abstract/Trig/Arc`).
+- `sin` is strictly increasing on `[-π/2, π/2]`. The modulus comes from
+  `sin y - sin x = 2 cos ((x + y)/2) sin ((y - x)/2)`, where `(x + y)/2` stays at least
+  `(y - x)/2` away from the ends.
+- `arcsin = f⁻¹` from M15a on `[-1, 1]`, total by clamping. It is uniformly continuous on
+  `[-1, 1]`.
+- `arccos x ≈ π/2 - arcsin x`.
+- Derivatives `arcsin′ = 1 / √ (1 - x²)` and `arccos′ = -1 / √ (1 - x²)` only on
+  `[-1 + δ, 1 - δ]`: they are not uniformly differentiable at `±1`.
+
+*g. Bishop* (`Data/Real/Bishop/Instances/Trig`): `sin`, `cos`, `isTrig`, `π`, `arctan`,
+`arcsin` and `arccos` for Bishop's reals, from a–f.
+
+*Order of work:* a, b, c, d, e, f, g. Each lettered stage is committed and pushed once
+`make check` and `make layout` pass.
+*Done when* Bishop's reals have all seven functions with their laws and derivatives.
+*Status: not started.*
+
+**Unattended-run rules (M16, M17; the user's decisions of 2026-12-12).**
+- Commit and push to `main` after each stage that passes `make check` and `make layout`.
+  A stage that fails is left uncommitted, with a written report.
+- If `Everything` exceeds 2 GiB, split the aggregate check into two modules: an
+  abstract-layer aggregate and the categorical rest. Keep the 2 GB rule for every module;
+  only the Makefile and index modules change.
+- Types first; no postulates, holes, `rewrite` or instance arguments. A law that proves
+  much harder than planned is recorded as deferred, not weakened.
 Performance: internal proofs check far more slowly than their abstract counterparts (seconds
 against tens of seconds; see Performance.md), so plan for several modules per item.
 
