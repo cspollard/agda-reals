@@ -41,5 +41,9 @@ clean:
 layout:
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Categories\.' src/Data/Real; then \
 	  echo "layout: src/Data/Real must not import Categories.*"; exit 1; fi
-	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+(Data\.Rational|Data\.Real\.(Rational|Bishop|Algebra)|Categories\.)' src/Data/Real/Abstract; then \
-	  echo "layout: src/Data/Real/Abstract must be stdlib-only (no Data.Rational, Data.Real.{Rational,Bishop,Algebra}, Categories.*)"; exit 1; fi
+	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+(Data\.Rational|Categories\.|Reals\.)' src/Data/Real/Abstract; then \
+	  echo "layout: src/Data/Real/Abstract must be stdlib-only (no Data.Rational, Categories.*, Reals.*)"; exit 1; fi
+	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Data\.Real\.' src/Data/Real/Abstract | grep -v 'import[[:space:]]*Data\.Real\.Abstract'; then \
+	  echo "layout: src/Data/Real/Abstract may import only Data.Real.Abstract.* from this library"; exit 1; fi
+	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+(Algebra\.Solver|Tactic\.)' src/Data/Real/Abstract | grep -v '^src/Data/Real/Abstract/Solver/Ring\.agda:'; then \
+	  echo "layout: in src/Data/Real/Abstract only Solver/Ring.agda may import Algebra.Solver.* or Tactic.*"; exit 1; fi

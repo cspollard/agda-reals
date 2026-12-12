@@ -326,7 +326,10 @@ src/
     Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- M13b: ordered Heyting fields, division
     Abstract/Exp/{Structures,Bundles,Properties}.agda     -- M13c: exp, log over an ordered Heyting field
     Abstract/Exp/Natural.agda          -- M14a: IsNaturalExp (1 + x ≤ exp x), mkIsNaturalExp, exp x * (1 - x) ≤ 1, exp ≤ 1/(1 - x)
-    Abstract/Derivative.agda, Derivative/{Base,Rules,Exp}.agda -- (planned) M14b: uniform derivatives, sum/product/quotient/chain rules, exp′ = exp
+    Abstract/Field/{Abs,Modulus}.agda  -- M14b: ∣ x ∣ = x ⊔ - x with its estimates; calculus of 1/[1+ n ] (⊗, scaling, halving)
+    Abstract/Solver/Ring.agda          -- M14b: the complete ring solver (moved from Algebra/Solver; Algebra/Solver/Ring re-exports it)
+    Abstract/Derivative.agda, Derivative/{Base,Small,Rules,Exp}.agda -- M14b: uniform derivatives, o(y - x) calculus, sum/product/quotient/chain rules, exp′ = exp
+    Abstract/Inverse.agda, Root.agda, Exp/{Log,Power}.agda -- (planned) M15: exact inverses of strictly increasing maps, √ and n-th roots, log as inverse of exp, real powers
     Abstract/Archimedean.agda          -- M13d: fromℕ and IsArchimedean (F a module parameter, as in Complete)
     Abstract/Complete.agda             -- M13d: 1/[1+_], Within, IsRegular, IsLimit, IsCauchyComplete, limit-unique
     Abstract/Complete/Bundles.agda     -- M13d: CauchyCompleteArchimedeanField
@@ -851,9 +854,13 @@ Types first: each sub-step declares its records and headline lemma types before 
   explicit evidence (`y # 0#`, `0# < x`).
 - `Data/Real/Abstract/` imports only stdlib (`Algebra.*`, `Relation.*`, `Data.Product`,
   `Data.Sum`, `Data.Nat` for `fromℕ`, `Function`). It does not import `Data.Rational`,
-  `Data.Real.{Rational,Bishop,Algebra}` or `Categories.*`. Identities are proved by hand
-  with equational reasoning, without our ring solver. A second Makefile `layout` check
-  guards this.
+  any other `Data.Real.*` module, `Reals.*` or `Categories.*`. Ring identities may use one
+  solver, `Abstract/Solver/Ring`. That module is stdlib's `Algebra.Solver.Ring` with ℤ
+  coefficients (n ↦ n × 1), so the zero test is ℤ's decidable equality and `solve` is
+  complete for commutative rings. It is the only module that imports `Algebra.Solver.*`
+  or `Tactic.*`. Loading it costs about 2–3 s per importing module, so use it where hand
+  proofs would be long (M14b), not by default. (Until M14b the rule was no ring solver at
+  all; changed 2026-12-12.) A second Makefile `layout` check guards all of this.
 - Each abstract module checks in seconds. Each structure declares only what it needs:
   the order and lattice need no ring, `Exp` needs no completeness.
 - Bundles project to stdlib's: `commutativeRing`, `ring`, `semiring`, `rawSemiring`,
@@ -1115,7 +1122,20 @@ new structure, so every model, Bishop's included, gets the results for free.
 *Order of work:* a, then b (base, sum, product, chain, quotient, then exp).
 *Done when* `make check` and `make layout` pass, the abstract modules check in seconds, and
 Bishop's reals have a natural exponential with `exp′ = exp`.
-*Status: **a done** (2026-12-12); b not started.* Requested 2026-12-12.
+*Status: **a done** (2026-12-12); **b done** (2026-12-12).* Requested 2026-12-12.
+(b) New modules: `Field/Abs` (`∣ x ∣ = x ⊔ - x`; `∣ x ∣ ≤ c ⇔ - c ≤ x ≤ c`, `0 ≤ ∣ x ∣`, `∣ - x ∣ ≈ ∣ x ∣`, triangle inequality in bound form,
+`∣ x * y ∣ ≤ a * b`, `∣ x * y ∣ ≈ ∣ x ∣ * ∣ y ∣`), `Field/Modulus` (`_⊗_` with `suc (m ⊗ n) = suc m * suc n`, `fromℕ (suc k) * 1/[1+ n ⊗ k ] ≈ 1/[1+ n ]`,
+halving, antitone, `bound-ℕ`, `small-ℕ`), `Derivative/{Base,Small,Rules,Exp}`. `Base`: `_∈[_,_]` (a record), `IsDerivative l u f f′` with `ω : ℕ → ℕ` and `est`
+exactly as above, `IsSmall l u r` (r x y is o(y - x)) and `IsLip l u K r` (locally K-Lipschitz); `derivative⇒lip` and `derivative-unique` (Archimedean, `l < u`).
+`Small` is a calculus of `IsSmall`/`IsLip` (≈, 0, +, -, bounded multiples, Lipschitz × Lipschitz, division by a function bounded below, composition with a Lipschitz map);
+`Rules` then needs only ring identities (const, id, +, -, constant multiple, product, quotient, chain); `Exp`: `exp-derivative : IsArchimedean → ∀ l u → IsDerivative l u exp exp`
+(and `exp-derivative-bounded` with an explicit natural bound). Deviations: (1) bounds are natural numbers (`∣ f x ∣ ≤ fromℕ K`), moduli are explicit `ℕ → ℕ`; `Modulus.bound-ℕ` converts an
+element bound in an Archimedean field; (2) congruence of f, f′ is not a field (only values on [l , u] matter); `derivative-resp-f`, `derivative-resp-f′` transport along ≈ on [l , u];
+(3) the quotient is given by specification (`h * g ≈ f`, `h′ * (g * g) ≈ f′ * g - f * g′`, `1/[1+ K ] ≤ ∣ g ∣`) plus bounds on h, h′, g′, so no proofs of `g x # 0` enter the statement;
+(4) the product rule takes four bounds (f, g, f′, g′), the chain rule bounds for f′ and g′; (5) the ring solver `Data.Real.Algebra.Solver.Ring` moved to `Abstract/Solver/Ring` (stdlib only) so the
+abstract layer can use it; the old module re-exports it, so nothing else changed. Deferred: uniform continuity of f′ and boundedness of a differentiable function (Bishop's theorems; the local
+Lipschitz estimate `derivative⇒lip` is what the rules need). Lesson: with `--allow-unsolved-metas` in the stub header, unsolved metas are silent; re-check each module under `--safe`.
+Where-bound `r`, `k` in `∀ {k r}` binders need types (`A → A → A`), and `1/[1+_]`-indexed implicits (`shrink-ˡ`) are passed explicitly.
 (a) `Abstract/Exp/Natural`: `IsNaturalExp F exp` (`isExp`, `1+≤exp : ∀ x → 1# + x ≤ exp x`, re-exporting `IsExp`),
 `mkIsNaturalExp` (from `exp-cong`, `exp-+`, `1+≤exp`), and `Natural.Properties` with `1-x≤exp-x`,
 `exp*[1-x]≤1 : ∀ x → exp x * (1# - x) ≤ 1#` (every x, no division) and `exp≤1/[1-x] x (p : x < 1#) (q : 1# - x # 0#)`.
@@ -1129,6 +1149,63 @@ covers all `y ≥ 0` at once (for `y ≥ 1` it is trivially true). A refutation 
 gives `x < 0` and the bound above; `1 < 1 + x` gives `0 < x` and `ExpOrder.1+≤exp`. `Setoids/Exp` gains `isNaturalExp`
 (one copy of `E`, as before) and `Setoids/BishopExp` gains `orderedHeytingFieldWithNaturalExp`. Timings (cold, one module):
 `Natural` 1.5 s / 200 MB, `Exp/Bundles` 1 s, `ExpLower` 7.5 s / 1.0 GB, `Setoids/Exp` 9 s / 1.2 GB, `Setoids/BishopExp` 9.4 s / 1.3 GB.
+
+**M15 – Roots, logarithms and real powers.** Square roots, `n`-th roots, a model of `IsLog`
+and real powers, all at the abstract setoid level of M13/M14 and under the same constraints.
+They come from one exact inverse-function theorem, so each model is free once it is
+Cauchy-complete. No model of `IsLog` exists yet (M13c only states it).
+
+*a. Exact inverses of strictly increasing functions* (`Abstract/Inverse`).
+Bishop–Bridges, Constructive Analysis, ch. 2 (2.4.8–2.4.9 and the inverse function theorem);
+Bridges–Vîță §2.4. Setting: a `CauchyCompleteArchimedeanField` (M13d) with a pseudo-ordered
+lattice.
+- `IsStrictlyIncreasing a b f`: congruent, uniformly continuous on `[a, b]` (M14b's modulus
+  form), with a modulus of strict increase:
+  `ν : ℕ → ℕ` such that `1/[1+ n ] ≤ y - x` implies `1/[1+ ν n ] ≤ f y - f x`.
+- Exact intermediate values: for `f a ≤ c ≤ f b`, a point `x ∈ [a, b]` with `f x ≈ c`. The
+  proof is bisection with cotransitivity at each step (no decidable comparison). It yields
+  a regular sequence, and completeness gives the limit.
+- The inverse `f⁻¹ : A → A` on `[f a, f b]`, made total by clamping
+  (`c ↦ (c ⊔ f a) ⊓ f b`). It is congruent, uniformly continuous, strictly increasing, and
+  satisfies `f (f⁻¹ c) ≈ c` and `f⁻¹ (f x) ≈ x`.
+- If M14b is done: the inverse rule `(f⁻¹)′ = 1 / (f′ ∘ f⁻¹)` where `f′` is bounded away
+  from 0.
+
+*b. Roots* (`Abstract/Root`).
+- `IsSqrt F √_`: a **total** `√_ : A → A`, so it needs no proof argument, with these fields:
+  - `√-cong`;
+  - `√-nonneg : 0 ≤ √ x`;
+  - `√-square : 0 ≤ x → √ x * √ x ≈ x`;
+  - `√-clamp : √ x ≈ √ (x ⊔ 0)`.
+- Derived:
+  - uniqueness: `0 ≤ y`, `0 ≤ z` and `y² ≈ z²` give `y ≈ z`. If `y # z` then `y + z > 0`, so
+    `y - z ≈ 0`, a contradiction; tightness finishes the proof.
+  - `√ 0 ≈ 0`, `√ 1 ≈ 1`, `√ (x * y) ≈ √ x * √ y` and `√ (x * x) ≈ ∣ x ∣`;
+  - `√` is monotone, reflects `<`, and maps `0 < x` to `0 < √ x`;
+  - `∣ √ x - √ y ∣ ≤ √ ∣ x - y ∣`, which gives uniform continuity with an explicit modulus.
+- `n`-th roots for `n ≥ 1`: `IsRoot n` has the same shape, with `_^ n` from the stdlib
+  semiring. Odd roots extend to all of `A`; that is optional.
+- Existence: a gives `√` from `x ↦ x²` on `[0, 1 ⊔ x]`, and roots likewise. So every
+  `CauchyCompleteArchimedeanField` with a lattice has square roots, Bishop's included.
+
+*c. Logarithm and real powers* (`Abstract/Exp/Log`, `Abstract/Exp/Power`; needs M14a).
+- `log` as the inverse of a natural `exp`, built from a on intervals `[-n, n]`. Its
+  strict-increase modulus comes from `exp y - exp x ≥ exp x * (y - x)`, which follows from
+  `1 + h ≤ exp h`. This gives the existing `IsLog` structure (M13c) a model:
+  `OrderedHeytingFieldWithLog` for Bishop's reals.
+- Real powers: `x ^ʳ y = exp (y * log x)` for `0 < x`. It inherits `log`'s proof argument
+  and is proof-irrelevant up to `≈`. Laws:
+  - `x ^ʳ (y + z) ≈ x ^ʳ y * x ^ʳ z` and `(x * y) ^ʳ z ≈ x ^ʳ z * y ^ʳ z`;
+  - `x ^ʳ fromℕ n ≈ x ^ n`;
+  - `x ^ʳ (1/2) ≈ √ x`;
+  - monotonicity in each argument.
+- If M14b is done: `log′ = 1 / x` on `[a, b]` with `0 < a`, by the inverse rule, and
+  `√′ = 1 / (2 √ x)` there.
+
+*Order of work:* a, b, then c. The derivative parts of a and c wait for M14b.
+*Done when* `make check` and `make layout` pass, the abstract modules check in seconds, and
+Bishop's reals have `√`, a `log` satisfying `IsLog`, and real powers.
+*Status: not started.* Requested 2026-12-12.
 
 ## 6. Risks and open questions
 
