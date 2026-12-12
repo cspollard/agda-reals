@@ -329,7 +329,10 @@ src/
     Abstract/Field/{Abs,Modulus}.agda  -- M14b: ∣ x ∣ = x ⊔ - x with its estimates; calculus of 1/[1+ n ] (⊗, scaling, halving)
     Abstract/Solver/Ring.agda          -- M14b: the complete ring solver (moved from Algebra/Solver; Algebra/Solver/Ring re-exports it)
     Abstract/Derivative.agda, Derivative/{Base,Small,Rules,Exp}.agda -- M14b: uniform derivatives, o(y - x) calculus, sum/product/quotient/chain rules, exp′ = exp
-    Abstract/Inverse.agda, Root.agda, Exp/{Log,Power}.agda -- (planned) M15: exact inverses of strictly increasing maps, √ and n-th roots, log as inverse of exp, real powers
+    Abstract/Continuity.agda           -- M15a: IsUniformlyContinuous (modulus form), lip⇒uc
+    Abstract/Inverse/Approx.agda       -- M15a: approximate IVT by bisection with cotransitivity (approx-ivt)
+    Abstract/Inverse.agda              -- M15a: IsStrictlyIncreasing, exact IVT, the total inverse f⁻¹ (clamped) and its laws
+    Abstract/Root.agda, Exp/{Log,Power}.agda -- (planned) M15b, M15c: √ and n-th roots, log as inverse of exp, real powers
     Abstract/Archimedean.agda          -- M13d: fromℕ and IsArchimedean (F a module parameter, as in Complete)
     Abstract/Complete.agda             -- M13d: 1/[1+_], Within, IsRegular, IsLimit, IsCauchyComplete, limit-unique
     Abstract/Complete/Bundles.agda     -- M13d: CauchyCompleteArchimedeanField
@@ -1154,6 +1157,11 @@ gives `x < 0` and the bound above; `1 < 1 + x` gives `0 < x` and `ExpOrder.1+≤
 and real powers, all at the abstract setoid level of M13/M14 and under the same constraints.
 They come from one exact inverse-function theorem, so each model is free once it is
 Cauchy-complete. No model of `IsLog` exists yet (M13c only states it).
+*Scope:* M15 is entirely in `Data/Real/Abstract`, with no internal logic, forcing or
+category objects. Bishop's reals get `√` through `Data.Real.Bishop.Instances`. Bishop's
+`log` is a short application of the abstract theorem in `Setoids/BishopExp`, where its
+`exp` already lives; it needs no new internal proofs. Internal versions for the
+categorical real-number objects are not part of M15.
 
 *a. Exact inverses of strictly increasing functions* (`Abstract/Inverse`).
 Bishop–Bridges, Constructive Analysis, ch. 2 (2.4.8–2.4.9 and the inverse function theorem);
@@ -1205,7 +1213,51 @@ lattice.
 *Order of work:* a, b, then c. The derivative parts of a and c wait for M14b.
 *Done when* `make check` and `make layout` pass, the abstract modules check in seconds, and
 Bishop's reals have `√`, a `log` satisfying `IsLog`, and real powers.
-*Status: not started.* Requested 2026-12-12.
+*Status: **a done** (2026-12-12); b, c not started.* Requested 2026-12-12.
+(a) New modules `Continuity`, `Inverse/Approx`, `Inverse` (all stdlib-only, ring solver only where it is shorter). `Continuity`: `IsUniformlyContinuous l u f` (`ω : ℕ → ℕ`, `est`, modulus form as in M14b) and `lip⇒uc` (from `IsLip` with constant `suc K`, `ω n = w + n ⊗ K`). `Inverse/Approx`: `approx-ivt arch UC : l ≤ u → f l ≤ c → c ≤ f u → ∀ n → Σ[ x ] x ∈[ l , u ] × ∣ f x - c ∣ ≤ 1/[1+ n ]` by bisection (needs only uniform continuity, no strict increase). `Inverse`: `IsStrictlyIncreasing l u f` (`cong`, `uc`, `ν`, `strict` exactly as sketched), then over `arch : IsArchimedean`: `strict-<`, `reflect-gap` (`1/[1+ n ] ≤ f x - f y → 1/[1+ ω (n ⊗ 1) ] ≤ x - y`), `separate`, `reflect-<`, `mono`, `injective`, `exact-ivt (C : IsCauchyComplete) : l ≤ u → f l ≤ c → c ≤ f u → Σ[ x ] x ∈[ l , u ] × f x ≈ c`; and `module Inverse arch C l≤u S` with `f⁻¹` (by clamping `(c ⊔ f l) ⊓ f u`), `f⁻¹-∈`, `f⁻¹-cong`, `f∘f⁻¹` (on `[f l, f u]`), `f⁻¹∘f` (on `[l, u]`) and `f⁻¹-strictly-increasing : IsStrictlyIncreasing (f l) (f u) f⁻¹` (modulus of continuity `ν n ⊗ 2`, modulus of increase `ω (n ⊗ 1)`; so it is uniformly continuous as well). Deviations: (1) the modules take `F`, `L` as parameters and `IsArchimedean`, `IsCauchyComplete` as arguments (as `Derivative/Exp` takes its exp), not the `CauchyCompleteArchimedeanField` bundle; a bundle user passes its fields. (2) The bisection does not shrink the error: it keeps `f p < c + ε`, `c - ε < f q` for a fixed `ε = 1/[1+ n ⊗ 1 ]` (cotransitivity of `c < c + ε` at `f m`), so exactness comes only from the modulus of strict increase (the approximate points at precision `N k ≥ ν j ⊗ 2` for `j ≤ k` form a regular sequence). (3) No ordering of `f` beyond `ν` is assumed; monotonicity and injectivity on `[l, u]` are derived. Deferred: the inverse derivative rule `(f⁻¹)′ = 1 / (f′ ∘ f⁻¹)` (needs `f′` bounded away from 0; not started), and `derivative⇒uc` (a differentiable function is uniformly continuous; only the Lipschitz route `lip⇒uc` is there).
+
+**Internal parity (deferred).** M13–M15 add results for the abstract setoid-level reals
+(`Data/Real/Abstract`). The categorical real-number objects (`Categories.Object.Reals`)
+should eventually have the same results, proved internally (Kripke–Joyal, morphisms
+`Γ ⇒ F`) for any ambient category that supports them. In `Setoids` the `External` bridge
+already carries abstract structure to the internal objects; this list is about the
+general case. Not scheduled; recorded 2026-12-12.
+
+Already internal, so nothing to do:
+- the pseudo-order split (M13f);
+- the constructive lattice: `max`/`min` with the `<`-split, and `∣_∣` with its laws
+  (`OrderedField/Lattice`);
+- invertibility on apart elements, and the Archimedean and completeness predicates
+  (`Specification`);
+- the series `exp`: the `IsExp` laws, including reflection of `<` (`Analysis/ExpOrder`),
+  and `1 + x ≤ exp x` for every `x` (`Analysis/ExpLower`);
+- continuity, the approximate IVT and EVT, and exact sup (M9).
+
+Still to be done internally:
+1. **Field laws stated over morphisms.** Division by an apart element as a lemma family
+   (`div`, `⁻¹-cong`, the mono and reflection lemmas of `Abstract/Field/Properties`), and
+   `exp x · (1 − x) ≤ 1` for every `x`. `ExpLower` proves it only as `geo-exp` for `y ≥ 0`.
+   Small.
+2. **An abstract `IsExp`/`IsNaturalExp` interface for the internal field.** At present
+   only the series `exp` is internal. Uniqueness of the natural exp would follow
+   (`exp′ = exp` with `exp 0 = 1`).
+3. **Derivatives (M14b):** `IsDerivative` with an internal modulus (`ω : Γ × N ⇒ N`, or in
+   `Continuity`'s `ω(K, ε)` form), the `IsSmall`/`IsLip` calculus, the sum, product,
+   quotient and chain rules, and `exp′ = exp`. M10 already lists derivatives and Taylor's
+   theorem with remainder as a later milestone; this is its first step.
+4. **Exact inverses (M15a):** an exact intermediate-value theorem for strictly increasing
+   functions, and continuous inverses. Bisection needs a sequence chosen by
+   cotransitivity at each stage; internally that is countable or dependent choice
+   (`Properties/CountableChoice`), or completeness applied to a sequence defined by
+   recursion on N.
+5. **Roots (M15b):** `√` and `n`-th roots as morphisms `F ⇒ F`, total by clamping.
+6. **Logarithm and real powers (M15c):** `log` on positives as a partial morphism (a
+   morphism from the subobject `0 < x`), and `x ^ʳ y`. The internal `log (1 + x)` series
+   (`Analysis/Elementary`, `|x| < 1`) should agree with it.
+
+Order: 1 and 2 first, since they are cheap; then 3; then 4, which 5 and 6 need.
+Performance: internal proofs check far more slowly than their abstract counterparts (seconds
+against tens of seconds; see Performance.md), so plan for several modules per item.
 
 ## 6. Risks and open questions
 

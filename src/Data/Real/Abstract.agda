@@ -4,7 +4,8 @@
 -- Abstract structures at the setoid level (PLAN.md M13): pseudo-orders,
 -- pseudo-ordered lattices, ordered Heyting fields, and exponential and
 -- logarithm on them, and the Archimedean and Cauchy completeness predicates
--- (without ℚ), and uniform derivatives with the rules of differentiation. Imports only the standard library.
+-- (without ℚ), uniform derivatives with the rules of differentiation, uniform
+-- continuity, and exact inverses of strictly increasing functions. Imports only the standard library.
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract where
@@ -31,3 +32,6 @@ import Data.Real.Abstract.Archimedean
 import Data.Real.Abstract.Complete
 import Data.Real.Abstract.Complete.Bundles
 import Data.Real.Abstract.Derivative
+import Data.Real.Abstract.Continuity
+import Data.Real.Abstract.Inverse.Approx
+import Data.Real.Abstract.Inverse
