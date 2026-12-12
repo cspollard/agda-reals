@@ -15,6 +15,9 @@ import Data.Real.Rational
 import Data.Real.Rational.Represent
 import Data.Real.Algebra.Solver.Ring
 import Data.Real.Abstract
+import Data.Real.Specification
+import Data.Real.Specification.Cut
+import Data.Real.Specification.Bundles
 import Categories.Object.Reals.Specification
 import Categories.Object.Reals.Construction
 import Categories.Object.Reals.Properties

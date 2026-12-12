@@ -3,7 +3,8 @@
 ------------------------------------------------------------------------
 -- Abstract structures at the setoid level (PLAN.md M13): pseudo-orders,
 -- pseudo-ordered lattices, ordered Heyting fields, and exponential and
--- logarithm on them. Imports only the standard library.
+-- logarithm on them, and the Archimedean and Cauchy completeness predicates
+-- (without ℚ). Imports only the standard library.
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract where
@@ -14,6 +15,7 @@ import Data.Real.Abstract.Order.Properties
 import Data.Real.Abstract.Lattice.Structures
 import Data.Real.Abstract.Lattice.Bundles
 import Data.Real.Abstract.Lattice.Properties
+import Data.Real.Abstract.Lattice.Bottom
 import Data.Real.Abstract.Field.Structures
 import Data.Real.Abstract.Field.Bundles
 import Data.Real.Abstract.Field.Properties
@@ -21,3 +23,6 @@ import Data.Real.Abstract.Field.Lattice
 import Data.Real.Abstract.Exp.Structures
 import Data.Real.Abstract.Exp.Bundles
 import Data.Real.Abstract.Exp.Properties
+import Data.Real.Abstract.Archimedean
+import Data.Real.Abstract.Complete
+import Data.Real.Abstract.Complete.Bundles

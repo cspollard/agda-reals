@@ -104,20 +104,26 @@ infix  8 -_
 +-seq : ℝ → ℝ → ℕ → ℚ
 +-seq x y n = x [ 1 ·⁺ n ] ℚ.+ y [ 1 ·⁺ n ]
 
-+-regular : ∀ x y → IsRegular (+-seq x y)
-+-regular x y m n = ℚ.≤-trans
-  (Q.∣[p+q]-[r+s]∣≤ (x [ 1 ·⁺ m ]) (y [ 1 ·⁺ m ]) (x [ 1 ·⁺ n ]) (y [ 1 ·⁺ n ]))
-  (subst (ε ℚ.≤_) (Q.+-regular-arith m n)
-    (ℚ.+-mono-≤ (regular x (1 ·⁺ m) (1 ·⁺ n)) (regular y (1 ·⁺ m) (1 ·⁺ n))))
-  where ε = ℚ.∣ x [ 1 ·⁺ m ] ℚ.- x [ 1 ·⁺ n ] ∣ ℚ.+ ℚ.∣ y [ 1 ·⁺ m ] ℚ.- y [ 1 ·⁺ n ] ∣
+-- Opaque: a proof, and comparing two sums (even identical ones) expands
+-- them by eta and would otherwise normalise it (Performance.md, M13d).
+opaque
+  +-regular : ∀ x y → IsRegular (+-seq x y)
+  +-regular x y m n = ℚ.≤-trans
+    (Q.∣[p+q]-[r+s]∣≤ (x [ 1 ·⁺ m ]) (y [ 1 ·⁺ m ]) (x [ 1 ·⁺ n ]) (y [ 1 ·⁺ n ]))
+    (subst (ε ℚ.≤_) (Q.+-regular-arith m n)
+      (ℚ.+-mono-≤ (regular x (1 ·⁺ m) (1 ·⁺ n)) (regular y (1 ·⁺ m) (1 ·⁺ n))))
+    where
+    ε : ℚ
+    ε = ℚ.∣ x [ 1 ·⁺ m ] ℚ.- x [ 1 ·⁺ n ] ∣ ℚ.+ ℚ.∣ y [ 1 ·⁺ m ] ℚ.- y [ 1 ·⁺ n ] ∣
 
 _+_ : ℝ → ℝ → ℝ
 x + y = mkℝ (+-seq x y) (+-regular x y)
 
 -- (-x)ₙ = -xₙ
-neg-regular : ∀ x → IsRegular (λ n → ℚ.- x [ n ])
-neg-regular x m n =
-  subst (ℚ._≤ _) (sym (Q.∣-p--q∣≡∣p-q∣ (x [ m ]) (x [ n ]))) (regular x m n)
+opaque
+  neg-regular : ∀ x → IsRegular (λ n → ℚ.- x [ n ])
+  neg-regular x m n =
+    subst (ℚ._≤ _) (sym (Q.∣-p--q∣≡∣p-q∣ (x [ m ]) (x [ n ]))) (regular x m n)
 
 -_ : ℝ → ℝ
 - x = mkℝ (λ n → ℚ.- x [ n ]) (neg-regular x)

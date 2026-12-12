@@ -208,6 +208,12 @@ fractions inside Setoid maps.
   about 1–2 s. Order/Structures 0.6 s, Lattice/Properties 1.0 s, Field/Properties 2.1 s
   (273 MB), Field/Lattice 1.7 s, Exp/Properties 1.4 s. The Bishop instances
   (`Bishop/Instances/*`) take about 5.5 s and 800 MB, nearly all of it loading Bishop.
+- Bishop's `ℝ` is a record with eta, so comparing two terms built from `_+_`, `-_` or `inv`,
+  even identical ones, expanded them and normalised the regularity proofs inside. That
+  made `Bishop/Instances/Complete` take over 2 minutes and approach 2 GB. Making the proofs
+  `+-regular` and `neg-regular` `opaque` in `Bishop/Base`, and adding an `opaque` wrapper
+  `inv′` in `Instances/Field`, brought it to 6 s. Only proofs are hidden, so no computation
+  is affected, and every dependent still checks (`make check`, 2026-12-12).
 - `with` inside a large `where` block cost Field/Lattice 23 s and 1.27 GB: each `with`
   re-abstracts the whole `where` context. Eliminating the sum with `[_,_]′` instead gave
   1.7 s.

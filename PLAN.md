@@ -320,13 +320,17 @@ src/
     Abstract.agda                      -- M13: index of the abstract layer (stdlib only; `layout` guards it)
     Abstract/Order/{Structures,Bundles,Properties}.agda   -- M13a: pseudo-orders, apartness pseudo-orders, canonical
     Abstract/Lattice/{Structures,Bundles,Properties}.agda -- M13a: pseudo-ordered lattices; distributive lattice
-    Abstract/Lattice/Bottom.agda       -- (planned) M13e: lemmas for stdlib's Add.Infimum / Add.Identity (−∞)
+    Abstract/Lattice/Bottom.agda       -- M13e: lemmas for stdlib's Add.Infimum / Add.Identity (−∞)
     Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- M13b: ordered Heyting fields, division
     Abstract/Exp/{Structures,Bundles,Properties}.agda     -- M13c: exp, log over an ordered Heyting field
-    Abstract/{Archimedean,Complete}.agda                  -- (planned) M13d: predicates without ℚ
-    Specification.agda                 -- (planned) M13d: CauchyReals, DedekindReals over stdlib ℚ
+    Abstract/Archimedean.agda          -- M13d: fromℕ and IsArchimedean (F a module parameter, as in Complete)
+    Abstract/Complete.agda             -- M13d: 1/[1+_], Within, IsRegular, IsLimit, IsCauchyComplete, limit-unique
+    Abstract/Complete/Bundles.agda     -- M13d: CauchyCompleteArchimedeanField
+    Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
+    Specification/Cut.agda             -- M13d: IsCut on predicates of ℚ (no field)
+    Specification/Bundles.agda         -- M13d: CauchyReals, DedekindReals
     Bishop/Instances.agda              -- M13f: Bishop's ℝ as pseudo-order, lattice and ordered Heyting field (not re-exported by Data.Real.Bishop)
-    Bishop/Instances/{Order,Lattice,Field}.agda -- M13f: the three instances and their bundles
+    Bishop/Instances/{Order,Lattice,Field,Complete}.agda -- M13f, M13d: the instances and their bundles (Complete: IsArchimedean, IsCauchyComplete, IsRationallyApproximable, cauchyReals)
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
     Rationals.agda                     -- SetoidsQ: the rationals object of M4 in Setoids
@@ -977,9 +981,39 @@ is parameterised by `IsExp`, with a submodule `Log` parameterised by `IsLog`. It
 `exp-shift-div`, the single-term softmax shift invariance. `exp-reflects-<` was added as a
 fifth axiom after the four planned ones proved too weak for it. Each module checks cold in
 under 1.5 s and 210 MB.
+*Status: d done (2026-12-12).* `Abstract/Archimedean` (module parameter `F`, so `fromℕ F`,
+`IsArchimedean F`; `fromℕ n = n × 1#` from stdlib's `RawSemiring` repeated addition, with
+`0≤fromℕ`, `0<fromℕ-suc`, `fromℕ-mono-≤`, `fromℕ-+`) and `Abstract/Complete` (`1/[1+_]` as the
+`⁻¹[_]` of `fromℕ (suc n)`, record `Within`, `Within-resp-≈`, `IsRegular`, `IsLimit`, record
+`IsCauchyComplete`, and `limit-unique : IsArchimedean → IsLimit x l → IsLimit x l′ → l ≈ l′`, proved
+through `small-modulus`: `0 < d` gives `n` with `1/[1+ n ] + 1/[1+ n ] < d`).
+`Abstract/Complete/Bundles` has `CauchyCompleteArchimedeanField`. `Data/Real/Specification` takes
+the field as a module parameter too (`⌜_⌝`, `fromℤ`, `⌜0⌝`, `⌜1⌝`, `IsRationallyApproximable`,
+`IsCutValue`, `IsDedekindComplete`), with `Specification/Cut` (`IsCut`, field-free, on predicates
+of ℚ) and `Specification/Bundles` (`DedekindReals`, `CauchyReals`). Deviations: the bundles are in
+separate files because a parameterised module cannot hold them; `CauchyReals` carries
+`isArchimedean` as a field (deriving it from approximability needs a natural bound of `⌜ q ⌝`,
+not done) and projects to `CauchyCompleteArchimedeanField`; `⌜_⌝` has no congruence proof (ℚ equality is
+`≡`) and no additivity or multiplicativity proof (not needed for the statements).
+`Bishop/Instances/Complete` gives `isArchimedean`, `isCauchyComplete`,
+`isRationallyApproximable`, `cauchyCompleteArchimedeanField` and `cauchyReals`, relating the abstract
+notions to Bishop's by `fromℕ≃`, `1/[1+]≃`, `⌜⌝≃fromℚ` (and `Within⇔∣∣≤`: `dist⇒Within`,
+`Within⇒dist`). Performance: comparing ℝ terms is by eta, and normalised the proofs in `+-regular`,
+`neg-regular` and `inv`, so the instance took minutes. These three are now `opaque`
+(`Bishop/Base`, `Instances/Field.inv′`: a small change to committed files; all dependents recheck
+unchanged, in 10-16 s each), all ℝ implicits are written out, and congruences are proved for
+variables. Each abstract module checks cold in 1.2-1.5 s (about 220 MB), `Specification*` in 4-4.5 s and
+600 MB, `Instances/Complete` in 6 s and 780 MB.
+*Status: e done (2026-12-12).* `Abstract/Lattice/Bottom`, over an `IsPseudoOrderedLattice`:
+`_⊔₋_ = liftOp _⊔_`, `isIdempotentCommutativeMonoid` and its bundle `idempotentCommutativeMonoid`
+(stdlib `isMonoid` for associativity and unit; commutativity and idempotence added),
+`isPseudoOrder₋ : IsPseudoOrder _≈₋_ _<₋_` (`<₋-cotrans`, `≤₋-antisym` added; the rest from stdlib's
+`<₋-resp-≈₋`, `<₋-asym`), `[]-<⇔`, `[]-≤⇔`, `[]-≈⇔`, `[]-⊔`, and `fold-[]` (for `List⁺.foldr₁`
+and `List.foldr _⊔₋_ ⊥₋ ∘ map [_] ∘ toList`). The order is stated with `¬ y <₋ x` (the `_≤_` of the lifted
+pseudo-order); stdlib's `_≤₋_` over our `≤` is related by `≤₋⇔¬<₋`. `⊓` is not lifted (`⊥₋` is not its
+unit). Checks cold in 1.4 s and 205 MB.
 *Status: f, Bishop as field and lattice, done (2026-12-12).* Still open: the rest of f
-(internal split, bridge, the series `exp` as `IsExp`, which now also needs `exp-reflects-<`),
-then d and e.
+(internal split, bridge, the series `exp` as `IsExp`, which now also needs `exp-reflects-<`).
 `Bishop/Instances/{Order,Lattice,Field}` give `isPseudoOrder`, `isApartnessPseudoOrder`, `isPseudoOrderedLattice`,
 `isOrderedHeytingField` and the bundles `pseudoOrder`, `apartnessPseudoOrder`, `pseudoOrderedLattice`,
 `orderedHeytingField` (all at `0ℓ`), re-exported by `Bishop/Instances` and not by `Data.Real.Bishop`. All fields are
