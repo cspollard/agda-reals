@@ -282,6 +282,7 @@ src/
     Analysis/Ratio.agda                -- M9: Σ 2⁻ⁿ with a modulus; ratio test (ratio ½)
     Analysis/Exp.agda                  -- M9: exp : F ⇒ F as the sum of Σ xⁿ/n!
     Analysis/ExpContinuity.agda        -- M9: exp is bounded, locally Lipschitz, continuous
+    Analysis/ExpOrder.agda             -- M13f: exp 0 = 1, exp > 0, exp-mono-<, exp-reflects-<
     Analysis/Sums.agda                 -- M9: finite-sum algebra: shift, split, scale, bounded ranges
     Analysis/Binomial.agda             -- M9: binomial theorem for terms; product of partial sums
     Analysis/ExpAdd.agda               -- M9: exp (x + y) = exp x · exp y
@@ -340,8 +341,13 @@ src/
     CauchyConstruction.agda            -- M8: the quotient construction in Setoids
     Comparison.agda                    -- M8: … isomorphic to Bishop's reals
     Headline.agda                      -- M12: the headline theorem (Bishop ≅ quotient reals) in one place
-    External.agda                      -- (planned) M13f: external ordered fields ⇔ internal ones in Setoids
-    Exp.agda                           -- (planned) M13f: the series exp as an external IsExp
+    External.agda                      -- M13f: an external OrderedHeytingField as the internal OrderedField in Setoids
+    External/Naturals.agda             -- M13f: external IsArchimedean ⇒ internal
+    External/Complete.agda             -- M13f: external IsCauchyComplete ⇒ internal
+    External/Lattice.agda              -- M13f: external pseudo-ordered lattice ⇒ internal Lattice.Max
+    External/CauchyReals.agda          -- M13f: external CauchyReals ⇒ internal CauchyReals over SetoidsQ
+    Exp.agda                           -- M13f: the series exp as an external IsExp
+    BishopExp.agda                     -- M13f: Bishop's reals as an OrderedHeytingFieldWithExp
 ```
 
 ## 5. Milestones
@@ -1012,8 +1018,7 @@ variables. Each abstract module checks cold in 1.2-1.5 s (about 220 MB), `Specif
 and `List.foldr _⊔₋_ ⊥₋ ∘ map [_] ∘ toList`). The order is stated with `¬ y <₋ x` (the `_≤_` of the lifted
 pseudo-order); stdlib's `_≤₋_` over our `≤` is related by `≤₋⇔¬<₋`. `⊓` is not lifted (`⊥₋` is not its
 unit). Checks cold in 1.4 s and 205 MB.
-*Status: f, Bishop as field and lattice, done (2026-12-12).* Still open: the rest of f
-(internal split, bridge, the series `exp` as `IsExp`, which now also needs `exp-reflects-<`).
+*Status: f, Bishop as field and lattice, done (2026-12-12).* The rest of f is in the next paragraph.
 `Bishop/Instances/{Order,Lattice,Field}` give `isPseudoOrder`, `isApartnessPseudoOrder`, `isPseudoOrderedLattice`,
 `isOrderedHeytingField` and the bundles `pseudoOrder`, `apartnessPseudoOrder`, `pseudoOrderedLattice`,
 `orderedHeytingField` (all at `0ℓ`), re-exported by `Bishop/Instances` and not by `Data.Real.Bishop`. All fields are
@@ -1021,6 +1026,21 @@ existing Bishop lemmas except `Bishop.Properties.Lattice.⊔-<-split` and `⊓-<
 witness index the ℚ max/min is one of its arguments). Deviations: none in the abstract layer; `_#_` is Bishop's own
 `x < y ⊎ y < x`, so `#⇔<⊎>` is `mk⇔ id id`; the field's `#⇒invertible` uses `inv`/`inv-inverseʳ`, not the stdlib-shaped
 `Field.#⇒invertible`. Each Instances module checks cold in about 6 s and 0.8 GB (almost all of it loading Bishop).
+*Status: f, the rest, done except the Bishop refactor (2026-12-12).* (1) `IsPseudoOrder` (`<ₛ`, `<-asym`,
+`<-cotrans`, `≤-antisym`, with the derived order lemmas) is now a record inside `IsOrderedField`
+(field `isPseudoOrder`, `open … public`); five constructor sites updated, no downstream name changed, no module
+slower (OrderedField 12-13 s cold before and after). (2) `Setoids/External` (generic over an external
+`OrderedHeytingField ℓ ℓ ℓ ℓ`) gives `orderedField` with pointwise lemmas `<⇔ ≤⇔ #⇔ +-pt ·-pt -pt`; satellites
+`External/{Naturals,Complete,Lattice,CauchyReals}` give internal `IsArchimedean`, `IsCauchyComplete`,
+`Lattice.Max` (explicit `⊔`, `⊓` and an `IsPseudoOrderedLattice` over E's order) and `CauchyReals` over `SetoidsQ`.
+Choices are made on the discrete cover. Deviation: the old `Setoids/OrderedField` and `Setoids/Cauchy` are kept
+(Bishop-specific, `Comparison`/`Headline` unchanged); the bridge sits beside them and is exercised by `Exp`/`BishopExp`.
+Bishop's `_≤_` is a record while the external one is `¬ y < x`, so replacing them is a separate job.
+(3) `Analysis/ExpOrder` proves `exp-0`, `1+≤exp`, `1<exp`, `exp-inv`, `0<exp`, `exp-mono-<`, `exp-reflects-<`
+(Lipschitz bound with K = δ = ∣d∣ gives 0 < ∣d∣, hence d # 0; the branch d < 0 is refuted by exp-mono-<) and
+`exp-cong`. `Setoids/Exp` (module `Series` over a lattice) gives `isExp`; `Setoids/BishopExp` gives
+`orderedHeytingFieldWithExp`. Lesson: two private copies of the same `E = f R` (one in `External/CauchyReals`, one in
+`Exp`) made `Exp ... orderedField max` cost 70 s in conversion; exporting `E` and using that one: 9 s.
 
 ## 6. Risks and open questions
 

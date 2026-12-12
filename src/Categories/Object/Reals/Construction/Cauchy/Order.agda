@@ -381,10 +381,12 @@ invertible⇒#ℝ {x = x} {y} e = runᴸ (⊩-descends {a = ⟨ x , 0ℝ ⟩} {�
 
 ℝ-isOrderedField : IsOrderedField ℝring
 ℝ-isOrderedField = record
-  { <ₛ           = <ℝₛ
-  ; <-asym       = <ℝ-asym
-  ; <-cotrans    = <ℝ-cotrans
-  ; ≤-antisym    = ≤ℝ-antisym
+  { isPseudoOrder = record
+    { <ₛ           = <ℝₛ
+    ; <-asym       = <ℝ-asym
+    ; <-cotrans    = <ℝ-cotrans
+    ; ≤-antisym    = ≤ℝ-antisym
+    }
   ; 0<1          = 0<ℝ1
   ; +-mono-<     = +-mono-<ℝ
   ; ·-pos        = ·-posℝ

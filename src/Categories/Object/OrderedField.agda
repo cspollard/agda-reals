@@ -110,7 +110,11 @@ module _ (R : CommutativeRing) where
     #-stable : ∀ {x y : Γ ⇒ Carrier} (g : Δ ⇒ Γ) → x # y → x ∘ g # y ∘ g
     #-stable g p = ⊩-resp-≈ ⟨⟩∘ (⊩-stable {φ = #ₛ} g p)
 
-  record IsOrderedField : Set (o ⊔ ℓ ⊔ e) where
+  -- The pseudo-order alone (Troelstra–van Dalen 5.2.1), field for field as in
+  -- Data.Real.Abstract.Order.Structures.IsPseudoOrder. The equivalence and
+  -- <-resp-≈ of the external record are automatic here: ≈ is the equality of
+  -- morphisms and < is a forcing relation.
+  record IsPseudoOrder : Set (o ⊔ ℓ ⊔ e) where
     field
       <ₛ : Sub (Carrier ×ᶜ Carrier)
 
@@ -121,12 +125,6 @@ module _ (R : CommutativeRing) where
       <-cotrans  : ∀ {x y : Γ ⇒ Carrier} → x < y → ∀ z →
                    Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c < z ∘ e₁ c × z ∘ e₂ c < y ∘ e₂ c)
       ≤-antisym  : ∀ {x y : Γ ⇒ Carrier} → x ≤ y → y ≤ x → x ≈ y
-      0<1        : 0# {⊤} < 1#
-      +-mono-<   : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → x < y → x + z < y + z
-      ·-pos      : ∀ {x y : Γ ⇒ Carrier} → 0# < x → 0# < y → 0# < x · y
-      #⇒invertible : ∀ {x : Γ ⇒ Carrier} → x # 0# →
-                     Locally (λ k → Σ[ y ∈ _ ⇒ Carrier ] (x ∘ k) · y ≈ 1#)
-      invertible⇒# : ∀ {x y : Γ ⇒ Carrier} → x · y ≈ 1# → x # 0#
 
     --------------------------------------------------------------------
     -- Derived: the order
@@ -175,6 +173,20 @@ module _ (R : CommutativeRing) where
     ≤-<-trans {x = x} {y} {z} (mk≤ f) q =
       let (c , l , r) = <-cotrans q x
       in glue⟨⟩ {φ = <ₛ} c (⊩-initial (f (e₁ c) l)) r
+
+  record IsOrderedField : Set (o ⊔ ℓ ⊔ e) where
+    field
+      isPseudoOrder : IsPseudoOrder
+
+    open IsPseudoOrder isPseudoOrder public
+
+    field
+      0<1        : 0# {⊤} < 1#
+      +-mono-<   : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → x < y → x + z < y + z
+      ·-pos      : ∀ {x y : Γ ⇒ Carrier} → 0# < x → 0# < y → 0# < x · y
+      #⇒invertible : ∀ {x : Γ ⇒ Carrier} → x # 0# →
+                     Locally (λ k → Σ[ y ∈ _ ⇒ Carrier ] (x ∘ k) · y ≈ 1#)
+      invertible⇒# : ∀ {x y : Γ ⇒ Carrier} → x · y ≈ 1# → x # 0#
 
     --------------------------------------------------------------------
     -- Derived: apartness

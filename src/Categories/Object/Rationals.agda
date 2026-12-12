@@ -751,10 +751,12 @@ private
 
 isOrderedField : IsOrderedField ℚ-ring
 isOrderedField = record
-  { <ₛ           = <ₛ
-  ; <-asym       = <-asym′
-  ; <-cotrans    = <-cotrans′
-  ; ≤-antisym    = ≤-antisym′
+  { isPseudoOrder = record
+    { <ₛ           = <ₛ
+    ; <-asym       = <-asym′
+    ; <-cotrans    = <-cotrans′
+    ; ≤-antisym    = ≤-antisym′
+    }
   ; 0<1          = 0<1′
   ; +-mono-<     = +-mono-<′
   ; ·-pos        = ·-pos′

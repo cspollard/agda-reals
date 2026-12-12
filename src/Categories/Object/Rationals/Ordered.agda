@@ -138,11 +138,13 @@ module _ {R S : CommutativeRing} (φ : R ≅ᴿ S) (S-ordered : IsOrderedField S
 
   transport : IsOrderedField R
   transport = record
-    { <ₛ           = <ₛᴿ
-    ; <-asym       = λ p q → S.<-asym (up p) (up q)
-    ; <-cotrans    = λ {_} {x} {y} p z →
-        let (c , l , r) = S.<-cotrans (up p) (f ∘ z) in c , downₐ l , downₐ r
-    ; ≤-antisym    = λ p q → cancel (S.≤-antisym (≤-up p) (≤-up q))
+    { isPseudoOrder = record
+      { <ₛ           = <ₛᴿ
+      ; <-asym       = λ p q → S.<-asym (up p) (up q)
+      ; <-cotrans    = λ {_} {x} {y} p z →
+          let (c , l , r) = S.<-cotrans (up p) (f ∘ z) in c , downₐ l , downₐ r
+      ; ≤-antisym    = λ p q → cancel (S.≤-antisym (≤-up p) (≤-up q))
+      }
     ; 0<1          = down (S.<-resp-≈ (⟺ f-0) (⟺ f-1) S.0<1)
     ; +-mono-<     = λ z p → down (S.<-resp-≈ (⟺ (f-+ _ z)) (⟺ (f-+ _ z)) (S.+-mono-< (f ∘ z) (up p)))
     ; ·-pos        = λ p q → down (S.<-resp-≈ (⟺ f-0) (⟺ (f-· _ _))

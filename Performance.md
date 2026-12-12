@@ -214,6 +214,14 @@ fractions inside Setoid maps.
   `+-regular` and `neg-regular` `opaque` in `Bishop/Base`, and adding an `opaque` wrapper
   `inv′` in `Instances/Field`, brought it to 6 s. Only proofs are hidden, so no computation
   is affected, and every dependent still checks (`make check`, 2026-12-12).
+- `Reals/Instance/Setoids/Exp` first took 80 s, then 218 s at 2 GB. It and
+  `External/CauchyReals` each built a private copy of the same `E = orderedHeytingField R`,
+  and instantiating `Analysis.Exp … orderedField IL.max` made Agda compare the two copies
+  by unfolding them. Exporting `E` from `External/CauchyReals` and reusing it brought `Exp` to
+  9 s. This is the same rule as above: pass one copy of a structure, never two equal ones.
+- The internal pseudo-order split (`IsPseudoOrder` inside `IsOrderedField`) changed no
+  timings: `OrderedField` 12.8 s, `Rationals` 20.8 s and `Analysis/Series` 17.4 s, both
+  before and after, with dependencies already compiled.
 - `with` inside a large `where` block cost Field/Lattice 23 s and 1.27 GB: each `with`
   re-abstracts the whole `where` context. Eliminating the sum with `[_,_]′` instead gave
   1.7 s.

@@ -8,9 +8,16 @@
 
 module Reals.Instance.Setoids where
 
+import Reals.Instance.Setoids.BishopExp
 import Reals.Instance.Setoids.Cauchy
 import Reals.Instance.Setoids.CauchyConstruction
 import Reals.Instance.Setoids.Comparison
+import Reals.Instance.Setoids.Exp
+import Reals.Instance.Setoids.External
+import Reals.Instance.Setoids.External.CauchyReals
+import Reals.Instance.Setoids.External.Complete
+import Reals.Instance.Setoids.External.Lattice
+import Reals.Instance.Setoids.External.Naturals
 import Reals.Instance.Setoids.Headline
 import Reals.Instance.Setoids.NaturalNumbers
 import Reals.Instance.Setoids.OrderedField

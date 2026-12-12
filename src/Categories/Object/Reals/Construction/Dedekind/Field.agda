@@ -80,10 +80,12 @@ private
 
 isOrderedFieldᴰ : IsOrderedField ringᴰ
 isOrderedFieldᴰ = record
-  { <ₛ           = <ₛ
-  ; <-asym       = <-asym
-  ; <-cotrans    = <-cotrans
-  ; ≤-antisym    = λ { (mk≤ f) (mk≤ h) → ≤ᴰ-antisym f h }
+  { isPseudoOrder = record
+    { <ₛ           = <ₛ
+    ; <-asym       = <-asym
+    ; <-cotrans    = <-cotrans
+    ; ≤-antisym    = λ { (mk≤ f) (mk≤ h) → ≤ᴰ-antisym f h }
+    }
   ; 0<1          = <-resp (⟺ 0ᴰ!) (⟺ 1ᴰ!) 0<1ᴰ
   ; +-mono-<     = λ {_} {x} {y} z p → <-resp (⟺ (+ᴰ-via-add x z)) (⟺ (+ᴰ-via-add y z)) (+ᴰ-mono-< z p)
   ; ·-pos        = λ {_} {x} {y} p q → <-resp (⟺ 0ᴰ!) (⟺ (·ᴰ-via-mul x y))

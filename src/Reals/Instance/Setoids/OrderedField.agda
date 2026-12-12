@@ -204,10 +204,12 @@ invₛ x h = record { to = λ γ → B.inv (x ⟨$⟩ γ) (h γ) ; cong = λ { {
 
 isOrderedField : IsOrderedField ℝᴿ
 isOrderedField = record
-  { <ₛ           = <ₛ
-  ; <-asym       = ℝ<-asym
-  ; <-cotrans    = ℝ<-cotrans
-  ; ≤-antisym    = ℝ≤-antisym
+  { isPseudoOrder = record
+    { <ₛ           = <ₛ
+    ; <-asym       = ℝ<-asym
+    ; <-cotrans    = ℝ<-cotrans
+    ; ≤-antisym    = ℝ≤-antisym
+    }
   ; 0<1          = ℝ0<1
   ; +-mono-<     = ℝ+-mono-<
   ; ·-pos        = ℝ·-pos
