@@ -5,7 +5,8 @@
 -- pseudo-ordered lattices, ordered Heyting fields, and exponential and
 -- logarithm on them, and the Archimedean and Cauchy completeness predicates
 -- (without ℚ), uniform derivatives with the rules of differentiation, uniform
--- continuity, and exact inverses of strictly increasing functions. Imports only the standard library.
+-- continuity, exact inverses of strictly increasing functions, and square
+-- and n-th roots. Imports only the standard library.
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract where
@@ -35,3 +36,4 @@ import Data.Real.Abstract.Derivative
 import Data.Real.Abstract.Continuity
 import Data.Real.Abstract.Inverse.Approx
 import Data.Real.Abstract.Inverse
+import Data.Real.Abstract.Root

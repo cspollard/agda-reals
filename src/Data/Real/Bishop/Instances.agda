@@ -14,3 +14,4 @@ open import Data.Real.Bishop.Instances.Order public
 open import Data.Real.Bishop.Instances.Lattice public
 open import Data.Real.Bishop.Instances.Field public
 open import Data.Real.Bishop.Instances.Complete public
+open import Data.Real.Bishop.Instances.Root public
