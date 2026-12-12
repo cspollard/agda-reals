@@ -2,8 +2,8 @@
 
 ------------------------------------------------------------------------
 -- Abstract structures at the setoid level (PLAN.md M13): pseudo-orders,
--- pseudo-ordered lattices and ordered Heyting fields. Imports only the
--- standard library.
+-- pseudo-ordered lattices, ordered Heyting fields, and exponential and
+-- logarithm on them. Imports only the standard library.
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract where
@@ -18,3 +18,6 @@ import Data.Real.Abstract.Field.Structures
 import Data.Real.Abstract.Field.Bundles
 import Data.Real.Abstract.Field.Properties
 import Data.Real.Abstract.Field.Lattice
+import Data.Real.Abstract.Exp.Structures
+import Data.Real.Abstract.Exp.Bundles
+import Data.Real.Abstract.Exp.Properties

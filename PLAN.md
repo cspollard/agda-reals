@@ -322,7 +322,7 @@ src/
     Abstract/Lattice/{Structures,Bundles,Properties}.agda -- M13a: pseudo-ordered lattices; distributive lattice
     Abstract/Lattice/Bottom.agda       -- (planned) M13e: lemmas for stdlib's Add.Infimum / Add.Identity (−∞)
     Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- M13b: ordered Heyting fields, division
-    Abstract/Exp/{Structures,Bundles,Properties}.agda     -- (planned) M13c: exp, log
+    Abstract/Exp/{Structures,Bundles,Properties}.agda     -- M13c: exp, log over an ordered Heyting field
     Abstract/{Archimedean,Complete}.agda                  -- (planned) M13d: predicates without ℚ
     Specification.agda                 -- (planned) M13d: CauchyReals, DedekindReals over stdlib ℚ
     Bishop/Instances.agda              -- M13f: Bishop's ℝ as pseudo-order, lattice and ordered Heyting field (not re-exported by Data.Real.Bishop)
@@ -893,13 +893,17 @@ Types first: each sub-step declares its records and headline lemma types before 
 
 *c. Exponential and logarithm* (`Abstract/Exp/{Structures,Bundles,Properties}`).
 - `IsExp F exp`: `exp-cong`, `exp-0 : exp 0# ≈ 1#`,
-  `exp-+ : exp (x + y) ≈ exp x * exp y`, `exp-mono-< : x < y → exp x < exp y`.
+  `exp-+ : exp (x + y) ≈ exp x * exp y`, `exp-mono-< : x < y → exp x < exp y`,
+  `exp-reflects-< : exp x < exp y → x < y`.
   `exp-pos : 0# < exp x` is derived: `exp x` is a square and invertible. `exp-mono-<`
-  is needed, since `exp = const 1` satisfies the rest.
+  is needed, since `exp = const 1` satisfies the rest. `exp-reflects-<` (strong
+  extensionality) is needed too: constructively the others give only
+  `exp x < exp y → ¬ y < x`. Any continuous model satisfies it (decided 2026-12-12).
 - Derived: `exp x # 0#`, `exp (- x) ≈ exp x ⁻¹`, `exp (x - c) ≈ div (exp x) (exp c) _`,
-  `exp` reflects `<` and `≤`, and `exp` is injective.
+  `exp-<⇔`, `exp-mono-≤`, `exp-reflects-≤`, and `exp` is injective.
 - Optional `IsLog`: `log : (x : A) → 0# < x → A`, proof-irrelevant congruence,
-  `exp (log x p) ≈ x`, `log (exp x) _ ≈ x`. Derived: `log` of a product.
+  `exp (log x p) ≈ x`, `log (exp x) _ ≈ x`. Derived: `log` of a product, `log 1 ≈ 0`,
+  `log` injective, `log-mono-<` and `log-reflects-<`.
 - Softmax shift invariance and log-sum-exp need only a + b + c. They are proved
   downstream, in agda-mlir.
 
@@ -965,7 +969,17 @@ re-exported by the bundle; extras: `*-reflects-<-pos`, `0<*⇒#0{ˡ,ʳ}`, `*-<�
 `+-reflects-{<,≤}`, `⁻¹-#0`, `0<*⇒0<{ˡ,ʳ}`. `Field/Lattice` takes an `IsOrderedHeytingField`
 and an `IsPseudoOrderedLattice` as two parameters sharing `_≈_`/`_<_` (no combined record).
 Lesson: `with` inside large `where` contexts cost 20 s there; eliminators instead.
-*Status: f (Bishop as field and lattice) done (2026-12-12);* c, d and the rest of f (CauchyReals, exp, external ordered fields) open.
+*Status: c done (2026-12-12).* `IsExp F exp` and `IsLog F exp log` take the field's
+`IsOrderedHeytingField` as a parameter (as `Field/Lattice` does), with `exp` and `log` as
+parameters, as in stdlib. `IsLog` has fields `isExp`, `log-cong`, `exp-log`, `log-exp`. The
+bundles are `OrderedHeytingFieldWithExp` and `OrderedHeytingFieldWithLog`. `Exp/Properties`
+is parameterised by `IsExp`, with a submodule `Log` parameterised by `IsLog`. It includes
+`exp-shift-div`, the single-term softmax shift invariance. `exp-reflects-<` was added as a
+fifth axiom after the four planned ones proved too weak for it. Each module checks cold in
+under 1.5 s and 210 MB.
+*Status: f, Bishop as field and lattice, done (2026-12-12).* Still open: the rest of f
+(internal split, bridge, the series `exp` as `IsExp`, which now also needs `exp-reflects-<`),
+then d and e.
 `Bishop/Instances/{Order,Lattice,Field}` give `isPseudoOrder`, `isApartnessPseudoOrder`, `isPseudoOrderedLattice`,
 `isOrderedHeytingField` and the bundles `pseudoOrder`, `apartnessPseudoOrder`, `pseudoOrderedLattice`,
 `orderedHeytingField` (all at `0ℓ`), re-exported by `Bishop/Instances` and not by `Data.Real.Bishop`. All fields are

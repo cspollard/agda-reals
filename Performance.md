@@ -206,7 +206,8 @@ fractions inside Setoid maps.
 
 - Stdlib-only, with identities proved by hand (no ring solver), so every module checks in
   about 1–2 s. Order/Structures 0.6 s, Lattice/Properties 1.0 s, Field/Properties 2.1 s
-  (273 MB), Field/Lattice 1.7 s.
+  (273 MB), Field/Lattice 1.7 s, Exp/Properties 1.4 s. The Bishop instances
+  (`Bishop/Instances/*`) take about 5.5 s and 800 MB, nearly all of it loading Bishop.
 - `with` inside a large `where` block cost Field/Lattice 23 s and 1.27 GB: each `with`
   re-abstracts the whole `where` context. Eliminating the sum with `[_,_]′` instead gave
   1.7 s.
