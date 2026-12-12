@@ -11,10 +11,11 @@
 --                  approximation the Dedekind reals would qualify, and
 --                  they need not be initial.
 --
--- Unlike the internal CauchyReals, this one carries isArchimedean as a
--- field.  It is derivable (x is within 1 of a rational, and every
--- rational is below some natural), but the derivation is not done; it is
--- needed anyway for the uniqueness of limits.  CauchyReals projects to
+-- As in the internal CauchyReals, isArchimedean is not a field of
+-- CauchyReals but derived from rational approximation (x is within 1 of
+-- a rational, and every rational is below some natural; see
+-- Data.Real.Specification.approximable⇒archimedean).  In DedekindReals
+-- it is an axiom.  CauchyReals projects to
 -- CauchyCompleteArchimedeanField.
 ------------------------------------------------------------------------
 
@@ -53,9 +54,13 @@ record CauchyReals c ℓ₁ ℓ₂ ℓ₃ : Set (suc (c ⊔ ℓ₁ ⊔ ℓ₂ �
   open Specification isOrderedHeytingField public
 
   field
-    isArchimedean            : IsArchimedean
     isCauchyComplete         : IsCauchyComplete
     isRationallyApproximable : IsRationallyApproximable
+
+  -- Derived, not a field: every x is within 1 of a rational, and every
+  -- rational is below a natural (Specification.approximable⇒archimedean).
+  isArchimedean : IsArchimedean
+  isArchimedean = approximable⇒archimedean isRationallyApproximable
 
   open IsArchimedean isArchimedean public
   open IsCauchyComplete isCauchyComplete public

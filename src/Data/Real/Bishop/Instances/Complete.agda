@@ -225,7 +225,6 @@ cauchyCompleteArchimedeanField = record
 cauchyReals : CauchyReals 0ℓ 0ℓ 0ℓ 0ℓ
 cauchyReals = record
   { orderedHeytingField      = orderedHeytingField
-  ; isArchimedean            = isArchimedean
   ; isCauchyComplete         = isCauchyComplete
   ; isRationallyApproximable = isRationallyApproximable
   }

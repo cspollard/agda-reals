@@ -324,6 +324,8 @@ src/
     Abstract/Lattice/Bottom.agda       -- M13e: lemmas for stdlib's Add.Infimum / Add.Identity (−∞)
     Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- M13b: ordered Heyting fields, division
     Abstract/Exp/{Structures,Bundles,Properties}.agda     -- M13c: exp, log over an ordered Heyting field
+    Abstract/Exp/Natural.agda          -- (planned) M14a: IsNaturalExp (1 + x ≤ exp x), mkIsNaturalExp, exp ≤ 1/(1 - x)
+    Abstract/Derivative.agda, Derivative/{Base,Rules,Exp}.agda -- (planned) M14b: uniform derivatives, sum/product/quotient/chain rules, exp′ = exp
     Abstract/Archimedean.agda          -- M13d: fromℕ and IsArchimedean (F a module parameter, as in Complete)
     Abstract/Complete.agda             -- M13d: 1/[1+_], Within, IsRegular, IsLimit, IsCauchyComplete, limit-unique
     Abstract/Complete/Bundles.agda     -- M13d: CauchyCompleteArchimedeanField
@@ -336,8 +338,8 @@ src/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
     Rationals.agda                     -- SetoidsQ: the rationals object of M4 in Setoids
     Ring.agda                          -- M6: a stdlib commutative ring as a ring object
-    OrderedField.agda                  -- M6: Bishop reals as an ordered field object
-    Cauchy.agda                        -- M6: … and a CauchyReals (cauchyReals)
+    OrderedField.agda                  -- M6/M13: Bishop's orderedHeytingField through the External bridge (3 lines)
+    Cauchy.agda                        -- M6/M13: … and cauchyReals, through External.CauchyReals (thin)
     CauchyConstruction.agda            -- M8: the quotient construction in Setoids
     Comparison.agda                    -- M8: … isomorphic to Bishop's reals
     Headline.agda                      -- M12: the headline theorem (Bishop ≅ quotient reals) in one place
@@ -1041,6 +1043,78 @@ Bishop's `_≤_` is a record while the external one is `¬ y < x`, so replacing 
 `exp-cong`. `Setoids/Exp` (module `Series` over a lattice) gives `isExp`; `Setoids/BishopExp` gives
 `orderedHeytingFieldWithExp`. Lesson: two private copies of the same `E = f R` (one in `External/CauchyReals`, one in
 `Exp`) made `Exp ... orderedField max` cost 70 s in conversion; exporting `E` and using that one: 9 s.
+*Status: cleanups done (2026-12-12); **M13 done**.* (1) `Specification.CauchyReals` no longer has an
+`isArchimedean` field: `Specification.approximable⇒archimedean : IsRationallyApproximable → IsArchimedean`
+derives it (`x ≤ ⌜q 0⌝ + 1/[1+ 0] ≤ fromℕ (suc m) < fromℕ (suc (suc m))`, `m = ∣ ↥ (q 0) ∣`), through new
+`fromℤ-≤`, `1/[1+]≤1`, `⌜⌝≤fromℕ`, `fromℕ<suc`; the bundle exports `isArchimedean` as a derived member under
+the same name. `DedekindReals` keeps it as an axiom. Only constructor site changed: `Bishop/Instances/Complete`.
+(2) `Setoids/OrderedField` (221 → 15 lines) is `External orderedHeytingField`, `Setoids/Cauchy` (404 → 27) is
+`External.CauchyReals Bishop.cauchyReals` re-exporting `orderedField`, `isArchimedean`, `isCauchyComplete`,
+`isRationallyApproximable`, `cauchyReals`. `Comparison`, `Headline`, `CauchyConstruction` are unchanged, and
+Headline's statement too: nothing downstream used the hand-built pointwise lemma names. The hand-built
+Bishop-specific internal construction is gone. `OrderedField` and `Cauchy` are separate applications of the bridge
+(different `E` expressions) that no module mixes, so there is one copy per flow.
+
+**M14 – Abstract analysis at the setoid level.** Two further requests from agda-mlir, built on
+M13's abstract layer and under the same constraints (M13 *Constraints*: stdlib-only under
+`Data/Real/Abstract`, no instance arguments, types first, each abstract module checks in
+seconds). Models live in `Reals/Instance/Setoids/` when they need the categorical layer.
+
+*a. The natural exponential* (`Abstract/Exp/Natural`).
+- `IsNaturalExp F exp`: an `IsExp` together with `1+≤exp : ∀ x → 1# + x ≤ exp x`. This is a
+  refinement of `IsExp`, not a change to it. `IsExp` alone is also satisfied by `a^x` for
+  any base `a > 1`; the extra axiom pins the base to `e`.
+- Smart constructor `mkIsNaturalExp` from `exp-cong`, `exp-+` and `1+≤exp` alone. The other
+  `IsExp` fields follow:
+  - `exp-0`: `exp 0 ≥ 1` makes `exp 0` invertible, and `exp 0 ≈ exp 0 * exp 0`;
+  - `exp-mono-<`: `0 < d` gives `exp d ≥ 1 + d > 1`;
+  - `exp-reflects-<`: `exp d > 1` gives `1 - d ≤ exp (- d) < 1`, so `0 < d`.
+- Derived bounds: `exp x ≤ div 1# (1# - x) _` for `x < 1`, from `1 - x ≤ exp (- x)`. So
+  `1 + h ≤ exp h ≤ 1 / (1 - h)`, which gives the derivative of `exp` at 0 in b.
+- Model: the series `exp` (`Analysis/ExpOrder` has `1+≤exp` only for `0 ≤ x`). The `≤` is a
+  negation, so the proof may split with cotransitivity:
+  - for `x ≤ -1`, `1 + x ≤ 0 < exp x`;
+  - for `-1 < x ≤ 0`, take `y = -x ∈ [0, 1)`. The partial sums give
+    `exp y ≤ Σ yⁿ = 1 / (1 - y)`, so `exp x = 1 / exp y ≥ 1 - y = 1 + x`;
+  - for `0 ≤ x`, use the existing lemma.
+- `Setoids/Exp` and `Setoids/BishopExp` then give `IsNaturalExp` for any external
+  `CauchyReals` with a lattice, Bishop's in particular.
+
+*b. Derivatives* (`Abstract/Derivative`, split into `Derivative/{Base,Rules,Exp}` if large).
+Bishop's uniform differentiability on compact intervals (Bishop–Bridges, Constructive
+Analysis, ch. 2 §6; Bridges–Vîță §2.3). It is a definition over the abstract field, not a
+new structure, so every model, Bishop's included, gets the results for free.
+- Setting: an ordered Heyting field with a pseudo-ordered lattice (for `∣ x ∣ = x ⊔ - x`) that
+  is Archimedean (M13d), so moduli can be natural numbers through `1/[1+_]` and need no
+  proof-dependent functions. Functions are congruent maps `A → A`, differentiable on
+  `[a, b]` with `a ≤ b`.
+- `IsDerivative a b f f′`: a modulus `ω : ℕ → ℕ`, and for all `n` and all
+  `x y ∈ [a, b]`, `∣ x - y ∣ ≤ 1/[1+ ω n ]` implies
+  `∣ f y - f x - f′ x * (y - x) ∣ ≤ 1/[1+ n ] * ∣ y - x ∣`.
+- Supporting notions: `IsUniformlyContinuous a b f` (modulus form), bounds on `[a, b]`, and
+  "bounded away from 0" (`Σ[ c ] 0 < c × ∀ x ∈ [a, b] → c ≤ ∣ g x ∣`).
+- Basic results:
+  - derivatives are unique up to `≈` on `[a, b]` when `a < b`;
+  - a derivative is uniformly continuous;
+  - a differentiable function is uniformly continuous, hence bounded on `[a, b]`.
+- Rules, each with an explicit modulus:
+  - constants, identity, scalar multiples;
+  - sum `(f + g)′ = f′ + g′`;
+  - product `(f g)′ = f′ g + f g′`, using the bounds above;
+  - quotient `(f / g)′ = (f′ g - f g′) / g²` for `g` bounded away from 0, with division as in
+    M13b;
+  - chain `(g ∘ f)′ = (g′ ∘ f) · f′`, when `f` maps `[a, b]` into `[c, d]` and `g` is
+    differentiable on `[c, d]`.
+- `Derivative/Exp` (needs a): `exp′ = exp` on every `[a, b]`. The bounds of a give
+  `∣ exp h - 1 - h ∣ ≤ h² * K` for `∣ h ∣ ≤ 1/2`, then `exp-+` moves this to any point, with a
+  bound for `exp` on `[a, b]`.
+- `Bishop/Instances` needs no new instance. `Setoids/BishopExp` gains `exp′ = exp` by
+  specialisation.
+
+*Order of work:* a, then b (base, sum, product, chain, quotient, then exp).
+*Done when* `make check` and `make layout` pass, the abstract modules check in seconds, and
+Bishop's reals have a natural exponential with `exp′ = exp`.
+*Status: not started.* Requested 2026-12-12.
 
 ## 6. Risks and open questions
 
