@@ -26,6 +26,7 @@ import Categories.Object.Reals.Analysis.ExpContinuity
 import Categories.Object.Reals.Analysis.Extreme
 import Categories.Object.Reals.Analysis.IVT
 import Categories.Object.Reals.Analysis.ExpOrder
+import Categories.Object.Reals.Analysis.ExpLower
 import Categories.Object.Reals.Analysis.Inverses
 import Categories.Object.Reals.Analysis.Kit
 import Categories.Object.Reals.Analysis.KitMax

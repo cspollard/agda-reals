@@ -21,6 +21,7 @@ import Data.Real.Abstract.Field.Bundles
 import Data.Real.Abstract.Field.Properties
 import Data.Real.Abstract.Field.Lattice
 import Data.Real.Abstract.Exp.Structures
+import Data.Real.Abstract.Exp.Natural
 import Data.Real.Abstract.Exp.Bundles
 import Data.Real.Abstract.Exp.Properties
 import Data.Real.Abstract.Archimedean

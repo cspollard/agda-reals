@@ -38,6 +38,7 @@ open import Categories.Category.Cartesian using (Cartesian)
 
 open import Data.Real.Abstract.Field.Bundles using (OrderedHeytingField)
 open import Data.Real.Abstract.Exp.Structures using (IsExp)
+open import Data.Real.Abstract.Exp.Natural using (IsNaturalExp)
 open import Data.Real.Abstract.Lattice.Structures (CauchyReals._≈_ R) using (IsPseudoOrderedLattice)
 
 open import Reals.Instance.Setoids.External.CauchyReals R using (E)
@@ -46,10 +47,10 @@ private
   module A = OrderedHeytingField E
 
 open import Reals.Instance.Setoids.External.CauchyReals R
-  using (orderedField; ℝₛ; <⇔; +-pt; ·-pt; isArchimedean; isCauchyComplete)
+  using (orderedField; ℝₛ; <⇔; ≤⇔; +-pt; 1-pt; ·-pt; isArchimedean; isCauchyComplete)
 open import Reals.Instance.Setoids.NaturalNumbers ℓ using (Setoids-PNNO)
 open import Categories.Internal.Instance.Setoids ℓ
-open import Categories.Object.OrderedField (Setoids-Regular ℓ) (Setoids-Extensive ℓ) using (cartesian)
+open import Categories.Object.OrderedField (Setoids-Regular ℓ) (Setoids-Extensive ℓ) using (cartesian; OrderedField)
 
 open Category 𝒮 using (_⇒_; _∘_)
 open BinaryProducts (Cartesian.products cartesian) using () renaming (_×_ to _×ᶜ_)
@@ -64,10 +65,13 @@ module Series (_⊔_ _⊓_ : Op₂ A.Carrier) (L : IsPseudoOrderedLattice A._<_ 
     using (exp)
   open import Categories.Object.Reals.Analysis.ExpAdd (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO orderedField IL.max
     using (exp-+)
+  open import Categories.Object.Reals.Analysis.ExpLower (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO orderedField IL.max
+    using (1+≤exp-all)
   open import Categories.Object.Reals.Analysis.ExpOrder (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO orderedField IL.max
     using (exp-0; exp-cong; exp-mono-<; exp-reflects-<)
 
   private
+    module I = OrderedField orderedField
     cc = isCauchyComplete
     arch = isArchimedean
 
@@ -98,3 +102,11 @@ module Series (_⊔_ _⊓_ : Op₂ A.Carrier) (L : IsPseudoOrderedLattice A._<_ 
     exp-reflects : ∀ {x y} → expₚ x A.< expₚ y → x A.< y
     exp-reflects {x} {y} p = to (<⇔ {⋆} {pt ℝₛ x} {pt ℝₛ y})
       (exp-reflects-< cc arch (from (<⇔ {⋆} {ex ∘ pt ℝₛ x} {ex ∘ pt ℝₛ y}) (λ _ → p))) tt
+
+  -- 1 + x ≤ exp x at every point, from the internal 1+≤exp-all at the global element pt a
+  isNaturalExp : IsNaturalExp (OrderedHeytingField.isOrderedHeytingField E) expₚ
+  isNaturalExp = record
+    { isExp  = isExp
+    ; 1+≤exp = λ a → A.≤-respˡ-≈ (A.trans (+-pt I.1# (pt ℝₛ a) tt) (A.+-cong (1-pt {⋆} tt) A.refl))
+                      (to (≤⇔ {⋆} {I.1# I.+ pt ℝₛ a} {ex ∘ pt ℝₛ a}) (1+≤exp-all cc arch (pt ℝₛ a)) tt)
+    }

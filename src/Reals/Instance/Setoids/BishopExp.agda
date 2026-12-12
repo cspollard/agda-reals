@@ -17,7 +17,7 @@ open import Level using (0ℓ)
 open import Data.Real.Bishop.Instances
   using (cauchyReals; isPseudoOrderedLattice)
 open import Data.Real.Bishop.Base using (_⊔_; _⊓_)
-open import Data.Real.Abstract.Exp.Bundles using (OrderedHeytingFieldWithExp)
+open import Data.Real.Abstract.Exp.Bundles using (OrderedHeytingFieldWithExp; OrderedHeytingFieldWithNaturalExp)
 import Data.Real.Specification.Bundles as Spec
 import Reals.Instance.Setoids.Exp as Exp
 
@@ -33,4 +33,11 @@ orderedHeytingFieldWithExp = record
   { orderedHeytingField = Spec.CauchyReals.orderedHeytingField cauchyReals
   ; exp                 = S.expₚ
   ; isExp               = S.isExp
+  }
+
+orderedHeytingFieldWithNaturalExp : OrderedHeytingFieldWithNaturalExp 0ℓ 0ℓ 0ℓ 0ℓ
+orderedHeytingFieldWithNaturalExp = record
+  { orderedHeytingField = Spec.CauchyReals.orderedHeytingField cauchyReals
+  ; exp                 = S.expₚ
+  ; isNaturalExp        = S.isNaturalExp
   }

@@ -283,6 +283,7 @@ src/
     Analysis/Exp.agda                  -- M9: exp : F ⇒ F as the sum of Σ xⁿ/n!
     Analysis/ExpContinuity.agda        -- M9: exp is bounded, locally Lipschitz, continuous
     Analysis/ExpOrder.agda             -- M13f: exp 0 = 1, exp > 0, exp-mono-<, exp-reflects-<
+    Analysis/ExpLower.agda             -- M14a: 1 + x ≤ exp x for every x ((1 − y) exp y ≤ 1 by induction and limit)
     Analysis/Sums.agda                 -- M9: finite-sum algebra: shift, split, scale, bounded ranges
     Analysis/Binomial.agda             -- M9: binomial theorem for terms; product of partial sums
     Analysis/ExpAdd.agda               -- M9: exp (x + y) = exp x · exp y
@@ -324,7 +325,7 @@ src/
     Abstract/Lattice/Bottom.agda       -- M13e: lemmas for stdlib's Add.Infimum / Add.Identity (−∞)
     Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- M13b: ordered Heyting fields, division
     Abstract/Exp/{Structures,Bundles,Properties}.agda     -- M13c: exp, log over an ordered Heyting field
-    Abstract/Exp/Natural.agda          -- (planned) M14a: IsNaturalExp (1 + x ≤ exp x), mkIsNaturalExp, exp ≤ 1/(1 - x)
+    Abstract/Exp/Natural.agda          -- M14a: IsNaturalExp (1 + x ≤ exp x), mkIsNaturalExp, exp x * (1 - x) ≤ 1, exp ≤ 1/(1 - x)
     Abstract/Derivative.agda, Derivative/{Base,Rules,Exp}.agda -- (planned) M14b: uniform derivatives, sum/product/quotient/chain rules, exp′ = exp
     Abstract/Archimedean.agda          -- M13d: fromℕ and IsArchimedean (F a module parameter, as in Complete)
     Abstract/Complete.agda             -- M13d: 1/[1+_], Within, IsRegular, IsLimit, IsCauchyComplete, limit-unique
@@ -1114,7 +1115,20 @@ new structure, so every model, Bishop's included, gets the results for free.
 *Order of work:* a, then b (base, sum, product, chain, quotient, then exp).
 *Done when* `make check` and `make layout` pass, the abstract modules check in seconds, and
 Bishop's reals have a natural exponential with `exp′ = exp`.
-*Status: not started.* Requested 2026-12-12.
+*Status: **a done** (2026-12-12); b not started.* Requested 2026-12-12.
+(a) `Abstract/Exp/Natural`: `IsNaturalExp F exp` (`isExp`, `1+≤exp : ∀ x → 1# + x ≤ exp x`, re-exporting `IsExp`),
+`mkIsNaturalExp` (from `exp-cong`, `exp-+`, `1+≤exp`), and `Natural.Properties` with `1-x≤exp-x`,
+`exp*[1-x]≤1 : ∀ x → exp x * (1# - x) ≤ 1#` (every x, no division) and `exp≤1/[1-x] x (p : x < 1#) (q : 1# - x # 0#)`.
+Bundle `OrderedHeytingFieldWithNaturalExp` in `Exp/Bundles`, projecting to `OrderedHeytingFieldWithExp`. Deviations from the
+sketch: (1) `0 < exp x` is derived without squares: cotransitivity on `-1 < 1` gives `-1 < x` (then `1 + x ≤ exp x`) or
+`x < 1` (then `0 < exp (- x)` and `exp x * exp (- x) = 1`); (2) `exp-0`, `exp-mono-<`, `exp-reflects-<` are as sketched.
+Model: new `Analysis/ExpLower` proves `1+≤exp-all : ∀ x → 1# + x ≤ ex ∘ x`. It does not use the geometric series or the
+three-way case split: for `y ≥ 0`, `(1 − y) E (y, n) + t (y, n) ≤ 1` by induction (the step needs only `t (y, n+1) ≤ y t (y, n)`),
+so `(1 − y) exp y ≤ 1` in the limit (`limit-≤`), hence `1 − y ≤ exp (− y)` using `exp y exp (− y) = 1` and `exp y > 0`. This
+covers all `y ≥ 0` at once (for `y ≥ 1` it is trivially true). A refutation of `ex x < 1 + x` splits at 1 by cotransitivity: `ex x < 1`
+gives `x < 0` and the bound above; `1 < 1 + x` gives `0 < x` and `ExpOrder.1+≤exp`. `Setoids/Exp` gains `isNaturalExp`
+(one copy of `E`, as before) and `Setoids/BishopExp` gains `orderedHeytingFieldWithNaturalExp`. Timings (cold, one module):
+`Natural` 1.5 s / 200 MB, `Exp/Bundles` 1 s, `ExpLower` 7.5 s / 1.0 GB, `Setoids/Exp` 9 s / 1.2 GB, `Setoids/BishopExp` 9.4 s / 1.3 GB.
 
 ## 6. Risks and open questions
 
