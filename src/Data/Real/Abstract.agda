@@ -6,7 +6,8 @@
 -- logarithm on them, and the Archimedean and Cauchy completeness predicates
 -- (without ℚ), uniform derivatives with the rules of differentiation, uniform
 -- continuity, exact inverses of strictly increasing functions, and square
--- and n-th roots. Imports only the standard library.
+-- and n-th roots, the logarithm as the inverse of a natural exponential, and
+-- real powers. Imports only the standard library.
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract where
@@ -37,3 +38,7 @@ import Data.Real.Abstract.Continuity
 import Data.Real.Abstract.Inverse.Approx
 import Data.Real.Abstract.Inverse
 import Data.Real.Abstract.Root
+import Data.Real.Abstract.Exp.Log
+import Data.Real.Abstract.Exp.Log.Bundles
+import Data.Real.Abstract.Exp.Power
+import Data.Real.Abstract.Exp.Power.Sqrt
