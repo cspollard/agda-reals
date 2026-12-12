@@ -317,6 +317,14 @@ src/
     Bishop/Completeness.agda           -- M1: regular sequences of reals converge
     Rational.agda                      -- ℚ estimates for M1
     Rational/Represent.agda            -- p = (a − b) · 1/(d+1), for naming ℚ in Q
+    Abstract/Order/{Structures,Bundles,Properties}.agda   -- (planned) M13a: pseudo-orders
+    Abstract/Lattice/{Structures,Bundles,Properties}.agda -- (planned) M13a: pseudo-ordered lattices
+    Abstract/Lattice/Bottom.agda       -- (planned) M13e: lemmas for stdlib's Add.Infimum / Add.Identity (−∞)
+    Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- (planned) M13b: ordered Heyting fields, division
+    Abstract/Exp/{Structures,Bundles,Properties}.agda     -- (planned) M13c: exp, log
+    Abstract/{Archimedean,Complete}.agda                  -- (planned) M13d: predicates without ℚ
+    Specification.agda                 -- (planned) M13d: CauchyReals, DedekindReals over stdlib ℚ
+    Bishop/Instances.agda              -- (planned) M13f: Bishop's ℝ as an instance of the abstract layer
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
     Rationals.agda                     -- SetoidsQ: the rationals object of M4 in Setoids
@@ -326,6 +334,8 @@ src/
     CauchyConstruction.agda            -- M8: the quotient construction in Setoids
     Comparison.agda                    -- M8: … isomorphic to Bishop's reals
     Headline.agda                      -- M12: the headline theorem (Bishop ≅ quotient reals) in one place
+    External.agda                      -- (planned) M13f: external ordered fields ⇔ internal ones in Setoids
+    Exp.agda                           -- (planned) M13f: the series exp as an external IsExp
 ```
 
 ## 5. Milestones
@@ -809,6 +819,138 @@ changes. Pure renaming: no statement or proof changes.
   Makefile, a prerequisite of `check`, guards it) and `make check` passes.
 *Status: done (2026-12-06).* The move and rewrite are scripted in `scripts/m12-rename.py`.
 No statement or proof changed. `Reals.Instance.Setoids.*` stays as the bridge.
+
+**M13 – Abstract structures at the setoid level.** A layer of pure abstract structures over
+stdlib setoids, in the `Is…`/bundle style of `Algebra.Structures`/`Algebra.Bundles` and
+`Relation.Binary`. It lets external code state results against ordered fields, lattices,
+exponentials and the reals by their properties, without the internal logic, ℚ or any
+construction. The existing constructions become instances in separate modules.
+Prompted by agda-mlir, a `--without-K --safe` Agda DSL emitting MLIR whose scalar
+semantics is parameterised by stdlib semirings. Its next rewrites need softmax shift
+invariance, log-sum-exp, max-reduce/max-pool laws and division by apart elements,
+stated abstractly and then shown to have a model (Bishop's reals).
+Types first: each sub-step declares its records and headline lemma types before any proof.
+
+*Constraints* (from §1a, and from agda-mlir as a dependency):
+- `--without-K --safe`, no postulates, no instance arguments; side conditions are
+  explicit evidence (`y # 0#`, `0# < x`).
+- `Data/Real/Abstract/` imports only stdlib (`Algebra.*`, `Relation.*`, `Data.Product`,
+  `Data.Sum`, `Data.Nat` for `fromℕ`, `Function`). It does not import `Data.Rational`,
+  `Data.Real.{Rational,Bishop,Algebra}` or `Categories.*`. Identities are proved by hand
+  with equational reasoning, without our ring solver. A second Makefile `layout` check
+  guards this.
+- Each abstract module checks in seconds. Each structure declares only what it needs:
+  the order and lattice need no ring, `Exp` needs no completeness.
+- Bundles project to stdlib's: `commutativeRing`, `ring`, `semiring`, `rawSemiring`,
+  `heytingField`, `strictPartialOrder`, `apartnessRelation`, and `lattice`.
+
+*a. Pseudo-orders and lattices* (`Abstract/Order/{Structures,Bundles,Properties}`,
+`Abstract/Lattice/{Structures,Bundles,Properties}`).
+- `IsPseudoOrder _≈_ _<_` (Troelstra–van Dalen Def. 5.2.1; HoTT book §11.2, a "strict
+  pseudo-order"): `isEquivalence`, `<-resp-≈`, `asym`, `cotrans` (stdlib's
+  `Cotransitive`), and `≤-antisym : ¬ y < x → ¬ x < y → x ≈ y`. stdlib has none.
+  Derived: `_≤_ = ¬ (y < x)`, `isStrictPartialOrder`, `≤-isPartialOrder`, and the mixed
+  transitivities `<-≤-trans`, `≤-<-trans`.
+- `IsApartnessPseudoOrder _≈_ _#_ _<_`: the apartness relation is a parameter, not
+  defined from `<`, and must agree with the equality and the order. Fields:
+  `isPseudoOrder`, and `#⇔<⊎> : x # y ⇔ (x < y ⊎ y < x)` (Bridges–Vîță §2.1;
+  Troelstra–van Dalen §5.2). Derived from these, not assumed: `#-resp-≈`,
+  `isApartnessRelation`, and `#-tight : Tight _≈_ _#_`. So `_#_` respects `≈`, and
+  `¬ x # y ⇔ x ≈ y`. A model may give its own `_#_`, for example
+  "∃ n. 2/(n+1) < ∣xₙ − yₙ∣" on regular sequences, or a decidable `≢` on a discrete field.
+  For an order without one,
+  `canonical : IsPseudoOrder _≈_ _<_ → IsApartnessPseudoOrder _≈_ _<⊎>_ _<_`
+  uses `x < y ⊎ y < x`.
+- `IsPseudoOrderedLattice _≈_ _<_ _⊔_ _⊓_` (needs no `_#_`): `isPseudoOrder`, congruence, `x ≤ x ⊔ y`,
+  `y ≤ x ⊔ y`, and the constructive lub axiom `z < x ⊔ y → z < x ⊎ z < y`, with duals
+  for `⊓` (Bridges–Vîță §2.1). Derived: `⊔-lub`, `max x y ≤ z ⇔ x ≤ z × y ≤ z`,
+  `<-⊔`, the semilattice laws (assoc, comm, idem, absorption), and stdlib `isLattice`
+  and `isDistributiveLattice`.
+
+*b. Ordered Heyting fields* (`Abstract/Field/{Structures,Bundles,Properties}`,
+`Abstract/Field/Lattice`).
+- `IsOrderedHeytingField _≈_ _+_ _*_ -_ 0# 1# _#_ _<_`, with the parameters in the order of
+  stdlib's `IsHeytingField` and then `_<_`. Fields: `isCommutativeRing`,
+  `isApartnessPseudoOrder`, `0<1`, `+-mono-< : x < y → x + z < y + z`,
+  `*-pos : 0# < x → 0# < y → 0# < x * y`,
+  `#⇒invertible : x # 0# → Σ[ y ∈ A ] x * y ≈ 1#`, `invertible⇒# : x * y ≈ 1# → x # 0#`.
+  Derived: `isHeytingField` (stdlib `Algebra.Apartness`), including stdlib's
+  `x # y → Invertible 1# _*_ (x - y)` form, so the bundle projects to `HeytingField`
+  with the same `_#_`. A record with no redundant fields is chosen over one with an
+  `isHeytingField` field: that would repeat the apartness axioms, which follow from
+  `#⇔<⊎>`.
+- Division on apart elements: `_⁻¹[_] : (x : A) → x # 0# → A` and
+  `div : (x y : A) → y # 0# → A`, with `⁻¹-cong : x ≈ y → (p : x # 0#) (q : y # 0#) →
+  x ⁻¹[ p ] ≈ y ⁻¹[ q ]`. Congruence ignores the proofs, by uniqueness of inverses.
+- Derived laws: `div x y p * y ≈ x`, `div x x p ≈ 1#`, `0< ⇒ #0`,
+  `0< ⇒ 0< ⁻¹`, `0< + 0<`, `0≤ + 0<`, `≤`-monotonicity of `+` and of `*` by
+  nonnegatives, `-` antitone, squares nonnegative, and `0 ≤ c → c # 0 → 0 < c`.
+- `Field/Lattice`: a field with a pseudo-ordered lattice on the same order. Derived:
+  `(x + c) ⊔ (y + c) ≈ (x ⊔ y) + c`, `0# ≤ c → (x ⊔ y) * c ≈ (x * c) ⊔ (y * c)`, the
+  duals for `⊓`, and `-(x ⊔ y) ≈ (-x) ⊓ (-y)`.
+
+*c. Exponential and logarithm* (`Abstract/Exp/{Structures,Bundles,Properties}`).
+- `IsExp F exp`: `exp-cong`, `exp-0 : exp 0# ≈ 1#`,
+  `exp-+ : exp (x + y) ≈ exp x * exp y`, `exp-mono-< : x < y → exp x < exp y`.
+  `exp-pos : 0# < exp x` is derived: `exp x` is a square and invertible. `exp-mono-<`
+  is needed, since `exp = const 1` satisfies the rest.
+- Derived: `exp x # 0#`, `exp (- x) ≈ exp x ⁻¹`, `exp (x - c) ≈ div (exp x) (exp c) _`,
+  `exp` reflects `<` and `≤`, and `exp` is injective.
+- Optional `IsLog`: `log : (x : A) → 0# < x → A`, proof-irrelevant congruence,
+  `exp (log x p) ≈ x`, `log (exp x) _ ≈ x`. Derived: `log` of a product.
+- Softmax shift invariance and log-sum-exp need only a + b + c. They are proved
+  downstream, in agda-mlir.
+
+*d. Archimedean and completeness predicates* (lower priority).
+- `Abstract/Archimedean`: `IsArchimedean F = ∀ x → Σ[ n ∈ ℕ ] x < fromℕ n`.
+  `fromℕ` comes from the ring, so ℕ is the only number type imported.
+- `Abstract/Complete`: `IsRegular`, `IsLimit` and `IsCauchyComplete`, with moduli
+  `1/[1+ n ]` taken as inverses of positive naturals in `F`, so there is no ℚ.
+  Bundle: `CauchyCompleteArchimedeanField`, the objects of `ℝ-Fields`.
+- `Data/Real/Specification` (outside `Abstract`; imports stdlib ℚ): the unique ring map
+  `ℚ → F`, `IsRationallyApproximable`, `IsCuts`/`IsDedekindComplete`, and the bundles
+  `CauchyReals` and `DedekindReals`, matching `Categories.Object.Reals.Specification`.
+
+*e. Adding −∞* (optional; `Abstract/Lattice/Bottom`). No new construction: stdlib
+already has it. `Relation.Nullary.Construct.Add.Infimum` gives `A ₋` with `⊥₋` and `[_]`,
+and `Relation.Binary.Construct.Add.Infimum.{Equality,Strict,NonStrict}` give `≈₋`, `<₋`
+and `≤₋`. `Algebra.Construct.Add.Identity`, on the same `Pointed` type, gives
+`liftOp _⊔_` with `⊥₋` as unit (`isMonoid`). Only the missing lemmas are added, as
+candidates for upstreaming:
+- lifting commutativity and idempotence, so that `(A ₋, liftOp _⊔_, ⊥₋)` is a stdlib
+  `IsIdempotentCommutativeMonoid` for max-folds over possibly empty index sets;
+- `<₋` is a pseudo-order when `<` is (cotransitivity and `≤-antisym` up to `≈₋`), and
+  `[_]` preserves and reflects `<`, `≤` and `⊔`;
+- a fold over a nonempty index set is `[ ]` of the unlifted fold.
+
+*f. Instances* (separate, possibly heavy modules).
+- `Data/Real/Bishop/Instances`: Bishop's ℝ as `OrderedHeytingField`, with its `_#_` from
+  `Bishop/Base`, which is `x < y ⊎ y < x`, so `#⇔<⊎>` holds by definition. Also as
+  `PseudoOrderedLattice` and `CauchyReals`. The proofs are mostly re-exports of
+  `Bishop/Properties/*`.
+- Internal split: `Categories.Object.OrderedField` gets an internal `IsPseudoOrder`
+  (`<-asym`, `<-cotrans`, `≤-antisym`), field for field the external one, and
+  `IsOrderedField` contains it. The exported names stay as they are, through `open … public`.
+  The internal `#ₛ` stays defined as `<ₛ ∨ swap^* <ₛ`. The bridge sends an external `_#_`
+  to it through `#⇔<⊎>`.
+- `Reals/Instance/Setoids/External`: any external `OrderedHeytingField ℓ ℓ` (and
+  Archimedean, Cauchy, `CauchyReals`) is the internal structure in `Setoids ℓ ℓ`. It
+  comes with unfolding lemmas: `<`, `≤`, `≈`, `Within` pointwise, and `Locally` at `⊤` as `Σ`.
+  `Setoids/OrderedField` and `Setoids/Cauchy` become this bridge applied to Bishop, and
+  `Headline` is unchanged.
+- `Reals/Instance/Setoids/Exp`: the series `exp` of `Analysis.Exp`/`ExpAdd`, at Setoids,
+  read back as an external `IsExp` on any external `CauchyReals`, Bishop's in particular.
+  New internal lemmas needed: `exp-0`, and `0 < x → 1 + x ≤ exp x`, which gives
+  monotonicity. `log` via `Analysis.Elementary`'s `log (1 + x)` is deferred.
+- Levels: the bridge needs carrier, equality and order all at one level `ℓ`, as
+  Bishop's are at `0ℓ`. Mixed levels are deferred.
+
+*Order of work:* a → b → f (Bishop as field and lattice) → c → f (internal split,
+bridge, Bishop exp) → d → e. The first three give agda-mlir everything except a model
+of `exp`.
+*Done when* `make check` passes; `layout` guards `Abstract`; every abstract module checks
+in seconds, with times recorded in Performance.md; Bishop's ℝ is an instance of a, b and c.
+*Status: not started.* Design agreed 2026-12-12.
 
 ## 6. Risks and open questions
 
