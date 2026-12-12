@@ -202,6 +202,15 @@ fractions inside Setoid maps.
   it into the proof of `density` and went over 2 GB. With `near` `opaque` the module
   checks in well under the budget.
 
+### M13: abstract structures (Data.Real.Abstract, all under 2.1 s and 280 MB cold)
+
+- Stdlib-only, with identities proved by hand (no ring solver), so every module checks in
+  about 1–2 s. Order/Structures 0.6 s, Lattice/Properties 1.0 s, Field/Properties 2.1 s
+  (273 MB), Field/Lattice 1.7 s.
+- `with` inside a large `where` block cost Field/Lattice 23 s and 1.27 GB: each `with`
+  re-abstracts the whole `where` context. Eliminating the sum with `[_,_]′` instead gave
+  1.7 s.
+
 ## Rules of thumb
 
 - Make arithmetic helpers on ℚ `opaque`, and expose them through lemmas.

@@ -321,7 +321,7 @@ src/
     Abstract/Order/{Structures,Bundles,Properties}.agda   -- M13a: pseudo-orders, apartness pseudo-orders, canonical
     Abstract/Lattice/{Structures,Bundles,Properties}.agda -- M13a: pseudo-ordered lattices; distributive lattice
     Abstract/Lattice/Bottom.agda       -- (planned) M13e: lemmas for stdlib's Add.Infimum / Add.Identity (−∞)
-    Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- (planned) M13b: ordered Heyting fields, division
+    Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- M13b: ordered Heyting fields, division
     Abstract/Exp/{Structures,Bundles,Properties}.agda     -- (planned) M13c: exp, log
     Abstract/{Archimedean,Complete}.agda                  -- (planned) M13d: predicates without ℚ
     Specification.agda                 -- (planned) M13d: CauchyReals, DedekindReals over stdlib ℚ
@@ -870,8 +870,8 @@ Types first: each sub-step declares its records and headline lemma types before 
 
 *b. Ordered Heyting fields* (`Abstract/Field/{Structures,Bundles,Properties}`,
 `Abstract/Field/Lattice`).
-- `IsOrderedHeytingField _≈_ _+_ _*_ -_ 0# 1# _#_ _<_`, with the parameters in the order of
-  stdlib's `IsHeytingField` and then `_<_`. Fields: `isCommutativeRing`,
+- `IsOrderedHeytingField _≈_ _#_ _+_ _*_ -_ 0# 1# _<_`, with the parameters in the order of
+  stdlib's `Algebra.Apartness.Structures` and then `_<_`. Fields: `isCommutativeRing`,
   `isApartnessPseudoOrder`, `0<1`, `+-mono-< : x < y → x + z < y + z`,
   `*-pos : 0# < x → 0# < y → 0# < x * y`,
   `#⇒invertible : x # 0# → Σ[ y ∈ A ] x * y ≈ 1#`, `invertible⇒# : x * y ≈ 1# → x # 0#`.
@@ -956,6 +956,14 @@ are members of the records, as in stdlib, so `Order/Properties` holds only `cano
 The lattice axioms are `x≤x⊔y`, `y≤x⊔y`, `⊔-<-split` and their `⊓` duals. Additions:
 `⊔-lub-<`, `⊓-glb-<`. Distributivity holds constructively, through cotransitivity and the
 split axioms. Each module checks cold in under 1 s and 180 MB.
+*Status: b done (2026-12-12).* `IsOrderedHeytingField` takes its parameters in the order of
+stdlib's `IsHeytingField` (`_≈_` as module parameter, then `_#_ _+_ _*_ -_ 0# 1# _<_`);
+`+-mono-<` takes `z` explicitly. Extra members: `x<y⇔x-y<0`, `y<x⇔0<x-y`, `#⇔-#0`
+(needed for `isHeytingField`). `Field/Properties` is parameterised by the structure and is
+re-exported by the bundle; extras: `*-reflects-<-pos`, `0<*⇒#0{ˡ,ʳ}`, `*-<⇒#0ʳ`,
+`+-reflects-{<,≤}`, `⁻¹-#0`, `0<*⇒0<{ˡ,ʳ}`. `Field/Lattice` takes an `IsOrderedHeytingField`
+and an `IsPseudoOrderedLattice` as two parameters sharing `_≈_`/`_<_` (no combined record).
+Lesson: `with` inside large `where` contexts cost 20 s there; eliminators instead.
 
 ## 6. Risks and open questions
 
