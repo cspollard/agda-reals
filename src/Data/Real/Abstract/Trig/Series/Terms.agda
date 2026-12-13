@@ -10,6 +10,7 @@
 --   terms-∣∣≤                        both are bounded by expTerm ∣ x ∣
 --   terms-cong, terms-neg            congruence; ct (- x) = ct x, st (- x) = - st x
 --   ct-summable, st-summable         absolute summability, by comparison with expTerm
+--   exp-tail                         for ∣ h ∣ ≤ 1#, n ≥ 2:  ∣ l - Σ[< n ] f ∣ ≤ 2 * expTerm ∣ h ∣ n
 --   small-tail                       for ∣ h ∣ ≤ 1#:  ∣ l - Σ[< 2 ] f ∣ ≤ h * h
 --                                    when ∣ f i ∣ ≤ expTerm ∣ h ∣ i and f sums to l
 --                                    (ratio test from index 2 with ratio 1/2: the tail
@@ -114,13 +115,14 @@ private
   e0≈1 : 1/[1+ 0 ] ≈ 1#
   e0≈1 = trans (sym (*-identityˡ 1/[1+ 0 ])) (trans (sym (*-cong (+-identityʳ 1#) refl)) (1/[1+]-inverse 0))
 
--- the tail estimate for a small argument: with ∣ h ∣ ≤ 1# and ∣ f i ∣ ≤ expTerm (∣ h ∣) i,
--- the sum differs from its first two partial sums by at most h * h
-small-tail : IsArchimedean → ∀ h → ∣ h ∣ ≤ 1# → ∀ (f : ℕ → A) → (∀ i → ∣ f i ∣ ≤ expTerm (∣ h ∣) i) →
-             ∀ {l} → Converges f l → ∣ l - (Σ[< 2 ] f) ∣ ≤ (h * h)
-small-tail arch h h≤1 f hf {l} cf =
-  ≤-respʳ-≈ e (Converges-tail (comparison S (λ i _ → ≤-trans {∣ f i ∣} {expTerm (∣ h ∣) i} {∣ expTerm (∣ h ∣) i ∣} (hf i) (x≤∣x∣ _)))
-                 arch cf {2} ℕP.≤-refl)
+-- the tail estimate for a small argument, at any index n ≥ 2: with ∣ h ∣ ≤ 1# and
+-- ∣ f i ∣ ≤ expTerm (∣ h ∣) i, the sum differs from its n-th partial sum by at most
+-- 2 * expTerm ∣ h ∣ n  (the ratio test from index 2 with ratio 1/2)
+exp-tail : IsArchimedean → ∀ h → ∣ h ∣ ≤ 1# → ∀ (f : ℕ → A) → (∀ i → ∣ f i ∣ ≤ expTerm (∣ h ∣) i) →
+           ∀ {l} → Converges f l → ∀ {n} → 2 ℕ.≤ n → ∣ l - (Σ[< n ] f) ∣ ≤ (fromℕ 2 * ∣ expTerm (∣ h ∣) n ∣)
+exp-tail arch h h≤1 f hf {l} cf {n} 2≤n =
+  Converges-tail (comparison S (λ i _ → ≤-trans {∣ f i ∣} {expTerm (∣ h ∣) i} {∣ expTerm (∣ h ∣) i ∣} (hf i) (x≤∣x∣ _)))
+                 arch cf {n} 2≤n
   where
   ½ : A
   ½ = 1/[1+ 1 ]
@@ -146,6 +148,15 @@ small-tail arch h h≤1 f hf {l} cf =
 
   S : IsAbsSummable (expTerm (∣ h ∣))
   S = ratio-summable arch 2 1 ½ gap hr
+
+-- the tail estimate for a small argument: with ∣ h ∣ ≤ 1# and ∣ f i ∣ ≤ expTerm (∣ h ∣) i,
+-- the sum differs from its first two partial sums by at most h * h
+small-tail : IsArchimedean → ∀ h → ∣ h ∣ ≤ 1# → ∀ (f : ℕ → A) → (∀ i → ∣ f i ∣ ≤ expTerm (∣ h ∣) i) →
+             ∀ {l} → Converges f l → ∣ l - (Σ[< 2 ] f) ∣ ≤ (h * h)
+small-tail arch h h≤1 f hf {l} cf = ≤-respʳ-≈ e (exp-tail arch h h≤1 f hf cf {2} ℕP.≤-refl)
+  where
+  ½ : A
+  ½ = 1/[1+ 1 ]
 
   e1 : expTerm (∣ h ∣) 1 ≈ ∣ h ∣
   e1 = trans (*-cong (*-identityˡ ∣ h ∣) e0≈1) (*-identityʳ ∣ h ∣)

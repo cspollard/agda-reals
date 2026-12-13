@@ -8,7 +8,7 @@
 -- continuity, exact inverses of strictly increasing functions, and square
 -- and n-th roots, the logarithm as the inverse of a natural exponential, and
 -- real powers, and series (partial sums, convergence tests, the Cauchy product),
--- and sine and cosine (IsTrig, its properties, the power series model).
+-- and sine and cosine (IsTrig, its properties, the power series model, π).
 -- Imports only the standard library.
 ------------------------------------------------------------------------
 

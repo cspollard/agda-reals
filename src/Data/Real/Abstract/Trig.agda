@@ -7,7 +7,9 @@
 -- (Properties: parity, double angle, bounds by 1; Lipschitz: 1-Lipschitz,
 -- uniformly continuous, sin x ≤ x, 1 - x² / 2 ≤ cos x), and the power
 -- series model over an Archimedean Cauchy-complete field (Series, with
--- Series/Terms and Series/Binomial).
+-- Series/Terms and Series/Binomial), and π (M17d: Pi/Interval, Pi, with the
+-- numerical bound cos 2 < 0 of the model in Series/Bounds, instantiated in
+-- Series/Pi).
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract.Trig where
@@ -18,3 +20,7 @@ import Data.Real.Abstract.Trig.Lipschitz
 import Data.Real.Abstract.Trig.Series.Terms
 import Data.Real.Abstract.Trig.Series.Binomial
 import Data.Real.Abstract.Trig.Series
+import Data.Real.Abstract.Trig.Series.Bounds
+import Data.Real.Abstract.Trig.Pi.Interval
+import Data.Real.Abstract.Trig.Pi
+import Data.Real.Abstract.Trig.Series.Pi
