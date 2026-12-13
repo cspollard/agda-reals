@@ -345,7 +345,8 @@ src/
     Abstract/Derivative/Elementary.agda, Elementary/{Log,Root,Power}.agda -- M16: log′, (t ^ n)′, √′, n-th root′, ∂ₓ and ∂ᵧ of x ^ʳ y
     Abstract/Series.agda, Series/{Base,Convergence,Ratio,Standard,Product}.agda -- M17a: partial sums Σ[< n ] f, Converges and IsAbsSummable with tail bounds, ratio and comparison tests, C * r ^ n and expTerm majorants, Cauchy product
     Abstract/Trig.agda, Trig/{Structures,Properties,Lipschitz,Series}.agda, Trig/Series/{Terms,Binomial}.agda -- M17b: IsTrig and mkIsTrig, parity/double angle/bounds, 1-Lipschitz and uniform continuity, the power series model
-    Abstract/Trig/{Pi,Tan,Arc}.agda, Derivative/Trig.agda -- (planned) M17c–f: sin′ = cos, π, tan/arctan, arcsin/arccos
+    Derivative/Trig.agda               -- M17c: sin′ = cos and cos′ = - sin for any IsTrig
+    Abstract/Trig/{Pi,Tan,Arc}.agda   -- (planned) M17d–f: π, tan/arctan, arcsin/arccos
     Bishop/Instances/Trig.agda         -- (planned) M17g: trigonometry for Bishop's reals
     Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
     Specification/Cut.agda             -- M13d: IsCut on predicates of ℚ (no field)
@@ -1395,7 +1396,8 @@ in the style of `Derivative/Exp`.
 *Order of work:* a, b, c, d, e, f, g. Each lettered stage is committed and pushed once
 `make check` and `make layout` pass.
 *Done when* Bishop's reals have all seven functions with their laws and derivatives.
-*Status: **a done** (2026-12-13, unattended run); **b done** (2026-12-13, unattended run); c–g not started.*
+*Status: **a done** (2026-12-13, unattended run); **b done** (2026-12-13, unattended run); **c done** (2026-12-13, unattended run); d–g not started.*
+(c) `Derivative/Trig` (module over `T : IsTrig F L sin cos`): `sin-derivative`, `cos-derivative : IsArchimedean → ∀ l u → IsDerivative l u sin cos` / `… cos (λ x → - sin x)`. Both remainders are `sin x (cos h - 1) + cos x (sin h - h)` (resp. `cos x (cos h - 1) - sin x (sin h - h)`); `small-sq` turns `∣ g h ∣ ≤ h * h` into `IsSmall` with `ω n = n`, then `small-+`, `small-*` (K = 1, via `∣sin∣≤1`, `∣cos∣≤1`) and `small-neg`. Deviations: the `IsArchimedean` argument is in the signature as planned but unused; the series-model corollary is not added. About 4 s, 0.63 GB.
 (a) Modules `Series/{Base,Convergence,Ratio,Standard,Product}` (index `Series`), each 4–5 s and under 0.75 GB cold. Everything over
 `F : IsOrderedHeytingField`, `L : IsPseudoOrderedLattice`; `IsArchimedean`/`IsCauchyComplete` are explicit arguments, as in `limit-unique`.
 - `Base`: `Σ[< n ] f` (`Σ[< suc n ] f = Σ[< n ] f + f n`), `abs f i = ∣ f i ∣`; `Σ-cong`, `Σ-cong<`, `Σ-+`, `Σ--`, `Σ-neg`, `Σ-*ˡ/ʳ`, `Σ-mono<`, `Σ-nonneg`,

@@ -8,7 +8,7 @@
 -- Bishop's theorems that f′ is uniformly continuous and bounded and that f is
 -- uniformly continuous (Theorems), the product, quotient and chain rules
 -- without bound hypotheses (BoundFree), the inverse function rule (Inverse)
--- and the derivatives of log, roots and real powers (Elementary).
+-- and the derivatives of log, roots and real powers (Elementary), and sin′ = cos, cos′ = - sin for any IsTrig (Trig, PLAN.md M17c).
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract.Derivative where
@@ -22,3 +22,4 @@ import Data.Real.Abstract.Derivative.BoundFree
 import Data.Real.Abstract.Derivative.Inverse
 import Data.Real.Abstract.Derivative.Increasing
 import Data.Real.Abstract.Derivative.Elementary
+import Data.Real.Abstract.Derivative.Trig
