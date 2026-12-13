@@ -343,7 +343,8 @@ src/
     Abstract/Continuity/Bounded.agda   -- M16: uc⇒bounded (uniformly continuous maps are bounded on [ l , u ])
     Abstract/Derivative/{Theorems,BoundFree,Inverse,Increasing}.agda -- M16: derivative⇒uc′/bounded/uc, bound-free product/quotient/chain rules, inverse rule, f′ ≥ c ⇒ strictly increasing
     Abstract/Derivative/Elementary.agda, Elementary/{Log,Root,Power}.agda -- M16: log′, (t ^ n)′, √′, n-th root′, ∂ₓ and ∂ᵧ of x ^ʳ y
-    Abstract/Series.agda, Trig/{Structures,Properties,Pi,Tan,Arc}.agda, Derivative/Trig.agda -- (planned) M17: series, sin/cos, π, tan/arctan, arcsin/arccos
+    Abstract/Series.agda, Series/{Base,Convergence,Ratio,Standard,Product}.agda -- M17a: partial sums Σ[< n ] f, Converges and IsAbsSummable with tail bounds, ratio and comparison tests, C * r ^ n and expTerm majorants, Cauchy product
+    Abstract/Trig/{Structures,Properties,Pi,Tan,Arc}.agda, Derivative/Trig.agda -- (planned) M17b–f: sin/cos, π, tan/arctan, arcsin/arccos
     Bishop/Instances/Trig.agda         -- (planned) M17g: trigonometry for Bishop's reals
     Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
     Specification/Cut.agda             -- M13d: IsCut on predicates of ℚ (no field)
@@ -1393,7 +1394,28 @@ in the style of `Derivative/Exp`.
 *Order of work:* a, b, c, d, e, f, g. Each lettered stage is committed and pushed once
 `make check` and `make layout` pass.
 *Done when* Bishop's reals have all seven functions with their laws and derivatives.
-*Status: not started.*
+*Status: **a done** (2026-12-13, unattended run); b–g not started.*
+(a) Modules `Series/{Base,Convergence,Ratio,Standard,Product}` (index `Series`), each 4–5 s and under 0.75 GB cold. Everything over
+`F : IsOrderedHeytingField`, `L : IsPseudoOrderedLattice`; `IsArchimedean`/`IsCauchyComplete` are explicit arguments, as in `limit-unique`.
+- `Base`: `Σ[< n ] f` (`Σ[< suc n ] f = Σ[< n ] f + f n`), `abs f i = ∣ f i ∣`; `Σ-cong`, `Σ-cong<`, `Σ-+`, `Σ--`, `Σ-neg`, `Σ-*ˡ/ʳ`, `Σ-mono<`, `Σ-nonneg`,
+  `Σ-split` (at an index), `Σ-telescope`, and the triangle inequality `Σ-∣∣≤`, `Σ-tail-∣∣≤ : m ≤ p → ∣ Σ[< p ] f - Σ[< m ] f ∣ ≤ Σ[< p ] ∣ f ∣ - Σ[< m ] ∣ f ∣`.
+- `Convergence`: `Converges f l` (for every `k` an index `K` with `∣ Σ[< n ] f - l ∣ ≤ 1/[1+ k ]` for `n ≥ K`), `Converges-unique`, `Converges-resp-≈`, `-zero`, `-+`, `-neg`, `-*ˡ`,
+  `limit-≤`, `limit-nonneg`, `arch-≤` (`x ≤ c + 1/[1+ k ]` for all `k` gives `x ≤ c`). The record `IsAbsSummable f` is explicit data: an index `M`, a tail bound `T` and a modulus `N`
+  with `Σ[< p ] ∣ f ∣ - Σ[< m ] ∣ f ∣ ≤ T m` for `M ≤ m ≤ p`, `T` antitone from `M` on, `M ≤ N k` and `T (N k) ≤ 1/[1+ k ]`. From it: `sum-exists S C : Σ[ l ] Converges f l`
+  (regular sequence `k ↦ Σ[< N k ] f` and `IsCauchyComplete`), the tail estimate `Converges-tail : ∣ l - Σ[< n ] f ∣ ≤ T n` for `n ≥ M` (this is the numerical bound M17b/d need), `Converges-bound : ∣ l ∣ ≤ Σ[< M ] ∣ f ∣ + T M`, `partial-bound`.
+- `Ratio`: `ratio-summable arch M e r (gap : r + 1/[1+ e ] ≤ 1#) (hr : ∀ i ≥ M → ∣ f (suc i) ∣ ≤ r * ∣ f i ∣) : IsAbsSummable f` with `T m = fromℕ (suc e) * ∣ f m ∣` and
+  `N k = (k ⊗ q) + M`; `comparison S (∣ f i ∣ ≤ ∣ g i ∣ for i ≥ M)`. The ratio test is the one convergence theorem: sin/cos terms (defined by their own recursion) use it directly in M17b.
+- `Standard`: `geometric-summable` and `summable-by-geometric` (`∣ f i ∣ ≤ C * r ^ i`, `0 ≤ r`, gap `r + 1/[1+ e ] ≤ 1#`), `expTerm x` (`x ^ n / n!` by the recursion
+  `expTerm x (suc n) = (expTerm x n * x) * 1/[1+ n ]`), `expTerm-∣∣≤` (`∣ x ∣ ≤ y → ∣ expTerm x n ∣ ≤ expTerm y n`), `expTerm-summable`, `summable-by-exp` (`∣ f i ∣ ≤ expTerm (fromℕ K) i`).
+- `Product`: `cauchy f g n = Σ[< suc n ] (λ i → f i * g (n ∸ i))`, exact identities `cauchy-partial`, `cauchy-error`, the estimate `cauchy-estimate`, and
+  `cauchy-product arch S R (cf : Converges f l) (cg : Converges g m) : Converges (cauchy f g) (l * m)` for any two `IsAbsSummable` series (the general theorem, not only the exponential shape).
+  No double sum is manipulated: `Σ[< N ] cauchy f g ≈ Σ[ i < N ] f i * Σ[< N ∸ i ] g` by induction on `N`, then the error is split at `h` (for `N = h + m`, `h ≤ m`).
+Deviations and deferred: (1) `IsAbsSummable` carries the tail bound `T` only from `M` on, and the ratio test starts at an arbitrary `M`, so no shifting of series is needed. (2) Absolute
+convergence is the only notion with an existence theorem; conditionally convergent series (alternating-series estimates) are not provided: `cos 2 ≤ -1/3` in M17d can use the ratio tail
+(`l ≤ Σ[< 4 ] + T 4`, with the terms `1, -2, 2/3, -4/45, 2/315`). (3) **Deferred**: the optional abstract series `exp` as an `IsNaturalExp` (it needs `exp-+` from a binomial
+identity for `expTerm` and `1 + x ≤ exp x` for all `x`; both are more work than falls out of M17a). (4) `Converges` has no limit-of-product law beyond `cauchy-product`; sums, scalars and `≤` are in.
+Lessons: a sequence argument named `a` clashes with the Level variable, use `f g`; `∀ f n →` with `f` used only as `f (suc i) - f i` leaves `f`'s type unsolved (write `∀ (f : ℕ → A) n →`);
+`zero` is also a ring field of `IsOrderedHeytingField`, so a signature needs `ℕ.zero`; for `n + suc m` use `j + M` style indexing (`suc j + M` reduces) or `ℕP.+-suc` casts via `Σ-≡`.
 
 **Unattended-run rules (M16, M17; the user's decisions of 2026-12-12).**
 - Commit and push to `main` after each stage that passes `make check` and `make layout`.
