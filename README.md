@@ -69,7 +69,8 @@ in a realizability topos, or in any other model with enough structure.
 Each subsystem has an index module (`Categories.Internal`, `Categories.Object.Numbers`,
 `Categories.Object.Algebra`, `Categories.Object.Reals.Construction`, `Categories.Object.Reals.Properties`, `Categories.Object.Reals.Analysis`,
 `Reals.Instance.Setoids`) listing its submodules. They are parameterised by the ambient
-structure, so these import rather than re-export; `Everything` goes through them.
+structure, so these import rather than re-export; `Everything` goes through them, via three
+aggregates `Everything.{Abstract,Categorical,Setoids}` that are each checked under 2 GB.
 
 As a taste, here are the headline results of `Categories.Object.Reals.Construction.Cauchy`. They are
 proved for any category with the required structure:
@@ -89,9 +90,9 @@ cauchyReals          : CountableChoice → CauchyReals isRationals
 Requires Agda 2.7.0.1, `standard-library-2.3` and `agda-categories`.
 
 ```bash
-make progress   # check src/Everything.agda; allows modules with open holes
+make progress   # check src/Everything/{Abstract,Categorical,Setoids}.agda; allows open holes
 make check      # every module, one process each, hole-free and --safe (about 10 minutes)
-make html       # browsable HTML in ./html
+make html RAMLIMIT=0  # browsable HTML in ./html (Everything.agda needs > 2 GB)
 ```
 
 Typechecking is capped at 2 GB of RAM (`+RTS -M2G`), and each module checks in under a

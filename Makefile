@@ -4,7 +4,7 @@ RAMLIMIT ?= 2G
 ifeq ($(RAMLIMIT),0)
 AGDA_RTS :=
 else
-# -c (compacting GC) keeps the aggregate Everything.agda check under the limit.
+# -c (compacting GC) keeps each aggregate (src/Everything/*.agda) under the limit.
 AGDA_RTS ?= +RTS -M$(RAMLIMIT) -c -RTS
 endif
 AGDA_FILES := $(shell find src -name '*.agda')
@@ -22,9 +22,14 @@ check: layout
 # Work-in-progress check: no --safe, so WIP modules with open holes load.
 # (--allow-unsolved-metas cannot be passed on the command line: it would
 # clash with the --safe pragma in every stdlib module.)
+# The three aggregates are checked one at a time: src/Everything.agda, which
+# imports all three, needs more than 2 GB in one process.
+EVERYTHING_PARTS := src/Everything/Abstract.agda src/Everything/Categorical.agda src/Everything/Setoids.agda
 progress:
-	$(AGDA) $(AGDA_RTS) src/Everything.agda
+	for f in $(EVERYTHING_PARTS); do $(AGDA) $(AGDA_RTS) $$f || exit 1; done
 
+# Renders from src/Everything.agda, which needs more than 2 GB in one process:
+# run it as `make html RAMLIMIT=0` (as CI does).
 # Rebuild when any source changes; Everything.html is rewritten on every run
 # (the html/ directory's own mtime does not track overwritten pages).
 html: html/Everything.html

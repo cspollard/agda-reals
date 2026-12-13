@@ -27,6 +27,7 @@ import Data.Real.Abstract.Trig.Series.Bounds
 import Data.Real.Abstract.Trig.Pi.Interval
 import Data.Real.Abstract.Trig.Pi
 import Data.Real.Abstract.Trig.Series.Pi
+import Data.Real.Abstract.Trig.Series.Elementary
 import Data.Real.Abstract.Trig.Tan.Base
 import Data.Real.Abstract.Trig.Tan.Derivative
 import Data.Real.Abstract.Trig.Tan.Arctan

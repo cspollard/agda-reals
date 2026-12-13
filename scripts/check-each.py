@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Typecheck every module reachable from src/Everything.agda, one Agda
+"""Typecheck every module reachable from the aggregates in ROOTS, one Agda
 process per module, in dependency order.
+
+src/Everything.agda imports all three aggregates, but checking it in one
+process needs more than 2 GB, so it is not a root (it is only used for
+`make html RAMLIMIT=0`).
 
 A single Agda process checking the whole library from cold keeps memory
 from every module it has checked and goes over the 2 GB limit (PLAN.md §1a),
@@ -31,7 +35,10 @@ def visit(p):
             visit(q)
     order.append(p)
 
-visit(SRC / "Everything.agda")
+ROOTS = ["Everything/Abstract.agda", "Everything/Categorical.agda",
+         "Everything/Setoids.agda"]
+for root in ROOTS:
+    visit(SRC / root)
 cmd = sys.argv[1:]
 for p in order:
     t = time.time()

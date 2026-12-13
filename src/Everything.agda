@@ -1,25 +1,20 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Every module, through the index modules.
+-- Every module, through three aggregates.
+--
+-- Checking this module in one Agda process needs more than the 2 GB
+-- limit of PLAN.md §1a (2.24 GB after M17), so `make check` and
+-- `make progress` start from the three aggregates instead, each of which
+-- stays under it:
+--   Everything.Abstract     Data.Real.*   (about 1.1 GB)
+--   Everything.Categorical  Categories.*  (about 1.5 GB)
+--   Everything.Setoids      Reals.*       (about 1.7 GB)
+-- This module is used only to render the HTML (`make html RAMLIMIT=0`).
 ------------------------------------------------------------------------
 
 module Everything where
 
-import Categories.Internal
-import Categories.Object.Algebra
-import Categories.Object.Numbers
-import Data.Real.Bishop
-import Data.Real.Bishop.Instances
-import Data.Real.Rational
-import Data.Real.Rational.Represent
-import Data.Real.Algebra.Solver.Ring
-import Data.Real.Abstract
-import Data.Real.Specification
-import Data.Real.Specification.Cut
-import Data.Real.Specification.Bundles
-import Categories.Object.Reals.Specification
-import Categories.Object.Reals.Construction
-import Categories.Object.Reals.Properties
-import Categories.Object.Reals.Analysis
-import Reals.Instance.Setoids
+import Everything.Abstract
+import Everything.Categorical
+import Everything.Setoids

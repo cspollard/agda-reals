@@ -267,3 +267,9 @@ fractions inside Setoid maps.
   generalised elements explicitly to forcing lemmas.
 - Don't declare records whose field types mention concrete formulas (`∃ₛ`, `∧ₛ`, …): the
   positivity check unfolds them. Use a function, or a record over an abstract `Sub`.
+
+## M17: splitting the aggregate check
+
+After M17g, `src/Everything.agda` peaked at 2.24 GB checked in one process. `make check` and `make progress` now start from three aggregates: `Everything.Abstract` (1.07 GB), `Everything.Categorical` (1.50 GB) and `Everything.Setoids` (1.76 GB). `Everything.agda` imports all three and is only rendered to HTML (`make html RAMLIMIT=0`). A two-way split, with the abstract layer separate from the rest, was not enough: `Reals.Instance.Setoids` pulls in the Bishop side, so the categorical rest alone needed 2.20 GB.
+
+M17g lesson: applying many abstract module applications directly at Bishop's ℝ made one type comparison (`cos two < 0ℝ`) run for minutes. Doing all the applications abstractly in one module (`Trig/Series/Elementary`) and applying that once at ℝ took 7 s.
