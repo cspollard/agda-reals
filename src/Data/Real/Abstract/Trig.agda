@@ -11,7 +11,8 @@
 -- numerical bound cos 2 < 0 of the model in Series/Bounds, instantiated in
 -- Series/Pi), and tan and arctan (M17e: Tan/Base, Tan/Derivative with
 -- tan′ = 1 + tan² and strict increase, Tan/Arctan, Tan/Arctan/Derivative
--- with arctan′ = 1 / (1 + x²) and uniform continuity).
+-- with arctan′ = 1 / (1 + x²) and uniform continuity), and arcsin and arccos
+-- (M17f: Arc/Base strict increase of sin on [ - π/2 , π/2 ], Arc, Arc/Derivative).
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract.Trig where
@@ -30,3 +31,6 @@ import Data.Real.Abstract.Trig.Tan.Base
 import Data.Real.Abstract.Trig.Tan.Derivative
 import Data.Real.Abstract.Trig.Tan.Arctan
 import Data.Real.Abstract.Trig.Tan.Arctan.Derivative
+import Data.Real.Abstract.Trig.Arc.Base
+import Data.Real.Abstract.Trig.Arc
+import Data.Real.Abstract.Trig.Arc.Derivative
