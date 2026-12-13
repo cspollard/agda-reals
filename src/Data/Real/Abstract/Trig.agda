@@ -9,7 +9,9 @@
 -- series model over an Archimedean Cauchy-complete field (Series, with
 -- Series/Terms and Series/Binomial), and π (M17d: Pi/Interval, Pi, with the
 -- numerical bound cos 2 < 0 of the model in Series/Bounds, instantiated in
--- Series/Pi).
+-- Series/Pi), and tan and arctan (M17e: Tan/Base, Tan/Derivative with
+-- tan′ = 1 + tan² and strict increase, Tan/Arctan, Tan/Arctan/Derivative
+-- with arctan′ = 1 / (1 + x²) and uniform continuity).
 ------------------------------------------------------------------------
 
 module Data.Real.Abstract.Trig where
@@ -24,3 +26,7 @@ import Data.Real.Abstract.Trig.Series.Bounds
 import Data.Real.Abstract.Trig.Pi.Interval
 import Data.Real.Abstract.Trig.Pi
 import Data.Real.Abstract.Trig.Series.Pi
+import Data.Real.Abstract.Trig.Tan.Base
+import Data.Real.Abstract.Trig.Tan.Derivative
+import Data.Real.Abstract.Trig.Tan.Arctan
+import Data.Real.Abstract.Trig.Tan.Arctan.Derivative
