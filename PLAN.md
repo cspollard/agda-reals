@@ -344,7 +344,8 @@ src/
     Abstract/Derivative/{Theorems,BoundFree,Inverse,Increasing}.agda -- M16: derivative⇒uc′/bounded/uc, bound-free product/quotient/chain rules, inverse rule, f′ ≥ c ⇒ strictly increasing
     Abstract/Derivative/Elementary.agda, Elementary/{Log,Root,Power}.agda -- M16: log′, (t ^ n)′, √′, n-th root′, ∂ₓ and ∂ᵧ of x ^ʳ y
     Abstract/Series.agda, Series/{Base,Convergence,Ratio,Standard,Product}.agda -- M17a: partial sums Σ[< n ] f, Converges and IsAbsSummable with tail bounds, ratio and comparison tests, C * r ^ n and expTerm majorants, Cauchy product
-    Abstract/Trig/{Structures,Properties,Pi,Tan,Arc}.agda, Derivative/Trig.agda -- (planned) M17b–f: sin/cos, π, tan/arctan, arcsin/arccos
+    Abstract/Trig.agda, Trig/{Structures,Properties,Lipschitz,Series}.agda, Trig/Series/{Terms,Binomial}.agda -- M17b: IsTrig and mkIsTrig, parity/double angle/bounds, 1-Lipschitz and uniform continuity, the power series model
+    Abstract/Trig/{Pi,Tan,Arc}.agda, Derivative/Trig.agda -- (planned) M17c–f: sin′ = cos, π, tan/arctan, arcsin/arccos
     Bishop/Instances/Trig.agda         -- (planned) M17g: trigonometry for Bishop's reals
     Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
     Specification/Cut.agda             -- M13d: IsCut on predicates of ℚ (no field)
@@ -1394,7 +1395,7 @@ in the style of `Derivative/Exp`.
 *Order of work:* a, b, c, d, e, f, g. Each lettered stage is committed and pushed once
 `make check` and `make layout` pass.
 *Done when* Bishop's reals have all seven functions with their laws and derivatives.
-*Status: **a done** (2026-12-13, unattended run); b–g not started.*
+*Status: **a done** (2026-12-13, unattended run); **b done** (2026-12-13, unattended run); c–g not started.*
 (a) Modules `Series/{Base,Convergence,Ratio,Standard,Product}` (index `Series`), each 4–5 s and under 0.75 GB cold. Everything over
 `F : IsOrderedHeytingField`, `L : IsPseudoOrderedLattice`; `IsArchimedean`/`IsCauchyComplete` are explicit arguments, as in `limit-unique`.
 - `Base`: `Σ[< n ] f` (`Σ[< suc n ] f = Σ[< n ] f + f n`), `abs f i = ∣ f i ∣`; `Σ-cong`, `Σ-cong<`, `Σ-+`, `Σ--`, `Σ-neg`, `Σ-*ˡ/ʳ`, `Σ-mono<`, `Σ-nonneg`,
@@ -1416,6 +1417,30 @@ convergence is the only notion with an existence theorem; conditionally converge
 identity for `expTerm` and `1 + x ≤ exp x` for all `x`; both are more work than falls out of M17a). (4) `Converges` has no limit-of-product law beyond `cauchy-product`; sums, scalars and `≤` are in.
 Lessons: a sequence argument named `a` clashes with the Level variable, use `f g`; `∀ f n →` with `f` used only as `f (suc i) - f i` leaves `f`'s type unsolved (write `∀ (f : ℕ → A) n →`);
 `zero` is also a ring field of `IsOrderedHeytingField`, so a signature needs `ℕ.zero`; for `n + suc m` use `j + M` style indexing (`suc j + M` reduces) or `ℕP.+-suc` casts via `Σ-≡`.
+
+(b) Modules `Trig/Structures`, `Trig/Properties`, `Trig/Lipschitz`, `Trig/Series/{Terms,Binomial}`, `Trig/Series` (index `Trig`); each checks in 3–5 s and under 0.8 GB cold; `Everything` 14.5 s, 2.011 GB (1.87 GiB) max RSS, so no split of the aggregate check was needed.
+- `Structures`: `IsTrig F L sin cos` with fields `sin-cong`, `cos-cong`, `sin-+`, `cos-+`, `sin²+cos² : sin x * sin x + cos x * cos x ≈ 1#`,
+  `sin-small : ∣ h ∣ ≤ 1# → ∣ sin h - h ∣ ≤ h * h`, `cos-small : ∣ h ∣ ≤ 1# → ∣ cos h - 1# ∣ ≤ h * h`; and `mkIsTrig` taking parity
+  (`sin (- x) ≈ - sin x`, `cos (- x) ≈ cos x`) in place of the Pythagorean identity, which then follows from `cos (x + - x) = cos 0 = 1`. The bounds are the weakest that give
+  the derivatives (stage c: with `h = y - x`, `sin y - sin x - h cos x = sin x (cos h - 1) + cos x (sin h - h)`, bounded by `(∣ sin x ∣ + ∣ cos x ∣) h²`, and likewise for cos);
+  `sin 0 ≈ 0` and `cos 0 ≈ 1` are the bounds at `h = 0`, so they are not fields. `∣ h ∣ ≤ 1#` is a hypothesis of both bounds, `h * h` (not `∣ h ∣ ^ 3`) the right-hand side.
+- `Properties` (no Archimedean, no completeness): `sin-0`, `cos-0`, `sin-neg`, `cos-neg` (from `sin 0 = sin (x + - x)`, `cos 0 = cos (x + - x)` and the Pythagorean identity, by a 2×2 linear system),
+  `sin--`, `cos--`, double angle `sin-double`, `cos-double`, `cos-double-sin`, `cos-double-cos` (written with `u + u`, not a `two`), `sq≤1⇒∣∣≤1`, `∣sin∣≤1`, `∣cos∣≤1`.
+- `Lipschitz` (over `IsArchimedean`): `∣sin∣≤∣∣ : ∣ sin x ∣ ≤ ∣ x ∣` for every x (halving: `∣ sin x ∣ ≤ ∣ x ∣ + x * x * 1/[1+ e k ]` by induction with `e (suc k) = e k ⊗ 1`, then `arch-≤`;
+  cotransitivity at `∣ x ∣` against 2 covers large x), `sin-lip`, `cos-lip : ∣ f x - f y ∣ ≤ ∣ x - y ∣` (via `sin x - sin y = 2 cos m sin d`), `sin-uc`, `cos-uc : IsUniformlyContinuous l u _` with modulus `ω n = n`,
+  `sin≤id : 0 ≤ x → sin x ≤ x`, `cos-lower : 1# - (x * x) * 1/[1+ 1 ] ≤ cos x` (every x).
+- Series model (`Trig/Series`, `module Trigs arch C`): one series for both functions. `Terms` defines the pair `trm x n = (ct x n , st x n)` (real and imaginary part of `(i x)^n / n!`) by
+  `trm x (suc n) = (- st * x * 1/[1+ n ] , ct * x * 1/[1+ n ])`, so the wrong-parity terms are 0 and no factorial is needed; `ct-weight`/`st-weight` (the recursion with the division cleared),
+  both bounded by `expTerm ∣ x ∣` (`terms-∣∣≤`), hence `ct-summable`/`st-summable` (comparison with `expTerm-summable`), `terms-cong`, `terms-neg`, and `small-tail` (ratio test from index 2 with ratio 1/2:
+  for `∣ h ∣ ≤ 1#` the tail bound at 2 is `fromℕ 2 * expTerm ∣ h ∣ 2 = h * h`, so `∣ l - Σ[< 2 ] f ∣ ≤ h * h`; the first two partial sums are 1 and h). `Binomial`: `cauchy-weight`
+  (`(n + 1) * cauchy f g (n + 1) = cauchy α g n + cauchy f β n` when `(j + 1) f (j + 1) = α j`, `(j + 1) g (j + 1) = β j`) and `binomial : ReQ x y n ≈ ct (x + y) n × ImQ x y n ≈ st (x + y) n`, by induction on n
+  (multiply by n + 1, divide by `cancel`), with no binomial coefficients. `Series`: `sin`, `cos` (`sum-exists`), `sin-conv`, `cos-conv`, congruence and parity (termwise), `sin-+` and `cos-+` from `cauchy-product` (four products,
+  `Converges-+`, `Converges-neg`, `Converges-resp-≈`, `Converges-unique`), `sin-small`, `cos-small` from `small-tail`, and `isTrig : IsTrig F L sin cos` through `mkIsTrig` (so the Pythagorean identity is derived).
+Deviations: (1) the Pythagorean identity is a field and parity is derived, with `mkIsTrig` as the converse; it does not follow from the addition formulas and the bounds without an Archimedean argument.
+(2) The sharp `∣ sin x - sin y ∣ ≤ ∣ x - y ∣` needs `IsArchimedean`, so it lives in `Lipschitz`, not `Properties`. (3) `F`, `L` are implicit module parameters of `Properties`/`Lipschitz` (as in `Exp/Properties`), explicit in `Series` and
+`Structures` (the record's parameters are `F L sin cos`). **Deferred to stage d** (they need the series, not the abstract structure): `x - x³/6 ≤ sin x` for `0 ≤ x` and the upper bound `cos 2 ≤ -1/3`, `sin > 0` on `(0, 2]`; `1 - x²/2 ≤ cos x`
+and `sin x ≤ x` are done abstractly. Lessons: `{- t}` starts a comment (write `{(- t)}`); `∣ expTerm ∣ x ∣ i ∣` does not parse (write `expTerm (∣ x ∣) i`); a where-bound `a` clashes with the Level variable; the ring solver cannot use `1# + 1# ≈ 2`
+(pass `1#` as a variable, or state laws with `u + u`); to use a hypothesis like `q + q ≈ 1#` solve to a form with `(q :+ q)` and rewrite.
 
 **Unattended-run rules (M16, M17; the user's decisions of 2026-12-12).**
 - Commit and push to `main` after each stage that passes `make check` and `make layout`.

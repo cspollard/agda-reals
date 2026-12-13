@@ -7,7 +7,8 @@
 -- (without ℚ), uniform derivatives with the rules of differentiation, uniform
 -- continuity, exact inverses of strictly increasing functions, and square
 -- and n-th roots, the logarithm as the inverse of a natural exponential, and
--- real powers, and series (partial sums, convergence tests, the Cauchy product).
+-- real powers, and series (partial sums, convergence tests, the Cauchy product),
+-- and sine and cosine (IsTrig, its properties, the power series model).
 -- Imports only the standard library.
 ------------------------------------------------------------------------
 
@@ -45,3 +46,4 @@ import Data.Real.Abstract.Exp.Log.Bundles
 import Data.Real.Abstract.Exp.Power
 import Data.Real.Abstract.Exp.Power.Sqrt
 import Data.Real.Abstract.Series
+import Data.Real.Abstract.Trig
