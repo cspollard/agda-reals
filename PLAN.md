@@ -1514,9 +1514,22 @@ functions and the like.
   `erf-increasing : IsStrictlyIncreasing l u erf`; `erf-uc`.
 - Then `erf⁻¹` from M15a's inverse (`Abstract/Inverse`) as for arcsin, if wanted.
 
-*d. Bishop* (`Data/Real/Bishop/Instances/Erf`): erf for Bishop's reals, applied abstractly
-first as in M17g (never pass a model-specific numerical fact across a concrete
-instantiation), with `κ` built from `#⇒invertible` on `√ π`.
+*d. An abstract `exp`* (`Abstract/Exp/Series`, added 2026-12-14 after M18c). Bishop's ℝ has no
+`exp` instance (M17 needed none; the categorical side has `ExpAdd`/`ExpLower` for
+Dedekind only), and `Erfs` takes `exp`, `IsNaturalExp` and `exp-series` as parameters.
+Recommended: build them once for every Archimedean Cauchy-complete field rather than
+for Bishop alone, then instantiate (e).
+- `exp x = Σ∞ (expTerm-summable x)` (M18a's `Σ∞`), with `exp-series` by `Σ∞-conv`.
+- `IsNaturalExp`: `exp 0 ≈ 1`, `exp (x + y) ≈ exp x * exp y` via the Cauchy product
+  (`Series/Product`, `_⊗_`), monotone, positive, and `1 + x ≤ exp x` (the hard field).
+  Read `IsNaturalExp` first; some of its fields may follow from the others.
+- A bonus: `log` (M15c) and `Elementary` become available over any such field.
+
+*e. Bishop* (`Data/Real/Bishop/Instances/Erf`, was the old d): erf for Bishop's reals,
+applied abstractly first as in M17g (never pass a model-specific numerical fact across a
+concrete instantiation). Takes `exp` from (d); `π` from `Instances/Trig`; `isSqrt` from
+`Instances/Root`; `κ = 2 * (√π)⁻¹` from `#⇒invertible` on `√ π` (`0 < π` gives `0 < √π`),
+so `κ * √π ≈ 2`. A thin module once (d) exists.
 
 *Design decisions* (drafted 2026-12-14; flagged to the user).
 1. WIP drafts use `{-# OPTIONS --without-K --allow-unsolved-metas #-}`, the Makefile's WIP
@@ -1532,11 +1545,11 @@ instantiation), with `κ` built from `#⇒invertible` on `√ π`.
 Wallis-product or Γ(1/2) argument; three to five stages). Elementary tail bounds
 (`erfc`) are a possible follow-up.
 
-*Order of work:* a, b, c, d. Each stage is committed once `make check` and `make layout`
+*Order of work:* a, b, c, d, e. Each stage is committed once `make check` and `make layout`
 pass with its modules hole-free and `--safe`.
 *Done when* Bishop's reals have `erf` with oddness, `erf′`, strict increase and uniform
 continuity.
-*Status: **a done** (2026-12-14); **b done** (2026-12-14); **c done** (2026-12-14); d next.*
+*Status: **a done** (2026-12-14); **b done** (2026-12-14); **c done** (2026-12-14); d next (abstract `exp`), then e (Bishop instance).*
 (a) `Abstract/PowerSeries/Sum` (`--safe`, 5.1 s, 0.56 GB; `Everything.Abstract` 9.0 s, 1.14 GB), imported by `Abstract.agda`. `module Sums arch C`: `Σ∞`, `Σ∞-conv`, `Σ∞-≈`, `Σ∞-cong`; witnesses `summable-+` (common index `N k = Nf (k ⊗ 1) ⊔ Ng (k ⊗ 1)`, tail by induction on `≤′` with `∣ f + g ∣ ≤ ∣ f ∣ + ∣ g ∣`), `summable-scale` (`T m = Tf m * (q + 1)` with `∣ c ∣ ≤ q + 1`, `N k = Nf (k ⊗ q)`, `1/[1+]-⊗`), `summable-neg`; `Σ∞-+`, `Σ∞-scale`, `Σ∞-neg` all through `Σ∞-≈` (no re-proved limit laws). Interleaving is by the shift recursion `interleave f (suc (suc n)) = interleave (f ∘ suc) n`, so `interleave-sum : Σ[< n ] interleave f ≈ Σ[< ⌈ n /2⌉ ] f` is one recursion with `Σ-split`, no parity case analysis; `summable-interleave` has `M = Mf + Mf`, `T m = Tf ⌈ m /2⌉`, `N k = Nf k + Nf k` (`half-ge : K + K ≤ n → K ≤ ⌈ n /2⌉`); `Converges-interleave`, `Σ∞-interleave`. Deviation: none; `Σ∞-cong` replaces the planned `Σ∞-irrel`. Lesson: `a` is the level variable, so do not name a local `a`; `∣∣≤-zero` is not exported from `Series.Convergence`, use `∣∣≤-intro`.
 (b) Modules `PowerSeries/Shift` (3.6 s, 0.54 GB), `Powers` (3.3 s, 0.45 GB), `Entire` (3.6 s, 0.51 GB), `Derivative` (4.0 s, 0.58 GB), all `--safe` and imported by `Abstract.agda`; `Everything.Abstract` 9.0 s, 0.97 GB. Deviation from the draft: the two derivative theorems moved out of `Entire` into `Derivative` (`module Derivatives arch C`), and the split into `Shift` and `Powers` is new.
 - `Shift`: `cons`, `summable-drop`, `summable-cons`, `Converges-pre k : Converges (f (k + ·)) l → Converges f (l + Σ[< k ] f)`.
