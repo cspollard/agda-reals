@@ -33,7 +33,7 @@ progress:
 # Rebuild when any source changes; Everything.html is rewritten on every run
 # (the html/ directory's own mtime does not track overwritten pages).
 html: html/Everything.html
-html/Everything.html: $(AGDA_FILES)
+html/Everything.html: check $(AGDA_FILES)
 	$(AGDA) --html --html-dir ./html $(AGDA_RTS) src/Everything.agda
 
 htmlserve: html
