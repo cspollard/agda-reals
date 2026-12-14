@@ -46,4 +46,5 @@ import Data.Real.Abstract.Exp.Log.Bundles
 import Data.Real.Abstract.Exp.Power
 import Data.Real.Abstract.Exp.Power.Sqrt
 import Data.Real.Abstract.Series
+import Data.Real.Abstract.PowerSeries.Sum
 import Data.Real.Abstract.Trig

@@ -351,6 +351,9 @@ src/
     Abstract/Trig/Tan/{Base,Derivative,Arctan}.agda, Trig/Tan/Arctan/Derivative.agda -- M17e: tan x p and the total tan⁺, tan′ = 1 + tan², strict increase on [- c , c], arctan by exact-ivt, its laws, arctan′ and uniform continuity
     Abstract/Trig/Arc.agda, Trig/Arc/{Base,Derivative}.agda -- M17f: sin strictly increasing on [- π/2 , π/2 ], arcsin = f⁻¹ and arccos = π/2 - arcsin with laws, uniform continuity, arcsin′ and arccos′ on [a, b] ⊂ (-1, 1)
     Bishop/Instances/Trig.agda         -- M17g: sin, cos, π, tan, arctan, arcsin, arccos and their derivatives for Bishop's reals (Abstract/Trig/Series/Elementary supplies them abstractly)
+    Abstract/PowerSeries/Sum.agda      -- M18a: total sum Σ∞ S of an IsAbsSummable series, its algebra (+, scalar, neg), congruence, interleaving zeros
+    Abstract/PowerSeries/Entire.agda   -- M18b: IsEntire c, eval, deriv and integ of coefficients, termwise derivative and antiderivative (IsDerivative on every [ l , u ])
+    Abstract/Erf.agda                  -- M18c: erf₀ = eval (integ gcoef), erf = κ * erf₀ (κ * √π = 2), erf′ = κ exp (- x²), oddness, strict increase, uniform continuity
     Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
     Specification/Cut.agda             -- M13d: IsCut on predicates of ℚ (no field)
     Specification/Bundles.agda         -- M13d: CauchyReals, DedekindReals
@@ -1466,6 +1469,72 @@ Deviations: (1) the Pythagorean identity is a field and parity is derived, with 
 `Structures` (the record's parameters are `F L sin cos`). **Deferred to stage d** (they need the series, not the abstract structure): `x - x³/6 ≤ sin x` for `0 ≤ x` and the upper bound `cos 2 ≤ -1/3`, `sin > 0` on `(0, 2]`; `1 - x²/2 ≤ cos x`
 and `sin x ≤ x` are done abstractly. Lessons: `{- t}` starts a comment (write `{(- t)}`); `∣ expTerm ∣ x ∣ i ∣` does not parse (write `expTerm (∣ x ∣) i`); a where-bound `a` clashes with the Level variable; the ring solver cannot use `1# + 1# ≈ 2`
 (pass `1#` as a variable, or state laws with `u + u`); to use a hypothesis like `q + q ≈ 1#` solve to a form with `(q :+ q)` and rewrite.
+
+**M18 – Power series and the error function.** `erf` for the abstract reals, with no
+integration theory, requested 2026-12-14. `erf x = κ · Σ (-1)ᵏ x²ᵏ⁺¹ / (k! (2k+1))` with
+`κ · √π = 2`: the antiderivative power series of the Gaussian, so `erf′ = κ exp (- x²)`
+comes from termwise differentiation. Over an Archimedean Cauchy-complete field with a
+lattice, in `Data/Real/Abstract`, under the M13 constraints. Types-first drafts of all three
+modules exist (WIP: `--allow-unsolved-metas`, no `--safe`; not yet imported by the index
+module `Abstract.agda`, which happens when each stage's holes are filled).
+
+Why a power-series layer first: M17 built sin and cos as hand-rolled series, and `Converges`
+is a relation (every statement carries "let `l` be the sum" and a `Converges-unique` call).
+A total `Σ∞` and a generic entire-series theory serve erf and later `sinh`, `cosh`, Bessel
+functions and the like.
+
+*a. Sums* (`Abstract/PowerSeries/Sum`, `module Sums arch C`).
+- `Σ∞ S` for `S : IsAbsSummable f` (`sum-exists`), `Σ∞-conv`, `Σ∞-≈` (any limit is the
+  sum), `Σ∞-cong` (independent of the witness and of `f` up to ≈).
+- Closure of `IsAbsSummable` under `+`, scalar multiples and negation, with `Σ∞-+`,
+  `Σ∞-scale`, `Σ∞-neg`.
+- `interleave f` (g 2k = f k, g (2k+1) = 0), `summable-interleave`, `Σ∞-interleave`.
+
+*b. Entire series* (`Abstract/PowerSeries/Entire`, `module Entire arch C`).
+- `IsEntire c`: for every `K : ℕ`, `Σ ∣ c n ∣ * Kⁿ` is absolutely summable. Summability at
+  every `x` by comparison with `K ≥ ∣ x ∣` (`term-summable`); `eval E x = Σ∞ …`;
+  `eval-cong` in the coefficients.
+- `deriv c n = (n+1) c (n+1)` and `integ c`, with `integ c 0 = 0`, `integ c (n+1) = c n / (n+1)`
+  (as `c n * 1/[1+ n ]`); both preserve `IsEntire` (the bound `n Kⁿ⁻¹ ≤ (K+1)ⁿ`);
+  `deriv (integ c) ≈ c` pointwise.
+- Headline: `entire-derivative : IsDerivative l u (eval E) (eval (deriv-entire E))` for every
+  `l u`, and `integ-derivative`. Estimate: binomial bounds as in M10 `Recentre` / M17
+  `Series/Binomial`; the remainder is dominated by a tail of `Σ ∣ c n ∣ (n(n-1)/2) Kⁿ⁻²` hence
+  `K′ ∣ y − x ∣²`, giving a Lipschitz-type `IsDerivative` modulus.
+
+*c. The error function* (`Abstract/Erf`, `module Erfs arch C N exp-series S π 0<π κ κ-spec`).
+- `gcoef` (coefficients of `exp (- x²)`: `g 0 = 1`, `g 1 = 0`, `g (n+2) = - g n · 1/[1+ ⌊ n/2 ⌋ ]`),
+  `ecoef = integ gcoef`; `gcoef-entire`; `gauss : eval gcoef-entire x ≈ exp (- (x * x))`
+  (through `Σ∞-interleave` and the `expTerm` series for `exp (- x²)`).
+- `erf₀ = eval ecoef-entire`, `erf = κ * erf₀`; `erf₀-0`, `erf₀-odd`;
+  `erf-derivative : IsDerivative l u erf (λ x → κ * exp (- (x * x)))`; `κ-pos`;
+  `erf-increasing : IsStrictlyIncreasing l u erf`; `erf-uc`.
+- Then `erf⁻¹` from M15a's inverse (`Abstract/Inverse`) as for arcsin, if wanted.
+
+*d. Bishop* (`Data/Real/Bishop/Instances/Erf`): erf for Bishop's reals, applied abstractly
+first as in M17g (never pass a model-specific numerical fact across a concrete
+instantiation), with `κ` built from `#⇒invertible` on `√ π`.
+
+*Design decisions* (drafted 2026-12-14; flagged to the user).
+1. WIP drafts use `{-# OPTIONS --without-K --allow-unsolved-metas #-}`, the Makefile's WIP
+   convention: `make progress` loads them, `make check` fails until `--safe` is restored.
+2. `exp` is a module parameter with its series model `∀ x → Converges (expTerm x) (exp x)`,
+   as sin and cos are in `Trig.Series`. (Deriving it from `IsNaturalExp` would be harder.)
+3. `κ` is a parameter with `κ * √π ≈ 2`: the layer has no built-in division.
+4. `IsEntire` quantifies over natural `K`, not a radius: it is what `deriv` and `integ`
+   need, and the entire case is all that erf needs.
+
+*Deferred / out of scope.* The limit `erf x → 1` needs the Gaussian integral
+`∫ e^(-t²) = √π / 2`; with no integration theory this is a separate, larger task (a
+Wallis-product or Γ(1/2) argument; three to five stages). Elementary tail bounds
+(`erfc`) are a possible follow-up.
+
+*Order of work:* a, b, c, d. Each stage is committed once `make check` and `make layout`
+pass with its modules hole-free and `--safe`.
+*Done when* Bishop's reals have `erf` with oddness, `erf′`, strict increase and uniform
+continuity.
+*Status: **a done** (2026-12-14); b, c: drafts typecheck with holes; implementation in progress.*
+(a) `Abstract/PowerSeries/Sum` (`--safe`, 5.1 s, 0.56 GB; `Everything.Abstract` 9.0 s, 1.14 GB), imported by `Abstract.agda`. `module Sums arch C`: `Σ∞`, `Σ∞-conv`, `Σ∞-≈`, `Σ∞-cong`; witnesses `summable-+` (common index `N k = Nf (k ⊗ 1) ⊔ Ng (k ⊗ 1)`, tail by induction on `≤′` with `∣ f + g ∣ ≤ ∣ f ∣ + ∣ g ∣`), `summable-scale` (`T m = Tf m * (q + 1)` with `∣ c ∣ ≤ q + 1`, `N k = Nf (k ⊗ q)`, `1/[1+]-⊗`), `summable-neg`; `Σ∞-+`, `Σ∞-scale`, `Σ∞-neg` all through `Σ∞-≈` (no re-proved limit laws). Interleaving is by the shift recursion `interleave f (suc (suc n)) = interleave (f ∘ suc) n`, so `interleave-sum : Σ[< n ] interleave f ≈ Σ[< ⌈ n /2⌉ ] f` is one recursion with `Σ-split`, no parity case analysis; `summable-interleave` has `M = Mf + Mf`, `T m = Tf ⌈ m /2⌉`, `N k = Nf k + Nf k` (`half-ge : K + K ≤ n → K ≤ ⌈ n /2⌉`); `Converges-interleave`, `Σ∞-interleave`. Deviation: none; `Σ∞-cong` replaces the planned `Σ∞-irrel`. Lesson: `a` is the level variable, so do not name a local `a`; `∣∣≤-zero` is not exported from `Series.Convergence`, use `∣∣≤-intro`.
 
 **Unattended-run rules (M16, M17; the user's decisions of 2026-12-12).**
 - Commit and push to `main` after each stage that passes `make check` and `make layout`.
