@@ -154,6 +154,21 @@ module Derivatives (arch : IsArchimedean) (C : IsCauchyComplete) where
             := cc :* (((y :* (y :* Y)) :- (x :* (x :* X))) :- (((con (+ 1) :+ (con (+ 1) :+ m′)) :* (x :* X)) :* (y :- x))))
             refl c′ x y (x ^ m) (y ^ m) (fromℕ m)
 
+  -- every x ∈ [ l , u ] has ∣ x ∣ ≤ K for one natural K
+  interval-bound : ∀ l u → Σ[ K ∈ ℕ ] (∀ {x} → x ∈[ l , u ] → ∣ x ∣ ≤ fromℕ K)
+  interval-bound l u = proj₁ Kh , ∈-bound
+    where
+    Kh : Σ[ K ∈ ℕ ] ((∣ l ∣ + ∣ u ∣) ≤ fromℕ K)
+    Kh = bound-ℕ arch (∣ l ∣ + ∣ u ∣)
+    ∣u∣≤ : ∣ u ∣ ≤ (∣ l ∣ + ∣ u ∣)
+    ∣u∣≤ = ≤-respˡ-≈ (+-identityˡ ∣ u ∣) (+-mono-≤-≤ (0≤∣x∣ l) (≤-refl {∣ u ∣}))
+    ∣l∣≤ : ∣ l ∣ ≤ (∣ l ∣ + ∣ u ∣)
+    ∣l∣≤ = ≤-respˡ-≈ (+-identityʳ ∣ l ∣) (+-mono-≤-≤ (≤-refl {∣ l ∣}) (0≤∣x∣ u))
+    ∈-bound : ∀ {x} → x ∈[ l , u ] → ∣ x ∣ ≤ fromℕ (proj₁ Kh)
+    ∈-bound {x} x∈ = ∣∣≤-intro
+      (≤-trans {x} {u} {fromℕ (proj₁ Kh)} (_∈[_,_].hi x∈) (≤-trans {u} {∣ u ∣} {fromℕ (proj₁ Kh)} (x≤∣x∣ u) (≤-trans {∣ u ∣} {∣ l ∣ + ∣ u ∣} {fromℕ (proj₁ Kh)} ∣u∣≤ (proj₂ Kh))))
+      (≤-trans { - x} { - l} {fromℕ (proj₁ Kh)} (-‿anti-≤ (_∈[_,_].lo x∈)) (≤-trans { - l} {∣ l ∣} {fromℕ (proj₁ Kh)} (-x≤∣x∣ l) (≤-trans {∣ l ∣} {∣ l ∣ + ∣ u ∣} {fromℕ (proj₁ Kh)} ∣l∣≤ (proj₂ Kh))))
+
   -- headline: termwise differentiation on every compact interval
   entire-derivative : ∀ {c} (E : IsEntire c) l u → IsDerivative l u (eval E) (eval (deriv-entire E))
   entire-derivative {c} E l u = record { ω = λ n → n ⊗ B ; est = est }

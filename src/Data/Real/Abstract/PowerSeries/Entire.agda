@@ -99,6 +99,14 @@ module Entire (arch : IsArchimedean) (C : IsCauchyComplete) where
   eval-cong : ∀ {c d} (E : IsEntire c) (E′ : IsEntire d) → (∀ n → c n ≈ d n) → ∀ x → eval E x ≈ eval E′ x
   eval-cong E E′ h x = Σ∞-cong (term-summable E x) (term-summable E′ x) (λ i → *-cong (h i) refl)
 
+  -- congruence in the argument
+  ^-cong : ∀ {x y} → x ≈ y → ∀ n → (x ^ n) ≈ (y ^ n)
+  ^-cong h zero    = refl
+  ^-cong h (suc n) = *-cong h (^-cong h n)
+
+  eval-cong-arg : ∀ {c} (E : IsEntire c) {x y} → x ≈ y → eval E x ≈ eval E y
+  eval-cong-arg {c} E {x} {y} h = Σ∞-cong (term-summable E x) (term-summable E y) (λ i → *-cong refl (^-cong h i))
+
   deriv-entire : ∀ {c} → IsEntire c → IsEntire (deriv c)
   deriv-entire {c} E = record { summable = λ K → comparison (summable-drop (IsEntire.summable E (suc K))) (cmp K) }
     where

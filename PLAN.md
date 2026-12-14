@@ -356,7 +356,7 @@ src/
     Abstract/PowerSeries/Powers.agda   -- M18b: ∣ x ^ n ∣ ≤ K ^ n, bernoulli, the second-order remainder Rem and Rem-bound
     Abstract/PowerSeries/Entire.agda   -- M18b: IsEntire c, eval, deriv and integ of coefficients and their preservation of IsEntire, deriv (integ c) ≈ c
     Abstract/PowerSeries/Derivative.agda -- M18b: termwise derivative and antiderivative (IsDerivative on every [ l , u ])
-    Abstract/Erf.agda                  -- M18c: erf₀ = eval (integ gcoef), erf = κ * erf₀ (κ * √π = 2), erf′ = κ exp (- x²), oddness, strict increase, uniform continuity
+    Abstract/Erf.agda                  -- M18c: gc, gcoef = interleave gc, erf₀ = eval (integ gcoef), erf = κ * erf₀ (κ * √π = 2), gauss, oddness, erf′ = κ exp (- x²), strict increase on [ l , u ] (l < u), uniform continuity
     Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
     Specification/Cut.agda             -- M13d: IsCut on predicates of ℚ (no field)
     Specification/Bundles.agda         -- M13d: CauchyReals, DedekindReals
@@ -1478,8 +1478,8 @@ integration theory, requested 2026-12-14. `erf x = κ · Σ (-1)ᵏ x²ᵏ⁺¹ 
 `κ · √π = 2`: the antiderivative power series of the Gaussian, so `erf′ = κ exp (- x²)`
 comes from termwise differentiation. Over an Archimedean Cauchy-complete field with a
 lattice, in `Data/Real/Abstract`, under the M13 constraints. Types-first drafts of all three
-modules exist (WIP: `--allow-unsolved-metas`, no `--safe`; not yet imported by the index
-module `Abstract.agda`, which happens when each stage's holes are filled).
+modules exist; each is imported by the index module `Abstract.agda` once its holes are filled
+(a, b, c are).
 
 Why a power-series layer first: M17 built sin and cos as hand-rolled series, and `Converges`
 is a relation (every statement carries "let `l` be the sum" and a `Converges-unique` call).
@@ -1536,7 +1536,7 @@ Wallis-product or Γ(1/2) argument; three to five stages). Elementary tail bound
 pass with its modules hole-free and `--safe`.
 *Done when* Bishop's reals have `erf` with oddness, `erf′`, strict increase and uniform
 continuity.
-*Status: **a done** (2026-12-14); **b done** (2026-12-14); c: draft typechecks with holes; implementation next.*
+*Status: **a done** (2026-12-14); **b done** (2026-12-14); **c done** (2026-12-14); d next.*
 (a) `Abstract/PowerSeries/Sum` (`--safe`, 5.1 s, 0.56 GB; `Everything.Abstract` 9.0 s, 1.14 GB), imported by `Abstract.agda`. `module Sums arch C`: `Σ∞`, `Σ∞-conv`, `Σ∞-≈`, `Σ∞-cong`; witnesses `summable-+` (common index `N k = Nf (k ⊗ 1) ⊔ Ng (k ⊗ 1)`, tail by induction on `≤′` with `∣ f + g ∣ ≤ ∣ f ∣ + ∣ g ∣`), `summable-scale` (`T m = Tf m * (q + 1)` with `∣ c ∣ ≤ q + 1`, `N k = Nf (k ⊗ q)`, `1/[1+]-⊗`), `summable-neg`; `Σ∞-+`, `Σ∞-scale`, `Σ∞-neg` all through `Σ∞-≈` (no re-proved limit laws). Interleaving is by the shift recursion `interleave f (suc (suc n)) = interleave (f ∘ suc) n`, so `interleave-sum : Σ[< n ] interleave f ≈ Σ[< ⌈ n /2⌉ ] f` is one recursion with `Σ-split`, no parity case analysis; `summable-interleave` has `M = Mf + Mf`, `T m = Tf ⌈ m /2⌉`, `N k = Nf k + Nf k` (`half-ge : K + K ≤ n → K ≤ ⌈ n /2⌉`); `Converges-interleave`, `Σ∞-interleave`. Deviation: none; `Σ∞-cong` replaces the planned `Σ∞-irrel`. Lesson: `a` is the level variable, so do not name a local `a`; `∣∣≤-zero` is not exported from `Series.Convergence`, use `∣∣≤-intro`.
 (b) Modules `PowerSeries/Shift` (3.6 s, 0.54 GB), `Powers` (3.3 s, 0.45 GB), `Entire` (3.6 s, 0.51 GB), `Derivative` (4.0 s, 0.58 GB), all `--safe` and imported by `Abstract.agda`; `Everything.Abstract` 9.0 s, 0.97 GB. Deviation from the draft: the two derivative theorems moved out of `Entire` into `Derivative` (`module Derivatives arch C`), and the split into `Shift` and `Powers` is new.
 - `Shift`: `cons`, `summable-drop`, `summable-cons`, `Converges-pre k : Converges (f (k + ·)) l → Converges f (l + Σ[< k ] f)`.
@@ -1545,6 +1545,10 @@ continuity.
 - `Derivative`: `pd`, `Converges-abs-≤`, `sx-conv` (the derivative series shifted by `Converges-pre 1`), `remainder-bound : ∣ (f y - f x) - (y - x) f′ x ∣ ≤ (∣ y - x ∣ * ∣ y - x ∣) * Σ∞ S₂`, where `S₂` is the second derivative's summability witness at `K` (terms `m ≥ 2` against `Rem-bound`, a shifted majorant by `Converges-pre 2`, the terms `n = 0, 1` vanish by the ring solver); `entire-derivative` with modulus `ω n = n ⊗ B` (`B ≥ Σ∞ S₂`, `1/[1+]-⊗`); `integ-derivative` by `derivative-resp-f′`.
 - No `2nd derivative` theorem was needed beyond `IsEntire (deriv (deriv c))`.
 Lessons: `eval E y + - eval E x` does not parse (`+ -` reads as the integer prefix `+_`): write `(… + (- …))`; `≤-respˡ-≈` is `x ≈ y → x ≤ z → y ≤ z` (to convert `x ≤ z` into `y ≤ z`, pass `x ≈ y`).
+(c) `Abstract/Erf` (`--safe`, 6.6 s, 0.81 GB; `Everything.Abstract` 8.5 s, 1.11 GB), imported by `Abstract.agda`; `Entire` gained `^-cong` and `eval-cong-arg` (congruence in the argument) and `Derivative` gained `interval-bound` (one natural `K` with `∣ x ∣ ≤ K` on `[ l , u ]`, used by `erf-increasing`; `entire-derivative` keeps its own local copy of the same argument). `module Erfs arch C N exp-series S π κ κ-spec`.
+- Deviation from the draft: the Gaussian coefficients are now `gcoef = interleave gc` with `gc k = (-1)^k / k!` (`gc (k + 1) = - (gc k * 1/[1+ k ])`), not the `⌊ n /2⌋` recursion; `gc` is top level, `gcoef` and `ecoef = integ gcoef` live in `Erfs` since `interleave` needs `arch C`. `0<π` is no longer a parameter (`κ-pos` needs only `κ * √π ≈ 2` and `0 ≤ √π`).
+- `interleave-cong`, `interleave-pow : interleave f n * (c * x ^ n) ≈ interleave (λ j → f j * (c * (x * x) ^ j)) n` (two-step induction generalising `f` and `c`), `gc-exp : expTerm (- t) k ≈ gc k * t ^ k`, hence the one pointwise lemma `gcoef-term : term gcoef x n ≈ interleave (expTerm (- (x * x))) n`, used twice: `gcoef-entire` (comparison with `summable-interleave (expTerm-summable (- K²))`) and `gauss : eval gcoef-entire x ≈ exp (- (x * x))` (`Converges-interleave` of the `exp` series).
+- `erf₀-0` (every term vanishes at 0), `erf₀-odd` (`termodd` from `odd-pow : interleave f m * (- x) ^ suc m ≈ - (interleave f m * x ^ suc m)`, again a two-step induction), `erf-derivative = derivative-const-* κ … (derivative-resp-f′ gauss (integ-derivative …))`, `κ-pos` (`0<*⇒0<ˡ`), `erf-cong`, `erf-increasing l u l<u` (`derivative⇒strictly-increasing` with the lower bound `κ exp (- b) ≤ κ exp (- x²)` on `[ l , u ]`, `x² ≤ b = K * K`, and `small-ℕ`), `erf-uc l u l<u`. Deviation: `erf-increasing` and `erf-uc` take `l < u` (the existing `derivative⇒strictly-increasing` does). Deferred: none.
 
 **Unattended-run rules (M16, M17; the user's decisions of 2026-12-12).**
 - Commit and push to `main` after each stage that passes `make check` and `make layout`.
