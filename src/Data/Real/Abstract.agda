@@ -47,4 +47,8 @@ import Data.Real.Abstract.Exp.Power
 import Data.Real.Abstract.Exp.Power.Sqrt
 import Data.Real.Abstract.Series
 import Data.Real.Abstract.PowerSeries.Sum
+import Data.Real.Abstract.PowerSeries.Shift
+import Data.Real.Abstract.PowerSeries.Powers
+import Data.Real.Abstract.PowerSeries.Entire
+import Data.Real.Abstract.PowerSeries.Derivative
 import Data.Real.Abstract.Trig
