@@ -83,9 +83,9 @@ derivative-pow arch {l} {u} l<u (suc n) =
                refl x (x ^ n) (fromℕ n))
     (derivative-*′ arch l<u (derivative-id {l} {u}) (derivative-pow arch l<u n))
 
-sqrt-derivative : IsArchimedean → ∀ {√_} → IsSqrt F L √_ → ∀ {a b} → 0# < a → ∀ g′ →
+sqrt-derivative : IsArchimedean → ∀ {√_} → IsSqrt F L √_ → ∀ {a b} → 0# < a → ∀ {g′} →
                   (∀ x → x ∈[ a , b ] → (g′ x * ((√ x) + (√ x))) ≈ 1#) → IsDerivative a b √_ g′
-sqrt-derivative arch {√_} S {a} {b} 0<a g′ spec =
+sqrt-derivative arch {√_} S {a} {b} 0<a {g′} spec =
   inverse-derivative arch {l = √ a} {u = √ b} {c = a} {d = b} {f = λ t → t * t} {f′ = λ t → t + t} {g = √_} {g′ = g′}
     (strictly-increasing-mono (√-nonneg a) ≤-refl (sq-strictly-increasing arch (√-nonneg b)))
     derivative-sq (proj₁ mb) lb gmaps ginv spec
@@ -105,9 +105,9 @@ sqrt-derivative arch {√_} S {a} {b} 0<a g′ spec =
   ginv : ∀ y → y ∈[ a , b ] → ((√ y) * (√ y)) ≈ y
   ginv y y∈ = √-square (<⇒≤ (<-≤-trans 0<a (_∈[_,_].lo y∈)))
 
-root-derivative : IsArchimedean → ∀ {n r} → IsRoot F L n r → ∀ {a b} → 0# < a → a < b → ∀ g′ →
+root-derivative : IsArchimedean → ∀ {n r} → IsRoot F L n r → ∀ {a b} → 0# < a → a < b → ∀ {g′} →
                   (∀ x → x ∈[ a , b ] → (g′ x * (fromℕ (suc n) * ((r x) ^ n))) ≈ 1#) → IsDerivative a b r g′
-root-derivative arch {n} {r} R {a} {b} 0<a a<b g′ spec =
+root-derivative arch {n} {r} R {a} {b} 0<a a<b {g′} spec =
   inverse-derivative arch {l = r a} {u = r b} {c = a} {d = b}
     {f = λ t → t ^ suc n} {f′ = λ t → fromℕ (suc n) * (t ^ n)} {g = r} {g′ = g′}
     S (derivative-pow arch ra<rb n) (proj₁ mb) lb gmaps ginv spec

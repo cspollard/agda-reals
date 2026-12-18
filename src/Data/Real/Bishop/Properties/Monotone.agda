@@ -78,8 +78,8 @@ open import Algebra.Properties.Ring (CommutativeRing.ring +-*-commutativeRing)
 ------------------------------------------------------------------------
 -- Multiplication
 
-positive-*⇒awayFromZeroʳ : ∀ w z → Positive (w * z) → AwayFromZero z
-positive-*⇒awayFromZeroʳ w z p = positive-*⇒awayFromZeroˡ z w (0<⇒positive {z * w}
+positive-*⇒awayFromZeroʳ : ∀ {w} {z} → Positive (w * z) → AwayFromZero z
+positive-*⇒awayFromZeroʳ {w} {z} p = positive-*⇒awayFromZeroˡ (0<⇒positive {z * w}
   (<-respʳ-≃ {0ℝ} {w * z} {z * w} (*-comm w z) (positive⇒0< {w * z} p)))
 
 -- z (y - x) ≃ z y - z x, stated with our _-_ (stdlib's x[y-z]≈xy-xz
@@ -102,8 +102,8 @@ positive-*⇒awayFromZeroʳ w z p = positive-*⇒awayFromZeroˡ z w (0<⇒positi
 -- combination of signs contradicts 0 ≤ x, 0 ≤ y or x y < 0.
 0≤-* : ∀ {x y} → 0ℝ ≤ x → 0ℝ ≤ y → 0ℝ ≤ x * y
 0≤-* {x} {y} 0≤x 0≤y = ≯⇒≤ {0ℝ} {x * y} λ xy<0 → signs xy<0
-  (awayFromZero⇒#0 { - x} (positive-*⇒awayFromZeroˡ (- x) y (P xy<0)))
-  (awayFromZero⇒#0 {y} (positive-*⇒awayFromZeroʳ (- x) y (P xy<0)))
+  (awayFromZero⇒#0 { - x} (positive-*⇒awayFromZeroˡ (P xy<0)))
+  (awayFromZero⇒#0 {y} (positive-*⇒awayFromZeroʳ (P xy<0)))
   where
   P : x * y < 0ℝ → Positive (- x * y)
   P xy<0 = 0<⇒positive { - x * y}

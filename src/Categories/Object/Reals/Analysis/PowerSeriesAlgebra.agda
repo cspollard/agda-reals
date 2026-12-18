@@ -174,13 +174,13 @@ psumP-scale {Γ} k a = psum-resp {v = (k ∘ π₁) ∘ π₁ · pterm a} (ext �
   ○ ext (λ {E} p n → psum-scale (k ∘ π₁) (pterm a) p n
     ○ ⟺ (∘-· _ _ _ ○ H.*-congʳ E (pullʳ (pullʳ project₁) ○ sym-assoc)))
 
-series-+ : ∀ {a b : Γ ×ᶜ N ⇒ C} (g : Δ ⇒ Γ) {x l m : Δ ⇒ C} →
+series-+ : ∀ {a b : Γ ×ᶜ N ⇒ C} {g : Δ ⇒ Γ} {x l m : Δ ⇒ C} →
            Converges (At a g x) l → Converges (At b g x) m → Converges (At (a + b) g x) (l + m)
-series-+ {a = a} {b} g ca cb = limit-resp (⟺ ((psumP-+ a b ⟩∘⟨refl) ○ ∘-+ _ _ _)) refl (limit-+ ca cb)
+series-+ {a = a} {b} {g} ca cb = limit-resp (⟺ ((psumP-+ a b ⟩∘⟨refl) ○ ∘-+ _ _ _)) refl (limit-+ ca cb)
 
-series-scale : ∀ (k : Γ ⇒ C) {a : Γ ×ᶜ N ⇒ C} (g : Δ ⇒ Γ) {x l : Δ ⇒ C} →
+series-scale : ∀ (k : Γ ⇒ C) {a : Γ ×ᶜ N ⇒ C} {g : Δ ⇒ Γ} {x l : Δ ⇒ C} →
                Converges (At a g x) l → Converges (At (k ∘ π₁ · a) g x) (k ∘ g · l)
-series-scale {Δ = Δ} k {a} g {x} ca = limit-resp eq refl (limit-· (limit-const (k ∘ g)) ca)
+series-scale {Δ = Δ} k {a} {g} {x} ca = limit-resp eq refl (limit-· (limit-const (k ∘ g)) ca)
   where
   eq : (k ∘ g) ∘ π₁ · At a g x ≈ At (k ∘ π₁ · a) g x
   eq = ⟺ ((psumP-scale k a ⟩∘⟨refl) ○ ∘-· _ _ _

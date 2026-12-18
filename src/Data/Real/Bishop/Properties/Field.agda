@@ -133,7 +133,7 @@ inv-cong {x} {y} x#0 y#0 x≃y =
 
 invertible⇒# : ∀ {x y} → Invertible 1ℝ _*_ (x - y) → x # y
 invertible⇒# {x} {y} (z , _ , wz≃1) = -#0⇒# {x} {y} (awayFromZero⇒#0 {x - y}
-  (positive-*⇒awayFromZeroˡ (x - y) z (0<⇒positive {(x - y) * z}
+  (positive-*⇒awayFromZeroˡ (0<⇒positive {(x - y) * z}
     (<-respʳ-≃ {0ℝ} {1ℝ} {(x - y) * z} (≃-sym wz≃1) 0<1))))
 
 ------------------------------------------------------------------------
@@ -160,7 +160,7 @@ inv-unique {x} {y} x#0 xy≃1 =
 
 -- A factor of a product equal to one is apart from zero.
 *≃1⇒#0 : ∀ {x y} → x * y ≃ 1ℝ → x # 0ℝ
-*≃1⇒#0 {x} {y} xy≃1 = awayFromZero⇒#0 {x} (positive-*⇒awayFromZeroˡ x y
+*≃1⇒#0 {x} {y} xy≃1 = awayFromZero⇒#0 {x} (positive-*⇒awayFromZeroˡ
   (0<⇒positive {x * y} (<-respʳ-≃ {0ℝ} {1ℝ} {x * y} (≃-sym xy≃1) 0<1)))
 
 inv-#0 : ∀ x (x#0 : x # 0ℝ) → inv x x#0 # 0ℝ
@@ -224,12 +224,12 @@ inv-neg {x} x#0 nx#0 =
 #-*-cancel : ∀ {x y} → (x * y) # 0ℝ → x # 0ℝ × y # 0ℝ
 #-*-cancel {x} {y} (inj₂ 0<xy) =
   let p = 0<⇒positive {x * y} 0<xy
-  in awayFromZero⇒#0 {x} (positive-*⇒awayFromZeroˡ x y p) , awayFromZero⇒#0 {y} (positive-*⇒awayFromZeroʳ x y p)
+  in awayFromZero⇒#0 {x} (positive-*⇒awayFromZeroˡ p) , awayFromZero⇒#0 {y} (positive-*⇒awayFromZeroʳ p)
 #-*-cancel {x} {y} (inj₁ xy<0) =
   let p = 0<⇒positive {(- x) * y}
             (<-respʳ-≃ {0ℝ} { - (x * y)} {(- x) * y} (-‿distribˡ-* x y) (neg-<0 {x * y} xy<0))
-  in awayFromZero⇒#0 {x} (awayFromZero-neg {x} (positive-*⇒awayFromZeroˡ (- x) y p))
-   , awayFromZero⇒#0 {y} (positive-*⇒awayFromZeroʳ (- x) y p)
+  in awayFromZero⇒#0 {x} (awayFromZero-neg {x} (positive-*⇒awayFromZeroˡ p))
+   , awayFromZero⇒#0 {y} (positive-*⇒awayFromZeroʳ p)
 
 ------------------------------------------------------------------------
 -- Bundles

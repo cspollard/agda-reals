@@ -305,3 +305,26 @@ What this says:
 
 Rule: irrelevance or `Prop` for proof fields that are only *carried* and never *used* to build relevant data; `opaque` for data whose unfolding is the cost; `Decidable` only for closed instances with a cheap procedure.
 Caveats: fixed workloads on one machine; 1 and 4 are small, and the 3000-instance runs hit the 2 GB heap or the timeout, so those numbers measure top-level-declaration count more than proofs. The cause of 2's cost was identified by removing the comparison, not by profiling.
+
+## Implicit versus explicit arguments: the convention and its measured cost
+
+**Rule.** An argument is implicit when it is certain from the other arguments, that is, when its
+name occurs in the type of a later explicit argument and Agda can solve for it. It stays explicit
+in two cases. (1) Inference fails: the name sits under a defined function (`_*_`, `_·⁺_`), a
+projection (`e₁ c`) or `⟨_,_⟩`, none of which is injective. No comment is needed; the signature
+simply does not typecheck as implicit. (2) The flip typechecks but is slower, because unification
+must solve the argument through such an operation. These carry a `-- explicit: <reason>` comment
+with the measured times.
+
+**Audit result.** Two passes over every top-level signature (names that are a bare token in a
+later explicit type, then names occurring only nested in one), each module timed against a
+baseline: 88 definitions in 75 files were flipped, with `make check` passing after each pass
+(19.5 and 20.6 min). The only performance exception found is `recentre` in
+`Categories/Object/Reals/Analysis/Recentre.agda` (`g` implicit: 6.3 s to 8.1 s). Most other
+candidates fail inference outright. Slow flips are therefore rare; the earlier rules in this file
+(pass implicits under non-injective operations) concern call sites, not signatures.
+
+**Method.** `scripts/implicit-scan.py` finds candidates, `scripts/implicit-apply.py` rewrites a
+signature, its clauses and every call site and keeps the change only if the module and all its
+dependents typecheck without slowdown, and `scripts/implicit-run-all.py` runs it over the library
+in dependency order. A module that exceeds 150 s counts as a failure.

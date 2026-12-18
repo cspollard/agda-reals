@@ -218,4 +218,4 @@ derivative-∘ {l} {u} {c} {d} {f} {f′} {g} {g′} Kf′ Kg′ maps bf′ bg�
                 := (gfy :- gfx) :- (gp :* p) :* (y :- x))
        refl (g (f y)) (g (f x)) (g′ (f x)) (f′ x) (f y) (f x) y x)
      (small-+ (small-* {k = λ x _ → g′ (f x)} Kg′ (λ x _ x∈ _ → bg′ (f x) (maps x x∈)) (derivative⇒small Df))
-              (small-∘ {s = remainder g g′} f {K = suc Kf′} maps (derivative⇒lip Kf′ Df bf′) (derivative⇒small Dg))))
+              (small-∘ {s = remainder g g′} {K = suc Kf′} maps (derivative⇒lip Kf′ Df bf′) (derivative⇒small Dg))))

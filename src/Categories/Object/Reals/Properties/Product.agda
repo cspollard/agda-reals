@@ -173,11 +173,11 @@ module Formula {Γ} (L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ))
       let (k ▸ (w , ((a∈ , b∈) , (c∈ , d∈)) , ((rac , rad) , (rbc , rbd))))
             = to (sound Mulᶠ ((tt , g) , q)) h
           ρ = ((tt , g ∘ cover k) , q ∘ cover k) , w
-          un : ∀ (X Y : Q⁴ ⇒ Qᶜ) → ρ ⊨ var 1 ⋈ (X ⊚ var 2) ℚ.‵· (Y ⊚ var 2) →
+          un : ∀ {X Y : Q⁴ ⇒ Qᶜ} → ρ ⊨ var 1 ⋈ (X ⊚ var 2) ℚ.‵· (Y ⊚ var 2) →
                R (q ∘ cover k) ((X ∘ w) ℚ.· (Y ∘ w))
-          un X Y = uncorner (var 1) ((X ⊚ var 2) ℚ.‵· (Y ⊚ var 2)) ρ
+          un {X} {Y} = uncorner (var 1) ((X ⊚ var 2) ℚ.‵· (Y ⊚ var 2)) ρ
       in k , box (πa ∘ w) (πb ∘ w) (πc ∘ w) (πd ∘ w) a∈ b∈ c∈ d∈
-           , ((un πa πc rac , un πa πd rad) , (un πb πc rbc , un πb πd rbd))
+           , ((un rac , un rad) , (un rbc , un rbd))
 
 ------------------------------------------------------------------------
 -- The lower and upper formulas

@@ -89,14 +89,14 @@ module _ {X : Obj} (E : Sub (X ×ᶜ X)) (isEq : IsEquivalenceₛ E) where
     R x y = (x , y) ∈ E
 
     -- forcing at a pair of points is membership
-    at : ∀ {x y} → ⟨ pt X x , pt X y ⟩ ⊩ E → R x y
+    at : ∀ {x y} → ⟨ pt x , pt y ⟩ ⊩ E → R x y
     at p = to (⊩⇔∈ {φ = E}) p tt
 
-    ta : ∀ {x y} → R x y → ⟨ pt X x , pt X y ⟩ ⊩ E
+    ta : ∀ {x y} → R x y → ⟨ pt x , pt y ⟩ ⊩ E
     ta r = from (⊩⇔∈ {φ = E}) (λ _ → r)
 
     R-refl : ∀ x → R x x
-    R-refl x = at (E.reflₛ (pt X x))
+    R-refl x = at (E.reflₛ (pt x))
 
     R-resp : ∀ {x y y′} → Setoid._≈_ X y y′ → R x y → R x y′
     R-resp y≈ (mk∈ w is) = mk∈ w (trans (X ×ᶜ X) is (refl X , y≈))

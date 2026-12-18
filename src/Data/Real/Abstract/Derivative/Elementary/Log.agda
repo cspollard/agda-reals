@@ -103,7 +103,7 @@ log-derivative arch {a} {b} 0<a lg lg′ lgspec lg′spec =
   spec y y∈ = trans (*-cong refl (ginv y y∈)) (lg′spec y y∈)
 
 -- the clamped logarithm on [ a , b ]
-log⁺-derivative : IsArchimedean → ∀ {a b} (0<a : 0# < a) → ∀ lg′ →
+log⁺-derivative : IsArchimedean → ∀ {a b} (0<a : 0# < a) → ∀ {lg′} →
                   (∀ x → x ∈[ a , b ] → (lg′ x * x) ≈ 1#) → IsDerivative a b (log⁺ 0<a) lg′
-log⁺-derivative arch {a} {b} 0<a lg′ spec =
+log⁺-derivative arch {a} {b} 0<a {lg′} spec =
   log-derivative arch 0<a (log⁺ 0<a) lg′ (λ x p x∈ → log⁺-spec 0<a p (_∈[_,_].lo x∈)) spec

@@ -295,12 +295,12 @@ module _ {R : Obj} (add mul : R × R ⇒ R) (zero one : ⊤ ⇒ R) (neg : R ⇒ 
   fromElementLaws : ElementLaws → IsCommutativeRing R
   fromElementLaws laws = record
     { +-isGroup = record
-      { isMonoid = monoid add zero L.+-assoc L.+-identityˡ L.+-identityʳ
+      { isMonoid = monoid L.+-assoc L.+-identityˡ L.+-identityʳ
       ; ι = neg
       ; inverseˡ = ⟺ (L.-‿inverseˡ id) ○ (refl⟩∘⟨ ⟨⟩-cong₂ identityʳ refl)
       ; inverseʳ = ⟺ (L.-‿inverseʳ id) ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl identityʳ)
       }
-    ; ·-isMonoid = monoid mul one L.·-assoc L.·-identityˡ L.·-identityʳ
+    ; ·-isMonoid = monoid L.·-assoc L.·-identityˡ L.·-identityʳ
     ; +-comm = L.+-comm π₂ π₁ ○ elimʳ ⟨⟩-η
     ; ·-comm = L.·-comm π₂ π₁ ○ elimʳ ⟨⟩-η
     ; distribˡ = begin
@@ -319,12 +319,12 @@ module _ {R : Obj} (add mul : R × R ⇒ R) (zero one : ⊤ ⇒ R) (neg : R ⇒ 
     gen : ⟨ ⟨ π₁ ∘ π₁ , π₂ ∘ π₁ ⟩ , π₂ ⟩ ≈ id {(R × R) × R}
     gen = ⟨⟩-cong₂ g-η refl ○ ⟨⟩-η
 
-    monoid : ∀ (μ : R × R ⇒ R) (η : ⊤ ⇒ R) →
+    monoid : ∀ {μ : R × R ⇒ R} {η : ⊤ ⇒ R} →
       (∀ {Γ} (x y z : Γ ⇒ R) → μ ∘ ⟨ μ ∘ ⟨ x , y ⟩ , z ⟩ ≈ μ ∘ ⟨ x , μ ∘ ⟨ y , z ⟩ ⟩) →
       (∀ {Γ} (x : Γ ⇒ R) → μ ∘ ⟨ η ∘ ! , x ⟩ ≈ x) →
       (∀ {Γ} (x : Γ ⇒ R) → μ ∘ ⟨ x , η ∘ ! ⟩ ≈ x) →
       IsMonoid R
-    monoid μ η as idˡ idʳ = record
+    monoid {μ} {η} as idˡ idʳ = record
       { μ = μ
       ; η = η
       ; assoc = begin

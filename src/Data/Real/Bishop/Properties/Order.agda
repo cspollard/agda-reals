@@ -478,8 +478,8 @@ opaque
   unfolding *-seq
 
   -- If w z > 0 then w is bounded away from 0, since ∣z∣ is bounded.
-  positive-*⇒awayFromZeroˡ : ∀ w z → Positive (w * z) → AwayFromZero w
-  positive-*⇒awayFromZeroˡ w z p = awayFromZero-intro w i lt
+  positive-*⇒awayFromZeroˡ : ∀ {w} {z} → Positive (w * z) → AwayFromZero w
+  positive-*⇒awayFromZeroˡ {w} {z} p = awayFromZero-intro w i lt
     where
     e : Σ ℕ λ N → Above (seq (w * z)) N N
     e = pos-eventually p

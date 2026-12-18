@@ -56,8 +56,8 @@ private
 ⋆ : Obj
 ⋆ = record { Carrier = ⊤ ; _≈_ = λ _ _ → ⊤ ; isEquivalence = _ }
 
-pt : (X : Obj) → Carrier X → ⋆ ⇒ X
-pt X x = record { to = λ _ → x ; cong = λ _ → refl X }
+pt : {X : Obj} → Carrier X → ⋆ ⇒ X
+pt {X} x = record { to = λ _ → x ; cong = λ _ → refl X }
 
 -- The empty setoid, to refute an initial stage that has a point.
 ∅ : Obj
@@ -117,9 +117,9 @@ record _∈_ {X : Obj} (x : Carrier X) (φ : Sub X) : Set ℓ where
   -- A mono of setoids is injective (test it on points).
   inj : ∀ {s s′} → Setoid._≈_ X (ιₛ φ ⟨$⟩ s) (ιₛ φ ⟨$⟩ s′) →
         Setoid._≈_ (domₛ φ) s s′
-  inj {s} {s′} eq = ιₛ-mono φ (pt (domₛ φ) s) (pt (domₛ φ) s′) eq {tt}
+  inj {s} {s′} eq = ιₛ-mono φ (pt s) (pt s′) eq {tt}
 
-∈⇔⊩ : ∀ {x : Carrier X} {φ : Sub X} → x ∈ φ ⇔ pt X x ⊩ φ
+∈⇔⊩ : ∀ {x : Carrier X} {φ : Sub X} → x ∈ φ ⇔ pt x ⊩ φ
 ∈⇔⊩ {φ = φ} = mk⇔ (λ e → from (⊩⇔∈ {φ = φ}) (λ _ → e)) (λ p → to (⊩⇔∈ {φ = φ}) p tt)
 
 ∈-≤ : ∀ {x : Carrier X} {φ ψ : Sub X} → φ ≤ₛ ψ → x ∈ φ → x ∈ ψ
@@ -145,8 +145,8 @@ surjective {A} {B} {c} r b =
 
 ∈-^* : ∀ (f : X ⇒ Y) {x : Carrier X} {φ : Sub Y} → x ∈ f ^* φ ⇔ f ⟨$⟩ x ∈ φ
 ∈-^* {X} f {x} {φ} = mk⇔
-  (λ e → to (⊩⇔∈ {φ = φ}) (to (⊩-^* {a = pt X x} f {φ}) (to (∈⇔⊩ {φ = f ^* φ}) e)) tt)
-  (λ e → from (∈⇔⊩ {φ = f ^* φ}) (from (⊩-^* {a = pt X x} f {φ}) (from (⊩⇔∈ {φ = φ}) (λ _ → e))))
+  (λ e → to (⊩⇔∈ {φ = φ}) (to (⊩-^* {a = pt x} f {φ}) (to (∈⇔⊩ {φ = f ^* φ}) e)) tt)
+  (λ e → from (∈⇔⊩ {φ = f ^* φ}) (from (⊩-^* {a = pt x} f {φ}) (from (⊩⇔∈ {φ = φ}) (λ _ → e))))
 
 ------------------------------------------------------------------------
 -- Setoids is a Heyting category: ∀_f T is the subsetoid of those y all
@@ -179,41 +179,41 @@ open HeytingSubobjects-Properties Setoids-Heyting
 ∈-⊤ {X} = from (∈⇔⊩ {φ = ⊤ₛ {X}}) ⊩-⊤
 
 ∈-⊥ : ∀ {x : Carrier X} → x ∈ ⊥ₛ {X} → ⊥
-∈-⊥ {X} {x} e = initial⇒empty (to (⊩-⊥ {a = pt X x}) (to (∈⇔⊩ {φ = ⊥ₛ {X}}) e)) tt
+∈-⊥ {X} {x} e = initial⇒empty (to (⊩-⊥ {a = pt x}) (to (∈⇔⊩ {φ = ⊥ₛ {X}}) e)) tt
 
 ∈-∧ : ∀ {x : Carrier X} {φ ψ : Sub X} → x ∈ φ ∧ₛ ψ ⇔ (x ∈ φ × x ∈ ψ)
 ∈-∧ {X} {x} {φ} {ψ} = mk⇔
-  (λ e → let (p , q) = to (⊩-∧ {a = pt X x} {φ} {ψ}) (to (∈⇔⊩ {φ = φ ∧ₛ ψ}) e)
+  (λ e → let (p , q) = to (⊩-∧ {a = pt x} {φ} {ψ}) (to (∈⇔⊩ {φ = φ ∧ₛ ψ}) e)
          in from (∈⇔⊩ {φ = φ}) p , from (∈⇔⊩ {φ = ψ}) q)
   (λ (p , q) → from (∈⇔⊩ {φ = φ ∧ₛ ψ})
-     (from (⊩-∧ {a = pt X x} {φ} {ψ}) (to (∈⇔⊩ {φ = φ}) p , to (∈⇔⊩ {φ = ψ}) q)))
+     (from (⊩-∧ {a = pt x} {φ} {ψ}) (to (∈⇔⊩ {φ = φ}) p , to (∈⇔⊩ {φ = ψ}) q)))
 
 ∈-∨ : ∀ {x : Carrier X} {φ ψ : Sub X} → x ∈ φ ∨ₛ ψ ⇔ (x ∈ φ ⊎ x ∈ ψ)
 ∈-∨ {X} {x} {φ} {ψ} = mk⇔
-  (λ e → let (c , l , r) = to (⊩-∨ {a = pt X x} {φ} {ψ}) (to (∈⇔⊩ {φ = φ ∨ₛ ψ}) e)
+  (λ e → let (c , l , r) = to (⊩-∨ {a = pt x} {φ} {ψ}) (to (∈⇔⊩ {φ = φ ∨ₛ ψ}) e)
          in case proj₁ (surjective (BinaryCover.covers c) tt) of λ where
               (inj₁ γ) → inj₁ (to (⊩⇔∈ {φ = φ}) l γ)
               (inj₂ γ) → inj₂ (to (⊩⇔∈ {φ = ψ}) r γ))
   (λ where
-     (inj₁ p) → from (∈⇔⊩ {φ = φ ∨ₛ ψ}) (⊩-∨₁ {a = pt X x} {φ} {ψ} (to (∈⇔⊩ {φ = φ}) p))
-     (inj₂ q) → from (∈⇔⊩ {φ = φ ∨ₛ ψ}) (⊩-∨₂ {a = pt X x} {φ} {ψ} (to (∈⇔⊩ {φ = ψ}) q)))
+     (inj₁ p) → from (∈⇔⊩ {φ = φ ∨ₛ ψ}) (⊩-∨₁ {a = pt x} {φ} {ψ} (to (∈⇔⊩ {φ = φ}) p))
+     (inj₂ q) → from (∈⇔⊩ {φ = φ ∨ₛ ψ}) (⊩-∨₂ {a = pt x} {φ} {ψ} (to (∈⇔⊩ {φ = ψ}) q)))
 
 ∈-∃ : ∀ (f : X ⇒ Y) {y : Carrier Y} {φ : Sub X} →
       y ∈ ∃ₛ f φ ⇔ (Σ[ x ∈ Carrier X ] (Setoid._≈_ Y (f ⟨$⟩ x) y × x ∈ φ))
 ∈-∃ {X} {Y} f {y} {φ} = mk⇔
-  (λ e → let (c , b , eq , b⊩) = to (⊩-∃ {a = pt Y y} f {φ}) (to (∈⇔⊩ {φ = ∃ₛ f φ}) e)
+  (λ e → let (c , b , eq , b⊩) = to (⊩-∃ {a = pt y} f {φ}) (to (∈⇔⊩ {φ = ∃ₛ f φ}) e)
              γ = proj₁ (surjective (Cover.covers c) tt)
          in b ⟨$⟩ γ , eq , to (⊩⇔∈ {φ = φ}) b⊩ γ)
   (λ (x , fx≈y , p) → from (∈⇔⊩ {φ = ∃ₛ f φ})
-     (⊩-resp-≈ {a = f ∘ pt X x} {pt Y y} {∃ₛ f φ} fx≈y
-       (⊩-∃-intro f {φ} {pt X x} (to (∈⇔⊩ {φ = φ}) p))))
+     (⊩-resp-≈ {a = f ∘ pt x} {pt y} {∃ₛ f φ} fx≈y
+       (⊩-∃-intro f {φ} {pt x} (to (∈⇔⊩ {φ = φ}) p))))
 
 ∈-⇨ : ∀ {x : Carrier X} {φ ψ : Sub X} → x ∈ φ ⇨ₛ ψ ⇔ (x ∈ φ → x ∈ ψ)
 ∈-⇨ {X} {x} {φ} {ψ} = mk⇔
   (λ e p → to (⊩⇔∈ {φ = ψ})
-     (to (⊩-⇨ {a = pt X x} {φ} {ψ}) (to (∈⇔⊩ {φ = φ ⇨ₛ ψ}) e) id
-       (⊩-resp-≈ {a = pt X x} {pt X x ∘ id} {φ} (refl X) (to (∈⇔⊩ {φ = φ}) p))) tt)
-  (λ h → from (∈⇔⊩ {φ = φ ⇨ₛ ψ}) (from (⊩-⇨ {a = pt X x} {φ} {ψ}) λ g p →
+     (to (⊩-⇨ {a = pt x} {φ} {ψ}) (to (∈⇔⊩ {φ = φ ⇨ₛ ψ}) e) id
+       (⊩-resp-≈ {a = pt x} {pt x ∘ id} {φ} (refl X) (to (∈⇔⊩ {φ = φ}) p))) tt)
+  (λ h → from (∈⇔⊩ {φ = φ ⇨ₛ ψ}) (from (⊩-⇨ {a = pt x} {φ} {ψ}) λ g p →
      from (⊩⇔∈ {φ = ψ}) λ δ → h (to (⊩⇔∈ {φ = φ}) p δ)))
 
 ∈-∀ : ∀ (f : X ⇒ Y) {y : Carrier Y} {φ : Sub X} →

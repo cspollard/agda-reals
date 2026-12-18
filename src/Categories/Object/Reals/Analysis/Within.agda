@@ -122,8 +122,8 @@ module _ {Γ} {ε a b : Γ ⇒ Carrier} where
     (≤-resp-≈ F (∘-− a b h) refl (≤-stable h u))
     (≤-resp-≈ F (∘-− b a h) refl (≤-stable h l))
 
-  within-local : (c : Cover Γ) → W (ε ∘ cover c) (a ∘ cover c) (b ∘ cover c) → W ε a b
-  within-local c (mkWithin u l) = mkWithin
+  within-local : {c : Cover Γ} → W (ε ∘ cover c) (a ∘ cover c) (b ∘ cover c) → W ε a b
+  within-local {c} (mkWithin u l) = mkWithin
     (≤-local c (≤-resp-≈ F (⟺ (∘-− a b (cover c))) refl u))
     (≤-local c (≤-resp-≈ F (⟺ (∘-− b a (cover c))) refl l))
 

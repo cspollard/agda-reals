@@ -96,7 +96,7 @@ private
 ≤⇔ : ∀ {x y : Γ ⇒ ℝₛ} → x ≤ y ⇔ (∀ γ → x ⟨$⟩ γ A.≤ y ⟨$⟩ γ)
 ≤⇔ {Γ} {x} {y} = mk⇔
   (λ (mk≤ r) γ yx →
-     initial⇒empty (r (pt Γ γ) (from (<⇔ {x = y ∘ pt Γ γ} {x ∘ pt Γ γ}) λ _ → yx)) tt)
+     initial⇒empty (r (pt γ) (from (<⇔ {x = y ∘ pt γ} {x ∘ pt γ}) λ _ → yx)) tt)
   (λ h → mk≤ λ g yx → empty⇒initial λ δ →
      h (g ⟨$⟩ δ) (to (<⇔ {x = y ∘ g} {x ∘ g}) yx δ))
 

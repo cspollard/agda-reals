@@ -156,7 +156,7 @@ module _ {c : Γ ×ᶜ N ⇒ C} {r : Γ ⇒ C} (R : IsRadius c r)
   rt-dom : ∀ {E} (γ : E ⇒ Γ) (k n : E ⇒ N) {σ y q : E ⇒ C} → W σ y 0# → 0# ≤ q → t ∘ γ + σ ≤ q · r ∘ γ →
            W (K ∘ γ · q ^ (n ℕ.+ k)) (rt ∘ ⟨ ⟨ γ , k ⟩ , n ⟩ · y ^ k) 0#
   rt-dom {E} γ k n wy 0≤q le = within-resp refl (H.*-congʳ E (⟺ (rterm-at c a γ k n))) refl
-    (dom-core n k (bounded R γ (n ℕ.+ k)) (·∘-inv rρ γ) (0≤∘ γ 0≤ρr) (W∘ γ |a|≤t) wy 0≤q le)
+    (dom-core (bounded R γ (n ℕ.+ k)) (·∘-inv rρ γ) (0≤∘ γ 0≤ρr) (W∘ γ |a|≤t) wy 0≤q le)
 
   private
     le∘ : ∀ {E E′} {γ : E ⇒ Γ} {σ q : E ⇒ C} (h : E′ ⇒ E) → t ∘ γ + σ ≤ q · r ∘ γ →
@@ -200,7 +200,7 @@ module _ {c : Γ ×ᶜ N ⇒ C} {r : Γ ⇒ C} (R : IsRadius c r)
             W ((K ∘ π₁ · (ρσ ∘ π₁) ^ π₂) ∘ g) (c′ ∘ ⟨ g , n ⟩ · ((s ∘ π₁) ∘ g) ^ n) 0#
       bnd {D} g n = within-resp eqK eqV refl
         (bound-· (within-self (pow-nonneg (0≤∘ γ 0≤ρσ) k))
-          (dom-core n k (bounded R γ (n ℕ.+ k)) (·∘-inv rρ γ) (0≤∘ γ 0≤ρr)
+          (dom-core (bounded R γ (n ℕ.+ k)) (·∘-inv rρ γ) (0≤∘ γ 0≤ρr)
                     (within-self (0≤∘ γ 0≤s)) (within-self (0≤∘ γ (<⇒≤ 0<σ))) 0≤1 le1))
         where
         γ : D ⇒ Γ

@@ -60,7 +60,7 @@ private
 -- In ℤ itself, n ↦ n · 1 is the inclusion of N, and negsuc n = -(n + 1).
 
 fromℕᴿ-ℤ : fromℕᴿ ℤ ≈ fromℕ
-fromℕᴿ-ℤ = ⟺ (fromℕᴿ-unique {ℤ} fromℕ ℤ.fromℕ-0 λ n →
+fromℕᴿ-ℤ = ⟺ (fromℕᴿ-unique {ℤ} ℤ.fromℕ-0 λ n →
   (refl⟩∘⟨ suc≈+1 n) ○ ℤ.fromℕ-+ n ℕ.one ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl ℤ.fromℕ-1))
   where
   suc≈+1 : ∀ {Γ} (n : Γ ⇒ N) → ℕ.suc n ≈ n ℕ.+ ℕ.one

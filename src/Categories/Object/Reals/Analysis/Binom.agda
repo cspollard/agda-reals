@@ -181,9 +181,9 @@ isz-collapse {A} {Δ} f p j m =
     ○ ⟺ (V-at b _ ○ H.*-congʳ E (isz-suc i) ○ H.zeroˡ E _)
 
 -- one term of a nonnegative sum is at most the sum
-term≤psum : ∀ (u : A ×ᶜ N ⇒ C) → (∀ {E} (b : E ⇒ A) (i : E ⇒ N) → 0# ≤ u ∘ ⟨ b , i ⟩) →
+term≤psum : ∀ {u : A ×ᶜ N ⇒ C} → (∀ {E} (b : E ⇒ A) (i : E ⇒ N) → 0# ≤ u ∘ ⟨ b , i ⟩) →
             ∀ (p : Δ ⇒ A) (i j : Δ ⇒ N) → u ∘ ⟨ p , i ⟩ ≤ psum u ∘ ⟨ p , ℕ.suc i ℕ.+ j ⟩
-term≤psum {Δ = Δ} u nn p i j = ≤-trans le (psum-extend u nn p (ℕ.suc i) j)
+term≤psum {Δ = Δ} {u} nn p i j = ≤-trans le (psum-extend u nn p (ℕ.suc i) j)
   where
   z≤ : 0# ≤ psum u ∘ ⟨ p , i ⟩
   z≤ = ≤-resp-≈ F (psum-zero u p) (refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-identityˡ i))
@@ -282,7 +282,7 @@ binom-dom {Δ} {s} {σ} 0≤s 0≤σ n k =
   nn b i = ≤-resp-≈ F refl (⟺ (cs-pt b i))
     (0≤-· (term-nonneg (0≤∘ _ 0≤σ) i) (0≤-· (isz-nonneg _) (term-nonneg (0≤∘ _ 0≤s) _)))
   one-term : cs ∘ ⟨ ⟨ id , m ⟩ , k ⟩ ≤ psum cs ∘ ⟨ ⟨ id , m ⟩ , ℕ.suc k ℕ.+ n ⟩
-  one-term = term≤psum cs nn ⟨ id , m ⟩ k n
+  one-term = term≤psum nn ⟨ id , m ⟩ k n
   at-id : ∀ (z : Δ ⇒ C) → z ∘ π₁ ∘ ⟨ id , m ⟩ ≈ z
   at-id z = (refl⟩∘⟨ project₁) ○ identityʳ
   cs-val : cs ∘ ⟨ ⟨ id , m ⟩ , k ⟩ ≈ tm σ k · tm s n
@@ -301,11 +301,11 @@ binom-dom {Δ} {s} {σ} 0≤s 0≤σ n k =
     ○ H.*-congˡ Δ (refl⟩∘⟨ ⟨⟩-cong₂ (H.+-comm Δ s σ ○ ⟺ (H.+-cong Δ identityʳ identityʳ)) refl)
 
 -- |c r^{n+k}| ≤ K, |x| ≤ s, |y| ≤ σ, s + σ ≤ q r ⇒ |B (n, k) c xⁿ yᵏ| ≤ K q^{n+k}
-dom-core : ∀ {K cm r ρ s x σ y q : Δ ⇒ C} (n k : Δ ⇒ N) →
+dom-core : ∀ {K cm r ρ s x σ y q : Δ ⇒ C} {n k : Δ ⇒ N} →
            W K (cm · r ^ (n ℕ.+ k)) 0# → r · ρ ≈ 1# → 0# ≤ ρ → W s x 0# → W σ y 0# → 0# ≤ q →
            s + σ ≤ q · r →
            W (K · q ^ (n ℕ.+ k)) (binom ∘ ⟨ n , k ⟩ · cm · x ^ n · y ^ k) 0#
-dom-core {Δ} {K} {cm} {r} {ρ} {s} {x} {σ} {y} {q} n k wK rρ 0≤ρ wx wy 0≤q le =
+dom-core {Δ} {K} {cm} {r} {ρ} {s} {x} {σ} {y} {q} {n} {k} wK rρ 0≤ρ wx wy 0≤q le =
   within-resp refl eq refl (bound-· wy′ wK)
   where
   open RS Δ

@@ -92,21 +92,21 @@ module Series (_⊔_ _⊓_ : Op₂ A.Carrier) (L : IsPseudoOrderedLattice A._<_ 
     }
     where
     exp-plus : ∀ a b → expₚ (a A.+ b) A.≈ (expₚ a A.* expₚ b)
-    exp-plus a b = A.trans (Func.cong ex (A.sym (+-pt (pt ℝₛ a) (pt ℝₛ b) tt)))
-      (A.trans (exp-+ cc arch (pt ℝₛ a) (pt ℝₛ b) {tt}) (·-pt (ex ∘ pt ℝₛ a) (ex ∘ pt ℝₛ b) tt))
+    exp-plus a b = A.trans (Func.cong ex (A.sym (+-pt (pt a) (pt b) tt)))
+      (A.trans (exp-+ cc arch (pt a) (pt b) {tt}) (·-pt (ex ∘ pt a) (ex ∘ pt b) tt))
 
     exp-mono : ∀ {x y} → x A.< y → expₚ x A.< expₚ y
-    exp-mono {x} {y} p = to (<⇔ {⋆} {ex ∘ pt ℝₛ x} {ex ∘ pt ℝₛ y})
-      (exp-mono-< cc arch (from (<⇔ {⋆} {pt ℝₛ x} {pt ℝₛ y}) (λ _ → p))) tt
+    exp-mono {x} {y} p = to (<⇔ {⋆} {ex ∘ pt x} {ex ∘ pt y})
+      (exp-mono-< cc arch (from (<⇔ {⋆} {pt x} {pt y}) (λ _ → p))) tt
 
     exp-reflects : ∀ {x y} → expₚ x A.< expₚ y → x A.< y
-    exp-reflects {x} {y} p = to (<⇔ {⋆} {pt ℝₛ x} {pt ℝₛ y})
-      (exp-reflects-< cc arch (from (<⇔ {⋆} {ex ∘ pt ℝₛ x} {ex ∘ pt ℝₛ y}) (λ _ → p))) tt
+    exp-reflects {x} {y} p = to (<⇔ {⋆} {pt x} {pt y})
+      (exp-reflects-< cc arch (from (<⇔ {⋆} {ex ∘ pt x} {ex ∘ pt y}) (λ _ → p))) tt
 
   -- 1 + x ≤ exp x at every point, from the internal 1+≤exp-all at the global element pt a
   isNaturalExp : IsNaturalExp (OrderedHeytingField.isOrderedHeytingField E) expₚ
   isNaturalExp = record
     { isExp  = isExp
-    ; 1+≤exp = λ a → A.≤-respˡ-≈ (A.trans (+-pt I.1# (pt ℝₛ a) tt) (A.+-cong (1-pt {⋆} tt) A.refl))
-                      (to (≤⇔ {⋆} {I.1# I.+ pt ℝₛ a} {ex ∘ pt ℝₛ a}) (1+≤exp-all cc arch (pt ℝₛ a)) tt)
+    ; 1+≤exp = λ a → A.≤-respˡ-≈ (A.trans (+-pt I.1# (pt a) tt) (A.+-cong (1-pt {⋆} tt) A.refl))
+                      (to (≤⇔ {⋆} {I.1# I.+ pt a} {ex ∘ pt a}) (1+≤exp-all cc arch (pt a)) tt)
     }

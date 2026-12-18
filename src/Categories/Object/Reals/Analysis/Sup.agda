@@ -438,11 +438,11 @@ module _ {f : Γ ×ᶜ C ⇒ C} {a b : Γ ⇒ C} where
     Xf k k′ j = assoc ○ assoc ○ (refl⟩∘⟨ ((refl⟩∘⟨ ⁂∘⁂) ○ ⁂∘⁂ ○ ⁂-cong₂ refl (identityˡ ○ identity²)))
 
   -- a Lipschitz f has a modulus: ω k = L′ (k + 1) for a natural L′ > L
-  lipschitz-modulus : IsArchimedean F → (L : Γ ⇒ C) →
+  lipschitz-modulus : IsArchimedean F → {L : Γ ⇒ C} →
     (∀ {Δ} (g : Δ ⇒ Γ) {δ x y : Δ ⇒ C} → In a b g x → In a b g y → W δ x y →
        W (δ · L ∘ g) (f ∘ ⟨ g , x ⟩) (f ∘ ⟨ g , y ⟩)) →
     Locally (λ k → UniformModulus (f ∘ (k ⁂ id)) (a ∘ k) (b ∘ k))
-  lipschitz-modulus arch L lip = mapᴸ (λ k (L′ , lt) → at k L′ lt) (IsArchimedean.archimedean arch L)
+  lipschitz-modulus arch {L} lip = mapᴸ (λ k (L′ , lt) → at k L′ lt) (IsArchimedean.archimedean arch L)
     where
     at : ∀ {D} (k : D ⇒ Γ) (L′ : D ⇒ N) → L ∘ k < ι ∘ L′ → UniformModulus (f ∘ (k ⁂ id)) (a ∘ k) (b ∘ k)
     at {D} k L′ lt = record { ω = ((L′ ∘ π₁) ℕ.· ℕ.suc π₂) ℕ.+ π₂ ; uniform = uni }

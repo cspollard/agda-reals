@@ -213,7 +213,7 @@ module _ {l u : A} {f f′ : A → A} (arch : IsArchimedean) (C : IsCauchyComple
 
   open Inverse arch C (<⇒≤ l<u) (derivative⇒strictly-increasing arch D K lb l<u cong) using (f⁻¹)
 
-  f⁻¹-derivative′ : ∀ g′ → (∀ y → y ∈[ f l , f u ] → (g′ y * f′ (f⁻¹ y)) ≈ 1#) →
+  f⁻¹-derivative′ : ∀ {g′} → (∀ y → y ∈[ f l , f u ] → (g′ y * f′ (f⁻¹ y)) ≈ 1#) →
                     IsDerivative (f l) (f u) f⁻¹ g′
-  f⁻¹-derivative′ g′ spec =
+  f⁻¹-derivative′ {g′} spec =
     f⁻¹-derivative arch C (<⇒≤ l<u) (derivative⇒strictly-increasing arch D K lb l<u cong) D K lb g′ spec

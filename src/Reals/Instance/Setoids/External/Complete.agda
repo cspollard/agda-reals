@@ -58,9 +58,9 @@ module Limit (cc : XC.IsCauchyComplete) {Γ : Obj} (x : Γ ×ᶜ ℕₛ ⇒ ℝ�
 
   reg : ∀ (γ : Setoid.Carrier Γ) → XC.IsRegular (xs γ)
   reg γ m k = XC.Within-resp-≈
-    (inv+inv-at (pt ℕₛ (lift m)) (pt ℕₛ (lift k)) tt)
+    (inv+inv-at (pt (lift m)) (pt (lift k)) tt)
     A.refl A.refl
-    (within⇒ (modulus (pt Γ γ) (pt ℕₛ (lift m)) (pt ℕₛ (lift k))) tt)
+    (within⇒ (modulus (pt γ) (pt (lift m)) (pt (lift k))) tt)
 
   lim : discrete Γ ⇒ ℝₛ
   lim = record

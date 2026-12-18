@@ -66,8 +66,8 @@ private
 fromℕ-pt : ∀ k → fromℕᴿ ℝᴿ ⟨$⟩ lift k A.≈ XA.fromℕ k
 fromℕ-pt zero = fromℕᴿ-zero {ℝᴿ} {⋆} {tt}
 fromℕ-pt (suc k) =
-  A.trans (fromℕᴿ-suc {ℝᴿ} (pt ℕₛ (lift k)) {tt})
-    (A.trans (+-pt (fromℕᴿ ℝᴿ ∘ pt ℕₛ (lift k)) 1# tt)
+  A.trans (fromℕᴿ-suc {ℝᴿ} (pt (lift k)) {tt})
+    (A.trans (+-pt (fromℕᴿ ℝᴿ ∘ pt (lift k)) 1# tt)
       (A.trans (A.+-cong (fromℕ-pt k) A.refl) (A.+-comm (XA.fromℕ k) A.1#)))
 
 -- Any inverse of n ↦ n + 1 is pointwise 1/(n+1).

@@ -182,7 +182,7 @@ inverse-derivative arch {l} {u} {c} {d} {f} {f′} {g} {g′} S D K lb gmaps gin
   lipg = record { w = w ; est = lip-est }
 
   S₂ : IsSmall c d (λ y₁ y₂ → remainder f f′ (g y₁) (g y₂))
-  S₂ = small-∘ {s = remainder f f′} g {K = K′} gmaps lipg (derivative⇒small D)
+  S₂ = small-∘ {s = remainder f f′} {K = K′} gmaps lipg (derivative⇒small D)
 
   -- ∣ g′ y ∣ ≤ K + 1 : g′ y * f′ (g y) = 1 and f′ (g y) ≥ 1/[1+ K ]
   bdG : ∀ y → y ∈[ c , d ] → ∣ - g′ y ∣ ≤ fromℕ (suc K)

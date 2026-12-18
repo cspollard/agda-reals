@@ -76,11 +76,11 @@ module _ {R : CommutativeRing} where
     fromℕᴿ R ∘ n + 1#                         ∎
 
   -- fromℕᴿ is characterised by its recursion equations.
-  fromℕᴿ-unique : ∀ (u : N ⇒ Carrier) →
+  fromℕᴿ-unique : ∀ {u : N ⇒ Carrier} →
                   (∀ {Γ} → u ∘ zeroᴺ ≈ 0# {Γ}) →
                   (∀ {Γ} (n : Γ ⇒ N) → u ∘ sucᴺ n ≈ u ∘ n + 1#) →
                   u ≈ fromℕᴿ R
-  fromℕᴿ-unique u hz hs = begin
+  fromℕᴿ-unique {u} hz hs = begin
     u                       ≈⟨ ⟺ (pullʳ project₂ ○ identityʳ) ⟩
     (u ∘ π₂) ∘ ⟨ ! , id ⟩   ≈⟨ rec-unique z′ s′ ⟩∘⟨refl ⟩
     fromℕᴿ R                ∎
@@ -119,7 +119,7 @@ module _ (f : CommutativeRing⇒ R S) where
 
   -- Ring maps commute with n ↦ n · 1.
   fromℕᴿ-natural : f.arr ∘ fromℕᴿ R ≈ fromℕᴿ S
-  fromℕᴿ-natural = fromℕᴿ-unique {S} (f.arr ∘ fromℕᴿ R)
+  fromℕᴿ-natural = fromℕᴿ-unique {S}
     (pullʳ (fromℕᴿ-zero {R}) ○ arr-0#)
     (λ n → pullʳ (fromℕᴿ-suc {R} n) ○ arr-+ _ _ ○ ⟨⟩-cong₂′ (⟺ assoc) arr-1#)
     where

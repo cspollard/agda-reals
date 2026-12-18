@@ -260,11 +260,11 @@ module _ {l u : A} where
 
 -- Composition: s small on [ c , d ], φ maps [ l , u ] into [ c , d ] and is
 -- locally K-Lipschitz.
-small-∘ : ∀ {l u c d : A} {s : A → A → A} (φ : A → A) {K : ℕ} →
+small-∘ : ∀ {l u c d : A} {s : A → A → A} {φ : A → A} {K : ℕ} →
           (∀ x → x ∈[ l , u ] → φ x ∈[ c , d ]) →
           IsLip l u K (λ x y → φ y - φ x) → IsSmall c d s →
           IsSmall l u (λ x y → s (φ x) (φ y))
-small-∘ {l} {u} {c} {d} {s} φ {K} maps Lφ S = record
+small-∘ {l} {u} {c} {d} {s} {φ} {K} maps Lφ S = record
   { ω   = λ n → IsLip.w Lφ ℕ.+ (IsSmall.ω S (n ⊗ K) ⊗ K)
   ; est = est
   }

@@ -87,10 +87,10 @@ private
     where
     bx = box arch l<u D
 
-pow-derivative-ʸ : IsArchimedean → ∀ {l u} → l < u → ∀ x (p : 0# < x) → ∀ P →
+pow-derivative-ʸ : IsArchimedean → ∀ {l u} → l < u → ∀ x (p : 0# < x) → ∀ {P} →
                    (∀ y → y ∈[ l , u ] → P y ≈ (x ^ʳ⟨ p ⟩ y)) →
                    IsDerivative l u P (λ y → log x p * P y)
-pow-derivative-ʸ arch {l} {u} l<u x p P Pspec =
+pow-derivative-ʸ arch {l} {u} l<u x p {P} Pspec =
   derivative-resp-f′ {f = P} (λ y y∈ → sym (trans (*-cong refl (P≈ y y∈))
                                               (solve 2 (λ c e → c :* e := e :* (c :* con (+ 1))) refl (log x p) (exp (log x p * y)))))
     (derivative-resp-f (λ y y∈ → sym (P≈ y y∈)) (chain arch l<u Dlin))
@@ -104,11 +104,11 @@ pow-derivative-ʸ arch {l} {u} l<u x p P Pspec =
   P≈ : ∀ y → y ∈[ l , u ] → P y ≈ exp (log x p * y)
   P≈ y y∈ = trans (Pspec y y∈) (exp-cong (*-comm y (log x p)))
 
-pow-derivative-ˣ : IsArchimedean → ∀ {a b} → 0# < a → a < b → ∀ y P P′ →
+pow-derivative-ˣ : IsArchimedean → ∀ {a b} → 0# < a → a < b → ∀ {y} {P} {P′} →
                    (∀ x (p : 0# < x) → x ∈[ a , b ] → P x ≈ (x ^ʳ⟨ p ⟩ y)) →
                    (∀ x (p : 0# < x) → x ∈[ a , b ] → P′ x ≈ (y * (x ^ʳ⟨ p ⟩ (y - 1#)))) →
                    IsDerivative a b P P′
-pow-derivative-ˣ arch {a} {b} 0<a a<b y P P′ Pspec P′spec =
+pow-derivative-ˣ arch {a} {b} 0<a a<b {y} {P} {P′} Pspec P′spec =
   derivative-resp-f′ {f = P} (λ x x∈ → chain-eq x∈)
     (derivative-resp-f (λ x x∈ → sym (P≈ x x∈)) (chain arch a<b Dlin))
   where
