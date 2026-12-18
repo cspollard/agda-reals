@@ -209,5 +209,5 @@ module Erfs (arch : IsArchimedean) (C : IsCauchyComplete)
     lb : ∀ x → x ∈[ l , u ] → 1/[1+ proj₁ Kc ] ≤ (κ * exp (- (x * x)))
     lb x x∈ = ≤-trans {1/[1+ proj₁ Kc ]} {κ * exp (- b)} {κ * exp (- (x * x))} (proj₂ Kc)
                 (*-monoˡ-≤ {κ} (<⇒≤ κ-pos) (exp-mono-≤ (-‿anti-≤ (xx≤b x∈))))
-  erf-uc : ∀ l u → l < u → IsUniformlyContinuous l u erf
-  erf-uc l u l<u = IsStrictlyIncreasing.uc (erf-increasing l u l<u)
+  erf-uc : ∀ {l} {u} → l < u → IsUniformlyContinuous l u erf
+  erf-uc {l} {u} l<u = IsStrictlyIncreasing.uc (erf-increasing l u l<u)

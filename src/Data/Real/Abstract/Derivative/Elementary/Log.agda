@@ -53,10 +53,10 @@ open IsNaturalExp N
 open import Data.Real.Abstract.Exp.Properties isExp using (exp-pos; exp-mono-≤; exp-reflects-≤)
 
 -- the clamped logarithm
-log⁺ : ∀ a → 0# < a → A → A
-log⁺ a 0<a x = log (x ⊔ a) (<-≤-trans 0<a (y≤x⊔y x a))
+log⁺ : ∀ {a} → 0# < a → A → A
+log⁺ {a} 0<a x = log (x ⊔ a) (<-≤-trans 0<a (y≤x⊔y x a))
 
-log⁺-spec : ∀ {a x} (0<a : 0# < a) (p : 0# < x) → a ≤ x → log⁺ a 0<a x ≈ log x p
+log⁺-spec : ∀ {a x} (0<a : 0# < a) (p : 0# < x) → a ≤ x → log⁺ 0<a x ≈ log x p
 log⁺-spec {a} {x} 0<a p a≤x = IsLog.log-cong Lg x⊔a≈x (<-≤-trans 0<a (y≤x⊔y x a)) p
   where
   x⊔a≈x : (x ⊔ a) ≈ x
@@ -104,6 +104,6 @@ log-derivative arch {a} {b} 0<a lg lg′ lgspec lg′spec =
 
 -- the clamped logarithm on [ a , b ]
 log⁺-derivative : IsArchimedean → ∀ {a b} (0<a : 0# < a) → ∀ lg′ →
-                  (∀ x → x ∈[ a , b ] → (lg′ x * x) ≈ 1#) → IsDerivative a b (log⁺ a 0<a) lg′
+                  (∀ x → x ∈[ a , b ] → (lg′ x * x) ≈ 1#) → IsDerivative a b (log⁺ 0<a) lg′
 log⁺-derivative arch {a} {b} 0<a lg′ spec =
-  log-derivative arch 0<a (log⁺ a 0<a) lg′ (λ x p x∈ → log⁺-spec 0<a p (_∈[_,_].lo x∈)) spec
+  log-derivative arch 0<a (log⁺ 0<a) lg′ (λ x p x∈ → log⁺-spec 0<a p (_∈[_,_].lo x∈)) spec

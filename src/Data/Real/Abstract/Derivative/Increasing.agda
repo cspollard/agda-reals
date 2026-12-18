@@ -100,8 +100,8 @@ module _ (arch : IsArchimedean) {l u : A} {f f′ : A → A} (D : IsDerivative l
     t≤δ : t ≤ δ
     t≤δ = ≤-trans {t} {t + t} {δ} (≤-addʳ 0≤t) (≤-reflexive t+t≈δ)
 
-    lb′ : ∀ x → x ∈[ l , u ] → (c₂ + c₂) ≤ f′ x
-    lb′ x x∈ = ≤-respˡ-≈ (sym (1/[1+]-half K)) (lb x x∈)
+    lb′ : ∀ {x} → x ∈[ l , u ] → (c₂ + c₂) ≤ f′ x
+    lb′ {x} x∈ = ≤-respˡ-≈ (sym (1/[1+]-half K)) (lb x x∈)
 
     -- the local estimate
     loc : ∀ x y → x ∈[ l , u ] → y ∈[ l , u ] → x ≤ y → ∣ x - y ∣ ≤ δ →
@@ -111,7 +111,7 @@ module _ (arch : IsArchimedean) {l u : A} {f f′ : A → A} (D : IsDerivative l
                      ((c :* d) :- (:- ((fy :- fx) :- p :* d))) :+ ((p :- (c :+ c)) :* d)
                      := (fy :- fx) :- c :* d)
                    refl c₂ (y - x) (f y) (f x) (f′ x))
-         (0≤+0≤ (≤⇒0≤- (∣∣≤-upper E′)) (0≤*0≤ (≤⇒0≤- (lb′ x x∈)) 0≤d)))
+         (0≤+0≤ (≤⇒0≤- (∣∣≤-upper E′)) (0≤*0≤ (≤⇒0≤- (lb′ x∈)) 0≤d)))
       where
       0≤d : 0# ≤ (y - x)
       0≤d = ≤⇒0≤- x≤y
@@ -137,24 +137,24 @@ module _ (arch : IsArchimedean) {l u : A} {f f′ : A → A} (D : IsDerivative l
     x≤pk : ∀ x k → x ≤ pk x k
     x≤pk x k = ≤-addʳ (0≤*0≤ (0≤fromℕ k) 0≤t)
 
-    global-k : ∀ x → x ∈[ l , u ] → ∀ k y → y ∈[ l , u ] → x ≤ y → y < pk x (suc k) →
+    global-k : ∀ {x} → x ∈[ l , u ] → ∀ k {y} → y ∈[ l , u ] → x ≤ y → y < pk x (suc k) →
                (c₂ * (y - x)) ≤ (f y - f x)
-    global-k x x∈ zero y y∈ x≤y lt =
+    global-k {x} x∈ zero {y} y∈ x≤y lt =
       loc x y x∈ y∈ x≤y
         (≤-trans {∣ x - y ∣} {t} {δ}
            (≤-respˡ-≈ (∣x-y∣≈∣y-x∣ y x)
               (abs-near x≤y (≤-trans {y} {pk x 1} {x + t} (<⇒≤ lt)
                  (≤-trans {pk x 1} {pk x 0 + t} {x + t} (≤-reflexive (pk-suc x 0)) (≤-reflexive (+-cong (pk-0 x) refl))))))
            t≤δ)
-    global-k x x∈ (suc k) y y∈ x≤y lt = [ right , left ]′ (cotrans (pk<pk x k) y)
+    global-k {x} x∈ (suc k) {y} y∈ x≤y lt = [ right , left ]′ (cotrans (pk<pk x k) y)
       where
       left : y < pk x (suc k) → (c₂ * (y - x)) ≤ (f y - f x)
-      left y<p = global-k x x∈ k y y∈ x≤y y<p
+      left y<p = global-k x∈ k y∈ x≤y y<p
 
       right : pk x k < y → (c₂ * (y - x)) ≤ (f y - f x)
       right z<y = ≤-respˡ-≈ (solve 4 (λ c x y z → c :* (z :- x) :+ c :* (y :- z) := c :* (y :- x)) refl c₂ x y (pk x k))
                     (≤-respʳ-≈ (solve 3 (λ fy fx fz → (fz :- fx) :+ (fy :- fz) := fy :- fx) refl (f y) (f x) (f (pk x k)))
-                       (+-mono-≤-≤ (global-k x x∈ k (pk x k) z∈ (x≤pk x k) (pk<pk x k))
+                       (+-mono-≤-≤ (global-k x∈ k z∈ (x≤pk x k) (pk<pk x k))
                                    (loc (pk x k) y z∈ y∈ (<⇒≤ z<y) near)))
         where
         z∈ : pk x k ∈[ l , u ]
@@ -177,9 +177,9 @@ module _ (arch : IsArchimedean) {l u : A} {f f′ : A → A} (D : IsDerivative l
                                (trans (*-cong refl (1/[1+]-inverse (ωD (K ⊗ 1) ⊗ 1))) (*-identityʳ (u - l))))
                (*-mono-≤-nonneg 0≤t (proj₂ Nb))
 
-  global : ∀ x y → x ∈[ l , u ] → y ∈[ l , u ] → x ≤ y → (c₂ * (y - x)) ≤ (f y - f x)
-  global x y x∈ y∈ x≤y =
-    global-k x x∈ N y y∈ x≤y
+  global : ∀ {x} {y} → x ∈[ l , u ] → y ∈[ l , u ] → x ≤ y → (c₂ * (y - x)) ≤ (f y - f x)
+  global {x} {y} x∈ y∈ x≤y =
+    global-k {x} x∈ N {y} y∈ x≤y
       (≤-<-trans {y} {pk x N} {pk x (suc N)} (0≤-⇒≤ {y} {pk x N} (≤-respʳ-≈ eq (≤⇒0≤- dN))) (pk<pk x N))
     where
     dN : (y - x) ≤ (fromℕ N * t)
@@ -204,7 +204,7 @@ module _ (arch : IsArchimedean) {l u : A} {f f′ : A → A} (D : IsDerivative l
         (≤-trans {1/[1+ n ⊗ (K ⊗ 1) ]} {c₂ * 1/[1+ n ]} {c₂ * (y - x)}
            (≤-reflexive (trans (1/[1+]-mul n (K ⊗ 1)) (*-comm 1/[1+ n ] c₂)))
            (*-mono-≤ˡ 0≤c₂ h))
-        (global x y x∈ y∈ (0≤-⇒≤ {x} {y} (≤-trans {0#} {1/[1+ n ]} {y - x} (<⇒≤ (0<1/[1+] n)) h)))
+        (global x∈ y∈ (0≤-⇒≤ {x} {y} (≤-trans {0#} {1/[1+ n ]} {y - x} (<⇒≤ (0<1/[1+] n)) h)))
 
 -- the inverse rule without a hypothesis of strict increase
 module _ {l u : A} {f f′ : A → A} (arch : IsArchimedean) (C : IsCauchyComplete) (l<u : l < u)

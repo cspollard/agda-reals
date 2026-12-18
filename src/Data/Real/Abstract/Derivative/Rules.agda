@@ -172,15 +172,15 @@ module _ {l u : A} where
   derivative-/ {f} {f′} {g} {g′} {h} {h′} K Kh Kh′ Kg′ lb bh bh′ bg′ hspec h′spec Df Dg =
     small⇒derivative (small-div {v = λ _ y → g y} K (λ x y x∈ y∈ → lb y y∈) eq S)
     where
-    gx#0 : ∀ x → x ∈[ l , u ] → g x # 0#
-    gx#0 x x∈ = 0<∣x∣⇒#0 (<-≤-trans {0#} {1/[1+ K ]} {∣ g x ∣} (0<1/[1+] K) (lb x x∈))
+    gx#0 : ∀ {x} → x ∈[ l , u ] → g x # 0#
+    gx#0 {x} x∈ = 0<∣x∣⇒#0 (<-≤-trans {0#} {1/[1+ K ]} {∣ g x ∣} (0<1/[1+] K) (lb x x∈))
 
-    h′g : ∀ x → x ∈[ l , u ] → (h′ x * g x) ≈ (f′ x - (h x * g′ x))
-    h′g x x∈ = quot-h′ (gx#0 x x∈) (h′spec x x∈) (hspec x x∈)
+    h′g : ∀ {x} → x ∈[ l , u ] → (h′ x * g x) ≈ (f′ x - (h x * g′ x))
+    h′g {x} x∈ = quot-h′ (gx#0 x∈) (h′spec x x∈) (hspec x x∈)
 
     -- bound for the coefficient of the lipschitz term (g′ h′)
-    b₁ : ∀ x → x ∈[ l , u ] → ∣ - (g′ x * h′ x) ∣ ≤ fromℕ (Kg′ ℕ.* Kh′)
-    b₁ x x∈ = ≤-trans {∣ - (g′ x * h′ x) ∣} {fromℕ Kg′ * fromℕ Kh′} {fromℕ (Kg′ ℕ.* Kh′)}
+    b₁ : ∀ {x} → x ∈[ l , u ] → ∣ - (g′ x * h′ x) ∣ ≤ fromℕ (Kg′ ℕ.* Kh′)
+    b₁ {x} x∈ = ≤-trans {∣ - (g′ x * h′ x) ∣} {fromℕ Kg′ * fromℕ Kh′} {fromℕ (Kg′ ℕ.* Kh′)}
                 (≤-respˡ-≈ (sym (∣-x∣≈∣x∣ (g′ x * h′ x))) (∣*∣≤ (bg′ x x∈) (bh′ x x∈)))
                 (≤-reflexive (sym (fromℕ-* Kg′ Kh′)))
 
@@ -193,7 +193,7 @@ module _ {l u : A} where
                      (small-* {k = λ x _ → - h x} Kh
                         (λ x _ x∈ _ → ≤-respˡ-≈ (sym (∣-x∣≈∣x∣ (h x))) (bh x x∈))
                         (derivative⇒small Dg)))
-            (small-lip (lip-* {l} {u} {Kg′ ℕ.* Kh′} {1} {k = λ x _ → - (g′ x * h′ x)} (λ x _ x∈ _ → b₁ x x∈) (lip-id {l} {u})) (lip-id {l} {u})))
+            (small-lip (lip-* {l} {u} {Kg′ ℕ.* Kh′} {1} {k = λ x _ → - (g′ x * h′ x)} (λ x _ x∈ _ → b₁ x∈) (lip-id {l} {u})) (lip-id {l} {u})))
           (small-lip (small⇒lip (small-neg (derivative⇒small Dg)))
                      (lip-* {l} {u} {Kh′} {1} {k = λ x _ → h′ x} (λ x _ x∈ _ → bh′ x x∈) (lip-id {l} {u})))
 
@@ -202,7 +202,7 @@ module _ {l u : A} where
          ((((remainder f f′ x y + ((- h x) * remainder g g′ x y))
              + (((- (g′ x * h′ x)) * (y - x)) * (y - x)))
             + ((- remainder g g′ x y) * (h′ x * (y - x)))))
-    eq x y x∈ y∈ = quot-eq (y - x) (hspec y y∈) (hspec x x∈) (h′g x x∈)
+    eq x y x∈ y∈ = quot-eq (y - x) (hspec y y∈) (hspec x x∈) (h′g x∈)
 
 -- Chain rule: f maps [ l , u ] into [ c , d ], g is differentiable on [ c , d ].
 derivative-∘ : ∀ {l u c d : A} {f f′ g g′ : A → A} Kf′ Kg′ →

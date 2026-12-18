@@ -158,12 +158,12 @@ cls-≈ {x = x} {y} rx ry = mk⇔ there back
 cls-lift : (z : Γ ⇒ ℝ) →
            Locally (λ k → Σ[ x ∈ _ ×ᶜ N ⇒ Carrier ] Σ[ r ∈ LinReg 1# x ] cls x r ≈ z ∘ k)
 cls-lift z = lift⁺ z >>=ᴸ λ k (s , rz , (K , 0<K , rs)) →
-  mapᴸ (λ j (P , lt) → step k j rz 0<K rs P lt) (IsArchimedean.archimedean arch K)
+  mapᴸ (λ j (P , lt) → step k j rz 0<K rs lt) (IsArchimedean.archimedean arch K)
   where
   step : ∀ {D D′} (k : D ⇒ _) (j : D′ ⇒ D) {s K} → Rep k z s → 0# < K → LinReg K s →
-         (P : D′ ⇒ N) → K ∘ j < ι ∘ P →
+         {P : D′ ⇒ N} → K ∘ j < ι ∘ P →
          Σ[ x ∈ D′ ×ᶜ N ⇒ Carrier ] Σ[ r ∈ LinReg 1# x ] cls x r ≈ z ∘ (k ∘ j)
-  step {D′ = D′} k j {s} {K} rz 0<K rs P lt = x , rx , eq
+  step {D′ = D′} k j {s} {K} rz 0<K rs {P} lt = x , rx , eq
     where
     s′ = s ∘ (j ⁂ id)
     K′ = K ∘ j
@@ -184,7 +184,7 @@ cls-lift z = lift⁺ z >>=ᴸ λ k (s , rz , (K , 0<K , rs)) →
                     (≤-resp-≈ F refl (⟺ (ι-suc (P ∘ g))) (<⇒≤ (<+1 F _)))
 
     sc : ∀ {G} (g : G ⇒ D′) (m : G ⇒ N) → 1/[1+ m ℕ.+ d ∘ ⟨ g , m ⟩ ] · (K′ ∘ g) ≤ 1/[1+ m ]
-    sc g m = ≤-resp-≈ F (H.*-congʳ _ (refl⟩∘⟨ Ω g m)) refl (r-scale (P ∘ g) m (Kle g))
+    sc g m = ≤-resp-≈ F (H.*-congʳ _ (refl⟩∘⟨ Ω g m)) refl (r-scale m (Kle g))
 
     rx : LinReg 1# x
     rx = mkLinReg λ {G} g m n →

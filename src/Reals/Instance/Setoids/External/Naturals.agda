@@ -113,13 +113,13 @@ natₛ : ∀ (Γ : Obj) → (Setoid.Carrier Γ → ℕ) → discrete Γ ⇒ ℕ�
 natₛ Γ f = record { to = λ γ → lift (f γ) ; cong = λ { ≡.refl → ≡.refl } }
 
 isArchimedean : XA.IsArchimedean → S.IsArchimedean orderedField
-isArchimedean arch = record { archimedean = λ {Γ} x → discreteCover Γ ▸ (n Γ x , lt Γ x) }
+isArchimedean arch = record { archimedean = λ {Γ} x → discreteCover Γ ▸ (n Γ x , lt x) }
   where
   open XA.IsArchimedean arch using (archimedean)
 
   n : ∀ (Γ : Obj) (x : Γ ⇒ ℝₛ) → discrete Γ ⇒ ℕₛ
   n Γ x = natₛ Γ (λ γ → proj₁ (archimedean (x ⟨$⟩ γ)))
 
-  lt : ∀ (Γ : Obj) (x : Γ ⇒ ℝₛ) → x ∘ Cover.cover (discreteCover Γ) < S.⌜_⌝ℕ orderedField (n Γ x)
-  lt Γ x = from (<⇔ {discrete Γ} {x ∘ Cover.cover (discreteCover Γ)} {S.⌜_⌝ℕ orderedField (n Γ x)}) λ γ →
+  lt : ∀ {Γ : Obj} (x : Γ ⇒ ℝₛ) → x ∘ Cover.cover (discreteCover Γ) < S.⌜_⌝ℕ orderedField (n Γ x)
+  lt {Γ} x = from (<⇔ {discrete Γ} {x ∘ Cover.cover (discreteCover Γ)} {S.⌜_⌝ℕ orderedField (n Γ x)}) λ γ →
     A.<-respʳ-≈ (A.sym (fromℕ-pt (proj₁ (archimedean (x ⟨$⟩ γ))))) (proj₂ (archimedean (x ⟨$⟩ γ)))

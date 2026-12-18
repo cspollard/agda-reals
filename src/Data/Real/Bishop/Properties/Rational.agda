@@ -70,7 +70,7 @@ fromℚ-isRingHomomorphism = record
 
 fromℚ-mono-< : ∀ {p q} → p ℚ.< q → fromℚ p < fromℚ q
 fromℚ-mono-< {p} {q} p<q =
-  let (N , lt) = Q.∃1/[1+]< (q ℚ.- p) (Q.p<q⇒0<q-p p<q) in mk< N lt
+  let (N , lt) = Q.∃1/[1+]< (Q.p<q⇒0<q-p p<q) in mk< N lt
 
 fromℚ-cancel-< : ∀ {p q} → fromℚ p < fromℚ q → p ℚ.< q
 fromℚ-cancel-< {p} {q} (mk< n lt) = Q.0<q-p⇒p<q {q} {p} (ℚ.<-trans (Q.1/[1+]-pos n) lt)
@@ -119,7 +119,7 @@ fromℕ-mono-≤ {m} {n} m≤n = fromℚ-mono-≤ {ℕ→ℚ m} {ℕ→ℚ n} (Q
 -- x₁ ≤ ∣x₁∣ ≤ K_x, so x < K_x + 2.
 archimedean : ∀ x → ∃[ n ] x < fromℕ n
 archimedean x = 2 ℕ.+ canonicalBound x
-  , mk< 0 (Q.arch-arith (x [ 1 ·⁺ 0 ]) (canonicalBound x) (canonicalBound-bound x (1 ·⁺ 0)))
+  , mk< 0 (Q.arch-arith (canonicalBound-bound x (1 ·⁺ 0)))
 
 ------------------------------------------------------------------------
 -- Density of ℚ

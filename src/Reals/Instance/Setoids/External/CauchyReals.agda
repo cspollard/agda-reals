@@ -103,8 +103,8 @@ module Eval (R′ : CommutativeRing) (isR : IsRationals R′) (f : CommutativeRi
   recip-pt n δ = inv-pt (proj₁ P) (proj₂ P) (lower (n ⟨$⟩ δ))
     where P = PositivesInvertible-⇒ f pi
 
-  tr : ∀ {Δ} (x y : Δ ⇒ R′.Carrier) → x ≡.≡ y → ∀ δ w → (E′ ∘ y) ⟨$⟩ δ A.≈ w → (E′ ∘ x) ⟨$⟩ δ A.≈ w
-  tr x .x ≡.refl δ w h = h
+  tr : ∀ {Δ} (x y : Δ ⇒ R′.Carrier) → x ≡.≡ y → ∀ {δ} {w} → (E′ ∘ y) ⟨$⟩ δ A.≈ w → (E′ ∘ x) ⟨$⟩ δ A.≈ w
+  tr x .x ≡.refl {δ} {w} h = h
 
   neg-pt : ∀ {Δ} (b : Δ ⇒ R′.Carrier) δ v → (E′ ∘ b) ⟨$⟩ δ A.≈ v → (E′ ∘ (R′.- b)) ⟨$⟩ δ A.≈ A.- v
   neg-pt b δ v bv =
@@ -117,7 +117,7 @@ module Eval (R′ : CommutativeRing) (isR : IsRationals R′) (f : CommutativeRi
 
   sub-pt : ∀ {Δ} (a b : Δ ⇒ R′.Carrier) δ u v → (E′ ∘ a) ⟨$⟩ δ A.≈ u → (E′ ∘ b) ⟨$⟩ δ A.≈ v →
            (E′ ∘ (a R′.- b)) ⟨$⟩ δ A.≈ u A.- v
-  sub-pt a b δ u v au bv = tr (a R′.- b) (a R′.+ (R′.- b)) ≡.refl δ (u A.- v)
+  sub-pt a b δ u v au bv = tr (a R′.- b) (a R′.+ (R′.- b)) ≡.refl
     (add-pt a (R′.- b) δ u (A.- v) au (neg-pt b δ v bv))
 
   mul-pt : ∀ {Δ} (a b : Δ ⇒ R′.Carrier) δ u v → (E′ ∘ a) ⟨$⟩ δ A.≈ u → (E′ ∘ b) ⟨$⟩ δ A.≈ v →
@@ -154,8 +154,8 @@ module Eval (R′ : CommutativeRing) (isR : IsRationals R′) (f : CommutativeRi
     E-pt : ∀ p → (E′ ∘ q) ⟨$⟩ p A.≈ XS.⌜ qs (proj₁ p) (lower (proj₂ p)) ⌝
     E-pt p =
       A.trans
-        (tr q ((posN R′.- negN) R′.· rec) ≡.refl p
-          ((XA.fromℕ (numPos r) A.- XA.fromℕ (numNeg r)) A.* XC.1/[1+ den r ])
+        (tr q ((posN R′.- negN) R′.· rec) ≡.refl
+
           (mul-pt (posN R′.- negN) rec p (XA.fromℕ (numPos r) A.- XA.fromℕ (numNeg r)) (XC.1/[1+ den r ])
             (sub-pt posN negN p (XA.fromℕ (numPos r)) (XA.fromℕ (numNeg r))
               (nat-pt (natₛ′ numPos) p) (nat-pt (natₛ′ numNeg) p))

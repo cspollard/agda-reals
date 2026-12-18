@@ -346,8 +346,8 @@ suc-∸ = by-rec {A = N} (λ a n → suc a ∸ suc n) (λ a n → a ∸ n) id (p
   (λ a n → ∸-cong (+-sucʳ a n) refl ○ suc-∸ _ _ ○ ⟺ project₂)
   (λ a → ⟺ identityˡ) (λ a n → ⟺ project₂)
 
-+-cancelʳ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → x + z ≈ y + z → x ≈ y
-+-cancelʳ {x = x} {y} z eq = ⟺ (+-∸ x z) ○ ∸-cong eq refl ○ +-∸ y z
++-cancelʳ : ∀ {x y : Γ ⇒ N} {z : Γ ⇒ N} → x + z ≈ y + z → x ≈ y
++-cancelʳ {x = x} {y} {z} eq = ⟺ (+-∸ x z) ○ ∸-cong eq refl ○ +-∸ y z
 
 ∸-+-comm : ∀ (x y z : Γ ⇒ N) → x ∸ y ∸ z ≈ x ∸ (y + z)
 ∸-+-comm x y z = ⟺ (∸-cong (∸-cong project₁ project₂) refl) ○ by-rec {A = N × N}

@@ -357,10 +357,10 @@ private
              (≤-trans p q))
     where open RS Δ
 
-inv-cont : ∀ {f u : Γ ×ᶜ C ⇒ C} (c : Γ ⇒ C) → 0# < c →
+inv-cont : ∀ {f u : Γ ×ᶜ C ⇒ C} {c : Γ ⇒ C} → 0# < c →
            (∀ {Δ} (g : Δ ⇒ Γ) (x : Δ ⇒ C) → c ∘ g ≤ f ∘ ⟨ g , x ⟩) → f · u ≈ 1# →
            Continuous f → Continuous u
-inv-cont {Γ} {f} {u} c 0<c c≤f fu cf = record
+inv-cont {Γ} {f} {u} {c} 0<c c≤f fu cf = record
   { bound       = ci ∘ π₁
   ; modulus     = modulus cf ∘ ⟨ π₁ , ⟨ K̂ , ε̂ · ((c · c) ∘ π₁) ⟩ ⟩
   ; bounded     = λ g {K} {x} _ → within-resp (⟺ (pullʳ project₁)) refl refl (ub g x)
@@ -523,10 +523,10 @@ cont-stable {Γ = Γ} {f = f} σ cf = record
   re h = pullʳ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)
 
 -- f / h for h bounded below by a positive c, with h · u ≈ 1
-div-cont : ∀ {f h u : Γ ×ᶜ C ⇒ C} (c : Γ ⇒ C) → 0# < c →
+div-cont : ∀ {f h u : Γ ×ᶜ C ⇒ C} {c : Γ ⇒ C} → 0# < c →
            (∀ {Δ} (g : Δ ⇒ Γ) (x : Δ ⇒ C) → c ∘ g ≤ h ∘ ⟨ g , x ⟩) → h · u ≈ 1# →
            Continuous f → Continuous h → Continuous (f · u)
-div-cont c 0<c c≤h hu cf ch = prod-cont cf (inv-cont c 0<c c≤h hu ch)
+div-cont {c} 0<c c≤h hu cf ch = prod-cont cf (inv-cont 0<c c≤h hu ch)
 
 -- f ⁿ, for a fixed (external) n
 pow : Γ ×ᶜ C ⇒ C → Nat → Γ ×ᶜ C ⇒ C
@@ -578,7 +578,7 @@ cont⇒on a b cf = comp-cont cf (clamp-cont a b)
 -- [a, b], x · u x ≈ 1.
 recip-on : ∀ {a : Γ ⇒ C} (b : Γ ⇒ C) → 0# < a →
            Σ[ u ∈ Γ ×ᶜ C ⇒ C ] (clamp a b · u ≈ 1# × Continuous u)
-recip-on {a = a} b 0<a = proj₁ inv , proj₂ inv , inv-cont a 0<a (λ g x → clamp-lo) (proj₂ inv) (clamp-cont a b)
+recip-on {a = a} b 0<a = proj₁ inv , proj₂ inv , inv-cont 0<a (λ g x → clamp-lo) (proj₂ inv) (clamp-cont a b)
   where
   inv = inverse (#-inr (<-≤-trans (<-resp-≈ (∘-0 π₁) refl (<-stable π₁ 0<a)) (≤-maxˡ (a ∘ π₁) _)))
 

@@ -218,8 +218,8 @@ module Sums (arch : IsArchimedean) (C : IsCauchyComplete) where
   interleave-abs f (suc (suc n)) = interleave-abs (λ i → f (suc i)) n
 
   -- K + K ≤ n  gives  K ≤ ⌈ n /2⌉
-  half-ge : ∀ K n → (K ℕ.+ K) ℕ.≤ n → K ℕ.≤ ⌈ n /2⌉
-  half-ge K n h = ℕP.≮⇒≥ λ c<K → ℕP.<⇒≱ (cc<KK c<K) (ℕP.≤-trans h n≤cc)
+  half-ge : ∀ K {n} → (K ℕ.+ K) ℕ.≤ n → K ℕ.≤ ⌈ n /2⌉
+  half-ge K {n} h = ℕP.≮⇒≥ λ c<K → ℕP.<⇒≱ (cc<KK c<K) (ℕP.≤-trans h n≤cc)
     where
     c : ℕ
     c = ⌈ n /2⌉
@@ -242,12 +242,12 @@ module Sums (arch : IsArchimedean) (C : IsCauchyComplete) where
     M≤N : ∀ k → M ℕ.≤ N k
     M≤N k = ℕP.+-mono-≤ (Sf.M≤N k) (Sf.M≤N k)
     M≤half : ∀ {m} → M ℕ.≤ m → Sf.M ℕ.≤ ⌈ m /2⌉
-    M≤half {m} M≤m = half-ge Sf.M m M≤m
+    M≤half {m} M≤m = half-ge Sf.M M≤m
     T-anti : ∀ {m n} → M ℕ.≤ m → m ℕ.≤ n → T n ≤ T m
     T-anti M≤m m≤n = Sf.T-anti (M≤half M≤m) (ℕP.⌈n/2⌉-mono m≤n)
     T-small : ∀ k → T (N k) ≤ 1/[1+ k ]
     T-small k = ≤-trans {T (N k)} {Sf.T (Sf.N k)} {1/[1+ k ]}
-      (Sf.T-anti (Sf.M≤N k) (half-ge (Sf.N k) (N k) ℕP.≤-refl)) (Sf.T-small k)
+      (Sf.T-anti (Sf.M≤N k) (half-ge (Sf.N k) ℕP.≤-refl)) (Sf.T-small k)
     sums : ∀ n → (Σ[< n ] abs (interleave f)) ≈ (Σ[< ⌈ n /2⌉ ] abs f)
     sums n = trans (Σ-cong n (interleave-abs f)) (interleave-sum (abs f) n)
     tail : ∀ {m p} → M ℕ.≤ m → m ℕ.≤ p →
@@ -258,7 +258,7 @@ module Sums (arch : IsArchimedean) (C : IsCauchyComplete) where
   -- convergence is preserved
   Converges-interleave : ∀ {f l} → Converges f l → Converges (interleave f) l
   Converges-interleave {f} {l} C k = (proj₁ (C k) ℕ.+ proj₁ (C k)) , λ n K≤n →
-    ∣∣≤-resp-≈ (+-cong (sym (interleave-sum f n)) refl) (proj₂ (C k) ⌈ n /2⌉ (half-ge (proj₁ (C k)) n K≤n))
+    ∣∣≤-resp-≈ (+-cong (sym (interleave-sum f n)) refl) (proj₂ (C k) ⌈ n /2⌉ (half-ge (proj₁ (C k)) K≤n))
 
   Σ∞-interleave : ∀ {f} (S : IsAbsSummable f) → Σ∞ (summable-interleave S) ≈ Σ∞ S
   Σ∞-interleave S = Σ∞-≈ (summable-interleave S) (Converges-interleave (Σ∞-conv S))

@@ -68,8 +68,8 @@ module _ {exp : Op₁ A} (N : IsNaturalExp F exp) where
     half1 = trans (1/[1+]-half 0) e0≈1
 
     -- ∣ d ∣ ≤ 1/(2n+2) gives  exp d - 1 - d ≤ 2 d² ≤ 1/(n+1) ∣ d ∣
-    core : ∀ n d → ∣ d ∣ ≤ 1/[1+ n ⊗ 1 ] → ∣ (exp d - 1#) - d ∣ ≤ (1/[1+ n ] * ∣ d ∣)
-    core n d hd = begin
+    core : ∀ n {d} → ∣ d ∣ ≤ 1/[1+ n ⊗ 1 ] → ∣ (exp d - 1#) - d ∣ ≤ (1/[1+ n ] * ∣ d ∣)
+    core n {d} hd = begin
       ∣ t ∣
         ≤⟨ ∣∣≤-nonneg 0≤t ⟩
       t
@@ -136,7 +136,7 @@ module _ {exp : Op₁ A} (N : IsNaturalExp F exp) where
     S₀ : ∀ {l u} → IsSmall l u (λ x y → (exp (y - x) - 1#) - (y - x))
     S₀ = record
       { ω   = λ n → n ⊗ 1
-      ; est = λ n x y _ _ h → core n (y - x) (≤-respˡ-≈ (∣x-y∣≈∣y-x∣ x y) h)
+      ; est = λ n x y _ _ h → core n (≤-respˡ-≈ (∣x-y∣≈∣y-x∣ x y) h)
       }
 
     ey : ∀ x y → exp y ≈ (exp x * exp (y - x))

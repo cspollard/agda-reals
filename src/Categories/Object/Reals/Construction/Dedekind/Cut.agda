@@ -332,9 +332,9 @@ lower-resp : ∀ {c c′ : Γ ⇒ PP} → c ≈ c′ → ∀ (g : Δ ⇒ Γ) (s 
 lower-resp {c = c} {c′} eq g s h =
   from (⊩-lower c′ g s) (∋-resp (refl⟩∘⟨ (eq ⟩∘⟨refl)) refl (to (⊩-lower c g s) h))
 
-upper-resp : ∀ {c c′ : Γ ⇒ PP} → c ≈ c′ → ∀ (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
+upper-resp : ∀ {c c′ : Γ ⇒ PP} → c ≈ c′ → ∀ {g : Δ ⇒ Γ} {s : Δ ⇒ Qᶜ} →
              ⟨ g , s ⟩ ⊩ upper c → ⟨ g , s ⟩ ⊩ upper c′
-upper-resp {c = c} {c′} eq g s h =
+upper-resp {c = c} {c′} eq {g} {s} h =
   from (⊩-upper c′ g s) (∋-resp (refl⟩∘⟨ (eq ⟩∘⟨refl)) refl (to (⊩-upper c g s) h))
 
 -- Equal elements have the same lower and upper parts.
@@ -342,7 +342,7 @@ Lo-resp : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {Δ} (g : Δ ⇒ Γ) (s 
 Lo-resp e g s = mk⇔ (lower-resp (refl⟩∘⟨ e) g s) (lower-resp (refl⟩∘⟨ ⟺ e) g s)
 
 Up-resp : ∀ {a b : Γ ⇒ ℝᴰ} → a ≈ b → ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Up a ⇔ ⟨ g , s ⟩ ⊩ Up b
-Up-resp e g s = mk⇔ (upper-resp (refl⟩∘⟨ e) g s) (upper-resp (refl⟩∘⟨ ⟺ e) g s)
+Up-resp e g s = mk⇔ (upper-resp (refl⟩∘⟨ e)) (upper-resp (refl⟩∘⟨ ⟺ e))
 
 -- The cut of x ∘ h at g is the cut of x at h ∘ g.
 lower-∘ : ∀ {D} (x : Γ ⇒ ℝᴰ) (h : Δ ⇒ Γ) (g : D ⇒ Δ) (s : D ⇒ Qᶜ) →
@@ -416,5 +416,5 @@ module _ (L U : Sub (Γ ×ᶜ Qᶜ)) where
   upper-make : ∀ (ic : S.IsCut isRationals L U) {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) →
                ⟨ g , s ⟩ ⊩ upper (cutOf (make ic)) ⇔ ⟨ g , s ⟩ ⊩ U
   upper-make ic g s = mk⇔
-    (λ m → from (upper-named g s) (upper-resp (cutOf-fromCut named (isCut-named ic)) g s m))
-    (λ m → upper-resp (⟺ (cutOf-fromCut named (isCut-named ic))) g s (to (upper-named g s) m))
+    (λ m → from (upper-named g s) (upper-resp (cutOf-fromCut named (isCut-named ic)) m))
+    (λ m → upper-resp (⟺ (cutOf-fromCut named (isCut-named ic))) (to (upper-named g s) m))

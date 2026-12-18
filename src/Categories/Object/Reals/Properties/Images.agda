@@ -334,8 +334,8 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       (transferQ H K (H.<-resp-≈ (⟺ (arr-· (embed isRationals H) _ _)) refl p))
 
     core-below : ∀ {Γ} {x y : Γ ⇒ H.Carrier} {v w} → Below x v → Below y w →
-                 H.0# H.< x → H.0# H.< y → (q : Γ ⇒ Qᶜ) → emb H q H.< x H.· y → emb K q K.< v K.· w
-    core-below {Γ} {x} {y} {v} {w} bx by 0<x 0<y q p =
+                 H.0# H.< x → H.0# H.< y → {q : Γ ⇒ Qᶜ} → emb H q H.< x H.· y → emb K q K.< v K.· w
+    core-below {Γ} {x} {y} {v} {w} bx by 0<x 0<y {q} p =
       stepB q {a = emb K q} {b = v K.· w} 0<x 0<y p k₁ᵢ
       where
       k₁ : ∀ {Δ} (h : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → H.0# H.< emb H r → emb H r H.< x ∘ h →
@@ -360,8 +360,8 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
       k₁ᵢ h r 0<r r<x p₁ = K.<-resp-≈ sym-assoc (⟺ (K.∘-· v w h)) (k₁ h r 0<r r<x p₁)
 
     core-above : ∀ {Γ} {x y : Γ ⇒ H.Carrier} {v w} → Below x v → Below y w → Above x v → Above y w →
-                 H.0# H.< x → H.0# H.< y → (q : Γ ⇒ Qᶜ) → x H.· y H.< emb H q → v K.· w K.< emb K q
-    core-above {Γ} {x} {y} {v} {w} bx by ax ay 0<x 0<y q p =
+                 H.0# H.< x → H.0# H.< y → {q : Γ ⇒ Qᶜ} → x H.· y H.< emb H q → v K.· w K.< emb K q
+    core-above {Γ} {x} {y} {v} {w} bx by ax ay 0<x 0<y {q} p =
       stepB′ q {a = v K.· w} {b = emb K q} 0<y p k₁ᵢ
       where
       0<v = pos-below bx 0<x
@@ -391,7 +391,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
                  H.0# H.< x → H.0# H.< y → Below (x H.· y) (v K.· w)
     prod-below {x = x} {y} {v} {w} bx by 0<x 0<y g q p =
       K.<-resp-≈ refl (⟺ (K.∘-· v w g))
-        (core-below (below-∘ g bx) (below-∘ g by) (pos-∘ H g 0<x) (pos-∘ H g 0<y) q
+        (core-below (below-∘ g bx) (below-∘ g by) (pos-∘ H g 0<x) (pos-∘ H g 0<y)
           (H.<-resp-≈ refl (H.∘-· x y g) p))
 
     prod-above : ∀ {Γ} {x y : Γ ⇒ H.Carrier} {v w} → Below x v → Below y w → Above x v → Above y w →
@@ -399,7 +399,7 @@ module Sum {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
     prod-above {x = x} {y} {v} {w} bx by ax ay 0<x 0<y g q p =
       K.<-resp-≈ (⟺ (K.∘-· v w g)) refl
         (core-above (below-∘ g bx) (below-∘ g by) (above-∘ g ax) (above-∘ g ay)
-          (pos-∘ H g 0<x) (pos-∘ H g 0<y) q (H.<-resp-≈ (H.∘-· x y g) refl p))
+          (pos-∘ H g 0<x) (pos-∘ H g 0<y) (H.<-resp-≈ (H.∘-· x y g) refl p))
 
 open Sum using (sum-below; sum-above; prod-below; prod-above; <-glue; pos-∘; pos-transfer; transferQ)
 
@@ -612,10 +612,10 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
                                            := (x :+ A) :* (y :+ B) :+ A :* B) refl
       where open Solver (CommutativeRingᴬ.commutativeSemiring (OrderedField.homRing G Δ))
 
-    image-·-at : ∀ {Γ} {x y : Γ ⇒ F.Carrier} {v w} → IsImage x v → IsImage y w → (a b : Γ ⇒ Qᶜ) →
+    image-·-at : ∀ {Γ} {x y : Γ ⇒ F.Carrier} {v w} → IsImage x v → IsImage y w → {a b : Γ ⇒ Qᶜ} →
                  F.0# F.< ⌜ a ⌝F → F.0# F.< ⌜ b ⌝F →
                  F.0# F.< x F.+ ⌜ a ⌝F → F.0# F.< y F.+ ⌜ b ⌝F → IsImage (x F.· y) (v R.· w)
-    image-·-at {Γ} {x} {y} {v} {w} i j a b 0<A 0<B 0<X 0<Y =
+    image-·-at {Γ} {x} {y} {v} {w} i j {a} {b} 0<A 0<B 0<X 0<Y =
       image-resp refl u≈vw (proj₂ (image (x F.· y)))
       where
       A = ⌜ a ⌝F
@@ -665,7 +665,7 @@ module Map {ℚ : CommutativeRing} (isRationals : IsRationals ℚ)
               IsImage (x F.· y) (v R.· w)
         goY (d ▸ (b , 0<B , 0<YB)) = image-local (c ⊙ d)
           (image-resp (⟺ (F.∘-· x y (cover c ∘ cover d))) (⟺ (R.∘-· v w (cover c ∘ cover d)))
-            (image-·-at (image-stable (cover c ∘ cover d) i) (image-stable (cover c ∘ cover d) j) (a ∘ cover d) b
+            (image-·-at (image-stable (cover c ∘ cover d) i) (image-stable (cover c ∘ cover d) j)
               (F.<-resp-≈ refl assoc (pos-∘ isRationals F (cover d) 0<A)) 0<B
               (F.<-resp-≈ refl (F.∘-+ _ _ (cover d) ○ HF.+-cong _ assoc assoc) (pos-∘ isRationals F (cover d) 0<XA))
               (F.<-resp-≈ refl (HF.+-cong _ assoc refl) 0<YB)))

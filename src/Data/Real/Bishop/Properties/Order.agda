@@ -57,7 +57,7 @@ eventually-above z reg n b = N , λ m N≤m →
   Q.pos-bound {z n} {z m} n m N N≤m (proj₂ e) (reg n m)
   where
   e : Σ ℕ λ N → 2/[1+ N ] ℚ.≤ z n ℚ.- 1/[1+ n ]
-  e = Q.∃2/[1+]≤ (z n ℚ.- 1/[1+ n ]) (Q.p<q⇒0<q-p {1/[1+ n ]} {z n} b)
+  e = Q.∃2/[1+]≤ (Q.p<q⇒0<q-p {1/[1+ n ]} {z n} b)
   N : ℕ
   N = proj₁ e
 
@@ -73,8 +73,8 @@ above-witness z N M h =
     (ℚ.<-≤-trans {1/[1+ 1 ·⁺ N ]} {1/[1+ N ]} {z (witness N M)}
       (Q.1/[1+1·⁺]<1/[1+] N) (h (witness N M) (ℕ.m≤n⊔m (1 ·⁺ N) M)))
 
-pos-eventually : ∀ x → Positive x → Σ ℕ λ N → Above (seq x) N N
-pos-eventually x (positive n b) = eventually-above (seq x) (regular x) n b
+pos-eventually : ∀ {x} → Positive x → Σ ℕ λ N → Above (seq x) N N
+pos-eventually {x} (positive n b) = eventually-above (seq x) (regular x) n b
 
 eventually-pos : ∀ x N M → Above (seq x) N M → Positive x
 eventually-pos x N M h = positive (witness N M) (above-witness (seq x) N M h)
@@ -101,7 +101,7 @@ positive⇒0< : ∀ {x} → Positive x → 0ℝ < x
 positive⇒0< {x} p = eventually-< {0ℝ} {x} N N bound
   where
   e : Σ ℕ λ N → Above (seq x) N N
-  e = pos-eventually x p
+  e = pos-eventually p
   N : ℕ
   N = proj₁ e
   bound : ∀ m → N ℕ.≤ m → 1/[1+ N ] ℚ.≤ x [ 1 ·⁺ m ] ℚ.- ℚ.0ℚ
@@ -446,13 +446,13 @@ awayFromZero⇒#0 {x} (awayFromZero N bnd) = sign (ℚ.∣p∣≡p∨∣p∣≡-
 
 opaque
   unfolding *-seq
-  *-positive : ∀ x y → Positive x → Positive y → Positive (x * y)
-  *-positive x y px py = eventually-pos (x * y) (N ·⁺ M) L bound
+  *-positive : ∀ {x} {y} → Positive x → Positive y → Positive (x * y)
+  *-positive {x} {y} px py = eventually-pos (x * y) (N ·⁺ M) L bound
     where
     ex : Σ ℕ λ N → Above (seq x) N N
-    ex = pos-eventually x px
+    ex = pos-eventually px
     ey : Σ ℕ λ N → Above (seq y) N N
-    ey = pos-eventually y py
+    ey = pos-eventually py
     N M L : ℕ
     N = proj₁ ex
     M = proj₁ ey
@@ -469,7 +469,7 @@ opaque
       L≤a = ℕ.≤-trans L≤m (n≤*-index x y m)
 
 0<-* : ∀ {x y} → 0ℝ < x → 0ℝ < y → 0ℝ < x * y
-0<-* {x} {y} p q = positive⇒0< {x * y} (*-positive x y (0<⇒positive {x} p) (0<⇒positive {y} q))
+0<-* {x} {y} p q = positive⇒0< {x * y} (*-positive (0<⇒positive {x} p) (0<⇒positive {y} q))
 
 ------------------------------------------------------------------------
 -- Factors of positive products are apart from zero
@@ -482,7 +482,7 @@ opaque
   positive-*⇒awayFromZeroˡ w z p = awayFromZero-intro w i lt
     where
     e : Σ ℕ λ N → Above (seq (w * z)) N N
-    e = pos-eventually (w * z) p
+    e = pos-eventually p
     N C m i : ℕ
     N = proj₁ e
     C = canonicalBound⁻ z
@@ -492,7 +492,7 @@ opaque
     K = ℕ→ℚ (ℕ.suc C)
     lt : 1/[1+ i ] ℚ.< ℚ.∣ w [ i ] ∣
     lt = ℚ.*-cancelˡ-<-nonNeg K {{ℚ.nonNegative (Q.0≤ℕ→ℚ (ℕ.suc C))}} (begin-strict
-      K ℚ.* 1/[1+ i ]                   ≤⟨ Q.scale-bound K C (1 ·⁺ N) i (ℚ.≤-refl {K})
+      K ℚ.* 1/[1+ i ]                   ≤⟨ Q.scale-bound (ℚ.≤-refl {K})
                                                (ℕ.≤-trans (ℕ.m≤n⊔m N (C ·⁺ (1 ·⁺ N))) (n≤*-index w z m)) ⟩
       1/[1+ 1 ·⁺ N ]                    <⟨ Q.1/[1+1·⁺]<1/[1+] N ⟩
       1/[1+ N ]                         ≤⟨ proj₂ e m (ℕ.m≤m⊔n N (C ·⁺ (1 ·⁺ N))) ⟩

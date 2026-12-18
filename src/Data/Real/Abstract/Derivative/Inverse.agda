@@ -85,8 +85,8 @@ inverse-uc arch {l} {u} {c} {d} {f} {g} S gmaps ginv = record { ω = λ n → ν
   where
   open IsStrictlyIncreasing S using (ν)
 
-  val : ∀ ya yb → ya ∈[ c , d ] → yb ∈[ c , d ] → (f (g ya) - f (g yb)) ≈ (ya - yb)
-  val ya yb ya∈ yb∈ = +-cong (ginv ya ya∈) (-‿cong (ginv yb yb∈))
+  val : ∀ {ya} {yb} → ya ∈[ c , d ] → yb ∈[ c , d ] → (f (g ya) - f (g yb)) ≈ (ya - yb)
+  val {ya} {yb} ya∈ yb∈ = +-cong (ginv ya ya∈) (-‿cong (ginv yb yb∈))
 
   est : ∀ n y₁ y₂ → y₁ ∈[ c , d ] → y₂ ∈[ c , d ] → ∣ y₁ - y₂ ∣ ≤ 1/[1+ ν n ⊗ 2 ] →
         ∣ g y₁ - g y₂ ∣ ≤ 1/[1+ n ]
@@ -100,11 +100,11 @@ inverse-uc arch {l} {u} {c} {d} {f} {g} S gmaps ginv = record { ω = λ n → ν
 
     up : (g y₁ - g y₂) ≤ 1/[1+ n ]
     up = separate arch S n (gmaps y₁ y₁∈) (gmaps y₂ y₂∈)
-           (≤-respˡ-≈ (sym (val y₁ y₂ y₁∈ y₂∈)) (≤-trans {y₁ - y₂} {gg} {gg + gg} (∣∣≤-lower h) (≤-addʳ 0≤gg)))
+           (≤-respˡ-≈ (sym (val y₁∈ y₂∈)) (≤-trans {y₁ - y₂} {gg} {gg + gg} (∣∣≤-lower h) (≤-addʳ 0≤gg)))
 
     dn : (g y₂ - g y₁) ≤ 1/[1+ n ]
     dn = separate arch S n (gmaps y₂ y₂∈) (gmaps y₁ y₁∈)
-           (≤-respˡ-≈ (sym (trans (val y₂ y₁ y₂∈ y₁∈) (sym (neg-diff y₁ y₂))))
+           (≤-respˡ-≈ (sym (trans (val y₂∈ y₁∈) (sym (neg-diff y₁ y₂))))
               (≤-trans { - (y₁ - y₂)} {gg} {gg + gg} (∣∣≤-upper h) (≤-addʳ 0≤gg)))
 
 inverse-derivative : IsArchimedean → ∀ {l u c d f f′ g g′} → IsStrictlyIncreasing l u f →

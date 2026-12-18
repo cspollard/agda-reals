@@ -109,7 +109,7 @@ pow-derivative-ˣ : IsArchimedean → ∀ {a b} → 0# < a → a < b → ∀ y P
                    (∀ x (p : 0# < x) → x ∈[ a , b ] → P′ x ≈ (y * (x ^ʳ⟨ p ⟩ (y - 1#)))) →
                    IsDerivative a b P P′
 pow-derivative-ˣ arch {a} {b} 0<a a<b y P P′ Pspec P′spec =
-  derivative-resp-f′ {f = P} (λ x x∈ → chain-eq x x∈)
+  derivative-resp-f′ {f = P} (λ x x∈ → chain-eq x∈)
     (derivative-resp-f (λ x x∈ → sym (P≈ x x∈)) (chain arch a<b Dlin))
   where
   0<x : ∀ {x} → x ∈[ a , b ] → 0# < x
@@ -127,17 +127,17 @@ pow-derivative-ˣ arch {a} {b} 0<a a<b y P P′ Pspec P′spec =
   inv⁺-spec : ∀ x → x ∈[ a , b ] → (inv⁺ x * x) ≈ 1#
   inv⁺-spec x x∈ = trans (*-cong refl (sym (x⊔a≈x (_∈[_,_].lo x∈)))) (⁻¹-inverseˡ (⊔≥ x))
 
-  Dlog : IsDerivative a b (log⁺ a 0<a) inv⁺
-  Dlog = log-derivative arch 0<a (log⁺ a 0<a) inv⁺ (λ x p x∈ → log⁺-spec 0<a p (_∈[_,_].lo x∈)) inv⁺-spec
+  Dlog : IsDerivative a b (log⁺ 0<a) inv⁺
+  Dlog = log-derivative arch 0<a (log⁺ 0<a) inv⁺ (λ x p x∈ → log⁺-spec 0<a p (_∈[_,_].lo x∈)) inv⁺-spec
 
   Ky : Σ[ K ∈ ℕ ] (∣ y ∣ ≤ fromℕ K)
   Ky = bound-ℕ arch ∣ y ∣
 
-  Dlin : IsDerivative a b (λ x → y * log⁺ a 0<a x) (λ x → y * inv⁺ x)
+  Dlin : IsDerivative a b (λ x → y * log⁺ 0<a x) (λ x → y * inv⁺ x)
   Dlin = derivative-const-* y (proj₁ Ky) (proj₂ Ky) Dlog
 
   -- exp (y * log⁺ x) ≈ P x
-  P≈ : ∀ x → x ∈[ a , b ] → P x ≈ exp (y * log⁺ a 0<a x)
+  P≈ : ∀ x → x ∈[ a , b ] → P x ≈ exp (y * log⁺ 0<a x)
   P≈ x x∈ = trans (Pspec x (0<x x∈) x∈) (exp-cong (*-cong refl (sym (log⁺-spec 0<a (0<x x∈) (_∈[_,_].lo x∈)))))
 
   -- x ^ʳ y = x ^ʳ (y - 1) * x
@@ -145,8 +145,8 @@ pow-derivative-ˣ arch {a} {b} 0<a a<b y P P′ Pspec P′spec =
   split x p = trans (pow-cong p p refl (sym (x-y+y≈x y 1#)))
                 (trans (pow-+ x p (y - 1#) 1#) (*-cong refl (pow-1 x p)))
 
-  chain-eq : ∀ x → x ∈[ a , b ] → (exp (y * log⁺ a 0<a x) * (y * inv⁺ x)) ≈ P′ x
-  chain-eq x x∈ =
+  chain-eq : ∀ {x} → x ∈[ a , b ] → (exp (y * log⁺ 0<a x) * (y * inv⁺ x)) ≈ P′ x
+  chain-eq {x} x∈ =
     trans (*-cong (sym (P≈ x x∈)) refl)
       (trans (*-cong (trans (Pspec x p x∈) (split x p)) refl)
         (trans (solve 4 (λ Q x y I → (Q :* x) :* (y :* I) := (y :* Q) :* (I :* x)) refl (x ^ʳ⟨ p ⟩ (y - 1#)) x y (inv⁺ x))

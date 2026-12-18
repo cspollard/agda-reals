@@ -82,8 +82,8 @@ module _ (arch : IsArchimedean) {l u : A} (l<u : l < u) where
     Kg′ = proj₁ bg′
 
     -- ∣ h ∣ ∣ g ∣ = ∣ f ∣ ≤ Kf
-    hb : ∀ x → x ∈[ l , u ] → ∣ h x ∣ ≤ (fromℕ (suc K) * fromℕ Kf)
-    hb x x∈ = div-bound {∣ h x ∣} {∣ g x ∣} {fromℕ Kf} {K} (0≤∣x∣ (h x)) (lb x x∈)
+    hb : ∀ {x} → x ∈[ l , u ] → ∣ h x ∣ ≤ (fromℕ (suc K) * fromℕ Kf)
+    hb {x} x∈ = div-bound {∣ h x ∣} {∣ g x ∣} {fromℕ Kf} {K} (0≤∣x∣ (h x)) (lb x x∈)
                 (≤-trans {∣ h x ∣ * ∣ g x ∣} {∣ f x ∣} {fromℕ Kf}
                    (≤-reflexive (trans (sym (∣x*y∣≈∣x∣*∣y∣ (h x) (g x))) (∣∣-cong (hspec x x∈))))
                    (proj₂ bf x x∈))
@@ -92,38 +92,38 @@ module _ (arch : IsArchimedean) {l u : A} (l<u : l < u) where
     Kh = suc K ℕ.* Kf
 
     bh : ∀ x → x ∈[ l , u ] → ∣ h x ∣ ≤ fromℕ Kh
-    bh x x∈ = ≤-respʳ-≈ (sym (fromℕ-* (suc K) Kf)) (hb x x∈)
+    bh x x∈ = ≤-respʳ-≈ (sym (fromℕ-* (suc K) Kf)) (hb x∈)
 
     -- ∣ f′ g - f g′ ∣ ≤ Kf′ Kg + Kf Kg′
     B : ℕ
     B = (Kf′ ℕ.* Kg) ℕ.+ (Kf ℕ.* Kg′)
 
-    num : ∀ x → x ∈[ l , u ] → ∣ (f′ x * g x) - (f x * g′ x) ∣ ≤ fromℕ B
-    num x x∈ = ≤-respʳ-≈ (sym (trans (fromℕ-+ (Kf′ ℕ.* Kg) (Kf ℕ.* Kg′))
+    num : ∀ {x} → x ∈[ l , u ] → ∣ (f′ x * g x) - (f x * g′ x) ∣ ≤ fromℕ B
+    num {x} x∈ = ≤-respʳ-≈ (sym (trans (fromℕ-+ (Kf′ ℕ.* Kg) (Kf ℕ.* Kg′))
                                      (+-cong (fromℕ-* Kf′ Kg) (fromℕ-* Kf Kg′))))
                  (∣-∣≤ (∣*∣≤ (proj₂ bf′ x x∈) (proj₂ bg x x∈)) (∣*∣≤ (proj₂ bf x x∈) (proj₂ bg′ x x∈)))
 
     -- (∣ h′ ∣ ∣ g ∣) ∣ g ∣ ≤ B
-    h2 : ∀ x → x ∈[ l , u ] → ((∣ h′ x ∣ * ∣ g x ∣) * ∣ g x ∣) ≤ fromℕ B
-    h2 x x∈ = ≤-trans {(∣ h′ x ∣ * ∣ g x ∣) * ∣ g x ∣} {∣ (f′ x * g x) - (f x * g′ x) ∣} {fromℕ B}
-                (≤-reflexive e) (num x x∈)
+    h2 : ∀ {x} → x ∈[ l , u ] → ((∣ h′ x ∣ * ∣ g x ∣) * ∣ g x ∣) ≤ fromℕ B
+    h2 {x} x∈ = ≤-trans {(∣ h′ x ∣ * ∣ g x ∣) * ∣ g x ∣} {∣ (f′ x * g x) - (f x * g′ x) ∣} {fromℕ B}
+                (≤-reflexive e) (num x∈)
       where
       e : ((∣ h′ x ∣ * ∣ g x ∣) * ∣ g x ∣) ≈ ∣ (f′ x * g x) - (f x * g′ x) ∣
       e = trans (*-assoc (∣ h′ x ∣) (∣ g x ∣) (∣ g x ∣))
             (trans (sym (trans (∣x*y∣≈∣x∣*∣y∣ (h′ x) (g x * g x)) (*-cong refl (∣x*y∣≈∣x∣*∣y∣ (g x) (g x)))))
                    (∣∣-cong (h′spec x x∈)))
 
-    h1 : ∀ x → x ∈[ l , u ] → (∣ h′ x ∣ * ∣ g x ∣) ≤ (fromℕ (suc K) * fromℕ B)
-    h1 x x∈ = div-bound {∣ h′ x ∣ * ∣ g x ∣} {∣ g x ∣} {fromℕ B} {K} (0≤*0≤ (0≤∣x∣ (h′ x)) (0≤∣x∣ (g x))) (lb x x∈) (h2 x x∈)
+    h1 : ∀ {x} → x ∈[ l , u ] → (∣ h′ x ∣ * ∣ g x ∣) ≤ (fromℕ (suc K) * fromℕ B)
+    h1 {x} x∈ = div-bound {∣ h′ x ∣ * ∣ g x ∣} {∣ g x ∣} {fromℕ B} {K} (0≤*0≤ (0≤∣x∣ (h′ x)) (0≤∣x∣ (g x))) (lb x x∈) (h2 x∈)
 
-    h0 : ∀ x → x ∈[ l , u ] → ∣ h′ x ∣ ≤ (fromℕ (suc K) * (fromℕ (suc K) * fromℕ B))
-    h0 x x∈ = div-bound {∣ h′ x ∣} {∣ g x ∣} {fromℕ (suc K) * fromℕ B} {K} (0≤∣x∣ (h′ x)) (lb x x∈) (h1 x x∈)
+    h0 : ∀ {x} → x ∈[ l , u ] → ∣ h′ x ∣ ≤ (fromℕ (suc K) * (fromℕ (suc K) * fromℕ B))
+    h0 {x} x∈ = div-bound {∣ h′ x ∣} {∣ g x ∣} {fromℕ (suc K) * fromℕ B} {K} (0≤∣x∣ (h′ x)) (lb x x∈) (h1 x∈)
 
     Kh′ : ℕ
     Kh′ = suc K ℕ.* (suc K ℕ.* B)
 
     bh′ : ∀ x → x ∈[ l , u ] → ∣ h′ x ∣ ≤ fromℕ Kh′
-    bh′ x x∈ = ≤-respʳ-≈ (sym (trans (fromℕ-* (suc K) (suc K ℕ.* B)) (*-cong refl (fromℕ-* (suc K) B)))) (h0 x x∈)
+    bh′ x x∈ = ≤-respʳ-≈ (sym (trans (fromℕ-* (suc K) (suc K ℕ.* B)) (*-cong refl (fromℕ-* (suc K) B)))) (h0 x∈)
 
 module _ (arch : IsArchimedean) {l u c d : A} (l<u : l < u) (c<d : c < d) where
 

@@ -161,7 +161,7 @@ limit-· {Γ} {x} {y} {l} {m} cx cy {Δ} g ε p =
                       (bnd K₂ m (sq-bound (m ∘ g)) k h)
                       (≤-resp-≈ F refl ((∘-1 k ⟩∘⟨refl) ○ ∘-1 h) (≤-stable h (≤-stable k η≤1)))
                       (≤-resp-≈ F ((∘-D k ⟩∘⟨refl) ○ ∘-D h) refl (≤-stable h (≤-stable k Dη≤ε)))))
-       (converges-pair cx cy g η η 0<η 0<η)
+       (converges-pair cx cy g 0<η 0<η)
   where
   K₁ K₂ D : Δ ⇒ Carrier
   K₁ = 1# + (l ∘ g) · (l ∘ g)

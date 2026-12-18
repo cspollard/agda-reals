@@ -386,18 +386,18 @@ p<q⇒0<q-p {p} {q} p<q = begin-strict
 -- Every positive rational exceeds some 1/(N+1).
 opaque
   unfolding 1/[1+_]
-  ∃1/[1+]≤ : ∀ p → 0ℚ < p → Σ ℕ (λ N → 1/[1+ N ] ≤ p)
-  ∃1/[1+]≤ (mkℚ ℤ.+[1+ k ] d _) _ = d , toℚᵘ-cancel-≤
+  ∃1/[1+]≤ : ∀ {p} → 0ℚ < p → Σ ℕ (λ N → 1/[1+ N ] ≤ p)
+  ∃1/[1+]≤ {mkℚ ℤ.+[1+ k ] d _} _ = d , toℚᵘ-cancel-≤
     (ℚᵘ.≤-respˡ-≃ (ℚᵘ.≃-sym (toℚᵘ-/ (+ 1) d))
     (*≤* (ℤ.*-monoʳ-≤-nonNeg (+ suc d) {+ 1} {ℤ.+[1+ k ]} (ℤ.+≤+ (s≤s z≤n)))))
-  ∃1/[1+]≤ (mkℚ (+ 0)      _ _) (*<* h) = ⊥-elim (ℤ.<-irrefl refl h)
-  ∃1/[1+]≤ (mkℚ ℤ.-[1+ n ] _ _) (*<* h) = ⊥-elim (0≮neg (subst (+ 0 ℤ.<_) (ℤ.*-identityʳ ℤ.-[1+ n ]) h))
+  ∃1/[1+]≤ {mkℚ (+ 0)      _ _} (*<* h) = ⊥-elim (ℤ.<-irrefl refl h)
+  ∃1/[1+]≤ {mkℚ ℤ.-[1+ n ] _ _} (*<* h) = ⊥-elim (0≮neg (subst (+ 0 ℤ.<_) (ℤ.*-identityʳ ℤ.-[1+ n ]) h))
     where 0≮neg : ∀ {n} → ¬ (+ 0 ℤ.< ℤ.-[1+ n ])
           0≮neg ()
 
 -- Every positive rational exceeds some 2/(N+1).
-∃2/[1+]≤ : ∀ p → 0ℚ < p → Σ ℕ (λ N → 2/[1+ N ] ≤ p)
-∃2/[1+]≤ p 0<p with ∃1/[1+]≤ p 0<p
+∃2/[1+]≤ : ∀ {p} → 0ℚ < p → Σ ℕ (λ N → 2/[1+ N ] ≤ p)
+∃2/[1+]≤ {p} 0<p with ∃1/[1+]≤ 0<p
 ... | M , 1/M≤p = 1 ·⁺ M , subst (_≤ p) (sym (1/[1+1·⁺]-half M)) 1/M≤p
 
 1/[1+]≤∣p∣⇒nonZero : ∀ {N} p → 1/[1+ N ] ≤ ∣ p ∣ → NonZero p
@@ -450,7 +450,7 @@ inv-regular-arith N m = begin-equality
 
 -- If p ≤ q + 1/j for every j, then p ≤ q.
 ≤-from-1/[1+] : (∀ j → p ≤ q + 1/[1+ j ]) → p ≤ q
-≤-from-1/[1+] {p} {q} h = ≮⇒≥ {q} {p} λ q<p → contradiction (∃1/[1+]≤ (p - q) (p<q⇒0<q-p q<p))
+≤-from-1/[1+] {p} {q} h = ≮⇒≥ {q} {p} λ q<p → contradiction (∃1/[1+]≤ (p<q⇒0<q-p q<p))
   where
   contradiction : Σ ℕ (λ N → 1/[1+ N ] ≤ p - q) → ⊥
   contradiction (N , 1/N≤) = <-irrefl {p} refl (begin-strict
@@ -499,8 +499,8 @@ scale-arith C j = begin-equality
   K = ℕ→ℚ (suc C)
 
 -- c/n ≤ 1/j once n ≥ (C+1)j, where c ≤ C+1.
-scale-bound : ∀ c C j n → c ≤ ℕ→ℚ (suc C) → C ·⁺ j ℕ.≤ n → c * 1/[1+ n ] ≤ 1/[1+ j ]
-scale-bound c C j n c≤ N≤n = begin
+scale-bound : ∀ {c} {C} {j} {n} → c ≤ ℕ→ℚ (suc C) → C ·⁺ j ℕ.≤ n → c * 1/[1+ n ] ≤ 1/[1+ j ]
+scale-bound {c} {C} {j} {n} c≤ N≤n = begin
   c * 1/[1+ n ]                  ≤⟨ *-monoʳ-≤-nonNeg 1/[1+ n ] {{nonNegative (1/[1+]-nonNeg n)}} c≤ ⟩
   ℕ→ℚ (suc C) * 1/[1+ n ]        ≤⟨ *-monoˡ-≤-nonNeg (ℕ→ℚ (suc C)) {{nonNegative (0≤ℕ→ℚ (suc C))}}
                                       (1/[1+]-antimono N≤n) ⟩
@@ -628,8 +628,8 @@ cotrans-arith {a} {b} {c} N h₁ h₂ = begin-strict
   where h = 1/[1+ 1 ]
 
 -- p · (1/q) - 1 = (p - q) · (1/q), stated for any inverse iq of q.
-recip-close : ∀ p q iq → q * iq ≡ 1ℚ → p * iq - 1ℚ ≡ (p - q) * iq
-recip-close p q iq q·iq≡1 = begin-equality
+recip-close : ∀ p {q} {iq} → q * iq ≡ 1ℚ → p * iq - 1ℚ ≡ (p - q) * iq
+recip-close p {q} {iq} q·iq≡1 = begin-equality
   p * iq - 1ℚ          ≡⟨ cong (λ t → p * iq - t) (sym q·iq≡1) ⟩
   p * iq - q * iq      ≡⟨ solve 3 (λ p q iq → p :* iq :- q :* iq := (p :- q) :* iq) refl p q iq ⟩
   (p - q) * iq         ∎
@@ -646,8 +646,8 @@ recip-close p q iq q·iq≡1 = begin-equality
   q              ∎
 
 -- Every positive rational strictly exceeds some 1/(N+1).
-∃1/[1+]< : ∀ p → 0ℚ < p → Σ ℕ (λ N → 1/[1+ N ] < p)
-∃1/[1+]< p 0<p with ∃1/[1+]≤ p 0<p
+∃1/[1+]< : ∀ {p} → 0ℚ < p → Σ ℕ (λ N → 1/[1+ N ] < p)
+∃1/[1+]< {p} 0<p with ∃1/[1+]≤ 0<p
 ... | M , 1/M≤p = 1 ·⁺ M , <-≤-trans (1/[1+1·⁺]<1/[1+] M) 1/M≤p
 
 -- p ≤ q gives the defining estimate of p ≤ q on constant sequences.
@@ -673,8 +673,8 @@ approx-arith {a} {b} k n m m≤k h = begin
   1/[1+ n ] - ∣ a - b ∣                ∎
 
 -- If ∣ a ∣ ≤ K then 1 < (K + 2) - a.
-arch-arith : ∀ a K → ∣ a ∣ ≤ ℕ→ℚ K → 1/[1+ 0 ] < ℕ→ℚ (2 ℕ.+ K) - a
-arch-arith a K h = begin-strict
+arch-arith : ∀ {a} {K} → ∣ a ∣ ≤ ℕ→ℚ K → 1/[1+ 0 ] < ℕ→ℚ (2 ℕ.+ K) - a
+arch-arith {a} {K} h = begin-strict
   1/[1+ 0 ]                    ≤⟨ 1/[1+]≤1 0 ⟩
   1ℚ                           ≡⟨ sym (+-identityʳ 1ℚ) ⟩
   1ℚ + 0ℚ                      <⟨ +-monoʳ-< 1ℚ (<-≤-trans (1/[1+]-pos 0) (1/[1+]≤1 0)) ⟩
@@ -843,8 +843,8 @@ bound-arith e m = begin
   A = 1/[1+ 1 ·⁺ (1 ·⁺ (1 ·⁺ m)) ]
 
 -- For m, n ≥ 2k: 1/m + 1/n ≤ 1/k.
-cauchy-arith : ∀ k m n → 1 ·⁺ k ℕ.≤ m → 1 ·⁺ k ℕ.≤ n → 1/[1+ m ] + 1/[1+ n ] ≤ 1/[1+ k ]
-cauchy-arith k m n km kn = ≤-trans (+-mono-≤ (1/[1+]-antimono km) (1/[1+]-antimono kn))
+cauchy-arith : ∀ {k} {m} {n} → 1 ·⁺ k ℕ.≤ m → 1 ·⁺ k ℕ.≤ n → 1/[1+ m ] + 1/[1+ n ] ≤ 1/[1+ k ]
+cauchy-arith {k} {m} {n} km kn = ≤-trans (+-mono-≤ (1/[1+]-antimono km) (1/[1+]-antimono kn))
                                    (≤-reflexive (1/[1+1·⁺]-half k))
 
 -- With ε = 1/(8m): ((c + ε) + ε) + ((d + ε) + ε) ≤ (c + d) + 1/m.

@@ -312,10 +312,10 @@ null-stable : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} (h : Δ ⇒ Γ) → Null x y �
 null-stable {x = x} {y} h p = limit-resp (∘-− x y (h ⁂ id)) (∘-0 h) (limit-stable h p)
 
 -- bounded times null is null
-null-scale : ∀ {b z : Γ ×ᶜ N ⇒ Carrier} (B : Γ ⇒ Carrier) → 0# < B →
+null-scale : ∀ {b z : Γ ×ᶜ N ⇒ Carrier} {B : Γ ⇒ Carrier} → 0# < B →
              (∀ {Δ} (g : Δ ⇒ Γ) (n : Δ ⇒ N) → W (B ∘ g) (b ∘ ⟨ g , n ⟩) 0#) →
              Converges z 0# → Converges (b · z) 0#
-null-scale {Γ} {b} {z} B 0<B bb cz {Δ} g ε p =
+null-scale {Γ} {b} {z} {B} 0<B bb cz {Δ} g ε p =
   let mkSmall η 0<η _ Bη≤ε _ = choose (pos∘ g 0<B) p
   in mapᴸ (λ k (M , t) → M , mkTail λ h j →
            within-resp refl (⟺ (∘-· b z _)) (⟺ (∘-0 _))
@@ -334,8 +334,8 @@ null-· : ∀ {K L : Γ ⇒ Carrier} {x x′ y y′ : Γ ×ᶜ N ⇒ Carrier} �
 null-· {Γ} {K} {L} {x} {x′} {y} {y′} 0≤K 0≤L rx ry′ p q =
   limit-resp (solve 4 (λ x x′ y y′ → x :* (y :- y′) :+ y′ :* (x :- x′) := x :* y :- x′ :* y′) refl x x′ y y′)
     (H.+-identityʳ Γ 0#)
-    (limit-+ (null-scale (bound K x) (bound-pos 0≤K) (linreg-bound 0≤K rx) q)
-             (null-scale (bound L y′) (bound-pos 0≤L) (linreg-bound 0≤L ry′) p))
+    (limit-+ (null-scale (bound-pos 0≤K) (linreg-bound 0≤K rx) q)
+             (null-scale (bound-pos 0≤L) (linreg-bound 0≤L ry′) p))
   where open RS (Γ ×ᶜ N)
 
 ------------------------------------------------------------------------

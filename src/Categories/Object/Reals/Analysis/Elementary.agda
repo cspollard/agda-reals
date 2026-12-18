@@ -400,10 +400,10 @@ log1p-radius = mkRadius (0<1′ F) 1# λ {D} g n →
 
 module _ (cc : IsCauchyComplete F) (arch : IsArchimedean F) where
 
-  log1p : (s : ⊤ ⇒ C) → 0# ≤ s → s < 1# → C ⇒ C
-  log1p s 0≤s s<1 = sumOn log1p-radius cc arch s 0≤s s<1 ∘ ⟨ ! , id ⟩
+  log1p : {s : ⊤ ⇒ C} → 0# ≤ s → s < 1# → C ⇒ C
+  log1p {s} 0≤s s<1 = sumOn log1p-radius cc arch s 0≤s s<1 ∘ ⟨ ! , id ⟩
 
   log1p-sum : ∀ {s : ⊤ ⇒ C} (0≤s : 0# ≤ s) (s<1 : s < 1#) {x : Δ ⇒ C} → W (s ∘ !) x 0# →
-              Converges (At (κ lnC) ! x) (log1p s 0≤s s<1 ∘ x)
+              Converges (At (κ lnC) ! x) (log1p 0≤s s<1 ∘ x)
   log1p-sum {s = s} 0≤s s<1 {x} hx =
     limit-resp refl (⊤-sum _ x) (sumOn-at log1p-radius cc arch s 0≤s s<1 ! hx)

@@ -208,8 +208,8 @@ module _ (F : OrderedField) where
   +-cancelʳ-≤ : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → x + z ≤ y + z → x ≤ y
   +-cancelʳ-≤ {x = x} {y} z p = ≤-resp-≈ (add-sub x z) (add-sub y z) (+-monoʳ-≤ (- z) p)
 
-  +-cancelˡ-≤ : ∀ {x y : Γ ⇒ Carrier} (z : Γ ⇒ Carrier) → z + x ≤ z + y → x ≤ y
-  +-cancelˡ-≤ {Γ} {x} {y} z p = +-cancelʳ-≤ z (≤-resp-≈ (H.+-comm Γ z x) (H.+-comm Γ z y) p)
+  +-cancelˡ-≤ : ∀ {x y : Γ ⇒ Carrier} {z : Γ ⇒ Carrier} → z + x ≤ z + y → x ≤ y
+  +-cancelˡ-≤ {Γ} {x} {y} {z} p = +-cancelʳ-≤ z (≤-resp-≈ (H.+-comm Γ z x) (H.+-comm Γ z y) p)
 
   +-mono-≤ : ∀ {x x′ y y′ : Γ ⇒ Carrier} → x ≤ x′ → y ≤ y′ → x + y ≤ x′ + y′
   +-mono-≤ {x′ = x′} {y = y} p q = ≤-trans (+-monoʳ-≤ y p) (+-monoˡ-≤ x′ q)

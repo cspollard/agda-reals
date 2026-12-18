@@ -207,7 +207,7 @@ private
 ⊖-≈ {a = a} {b} {c} {d} h = ⟺ (shift a b d) ○ ⊖-cong h (ℕ.+-comm b d) ○ shift c d b
 
 ⊖-≈⁻ : ∀ {a b c d : Γ ⇒ N} → a ⊖ b ≈ c ⊖ d → a ℕ.+ d ≈ c ℕ.+ b
-⊖-≈⁻ {a = a} {b} {c} {d} h = ℕ.+-cancelʳ q
+⊖-≈⁻ {a = a} {b} {c} {d} h = ℕ.+-cancelʳ
   ( swap-mid a d q
   ○ ⟺ (ℕ.+-cong (toDiff∘fromDiff a b) refl)
   ○ swap-mid p b d
@@ -525,8 +525,8 @@ nonneg?-diff a b = sym-assoc ○ (uv′ ⟩∘⟨refl) ○ pullʳ swap∘⟨⟩
            ○ ⟺ (pullʳ swap∘⟨⟩ ○ ℕ.≤?-unfold ○ (refl⟩∘⟨ ℕ.+-∸ (ℕ.suc d) n) ○ ℕ.isZero-suc d))
 
 private
-  <ᴺ-cancelʳ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → x ℕ.+ z ℕ.< y ℕ.+ z → x ℕ.< y
-  <ᴺ-cancelʳ {x = x} {y} z h = from ℕ.<⇔∸≈zero
+  <ᴺ-cancelʳ : ∀ {x y : Γ ⇒ N} {z : Γ ⇒ N} → x ℕ.+ z ℕ.< y ℕ.+ z → x ℕ.< y
+  <ᴺ-cancelʳ {x = x} {y} {z} h = from ℕ.<⇔∸≈zero
     (⟺ (ℕ.+-∸-+ (ℕ.suc x) y z) ○ ℕ.∸-cong (ℕ.+-sucˡ x z) refl ○ to ℕ.<⇔∸≈zero h)
 
   <ᴺ-+ : ∀ {a b c d : Γ ⇒ N} → a ℕ.< b → c ℕ.< d → a ℕ.+ c ℕ.< b ℕ.+ d
@@ -592,9 +592,9 @@ private
   <-at {x = x} {y} g h =
     from (<-diff (rep∘ x g) (rep∘ y g)) (ℕ.<-resp-≈ (ℕ.∘-+ _ _ _) (ℕ.∘-+ _ _ _) h)
 
-  ≤-at : ∀ {x y : Γ ⇒ Z} (g : Δ ⇒ Γ) →
+  ≤-at : ∀ {x y : Γ ⇒ Z} {g : Δ ⇒ Γ} →
          (dpos x ℕ.+ dneg y) ∘ g ℕ.≤ (dpos y ℕ.+ dneg x) ∘ g → x ∘ g ≤ y ∘ g
-  ≤-at {x = x} {y} g h =
+  ≤-at {x = x} {y} {g} h =
     from (≤-diff (rep∘ x g) (rep∘ y g)) (ℕ.≤-resp-≈ (ℕ.∘-+ _ _ _) (ℕ.∘-+ _ _ _) h)
 
   pos-diff : ∀ {x : Γ ⇒ Z} {a b : Γ ⇒ N} → x ≈ a ⊖ b → 0# < x ⇔ b ℕ.< a
@@ -652,7 +652,7 @@ private
 <-asym p q = ℕ.<-irrefl (ℕ.<-trans (to <-repr p) (to <-repr q))
 
 <-trans : ∀ {x y z : Γ ⇒ Z} → x < y → y < z → x < z
-<-trans {x = x} {y} {z} p q = from <-repr (<ᴺ-cancelʳ (dpos y ℕ.+ dneg y)
+<-trans {x = x} {y} {z} p q = from <-repr (<ᴺ-cancelʳ
   (ℕ.<-resp-≈ (trans-L _ _ _ _) (trans-R _ _ _ _) (<ᴺ-+ (to <-repr p) (to <-repr q))))
 
 ≤-antisym : ∀ {x y : Γ ⇒ Z} → x ≤ y → y ≤ x → x ≈ y
@@ -667,7 +667,7 @@ compare x y = go (ℕ.compare (dpos x ℕ.+ dneg y) (dpos y ℕ.+ dneg x))
   go : Σ[ c ∈ BinaryCover _ ] ((dpos x ℕ.+ dneg y) ∘ e₁ c ℕ.< (dpos y ℕ.+ dneg x) ∘ e₁ c
                              × (dpos y ℕ.+ dneg x) ∘ e₂ c ℕ.≤ (dpos x ℕ.+ dneg y) ∘ e₂ c) →
        Σ[ c ∈ BinaryCover _ ] (x ∘ e₁ c < y ∘ e₁ c × y ∘ e₂ c ≤ x ∘ e₂ c)
-  go (c , l , r) = c , <-at (e₁ c) l , ≤-at (e₂ c) r
+  go (c , l , r) = c , <-at (e₁ c) l , ≤-at r
 
 -- Equality is decidable: the stage splits into x = y and x # y.
 ≟-split : ∀ (x y : Γ ⇒ Z) →
@@ -714,7 +714,7 @@ compare x y = go (ℕ.compare (dpos x ℕ.+ dneg y) (dpos y ℕ.+ dneg x))
 -- Cancellation of a positive factor (needed for fractions).
 ·-cancel-pos : ∀ {x y c : Γ ⇒ Z} → 0# < c → x · c ≈ y · c → x ≈ y
 ·-cancel-pos {x = x} {y} {c} p h =
-  repr x ○ ⊖-≈ (ℕ.·-cancelʳ k (ℕ.+-cancelʳ _
+  repr x ○ ⊖-≈ (ℕ.·-cancelʳ k (ℕ.+-cancelʳ
     ( ⟺ (cancel-lem _ _ _ _ _ _)
     ○ ⟺ (ℕ.+-cong (ℕ.+-cong (ℕ.·-cong refl hc) refl) (ℕ.+-cong refl (ℕ.·-cong refl hc)))
     ○ ⊖-≈⁻ (⟺ (∙-cong (repr x) (repr c) ○ ·-diff′ _ _ _ _) ○ h
@@ -759,11 +759,11 @@ private
     (ℕ.≤-resp-≈ (ℕ.+-comm c b) (ℕ.+-comm d b) (ℕ.+-mono-≤ b q))
 
 ≤-<-trans : ∀ {x y z : Γ ⇒ Z} → x ≤ y → y < z → x < z
-≤-<-trans {y = y} p q = from <-repr (<ᴺ-cancelʳ (dpos y ℕ.+ dneg y)
+≤-<-trans {y = y} p q = from <-repr (<ᴺ-cancelʳ
   (ℕ.<-resp-≈ (trans-L _ _ _ _) (trans-R _ _ _ _) (≤<ᴺ-+ (to ≤-repr p) (to <-repr q))))
 
 <-≤-trans : ∀ {x y z : Γ ⇒ Z} → x < y → y ≤ z → x < z
-<-≤-trans {y = y} p q = from <-repr (<ᴺ-cancelʳ (dpos y ℕ.+ dneg y)
+<-≤-trans {y = y} p q = from <-repr (<ᴺ-cancelʳ
   (ℕ.<-resp-≈ (trans-L _ _ _ _) (trans-R _ _ _ _) (<≤ᴺ-+ (to <-repr p) (to ≤-repr q))))
 
 private

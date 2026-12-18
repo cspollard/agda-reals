@@ -91,14 +91,14 @@ private
     Gr1 = ≤-respˡ-≈ (trans (solve 3 (λ r d g → (r :+ d) :* g := g :* r :+ d :* g) refl r δ G) (+-cong refl δG))
             (≤-respʳ-≈ (*-identityˡ G) (*-mono-≤-nonneg 0≤G gap))
 
-    u-step : ∀ i → M ℕ.≤ i → u (suc i) ≤ u i
-    u-step i M≤i = ≤-trans {u (suc i)} {r * u i} {u i} (hr i M≤i)
+    u-step : ∀ {i} → M ℕ.≤ i → u (suc i) ≤ u i
+    u-step {i} M≤i = ≤-trans {u (suc i)} {r * u i} {u i} (hr i M≤i)
                      (≤-respʳ-≈ (*-identityˡ (u i)) (*-mono-≤-nonneg (0≤u i) r≤1))
 
     u-anti′ : ∀ {m n} → M ℕ.≤ m → m ℕ.≤′ n → u n ≤ u m
     u-anti′ M≤m ℕ.≤′-refl = ≤-refl
     u-anti′ {m} {suc n} M≤m (ℕ.≤′-step h) =
-      ≤-trans {u (suc n)} {u n} {u m} (u-step n (ℕP.≤-trans M≤m (ℕP.≤′⇒≤ h))) (u-anti′ M≤m h)
+      ≤-trans {u (suc n)} {u n} {u m} (u-step (ℕP.≤-trans M≤m (ℕP.≤′⇒≤ h))) (u-anti′ M≤m h)
 
     -- Σ[m ≤ i < p] u i + G * u p ≤ G * u m
     inv : ∀ {m p} → M ℕ.≤ m → m ℕ.≤′ p →
@@ -140,8 +140,8 @@ private
     T-anti′ M≤m m≤n = *-mono-≤ˡ 0≤G (u-anti′ M≤m (ℕP.≤⇒≤′ m≤n))
 
     -- r (1 + X) ≤ X for X ≥ G
-    decay-step : ∀ X → G ≤ X → (r * (1# + X)) ≤ X
-    decay-step X G≤X = +-reflects-≤ {r * (1# + X)} {X} 1# (begin
+    decay-step : ∀ {X} → G ≤ X → (r * (1# + X)) ≤ X
+    decay-step {X} G≤X = +-reflects-≤ {r * (1# + X)} {X} 1# (begin
       (r * (1# + X)) + 1#
         ≤⟨ +-mono-≤ˡ (r * (1# + X)) h2 ⟩
       (r * (1# + X)) + (δ * (1# + X))
@@ -185,7 +185,7 @@ private
       (r * u (j ℕ.+ M)) * (1# + X)
         ≈⟨ solve 3 (λ r w t → (r :* w) :* t := w :* (r :* t)) refl r (u (j ℕ.+ M)) (1# + X) ⟩
       u (j ℕ.+ M) * (r * (1# + X))
-        ≤⟨ *-mono-≤ˡ (0≤u (j ℕ.+ M)) (decay-step X G≤X) ⟩
+        ≤⟨ *-mono-≤ˡ (0≤u (j ℕ.+ M)) (decay-step G≤X) ⟩
       u (j ℕ.+ M) * X
         ≤⟨ decay j ⟩
       G * u M

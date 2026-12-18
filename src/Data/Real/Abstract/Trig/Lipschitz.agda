@@ -156,8 +156,8 @@ private
   xx≤1 {x} h = ≤-trans {x * x} {∣ x * x ∣} {1#} (x≤∣x∣ (x * x))
                  (≤-respʳ-≈ (*-identityˡ 1#) (∣*∣≤ {x} {x} {1#} {1#} h h))
 
-  small : IsArchimedean → ∀ x → ∣ x ∣ ≤ 1# → ∣ sin x ∣ ≤ ∣ x ∣
-  small arch x h≤1 = arch-≤ arch step
+  small : IsArchimedean → ∀ {x} → ∣ x ∣ ≤ 1# → ∣ sin x ∣ ≤ ∣ x ∣
+  small arch {x} h≤1 = arch-≤ arch step
     where
     step : ∀ k → ∣ sin x ∣ ≤ (∣ x ∣ + 1/[1+ k ])
     step k = ≤-trans {∣ sin x ∣} {∣ x ∣ + ((x * x) * 1/[1+ e k ])} {∣ x ∣ + 1/[1+ k ]}
@@ -182,7 +182,7 @@ private
     ∣ sin ((x * q) + (x * q)) ∣
       ≤⟨ dbl (x * q) ⟩
     ∣ sin (x * q) ∣ + ∣ sin (x * q) ∣
-      ≤⟨ +-mono-≤-≤ (small arch (x * q) h) (small arch (x * q) h) ⟩
+      ≤⟨ +-mono-≤-≤ (small arch h) (small arch h) ⟩
     ∣ x * q ∣ + ∣ x * q ∣
       ≈⟨ abs-half x ⟩
     ∣ x ∣

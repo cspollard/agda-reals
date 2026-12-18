@@ -184,8 +184,8 @@ private
 
 -- Pointwise apartness from zero, and the pointwise inverse; the inverse
 -- is a map out of the discrete cover, so it need not respect ≈.
-#0-pt : ∀ (x : Γ ⇒ ℝₛ) → x # 0# → ∀ γ → x ⟨$⟩ γ A.# A.0#
-#0-pt {Γ} x p = to (#⇔ {Γ} {x} {0#}) p
+#0-pt : ∀ {x : Γ ⇒ ℝₛ} → x # 0# → ∀ γ → x ⟨$⟩ γ A.# A.0#
+#0-pt {Γ} {x} p = to (#⇔ {Γ} {x} {0#}) p
 
 invₛ : ∀ (x : Γ ⇒ ℝₛ) → (∀ γ → x ⟨$⟩ γ A.# A.0#) → discrete Γ ⇒ ℝₛ
 invₛ x h = record
@@ -197,7 +197,7 @@ invₛ x h = record
 ℝ#⇒invertible {Γ} {x} p = discreteCover Γ ▸ (y , λ {γ} → eq γ)
   where
   x#0 : ∀ γ → x ⟨$⟩ γ A.# A.0#
-  x#0 = #0-pt x p
+  x#0 = #0-pt p
   y : discrete Γ ⇒ ℝₛ
   y = invₛ x x#0
   x′ : discrete Γ ⇒ ℝₛ

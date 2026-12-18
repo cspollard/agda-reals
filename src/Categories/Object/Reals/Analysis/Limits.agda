@@ -134,9 +134,9 @@ Converges {Γ} x l = ∀ {Δ} (g : Δ ⇒ Γ) (ε : Δ ⇒ Carrier) → 0# < ε 
 
 -- Two convergent sequences, with a common index.
 converges-pair : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
-                 (g : Δ ⇒ Γ) (ε δ : Δ ⇒ Carrier) → 0# < ε → 0# < δ →
+                 (g : Δ ⇒ Γ) {ε δ : Δ ⇒ Carrier} → 0# < ε → 0# < δ →
                  Locally (λ k → Σ[ M ∈ _ ⇒ N ] (Tail x l (g ∘ k) (ε ∘ k) M × Tail y m (g ∘ k) (δ ∘ k) M))
-converges-pair {x = x} {y} {l} {m} cx cy g ε δ p q = cx g ε p >>=ᴸ λ k₁ (M₁ , t₁) →
+converges-pair {x = x} {y} {l} {m} cx cy g {ε} {δ} p q = cx g ε p >>=ᴸ λ k₁ (M₁ , t₁) →
   mapᴸ (λ k₂ (M₂ , t₂) → M₁ ∘ k₂ ℕ.+ M₂
        , tail-resp assoc assoc refl (tail-shift (tail-stable t₁ k₂) M₂)
        , tail-resp assoc assoc (ℕ.+-comm _ _) (tail-shift t₂ (M₁ ∘ k₂)))
@@ -150,7 +150,7 @@ limit-unique {Γ} {x} {l} {l′} cl cl′ = within-all λ g ε p →
   let (d , 0<d , d<ε) = dense F p
   in mapᴸ (λ k (M , t , t′) → within-resp (⟺ (∘-+ d (ε - d) k) ○ (split d ε ⟩∘⟨refl)) refl refl
                                  (within-trans (within-sym (tail-at t ℕ.zero)) (tail-at t′ ℕ.zero)))
-          (converges-pair cl cl′ g d (ε - d) 0<d (<⇒0<- F d<ε))
+          (converges-pair cl cl′ g 0<d (<⇒0<- F d<ε))
 
 ------------------------------------------------------------------------
 -- Congruence, restriction, constants
@@ -189,7 +189,7 @@ limit-+ {x = x} {y} {l} {m} cx cy g ε p =
   in mapᴸ (λ k (M , t , u) → M , mkTail λ h j →
           within-resp (split-∘ d ε k h) (⟺ (∘-+ x y _)) (⟺ (∘-+ l m _))
             (within-+ (tail t h j) (tail u h j)))
-        (converges-pair cx cy g d (ε - d) 0<d (<⇒0<- F d<ε))
+        (converges-pair cx cy g 0<d (<⇒0<- F d<ε))
 
 limit-− : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
           Converges (x - y) (l - m)
@@ -283,7 +283,7 @@ limit-squeeze {x = x} {y} {z} {l} cx cz sq g ε p =
              (x≤y , y≤z) = sq ((g ∘ k) ∘ h) (M ∘ h ℕ.+ j)
          in mkWithin (≤-trans (+-mono-≤ F y≤z ≤-refl) (Within.upper (tail u h j)))
                      (≤-trans (+-mono-≤ F ≤-refl (neg-≤ F x≤y)) (Within.lower (tail t h j))))
-       (converges-pair cx cz g ε ε p p)
+       (converges-pair cx cz g p p)
 
 ------------------------------------------------------------------------
 -- Lattice operations, given max: max and min are 1-Lipschitz in each
@@ -298,7 +298,7 @@ module _ (Mx : Lattice.Max) where
     mapᴸ (λ k (M , t , u) → M , mkTail λ h j →
            within-resp refl (⟺ (∘-max x y _)) (⟺ (∘-max l m _))
              (max-within Mx (tail t h j) (tail u h j)))
-         (converges-pair cx cy g ε ε p p)
+         (converges-pair cx cy g p p)
 
   limit-min : ∀ {x y : Γ ×ᶜ N ⇒ Carrier} {l m : Γ ⇒ Carrier} → Converges x l → Converges y m →
               Converges (min x y) (min l m)

@@ -149,7 +149,7 @@ derivative⇒uc′ arch {l} {u} {f} {f′} l<u D = record { ω = λ n → M n �
 
   est : ∀ n x y → x ∈[ l , u ] → y ∈[ l , u ] → ∣ x - y ∣ ≤ 1/[1+ M n ⊗ 1 ] →
         ∣ f′ x - f′ y ∣ ≤ 1/[1+ n ]
-  est n x y x∈ y∈ hxy = ≤-respʳ-≈ (1/[1+]-⊗ n 2) (go (proj₁ pt) (proj₁ (proj₂ pt)) (proj₂ (proj₂ pt)))
+  est n x y x∈ y∈ hxy = ≤-respʳ-≈ (1/[1+]-⊗ n 2) (go (proj₁ (proj₂ pt)) (proj₂ (proj₂ pt)))
     where
     m : ℕ
     m = n ⊗ 2
@@ -216,8 +216,8 @@ derivative⇒uc′ arch {l} {u} {f} {f′} l<u D = record { ω = λ n → M n �
               (≤-trans {h} {(u - l) - (h + h)} {(u - h) - (l + h)} h≤gap
                 (≤-reflexive (solve 3 (λ u l h → (u :- l) :- (h :+ h) := (u :- h) :- (l :+ h)) refl u l h))))
 
-    go : ∀ z → z ∈[ l , u ] → ∣ z - y ∣ ≈ h → ∣ f′ x - f′ y ∣ ≤ (fromℕ 3 * ε)
-    go z z∈ zy = finish {∣ f′ x - f′ y ∣} {h} {p} {ε} 0<h 0≤ε pp bound
+    go : ∀ {z} → z ∈[ l , u ] → ∣ z - y ∣ ≈ h → ∣ f′ x - f′ y ∣ ≤ (fromℕ 3 * ε)
+    go {z} z∈ zy = finish {∣ f′ x - f′ y ∣} {h} {p} {ε} 0<h 0≤ε pp bound
       where
       Pb : ∣ z - x ∣ ≤ (h + p)
       Pb = ∣∣≤-resp-≈ (solve 3 (λ z y x → (z :- y) :+ (y :- x) := z :- x) refl z y x)

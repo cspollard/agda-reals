@@ -118,11 +118,11 @@ private
     inv = proj₂ (inverse (#-inr (<⇒0<- F q<1)))
 
   -- |pterm c (⟨g, x⟩ e, i)| ≤ K qⁱ, for |x| ≤ s and q r = s
-  dom-ps : ∀ {c : Γ ×ᶜ N ⇒ C} {r : Γ ⇒ C} (R : IsRadius c r) (g : Δ ⇒ Γ) {s q x : Δ ⇒ C} →
+  dom-ps : ∀ {c : Γ ×ᶜ N ⇒ C} {r : Γ ⇒ C} (R : IsRadius c r) {g : Δ ⇒ Γ} {s q x : Δ ⇒ C} →
            q · r ∘ g ≈ s → W s x 0# →
            ∀ {E} (e : E ⇒ Δ) (i : E ⇒ N) →
            W ((bound R ∘ g) ∘ e · pow q ∘ ⟨ e , i ⟩) (pterm c ∘ ⟨ ⟨ g , x ⟩ ∘ e , i ⟩) 0#
-  dom-ps {c = c} {r} R g {s} {q} {x} qr hx {E} e i = within-resp
+  dom-ps {c = c} {r} R {g} {s} {q} {x} qr hx {E} e i = within-resp
     (H.*-cong E sym-assoc (⟺ (pow-at q e i)))
     (⟺ ((refl⟩∘⟨ ⟨⟩-cong₂ ⟨⟩∘ refl) ○ pterm-at c (g ∘ e) (x ∘ e) i))
     refl
@@ -245,9 +245,9 @@ radius-⋆ {Γ} {a} {b} {r} {s} Ra Rb 0<s s<r = mkRadius 0<s Kab bd
   open Geo 0≤q q<1 inv
   open Dominated {P = ⟨ id , s ⟩} 0≤q q<1 inv
   du : Dom (pterm a) (bound Ra ∘ id)
-  du = dom-ps Ra id qt (within-self 0≤s)
+  du = dom-ps Ra qt (within-self 0≤s)
   dv : Dom (pterm b) (bound Rb ∘ id)
-  dv = dom-ps Rb id qt (within-self 0≤s)
+  dv = dom-ps Rb qt (within-self 0≤s)
   dv′ : ∀ {E} (e : E ⇒ Γ) (i : E ⇒ N) → W ((bound Rb ∘ id) ∘ e) (pterm b ∘ ⟨ ⟨ id , s ⟩ ∘ e , i ⟩) 0#
   dv′ {E} e i = within-mono (≤-resp-≈ F refl (H.*-identityʳ E _) (·-monoˡ-≤ (dom≥0 dv e) (pow≤1 e i))) (dv e i)
   Kab : Γ ⇒ C
@@ -258,9 +258,9 @@ radius-⋆ {Γ} {a} {b} {r} {s} Ra Rb 0<s s<r = mkRadius 0<s Kab bd
     refl (cprod-bound du dv′ g n)
 
 cauchy-product : IsArchimedean F → ∀ {a b : Γ ×ᶜ N ⇒ C} {r : Γ ⇒ C} → IsRadius a r → IsRadius b r →
-                 ∀ (g : Δ ⇒ Γ) {s x l m : Δ ⇒ C} → W s x 0# → s < r ∘ g →
+                 ∀ {g : Δ ⇒ Γ} {s x l m : Δ ⇒ C} → W s x 0# → s < r ∘ g →
                  Converges (At a g x) l → Converges (At b g x) m → Converges (At (a ⋆ b) g x) (l · m)
-cauchy-product {Γ} {Δ} arch {a} {b} {r} Ra Rb g {s} {x} {l} {m} hx s<r ca cb = limit-squeeze lo hi sq
+cauchy-product {Γ} {Δ} arch {a} {b} {r} Ra Rb {g} {s} {x} {l} {m} hx s<r ca cb = limit-squeeze lo hi sq
   where
   open Ratio (within-nonneg hx) s<r
   open Dominated {P = ⟨ g , x ⟩} 0≤q q<1 inv
@@ -277,9 +277,9 @@ cauchy-product {Γ} {Δ} arch {a} {b} {r} Ra Rb g {s} {x} {l} {m} hx s<r ca cb =
   hi : Converges (AB + Er) (l · m)
   hi = limit-resp refl (H.+-identityʳ Δ _) (limit-+ (limit-· ca cb) cE)
   du : Dom (pterm a) (bound Ra ∘ g)
-  du = dom-ps Ra g qt hx
+  du = dom-ps Ra qt hx
   dv : Dom (pterm b) (bound Rb ∘ g)
-  dv = dom-ps Rb g qt hx
+  dv = dom-ps Rb qt hx
   At-pt : ∀ (c : Γ ×ᶜ N ⇒ C) {E} (e : E ⇒ Δ) (n : E ⇒ N) →
           At c g x ∘ ⟨ e , n ⟩ ≈ psum (pterm c) ∘ ⟨ ⟨ g , x ⟩ ∘ e , n ⟩
   At-pt c e n = pullʳ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)

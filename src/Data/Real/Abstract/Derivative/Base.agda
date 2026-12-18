@@ -211,10 +211,10 @@ private
 
   -- ∣ f′ x - g′ x ∣ ≤ 2/(n+1), from a point near x
   from-point : ∀ {l u f f′ g′ x} (D₁ : IsDerivative l u f f′) (D₂ : IsDerivative l u f g′) →
-               x ∈[ l , u ] → ∀ n y → y ∈[ l , u ] → 0# < ∣ y - x ∣ →
+               x ∈[ l , u ] → ∀ n {y} → y ∈[ l , u ] → 0# < ∣ y - x ∣ →
                ∣ x - y ∣ ≤ 1/[1+ IsDerivative.ω D₁ n ℕ.+ IsDerivative.ω D₂ n ] →
                ∣ f′ x - g′ x ∣ ≤ (1/[1+ n ] + 1/[1+ n ])
-  from-point {l} {u} {f} {f′} {g′} {x} D₁ D₂ x∈ n y y∈ 0<D near =
+  from-point {l} {u} {f} {f′} {g′} {x} D₁ D₂ x∈ n {y} y∈ 0<D near =
     cancel-≤ 0<D (≤-respʳ-≈ (sym (proj₂ distrib ∣ y - x ∣ (1/[1+ n ]) (1/[1+ n ]))) s₂)
     where
     n₁ : ∣ x - y ∣ ≤ 1/[1+ IsDerivative.ω D₁ n ]
@@ -243,15 +243,15 @@ private
 
 derivative-unique : IsArchimedean → ∀ {l u f f′ g′} → l < u →
                     IsDerivative l u f f′ → IsDerivative l u f g′ →
-                    ∀ x → x ∈[ l , u ] → f′ x ≈ g′ x
-derivative-unique arch {l} {u} {f} {f′} {g′} l<u D₁ D₂ x x∈ = ≤-antisym g≮f f≮g
+                    ∀ {x} → x ∈[ l , u ] → f′ x ≈ g′ x
+derivative-unique arch {l} {u} {f} {f′} {g′} l<u D₁ D₂ {x} x∈ = ≤-antisym g≮f f≮g
   where
   bound-n : ∀ n → ∣ f′ x - g′ x ∣ ≤ (1/[1+ n ] + 1/[1+ n ])
   bound-n n = go (point-near l<u x∈ (0<1/[1+] (IsDerivative.ω D₁ n ℕ.+ IsDerivative.ω D₂ n)))
     where
     go : (Σ[ y ∈ A ] (y ∈[ l , u ] × (0# < ∣ y - x ∣) × (∣ x - y ∣ ≤ 1/[1+ IsDerivative.ω D₁ n ℕ.+ IsDerivative.ω D₂ n ]))) →
          ∣ f′ x - g′ x ∣ ≤ (1/[1+ n ] + 1/[1+ n ])
-    go (y , y∈ , 0<D , near) = from-point D₁ D₂ x∈ n y y∈ 0<D near
+    go (y , y∈ , 0<D , near) = from-point D₁ D₂ x∈ n y∈ 0<D near
 
   g≮f : ¬ (g′ x < f′ x)
   g≮f g<f = ∣∣≤-lower (bound-n (proj₁ m)) (proj₂ m)

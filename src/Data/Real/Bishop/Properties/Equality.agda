@@ -143,4 +143,4 @@ pointwise-≃ {x} {y} eq = mk≃ λ n →
   C : ℕ
   C = ℤ.∣ ℚ.↥ c ∣
   close : EventuallyClose x y
-  close j = C ·⁺ j , λ n N≤n → ℚ.≤-trans (h n) (Q.scale-bound c C j n (Q.≤ℕ→ℚ c) N≤n)
+  close j = C ·⁺ j , λ n N≤n → ℚ.≤-trans (h n) (Q.scale-bound (Q.≤ℕ→ℚ c) N≤n)

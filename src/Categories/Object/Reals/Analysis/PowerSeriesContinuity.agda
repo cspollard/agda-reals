@@ -136,8 +136,8 @@ private
     0≤ρ = <⇒≤ (inv-pos F (<⇒0<- F q<1) tρ)
 
   restrict : ∀ {c : Γ ×ᶜ N ⇒ C} {Γ₀} {π : Γ₀ ⇒ Γ} → Consts c π →
-             (k : Δ ⇒ Γ₀) (g : Δ ⇒ Γ) → π ∘ k ≈ g → Consts c g
-  restrict {Δ = Δ} {Γ₀ = Γ₀} G k g eq = record
+             {k : Δ ⇒ Γ₀} {g : Δ ⇒ Γ} → π ∘ k ≈ g → Consts c g
+  restrict {Δ = Δ} {Γ₀ = Γ₀} G {k} {g} eq = record
     { K = K ∘ k ; r = r ∘ k ; ri = ri ∘ k ; s = s ∘ k ; q = q ∘ k ; ρ = ρ ∘ k
     ; hyp  = λ h n → within-resp sym-assoc
                (H.*-cong _ (refl⟩∘⟨ ⟨⟩-cong₂ (sym-assoc ○ (eq ⟩∘⟨refl)) refl) (^-cong n sym-assoc)) refl
@@ -157,8 +157,8 @@ private
   -- from a radius of a reindexing c′ of c
   fromRadius : ∀ {c : Γ ×ᶜ N ⇒ C} {Γ₀} {c′ : Γ₀ ×ᶜ N ⇒ C} {r : Γ₀ ⇒ C} (π : Γ₀ ⇒ Γ) →
                (∀ {E} (k : E ⇒ Γ₀) (n : E ⇒ N) → c′ ∘ ⟨ k , n ⟩ ≈ c ∘ ⟨ π ∘ k , n ⟩) →
-               IsRadius c′ r → (s : Γ₀ ⇒ C) → 0# ≤ s → s < r → Consts c π
-  fromRadius {Γ₀ = Γ₀} {r = r} π ceq R s 0≤s s<r = record
+               IsRadius c′ r → {s : Γ₀ ⇒ C} → 0# ≤ s → s < r → Consts c π
+  fromRadius {Γ₀ = Γ₀} {r = r} π ceq R {s} 0≤s s<r = record
     { K = bound R ; r = r ; ri = ri ; s = s ; q = s · ri ; ρ = ρ
     ; hyp  = λ k n → within-resp refl (H.*-congʳ _ (ceq k n)) refl (bounded R k n)
     ; rri  = rri
@@ -338,7 +338,7 @@ private
       At-pt z h n = pullʳ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ ⟨⟩∘ identityˡ)
 
       at : ∀ {E} (h : E ⇒ Δ) → Consts c (g ∘ h)
-      at h = restrict G (k ∘ h) (g ∘ h) (sym-assoc ○ (eq ⟩∘⟨refl))
+      at h = restrict G (sym-assoc ○ (eq ⟩∘⟨refl))
 
       in∘ : ∀ {E} {z : Δ ⇒ C} (h : E ⇒ Δ) → W (s ∘ k) z 0# → W (s ∘ (k ∘ h)) (z ∘ h) 0#
       in∘ h w = within-resp assoc refl refl (W∘ h w)
@@ -380,7 +380,7 @@ module _ (cc : IsCauchyComplete F) (arch : IsArchimedean F)
     f = sumOn R cc arch s 0≤s s<r
 
     G : Consts c id
-    G = fromRadius id (λ k n → refl⟩∘⟨ ⟨⟩-cong₂ (⟺ identityˡ) refl) R s 0≤s s<r
+    G = fromRadius id (λ k n → refl⟩∘⟨ ⟨⟩-cong₂ (⟺ identityˡ) refl) R 0≤s s<r
 
     cl : Γ ×ᶜ C ⇒ C
     cl = clamp (- s) s
@@ -441,7 +441,7 @@ module _ (cc : IsCauchyComplete F) (arch : IsArchimedean F)
     0<r′ = <-resp-≈ (H.+-identityʳ _ 0#) refl (+-mono-≤-< F 0≤s′ (0<1′ F))
 
     G : Consts c π₁
-    G = fromRadius π₁ (λ k n → pullʳ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)) (E π₁ r′ 0<r′) s′ 0≤s′ s′<r′
+    G = fromRadius π₁ (λ k n → pullʳ (⁂∘⟨⟩ ○ ⟨⟩-cong₂ refl identityˡ)) (E π₁ r′ 0<r′) 0≤s′ s′<r′
 
     s′-in : ∀ {Δ} (g : Δ ⇒ Γ) {K x : Δ ⇒ C} → W K x 0# → W (s′ ∘ ⟨ g , K ⟩) x 0#
     s′-in {Δ} g {K} hx = within-mono (≤-resp-≈ F refl (⟺ s′-pt) K≤) hx

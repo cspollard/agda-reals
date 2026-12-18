@@ -130,23 +130,23 @@ sum≃ : ∀ m n → (C.1/[1+ m ] + C.1/[1+ n ]) ≃ fromℚ (1/[1+ m ] ℚ.+ 1/
 sum≃ m n = sum-cong 1/[1+ m ] 1/[1+ n ] (1/[1+]≃ m) (1/[1+]≃ n)
 
 isCauchyComplete : C.IsCauchyComplete
-isCauchyComplete = record { limit = λ xs reg → limit xs (regular⇒seq xs reg) , conv xs reg }
+isCauchyComplete = record { limit = λ xs reg → limit xs (regular⇒seq reg) , conv xs reg }
   where
-  regular⇒seq : ∀ xs → C.IsRegular xs → Completeness.IsRegularSeq xs
-  regular⇒seq xs reg m n =
+  regular⇒seq : ∀ {xs} → C.IsRegular xs → Completeness.IsRegularSeq xs
+  regular⇒seq {xs} reg m n =
     Within⇒dist {xs m} {xs n} {fromℚ (1/[1+ m ] ℚ.+ 1/[1+ n ])}
       (C.Within-resp-≈ {C.1/[1+ m ] + C.1/[1+ n ]} {fromℚ (1/[1+ m ] ℚ.+ 1/[1+ n ])}
          {xs m} {xs m} {xs n} {xs n}
          (sum≃ m n) (≃-refl {xs m}) (≃-refl {xs n}) (reg m n))
 
-  conv : ∀ xs (reg : C.IsRegular xs) → C.IsLimit xs (limit xs (regular⇒seq xs reg))
+  conv : ∀ xs (reg : C.IsRegular xs) → C.IsLimit xs (limit xs (regular⇒seq reg))
   conv xs reg n =
     C.Within-resp-≈ {fromℚ 1/[1+ n ]} {C.1/[1+ n ]}
-      {xs n} {xs n} {limit xs (regular⇒seq xs reg)} {limit xs (regular⇒seq xs reg)}
+      {xs n} {xs n} {limit xs (regular⇒seq reg)} {limit xs (regular⇒seq reg)}
       (≃-sym {C.1/[1+ n ]} {fromℚ 1/[1+ n ]} (1/[1+]≃ n))
-      (≃-refl {xs n}) (≃-refl {limit xs (regular⇒seq xs reg)})
-      (dist⇒Within {xs n} {limit xs (regular⇒seq xs reg)} {fromℚ 1/[1+ n ]}
-        (limit-bound xs (regular⇒seq xs reg) n))
+      (≃-refl {xs n}) (≃-refl {limit xs (regular⇒seq reg)})
+      (dist⇒Within {xs n} {limit xs (regular⇒seq reg)} {fromℚ 1/[1+ n ]}
+        (limit-bound xs (regular⇒seq reg) n))
 
 ------------------------------------------------------------------------
 -- ⌜_⌝

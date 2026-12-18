@@ -366,17 +366,17 @@ module _ {f : Γ ×ᶜ C ⇒ C} {a b : Γ ⇒ C} (arch : IsArchimedean F) (cc : 
             (below arch λ j n → <-resp-≈ (refl⟩∘⟨ ⟨⟩-cong₂ (⟺ assoc) refl ○ ⟺ (pullʳ ⟨⟩∘)) (H.+-congʳ _ (⟺ assoc))
               (ub (g ∘ j) (≤-resp-≈ F assoc refl (≤-stable j lo) , ≤-resp-≈ F refl assoc (≤-stable j hi)) n))
         ; approx = λ g {ε₀} q → small arch q >>=ᴸ λ i (n , le) →
-            mapᴸ (λ j (x , lo , hi , lt) → appr g i j n le x lo hi lt)
+            mapᴸ (λ j (x , lo , hi , lt) → appr g i j n le lo hi lt)
                  (restrictᴸ near-stable ⟨ k ∘ (g ∘ i) , n ⟩ att)
         }
         where
         appr : ∀ {E X Y} (g : E ⇒ D) {ε₀ : E ⇒ C} (i : X ⇒ E) (j : Y ⇒ X) (n : X ⇒ N) →
-               2/[1+ n ] ≤ ε₀ ∘ i → (x : Y ⇒ C) →
+               2/[1+ n ] ≤ ε₀ ∘ i → {x : Y ⇒ C} →
                (a ∘ π₁) ∘ (⟨ k ∘ (g ∘ i) , n ⟩ ∘ j) ≤ x → x ≤ (b ∘ π₁) ∘ (⟨ k ∘ (g ∘ i) , n ⟩ ∘ j) →
                s ∘ (⟨ k ∘ (g ∘ i) , n ⟩ ∘ j) < f ∘ ⟨ π₁ ∘ (⟨ k ∘ (g ∘ i) , n ⟩ ∘ j) , x ⟩ + ε ∘ (⟨ k ∘ (g ∘ i) , n ⟩ ∘ j) →
                Σ[ x ∈ Y ⇒ C ] (In (a ∘ k) (b ∘ k) (g ∘ (i ∘ j)) x
                  × l ∘ (g ∘ (i ∘ j)) < (f ∘ (k ⁂ id)) ∘ ⟨ g ∘ (i ∘ j) , x ⟩ + ε₀ ∘ (i ∘ j))
-        appr {Y = Y} g {ε₀} i j n le x lo hi lt =
+        appr {Y = Y} g {ε₀} i j n le {x} lo hi lt =
           x , (≤-resp-≈ F (AB a) refl lo , ≤-resp-≈ F refl (AB b) hi)
             , <-resp-≈ refl (H.+-congʳ Y Feq) (≤-<-trans step1 (<-≤-trans (+-mono-<-≤ F lt ≤-refl) step3))
           where
@@ -465,4 +465,4 @@ module _ {f : Γ ×ᶜ C ⇒ C} {a b : Γ ⇒ C} where
         L≤ = ≤-trans (≤-resp-≈ F assoc assoc (<⇒≤ (<-stable g lt)))
                      (≤-resp-≈ F refl (refl⟩∘⟨ (ℕ.+-sucʳ P ℕ.zero ○ (refl⟩∘⟨ ℕ.+-zeroʳ P))) (ι-mono P (ℕ.suc ℕ.zero)))
         key : 1/[1+ Ω ] · L ∘ (k ∘ g) ≤ 1/[1+ n ]
-        key = r-scale P n L≤
+        key = r-scale n L≤

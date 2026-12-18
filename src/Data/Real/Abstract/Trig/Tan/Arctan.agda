@@ -118,29 +118,29 @@ module Arctans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0
     ∈₂ : y₂ ∈[ - w , w ]
     ∈₂ = ∈-from (≤-trans {∣ y₂ ∣} {∣ y₁ ∣ ⊔ ∣ y₂ ∣} {w} (y≤x⊔y ∣ y₁ ∣ ∣ y₂ ∣) (x≤x⊔y (∣ y₁ ∣ ⊔ ∣ y₂ ∣) 1#))
 
-    spec₁ : (p : 0# < cos y₁) → f y₁ ≈ tan y₁ p
+    spec₁ : (p : 0# < cos y₁) → f y₁ ≈ tan p
     spec₁ p = tanW-spec (<⇒≤ 0<w) w<z ∈₁ p
 
-    spec₂ : (p : 0# < cos y₂) → f y₂ ≈ tan y₂ p
+    spec₂ : (p : 0# < cos y₂) → f y₂ ≈ tan p
     spec₂ p = tanW-spec (<⇒≤ 0<w) w<z ∈₂ p
 
   tan-mono-< : ∀ {y₁ y₂} → ∣ y₁ ∣ < π/2 → ∣ y₂ ∣ < π/2 → (p : 0# < cos y₁) (q : 0# < cos y₂) →
-               y₁ < y₂ → tan y₁ p < tan y₂ q
+               y₁ < y₂ → tan p < tan q
   tan-mono-< h₁ h₂ p q lt = <-respˡ-≈ (spec₁ p) (<-respʳ-≈ (spec₂ q) (strict-< arch S ∈₂ ∈₁ lt))
     where open Win h₁ h₂
 
   tan-reflects-< : ∀ {y₁ y₂} → ∣ y₁ ∣ < π/2 → ∣ y₂ ∣ < π/2 → (p : 0# < cos y₁) (q : 0# < cos y₂) →
-                   tan y₁ p < tan y₂ q → y₁ < y₂
+                   tan p < tan q → y₁ < y₂
   tan-reflects-< h₁ h₂ p q lt = reflect-< arch S ∈₂ ∈₁ (<-respˡ-≈ (sym (spec₁ p)) (<-respʳ-≈ (sym (spec₂ q)) lt))
     where open Win h₁ h₂
 
   tan-mono-≤ : ∀ {y₁ y₂} → ∣ y₁ ∣ < π/2 → ∣ y₂ ∣ < π/2 → (p : 0# < cos y₁) (q : 0# < cos y₂) →
-               y₁ ≤ y₂ → tan y₁ p ≤ tan y₂ q
+               y₁ ≤ y₂ → tan p ≤ tan q
   tan-mono-≤ h₁ h₂ p q le lt = le (tan-reflects-< h₂ h₁ q p lt)
 
-  tan-injective : ∀ {y₁ y₂} → ∣ y₁ ∣ < π/2 → ∣ y₂ ∣ < π/2 → (p : 0# < cos y₁) (q : 0# < cos y₂) →
-                  tan y₁ p ≈ tan y₂ q → y₁ ≈ y₂
-  tan-injective h₁ h₂ p q e = injective arch S ∈₁ ∈₂ (trans (spec₁ p) (trans e (sym (spec₂ q))))
+  tan-injective : ∀ {y₁ y₂} → ∣ y₁ ∣ < π/2 → ∣ y₂ ∣ < π/2 → {p : 0# < cos y₁} {q : 0# < cos y₂} →
+                  tan p ≈ tan q → y₁ ≈ y₂
+  tan-injective h₁ h₂ {p} {q} e = injective arch S ∈₁ ∈₂ (trans (spec₁ p) (trans e (sym (spec₂ q))))
     where open Win h₁ h₂
 
   ----------------------------------------------------------------------
@@ -191,11 +191,11 @@ module Arctans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0
       ∎
 
   -- ∣ x ∣ ≤ K  gives  ∣ x ∣ ≤ tan (cut K)
-  ∣x∣≤tan-cut : ∀ {x K} → ∣ x ∣ ≤ fromℕ K → ∣ x ∣ ≤ tan (cut K) (0<cos-cut K)
+  ∣x∣≤tan-cut : ∀ {x K} → ∣ x ∣ ≤ fromℕ K → ∣ x ∣ ≤ tan (0<cos-cut K)
   ∣x∣≤tan-cut {x} {K} h tc<∣x∣ =
     irrefl (tan-spec (cut K) (0<cos-cut K))
-      (<-≤-trans {tan (cut K) (0<cos-cut K) * cos (cut K)} {∣ x ∣ * cos (cut K)} {sin (cut K)}
-         (*-mono-<-pos {tan (cut K) (0<cos-cut K)} {∣ x ∣} {cos (cut K)} (0<cos-cut K) tc<∣x∣) (∣x∣cos≤sin {x} {K} h))
+      (<-≤-trans {tan (0<cos-cut K) * cos (cut K)} {∣ x ∣ * cos (cut K)} {sin (cut K)}
+         (*-mono-<-pos {tan (0<cos-cut K)} {∣ x ∣} {cos (cut K)} (0<cos-cut K) tc<∣x∣) (∣x∣cos≤sin {x} {K} h))
 
   ----------------------------------------------------------------------
   -- arctan
@@ -214,10 +214,10 @@ module Arctans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0
     cut∈ : ∀ K → cut K ∈[ - cut K , cut K ]
     cut∈ K = mk∈ (<⇒≤ (<-trans (0<⇒-<0 (0<cut K)) (0<cut K))) ≤-refl
 
-    fT-cut : ∀ K → fT K (cut K) ≈ tan (cut K) (0<cos-cut K)
+    fT-cut : ∀ K → fT K (cut K) ≈ tan (0<cos-cut K)
     fT-cut K = tanW-spec (<⇒≤ (0<cut K)) (cut<π/2 K) (cut∈ K) (0<cos-cut K)
 
-    fT-neg-cut : ∀ K → fT K (- cut K) ≈ (- tan (cut K) (0<cos-cut K))
+    fT-neg-cut : ∀ K → fT K (- cut K) ≈ (- tan (0<cos-cut K))
     fT-neg-cut K = trans (tan⁺-neg (cos-pos-nonneg (<⇒≤ (0<cut K)) (cut<π/2 K)) (cut K)) (-‿cong (fT-cut K))
 
   arctan-pt : ∀ x → Σ[ y ∈ A ] (y ∈[ - cut (bnd x) , cut (bnd x) ] × (fT (bnd x) y ≈ x))
@@ -229,7 +229,7 @@ module Arctans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0
     c = cut (bnd x)
 
     tc : A
-    tc = tan c (0<cos-cut (bnd x))
+    tc = tan (0<cos-cut (bnd x))
 
     ∣x∣≤tc : ∣ x ∣ ≤ tc
     ∣x∣≤tc = ∣x∣≤tan-cut {x} {bnd x} (bnd-bound x)
@@ -261,23 +261,23 @@ module Arctans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0
   cos-arctan : ∀ x → 0# < cos (arctan x)
   cos-arctan x = pos-window (<⇒≤ (0<cut (bnd x))) (cut<π/2 (bnd x)) (arctan-∈ x)
 
-  tan-arctan : ∀ x (p : 0# < cos (arctan x)) → tan (arctan x) p ≈ x
+  tan-arctan : ∀ x (p : 0# < cos (arctan x)) → tan p ≈ x
   tan-arctan x p = trans (sym (tanW-spec (<⇒≤ (0<cut (bnd x))) (cut<π/2 (bnd x)) (arctan-∈ x) p))
                          (proj₂ (proj₂ (arctan-pt x)))
 
-  arctan-≈tan : ∀ t x (h : ∣ x ∣ < π/2) (p : 0# < cos x) → t ≈ tan x p → arctan t ≈ x
-  arctan-≈tan t x h p e = tan-injective {arctan t} {x} (∣arctan∣<π/2 t) h (cos-arctan t) p
+  arctan-≈tan : ∀ t x (h : ∣ x ∣ < π/2) (p : 0# < cos x) → t ≈ tan p → arctan t ≈ x
+  arctan-≈tan t x h p e = tan-injective {arctan t} {x} (∣arctan∣<π/2 t) h
                             (trans (tan-arctan t (cos-arctan t)) e)
 
-  arctan-tan : ∀ x (h : ∣ x ∣ < π/2) (p : 0# < cos x) → arctan (tan x p) ≈ x
+  arctan-tan : ∀ x (h : ∣ x ∣ < π/2) (p : 0# < cos x) → arctan (tan p) ≈ x
   arctan-tan x h p = arctan-≈tan _ x h p refl
 
   arctan-cong : ∀ {x y} → x ≈ y → arctan x ≈ arctan y
-  arctan-cong {x} {y} e = tan-injective {arctan x} {arctan y} (∣arctan∣<π/2 x) (∣arctan∣<π/2 y) (cos-arctan x) (cos-arctan y)
+  arctan-cong {x} {y} e = tan-injective {arctan x} {arctan y} (∣arctan∣<π/2 x) (∣arctan∣<π/2 y)
                             (trans (tan-arctan x (cos-arctan x)) (trans e (sym (tan-arctan y (cos-arctan y)))))
 
   arctan-0 : arctan 0# ≈ 0#
-  arctan-0 = tan-injective {arctan 0#} {0#} (∣arctan∣<π/2 0#) ∣0∣<π/2 (cos-arctan 0#) p0
+  arctan-0 = tan-injective {arctan 0#} {0#} (∣arctan∣<π/2 0#) ∣0∣<π/2
                (trans (tan-arctan 0# (cos-arctan 0#)) (sym (tan-0 p0)))
     where
     p0 : 0# < cos 0#
@@ -287,7 +287,7 @@ module Arctans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0
     ∣0∣<π/2 = <-respˡ-≈ (sym (abs-nonneg ≤-refl)) 0<π/2
 
   arctan-neg : ∀ x → arctan (- x) ≈ (- arctan x)
-  arctan-neg x = tan-injective {arctan (- x)} {(- arctan x)} (∣arctan∣<π/2 (- x)) h₂ (cos-arctan (- x)) p₂
+  arctan-neg x = tan-injective {arctan (- x)} {(- arctan x)} (∣arctan∣<π/2 (- x)) h₂
                    (trans (tan-arctan (- x) (cos-arctan (- x)))
                           (sym (trans (tan-neg (arctan x) (cos-arctan x) p₂) (-‿cong (tan-arctan x (cos-arctan x))))))
     where
@@ -324,9 +324,9 @@ module Arctans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0
     ∣-c∣<π/2 = <-respˡ-≈ (sym (∣-x∣≈∣x∣ (cut K′))) (∣cut∣<π/2 K′)
 
     tc : A
-    tc = tan (cut K′) pc
+    tc = tan pc
 
-    tx : tan (arctan x) (cos-arctan x) ≈ x
+    tx : tan (cos-arctan x) ≈ x
     tx = tan-arctan x (cos-arctan x)
 
     ∣x∣≤tc : ∣ x ∣ ≤ tc

@@ -95,10 +95,10 @@ summable-cons {f} x S = record
 -- a series whose tail from k converges
 Converges-pre : ∀ k {f l} → Converges (λ i → f (k ℕ.+ i)) l → Converges f (l + (Σ[< k ] f))
 Converges-pre k {f} {l} C j = (k ℕ.+ proj₁ (C j)) , λ n k+K≤n →
-  ∣∣≤-resp-≈ (e n (ℕP.≤-trans (ℕP.m≤m+n k _) k+K≤n)) (proj₂ (C j) (n ℕ.∸ k) (K≤ n k+K≤n))
+  ∣∣≤-resp-≈ (e n (ℕP.≤-trans (ℕP.m≤m+n k _) k+K≤n)) (proj₂ (C j) (n ℕ.∸ k) (K≤ k+K≤n))
   where
-  K≤ : ∀ n → (k ℕ.+ proj₁ (C j)) ℕ.≤ n → proj₁ (C j) ℕ.≤ (n ℕ.∸ k)
-  K≤ n h = ℕP.≤-trans (ℕP.≤-reflexive (≡.sym (ℕP.m+n∸m≡n k (proj₁ (C j))))) (ℕP.∸-monoˡ-≤ k h)
+  K≤ : ∀ {n} → (k ℕ.+ proj₁ (C j)) ℕ.≤ n → proj₁ (C j) ℕ.≤ (n ℕ.∸ k)
+  K≤ {n} h = ℕP.≤-trans (ℕP.≤-reflexive (≡.sym (ℕP.m+n∸m≡n k (proj₁ (C j))))) (ℕP.∸-monoˡ-≤ k h)
 
   e : ∀ n → k ℕ.≤ n →
       ((Σ[< n ℕ.∸ k ] (λ i → f (k ℕ.+ i))) - l) ≈ ((Σ[< n ] f) - (l + (Σ[< k ] f)))

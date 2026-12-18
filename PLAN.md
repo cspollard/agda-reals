@@ -1577,6 +1577,15 @@ the prelude, and no milestone numbers.
   editing, so no module may exceed the 1 min / 2 GB budget afterwards.
   *Done when* every public signature either follows the convention or carries an
   `-- explicit:` note.
+  *Status (2026-12-18, uncommitted):* rule refined by the user: implicit whenever certain from other
+  arguments; `-- explicit:` comments only for **performance** exceptions (inference failures just stay
+  explicit). Tooling in `scripts/`: `implicit-scan.py` (candidates), `implicit-apply.py` (rewrite
+  signature, clauses and call sites; Agda judges; rolls back failing definitions; per-module timing
+  against `_scratch/baseline.json`, regression = >15% + noise; 150 s timeout), `implicit-run-all.py`
+  (driver, leaves first). Level A (name is a bare token in a later explicit type; 342 candidates,
+  94 files): 69 definitions flipped in 50 files, no timing regressions or timeouts; `make check` passes
+  (19.5 min). The rest fail inference (operands of `_*_`, projections, ...) and stay explicit.
+  Level B (152 nested-only candidates) not yet run.
 - *b. Remove milestone references from documentation.* Milestone numbers (`M3`, `M18c`, …)
   stay only in PLAN.md and commit messages. In `src` headers and comments, Logic.md,
   Performance.md, Audit.md and README.md, replace each by the module name or topic.

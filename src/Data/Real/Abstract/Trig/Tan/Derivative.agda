@@ -86,7 +86,7 @@ module Tans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0#) 
 
   -- tan′ = 1 + tan² on [ - c , c ]
   tan-derivative : ∀ {c} → 0# < c → c < π/2 → ∀ (tn tn′ : A → A) →
-                   (∀ x (p : 0# < cos x) → x ∈[ - c , c ] → tn x ≈ tan x p) →
+                   (∀ x (p : 0# < cos x) → x ∈[ - c , c ] → tn x ≈ tan p) →
                    (∀ x → x ∈[ - c , c ] → tn′ x ≈ (1# + (tn x * tn x))) →
                    IsDerivative (- c) c tn tn′
   tan-derivative {c} 0<c c<z tn tn′ tnspec tn′spec =
@@ -115,7 +115,7 @@ module Tans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0#) 
 
   tan-strictly-increasing : ∀ {c} → 0# < c → c < π/2 → ∀ (tn tn′ : A → A) →
                    (∀ {x y} → x ≈ y → tn x ≈ tn y) →
-                   (∀ x (p : 0# < cos x) → x ∈[ - c , c ] → tn x ≈ tan x p) →
+                   (∀ x (p : 0# < cos x) → x ∈[ - c , c ] → tn x ≈ tan p) →
                    (∀ x → x ∈[ - c , c ] → tn′ x ≈ (1# + (tn x * tn x))) →
                    IsStrictlyIncreasing (- c) c tn
   tan-strictly-increasing {c} 0<c c<z tn tn′ cong tnspec tn′spec =
@@ -130,10 +130,10 @@ module Tans (arch : IsArchimedean) (C : IsCauchyComplete) (cos2 : cos two < 0#) 
 
   -- the canonical total tangent on [ - c , c ]
   tanW : ∀ {c} → 0# ≤ c → c < π/2 → A → A
-  tanW 0≤c c<z = tan⁺ (cos _) (cos-pos-nonneg 0≤c c<z)
+  tanW 0≤c c<z = tan⁺ (cos-pos-nonneg 0≤c c<z)
 
   tanW-spec : ∀ {c} (0≤c : 0# ≤ c) (c<z : c < π/2) {x} → x ∈[ - c , c ] → (p : 0# < cos x) →
-              tanW 0≤c c<z x ≈ tan x p
+              tanW 0≤c c<z x ≈ tan p
   tanW-spec 0≤c c<z x∈ p = tan⁺-spec (cos-pos-nonneg 0≤c c<z) (cos-window 0≤c c<z x∈) p
 
   tanW-derivative : ∀ {c} (0<c : 0# < c) (c<z : c < π/2) →

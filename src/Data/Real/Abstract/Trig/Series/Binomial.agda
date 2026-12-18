@@ -110,12 +110,12 @@ cauchy-weight f g α β hf hg n = EQ.begin
   sU : (Σ[< suc (suc n) ] U) ≈ cauchy α g n
   sU = trans (Σ-shift U (suc n)) (trans (+-cong U0 (Σ-cong (suc n) Us)) (+-identityˡ _))
 
-  Vgen : ∀ i m k → m ≡ suc k → (fromℕ m * (f i * g m)) ≈ (f i * β k)
-  Vgen i m k ≡.refl = trans (solve 3 (λ G a b → G :* (a :* b) := a :* (G :* b)) refl (fromℕ (suc k)) (f i) (g (suc k)))
+  Vgen : ∀ i {m} {k} → m ≡ suc k → (fromℕ m * (f i * g m)) ≈ (f i * β k)
+  Vgen i {m} {k} ≡.refl = trans (solve 3 (λ G a b → G :* (a :* b) := a :* (G :* b)) refl (fromℕ (suc k)) (f i) (g (suc k)))
                             (*-cong refl (hg k))
 
   Vi : ∀ i → i ℕ.< suc n → V i ≈ (f i * β (n ℕ.∸ i))
-  Vi i i< = Vgen i (suc n ℕ.∸ i) (n ℕ.∸ i) (ℕP.+-∸-assoc 1 (ℕP.≤-pred i<))
+  Vi i i< = Vgen i (ℕP.+-∸-assoc 1 (ℕP.≤-pred i<))
 
   Vlast : V (suc n) ≈ 0#
   Vlast = trans (*-cong (trans (fromℕ-≡ (ℕP.n∸n≡0 n)) fromℕ-zero) refl) (zeroˡ _)

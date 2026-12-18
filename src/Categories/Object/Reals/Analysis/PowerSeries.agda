@@ -311,12 +311,12 @@ private
     pt e k i = ⟺ (⁂-at x h e _ ○ (refl⟩∘⟨ ⟨⟩-cong₂ refl (ℕ.+-cong (⁂-at μ h e k) refl)))
 
   -- K ≤ P + 1: a Cauchy modulus of x gives one of K x
-  cauchy-scale : ∀ {x : Γ ×ᶜ N ⇒ C} {μ : Γ ×ᶜ N ⇒ N} (K : Γ ⇒ C) (P : Γ ⇒ N) →
+  cauchy-scale : ∀ {x : Γ ×ᶜ N ⇒ C} {μ : Γ ×ᶜ N ⇒ N} {K : Γ ⇒ C} {P : Γ ⇒ N} →
                  0# ≤ K → K ≤ ι ∘ ℕ.suc P → CauchyModulus x μ →
                  CauchyModulus ((K ∘ π₁) · x) (μ ∘ ⟨ π₁ , ((P ∘ π₁) ℕ.· ℕ.suc π₂) ℕ.+ π₂ ⟩)
-  cauchy-scale {Γ} {x} {μ} K P 0≤K K≤P cm = mkCauchy λ {D} e k i j →
+  cauchy-scale {Γ} {x} {μ} {K} {P} 0≤K K≤P cm = mkCauchy λ {D} e k i j →
     from within-0 (within-resp refl (eqd e k i j) refl
-      (within-mono (≤-resp-≈ F (H.*-comm D _ _) refl (r-scale (P ∘ e) k (≤-resp-≈ F refl (P-at e) (≤-stable e K≤P))))
+      (within-mono (≤-resp-≈ F (H.*-comm D _ _) refl (r-scale k (≤-resp-≈ F refl (P-at e) (≤-stable e K≤P))))
         (bound-· (to within-0 (cauchy cm e (k′ e k) i j)) (within-self (0≤∘ e 0≤K)))))
     where
     k′ : ∀ {D} (e : D ⇒ Γ) (k : D ⇒ N) → D ⇒ N
@@ -387,7 +387,7 @@ module _ {c : Γ ×ᶜ N ⇒ C} {r : Γ ⇒ C} (R : IsRadius c r) where
       _ , cauchy-resp (λ e n → ⟺ (psum-⁂ (pterm c) ⟨ h , x ⟩ e n))
             (comparison {a = a} {b = b} dom
               (cauchy-resp (λ {E} e n → ∘-· _ _ _ ○ H.*-congʳ E (pullʳ project₁) ○ ⟺ (psum-scale (K ∘ h) (pow q) e n))
-                (cauchy-scale (K ∘ h) P (0≤∘ h 0≤K) K≤P cm)))
+                (cauchy-scale (0≤∘ h 0≤K) K≤P cm)))
       where
       a b : Δ ×ᶜ N ⇒ C
       a = pterm c ∘ (⟨ h , x ⟩ ⁂ id)
@@ -402,9 +402,9 @@ module _ {c : Γ ×ᶜ N ⇒ C} {r : Γ ⇒ C} (R : IsRadius c r) where
         qr′ : q ∘ e · r ∘ (h ∘ e) ≈ s ∘ e
         qr′ = H.*-congˡ E sym-assoc ○ ⟺ (∘-· q (r ∘ h) e) ○ (qr ⟩∘⟨refl)
 
-  ps-cauchy : IsArchimedean F → ∀ (g : Δ ⇒ Γ) {s x : Δ ⇒ C} → W s x 0# → s < r ∘ g →
+  ps-cauchy : IsArchimedean F → ∀ {g : Δ ⇒ Γ} {s x : Δ ⇒ C} → W s x 0# → s < r ∘ g →
               Locally (λ {E} (k : E ⇒ Δ) → Σ[ μ ∈ E ×ᶜ N ⇒ N ] CauchyModulus (At c (g ∘ k) (x ∘ k)) μ)
-  ps-cauchy {Δ} arch g {s} {x} hx s<r =
+  ps-cauchy {Δ} arch {g} {s} {x} hx s<r =
     geo-cauchy q 0≤q q<1 (proj₂ τ) arch >>=ᴸ λ k₁ (μ , cm) →
     mapᴸ (λ k₂ (P , K<P) →
            core (g ∘ (k₁ ∘ k₂)) (qr (k₁ ∘ k₂)) (W∘ (k₁ ∘ k₂) hx) (0≤∘ (k₁ ∘ k₂) 0≤q) P
@@ -434,7 +434,7 @@ module _ {c : Γ ×ᶜ N ⇒ C} {r : Γ ⇒ C} (R : IsRadius c r) where
 
     ps-local : ∀ (g : Δ ⇒ Γ) {s x : Δ ⇒ C} → W s x 0# → s < r ∘ g →
                Locally (λ {E} (k : E ⇒ Δ) → Σ[ l ∈ E ⇒ C ] Converges (At c (g ∘ k) (x ∘ k)) l)
-    ps-local g hx s<r = ps-cauchy arch g hx s<r >>=ᴸ λ k (μ , cm) →
+    ps-local g hx s<r = ps-cauchy arch hx s<r >>=ᴸ λ k (μ , cm) →
       mapᴸ (λ k′ (l , cl) → l , limit-resp (At-∘ c _ _ k′ ○ At-cong c assoc assoc) refl cl)
            (cauchy-converges cc arch cm)
 

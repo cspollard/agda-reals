@@ -65,7 +65,7 @@ opaque
     bound : ∀ n → ℚ.∣ x [ *-index x (inv x x#0) n ] ℚ.* inv x x#0 [ *-index x (inv x x#0) n ] ℚ.- ℚ.1ℚ ∣
                   ℚ.≤ (K ℚ.+ K) ℚ.* 1/[1+ n ]
     bound n = begin
-      ℚ.∣ p ℚ.* iq ℚ.- ℚ.1ℚ ∣            ≡⟨ cong ℚ.∣_∣ (Q.recip-close p q iq inverse) ⟩
+      ℚ.∣ p ℚ.* iq ℚ.- ℚ.1ℚ ∣            ≡⟨ cong ℚ.∣_∣ (Q.recip-close p inverse) ⟩
       ℚ.∣ (p ℚ.- q) ℚ.* iq ∣             ≤⟨ Q.∣pq∣≤ {p ℚ.- q} {iq} (regular x i j) recip ⟩
       (1/[1+ i ] ℚ.+ 1/[1+ j ]) ℚ.* K    ≤⟨ ℚ.*-monoʳ-≤-nonNeg K {{ℚ.nonNegative (Q.0≤ℕ→ℚ (ℕ.suc N))}}
                                               (ℚ.+-mono-≤ (Q.1/[1+]-antimono n≤i) (Q.1/[1+]-antimono n≤j)) ⟩

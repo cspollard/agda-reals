@@ -71,13 +71,13 @@ module _ {F G : OrderedField} (iso : F ≅ᴼ G) where
 
   -- Ring maps preserve 1/(n+1) (no inverse needed).
   preserves-1/ : ∀ {Γ} (n : Γ ⇒ N) → f.arr ∘ 1/[1+_] F n ≈ 1/[1+_] G n
-  preserves-1/ {Γ} n = sym-assoc ○ G.inverse-unique (M r′ inv′) (M _ (proj₂ (positivesInvertible G)))
+  preserves-1/ {Γ} n = sym-assoc ○ G.inverse-unique (M inv′) (M (proj₂ (positivesInvertible G)))
     where
     r′ = proj₁ (PositivesInvertible-⇒ f.ring⇒ (positivesInvertible F))
     inv′ = proj₂ (PositivesInvertible-⇒ f.ring⇒ (positivesInvertible F))
     ι = fromℕᴿ G.commutativeRing
-    M : ∀ (r : N ⇒ G.Carrier) → (ι ∘ s) G.· r ≈ G.1# → (ι ∘ s ∘ n) G.· (r ∘ n) ≈ G.1#
-    M r p = GH.*-congʳ Γ sym-assoc ○ ⟺ (G.∘-· (ι ∘ s) r n) ○ (p ⟩∘⟨refl) ○ G.∘-1 n
+    M : ∀ {r : N ⇒ G.Carrier} → (ι ∘ s) G.· r ≈ G.1# → (ι ∘ s ∘ n) G.· (r ∘ n) ≈ G.1#
+    M {r} p = GH.*-congʳ Γ sym-assoc ○ ⟺ (G.∘-· (ι ∘ s) r n) ○ (p ⟩∘⟨refl) ○ G.∘-1 n
 
   private
     arr-sub : ∀ {Γ} (a b : Γ ⇒ F.Carrier) → f.arr ∘ (a F.- b) ≈ f.arr ∘ a G.- f.arr ∘ b

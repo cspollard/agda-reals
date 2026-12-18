@@ -102,12 +102,12 @@ module Trigs (arch : IsArchimedean) (C : IsCauchyComplete) where
   sin-small : ∀ h → ∣ h ∣ ≤ 1# → ∣ sin h - h ∣ ≤ (h * h)
   sin-small h h≤1 =
     ∣∣≤-resp-≈ (+-cong refl (-‿cong (Σ²-st h)))
-      (small-tail arch h h≤1 (st h) (λ i → proj₂ (terms-∣∣≤ h i)) (sin-conv h))
+      (small-tail arch h≤1 (λ i → proj₂ (terms-∣∣≤ h i)) (sin-conv h))
 
   cos-small : ∀ h → ∣ h ∣ ≤ 1# → ∣ cos h - 1# ∣ ≤ (h * h)
   cos-small h h≤1 =
     ∣∣≤-resp-≈ (+-cong refl (-‿cong (Σ²-ct h)))
-      (small-tail arch h h≤1 (ct h) (λ i → proj₁ (terms-∣∣≤ h i)) (cos-conv h))
+      (small-tail arch h≤1 (λ i → proj₁ (terms-∣∣≤ h i)) (cos-conv h))
 
   isTrig : IsTrig F L sin cos
   isTrig = mkIsTrig F L sin-cong cos-cong sin-+ cos-+ sin-neg cos-neg sin-small cos-small

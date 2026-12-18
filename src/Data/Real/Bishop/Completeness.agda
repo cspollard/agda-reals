@@ -77,7 +77,7 @@ limit-bound xs r n = dist-from-terms {xs n} {limit xs r} {1/[1+ n ]} step
 -- For m, n ≥ 2k: ∣ xₘ - xₙ ∣ ≤ 1/m + 1/n ≤ 1/k.
 regular⇒cauchy : ∀ {xs} → IsRegularSeq xs → IsCauchy xs
 regular⇒cauchy {xs} r k = 1 ·⁺ k , λ m n km kn →
-  dist-weaken {xs m} {xs n} (Q.cauchy-arith k m n km kn) (r m n)
+  dist-weaken {xs m} {xs n} (Q.cauchy-arith km kn) (r m n)
 
 -- Pass to the subsequence at the running maximum M j of the moduli: it
 -- is regular, and xs converges to its limit (Bishop–Bridges 2.7).

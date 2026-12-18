@@ -201,9 +201,9 @@ r-anti {Γ} m i = 0≤-⇒≤ F (≤-resp-≈ F refl (⟺ eq)
 
 -- 1/(P (n + 1) + n + 1) · L ≤ 1/(n + 1) when L ≤ P + 1: rescaling the
 -- index by P + 1 absorbs a factor L.
-r-scale : ∀ (P n : Γ ⇒ N) {L : Γ ⇒ Carrier} → L ≤ ι ∘ ℕ.suc P →
+r-scale : ∀ {P : Γ ⇒ N} (n : Γ ⇒ N) {L : Γ ⇒ Carrier} → L ≤ ι ∘ ℕ.suc P →
           1/[1+ (P ℕ.· ℕ.suc n) ℕ.+ n ] · L ≤ 1/[1+ n ]
-r-scale {Γ} P n L≤ = ≤-resp-≈ F refl δp (·-monoˡ-≤ (<⇒≤ (r-pos Ω)) L≤)
+r-scale {Γ} {P} n L≤ = ≤-resp-≈ F refl δp (·-monoˡ-≤ (<⇒≤ (r-pos Ω)) L≤)
   where
   open RS Γ
   Ω = (P ℕ.· ℕ.suc n) ℕ.+ n

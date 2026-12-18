@@ -140,7 +140,7 @@ module Bounds (arch : IsArchimedean) (C : IsCauchyComplete) where
     h1 = ∣∣≤-mono (∣∣≤-nonneg (0≤∣x∣ 1#)) ∣1∣≤1
 
     tail : ∣ cos 1# - (Σ[< 4 ] ct 1#) ∣ ≤ (fromℕ 2 * ∣ expTerm (∣ 1# ∣) 4 ∣)
-    tail = exp-tail arch 1# ∣1∣≤1 (ct 1#) (λ i → proj₁ (terms-∣∣≤ 1# i)) (cos-conv 1#) {4} (ℕ.s≤s (ℕ.s≤s ℕ.z≤n))
+    tail = exp-tail arch ∣1∣≤1 (λ i → proj₁ (terms-∣∣≤ 1# i)) (cos-conv 1#) {4} (ℕ.s≤s (ℕ.s≤s ℕ.z≤n))
 
     ex : expTerm 1# 4 ≈ (((p1 * q2) * q3) * u)
     ex = solve 4 (λ p q r s → (((((((con (+ 1) :* con (+ 1)) :* p) :* con (+ 1)) :* q) :* con (+ 1)) :* r) :* con (+ 1)) :* s

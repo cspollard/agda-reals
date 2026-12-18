@@ -281,7 +281,7 @@ record AwayFromZero (x : ℝ) : Set where
 
 -- One term with ∣xᵢ∣ > 1/i suffices.
 awayFromZero-intro : ∀ x i → 1/[1+ i ] ℚ.< ℚ.∣ x [ i ] ∣ → AwayFromZero x
-awayFromZero-intro x i h with Q.∃2/[1+]≤ (ℚ.∣ x [ i ] ∣ ℚ.- 1/[1+ i ])
+awayFromZero-intro x i h with Q.∃2/[1+]≤
                                    (Q.p<q⇒0<q-p {1/[1+ i ]} {ℚ.∣ x [ i ] ∣} h)
 ... | N , 2/N≤ = awayFromZero N λ m N≤m →
   Q.away-bound {x [ i ]} {x [ m ]} i m N N≤m 2/N≤ (regular x i m)
@@ -327,11 +327,11 @@ inv-index N n = (N ·⁺ N) ·⁺ (n ℕ.⊔ N)
 N≤inv-index : ∀ N n → N ℕ.≤ inv-index N n
 N≤inv-index N n = ℕ.≤-trans (ℕ.m≤n⊔m n N) (ℕ.m≤m+n (n ℕ.⊔ N) _)
 
-inv-seq : ∀ x → AwayFromZero x → ℕ → ℚ
-inv-seq x a n = ℚ.1/_ (x [ i ]) {{awayFromZero⇒nonZero a i (N≤inv-index N n)}}
+inv-seq : ∀ {x} → AwayFromZero x → ℕ → ℚ
+inv-seq {x} a n = ℚ.1/_ (x [ i ]) {{awayFromZero⇒nonZero a i (N≤inv-index N n)}}
   where N = AwayFromZero.N a; i = inv-index N n
 
-inv-regular : ∀ x (a : AwayFromZero x) → IsRegular (inv-seq x a)
+inv-regular : ∀ x (a : AwayFromZero x) → IsRegular (inv-seq a)
 inv-regular x a m n = begin
   ℚ.∣ ip ℚ.- iq ∣                                ≡⟨ cong ℚ.∣_∣ (Q.recip-diff p q ip iq (inverse m) (inverse n)) ⟩
   ℚ.∣ (q ℚ.- p) ℚ.* (ip ℚ.* iq) ∣                ≡⟨ ℚ.∣p*q∣≡∣p∣*∣q∣ (q ℚ.- p) (ip ℚ.* iq) ⟩
@@ -352,13 +352,13 @@ inv-regular x a m n = begin
   j = inv-index N n
   p = x [ i ]
   q = x [ j ]
-  ip = inv-seq x a m
-  iq = inv-seq x a n
-  inverse : ∀ k → x [ inv-index N k ] ℚ.* inv-seq x a k ≡ ℚ.1ℚ
+  ip = inv-seq a m
+  iq = inv-seq a n
+  inverse : ∀ k → x [ inv-index N k ] ℚ.* inv-seq a k ≡ ℚ.1ℚ
   inverse k = ℚ.*-inverseʳ (x [ inv-index N k ])
     {{awayFromZero⇒nonZero a (inv-index N k) (N≤inv-index N k)}}
-  recip-bound : ∀ k → ℚ.∣ inv-seq x a k ∣ ℚ.≤ K
-  recip-bound k = Q.recip-bound N (x [ inv-index N k ]) (inv-seq x a k)
+  recip-bound : ∀ k → ℚ.∣ inv-seq a k ∣ ℚ.≤ K
+  recip-bound k = Q.recip-bound N (x [ inv-index N k ]) (inv-seq a k)
     (AwayFromZero.bound a (inv-index N k) (N≤inv-index N k)) (inverse k)
   ∣ip*iq∣≤K² : ℚ.∣ ip ℚ.* iq ∣ ℚ.≤ K²
   ∣ip*iq∣≤K² = subst (ℚ._≤ K²) (sym (ℚ.∣p*q∣≡∣p∣*∣q∣ ip iq))
@@ -367,7 +367,7 @@ inv-regular x a m n = begin
 -- The result depends on the proof of x # 0ℝ, but only up to _≃_
 -- (inv-cong in Data.Real.Bishop.Properties.Field).
 inv : (x : ℝ) → x # 0ℝ → ℝ
-inv x x#0 = mkℝ (inv-seq x a) (inv-regular x a)
+inv x x#0 = mkℝ (inv-seq a) (inv-regular x a)
   where
   a : AwayFromZero x
   a = #0⇒awayFromZero x#0

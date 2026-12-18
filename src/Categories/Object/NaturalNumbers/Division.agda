@@ -117,8 +117,8 @@ if-≟-subst F a x y w = by-𝟚 (x ≟ y)
 ≤-+ʳ : ∀ (x y : Γ ⇒ N) → x ≤ x + y
 ≤-+ʳ x y = from ≤-correct (+-cong refl (∸-cong (+-comm x y) refl ○ +-∸ y x))
 
-+-cancelˡ : ∀ {x y : Γ ⇒ N} (z : Γ ⇒ N) → z + x ≈ z + y → x ≈ y
-+-cancelˡ {x = x} {y} z p = +-cancelʳ z (+-comm x z ○ p ○ +-comm z y)
++-cancelˡ : ∀ {x y : Γ ⇒ N} {z : Γ ⇒ N} → z + x ≈ z + y → x ≈ y
++-cancelˡ {x = x} {y} {z} p = +-cancelʳ (+-comm x z ○ p ○ +-comm z y)
 
 ------------------------------------------------------------------------
 -- Division with remainder
@@ -290,7 +290,7 @@ private
 euclid-unique : ∀ {d q q′ r r′ : Γ ⇒ N} →
                 q · suc d + r ≈ q′ · suc d + r′ → r ≤ d → r′ ≤ d → q ≈ q′ × r ≈ r′
 euclid-unique {q = q} eq r≤d r′≤d =
-  q≈q′ , +-cancelˡ (q · _) (eq ○ +-cong (·-cong (⟺ q≈q′) refl) refl)
+  q≈q′ , +-cancelˡ (eq ○ +-cong (·-cong (⟺ q≈q′) refl) refl)
   where q≈q′ = quot-unique eq r≤d r′≤d
 
 divmod-unique : ∀ {d n q r : Γ ⇒ N} → q · suc d + r ≈ n → r ≤ d →
@@ -421,9 +421,9 @@ private
            ○ ⟺ (∘-⟨⟩ P n h) ○ (p ⟩∘⟨refl))
 
   -- Once the search succeeds it stays put.
-  search-stable : ∀ (P : Γ ⇒ N ×ᶜ N) (n k : Γ ⇒ N) →
+  search-stable : ∀ {P : Γ ⇒ N ×ᶜ N} (n k : Γ ⇒ N) →
                   test P (search P n) ≈ true → search P (n + k) ≈ search P n
-  search-stable {Γ} P n k p =
+  search-stable {Γ} {P} n k p =
     ⟺ (refl⟩∘⟨ ⟨⟩-cong₂ identityʳ (+-cong identityʳ refl))
     ○ by-ind {A = Γ} (λ h k → search (P ∘ h) (n ∘ h + k)) (λ h k → search (P ∘ h) (n ∘ h))
         (λ h k → pullʳ ⟨⟩∘ ○ (refl⟩∘⟨ ⟨⟩-cong₂ (pullʳ project₁)
@@ -477,10 +477,10 @@ lden-divides a q₀ = to isZero-correct (⟺ (test-at a q₀ _) ○ test-lden a 
 -- The least denominator depends only on the ratio.
 lden-resp : ∀ {a q₀ a′ q₀′ : Γ ⇒ N} → a · suc q₀′ ≈ a′ · suc q₀ → lden a q₀ ≈ lden a′ q₀′
 lden-resp {Γ} {a} {q₀} {a′} {q₀′} eq = begin
-  search P q₀              ≈⟨ search-stable P q₀ q₀′ (test-lden a q₀) ⟨
+  search P q₀              ≈⟨ search-stable q₀ q₀′ (test-lden a q₀) ⟨
   search P (q₀ + q₀′)      ≈⟨ search-resp P P′ same (q₀ + q₀′) ⟩
   search P′ (q₀ + q₀′)     ≈⟨ search-cong (+-comm q₀ q₀′) ⟩
-  search P′ (q₀′ + q₀)     ≈⟨ search-stable P′ q₀′ q₀ (test-lden a′ q₀′) ⟩
+  search P′ (q₀′ + q₀)     ≈⟨ search-stable q₀′ q₀ (test-lden a′ q₀′) ⟩
   search P′ q₀′            ∎
   where
   P = ⟨ a , q₀ ⟩
