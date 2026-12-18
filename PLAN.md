@@ -1616,6 +1616,7 @@ the prelude, and no milestone numbers.
   should be re-exported from `Logic` (5 modules; check for name clashes first); (iii) leave
   `Induction` separate because of the `pnno` parameter. The export list above stays as the
   target for (i).
+  *Status:* (i) **done** (2026-12-18): Logic.md §5.0 "Which one to open". (ii) and (iii) open.
 - *e. Irrelevance and `Decidable` experiment* (added 2026-12-18). Time irrelevant proof
   fields, and `from-yes (decide …)` on closed instances, against the current definitions
   on one slow record (candidate: an `OrderedField` record, or `Formula` instances). Record

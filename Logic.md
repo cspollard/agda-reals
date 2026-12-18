@@ -456,6 +456,32 @@ needed for `using` lists or `Locally-do`). Heyting structure (`∀`, `⇨`, `¬`
 separate parameter `H : HeytingSubobjects`; without it only the coherent fragment is
 available.
 
+### 5.0 Which one to open
+
+Open **`Logic`** and nothing else, unless you need one of the two cases below. It is the
+entry point: 74 of the library's modules open `Logic regular extensive`, and only 5 also
+open `Formula` and 6 `Induction`. One `open import` gives you:
+
+| Comes with `Logic` | What it contains |
+|---|---|
+| forcing | `_⊩_`, `⊩-resp-≈`, `⊩-stable`, `⊩-≤`, `⊩-≅`, `⊩-witness-unique`, `⊩-local` |
+| connective clauses | `⊩-^*`, `⊩-⊤`, `⊩-∧`, `⊩-⊥`, `⊩-∨`, `⊩-∃`, `⊩-ext`, and with `H`: `⊩-⇨`, `⊩-∀` |
+| covers | `Cover`, `BinaryCover`, `idᶜ`, `_⊙_`, `_⊙ᵇ_`, `swapᵇ`, `pullback-cover`, `descend` |
+| locality | `Locally` with `pureᴸ mapᴸ _>>=ᴸ_ restrictᴸ joinᴸ zipᴸ bothᴸ`, `Descends` with `runᴸ recᴸ`, `Refute`, `glue⟨⟩`, `⊩-glue`, `Stable` |
+| defined in `Logic` itself | equality (`⊩-Eq`), the clause for `¬`, `⊩-⁂` (reindexing along `k ⁂ id` at a pair) |
+
+(The authoritative list is the header comment of
+`src/Categories/Internal/Logic.agda`; this table is a summary of it.)
+
+Open the others only when you need them:
+
+- **`Formula`** when you define a predicate with several quantifiers or `∨` as syntax
+  (5.3). It needs `Logic`'s `Sub` and `⊩`, so open both.
+- **`Induction`** when you induct on `N`. It takes the extra argument `pnno`, which is why
+  it is not folded into `Logic`.
+- A `using` list on `Logic` is fine for a module that needs a handful of names, but for
+  most modules the whole of `Logic` is what is wanted.
+
 ### 5.1 `Logic`: forcing and the connective clauses
 
 Use it when a statement is a subobject `φ : Sub X` and you must prove or use `a ⊩ φ`.
