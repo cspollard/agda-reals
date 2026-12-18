@@ -3,6 +3,9 @@
 How the logical connectives (`src/Categories/Internal/`) work, how the rest of the library uses them,
 and what it is like to prove things with them.
 
+New to this? Start with [Tutorial.md](Tutorial.md): two worked examples and a table of
+constructive versus classical readings. This file is the reference.
+
 ## 1. The picture
 
 We work in a category 𝒞 that is **regular** (images, covers that are stable under

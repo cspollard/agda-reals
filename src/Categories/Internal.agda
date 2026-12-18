@@ -21,4 +21,5 @@ import Categories.Internal.Formula
 import Categories.Internal.Induction
 import Categories.Internal.PowerObject
 import Categories.Internal.Sequence
+import Categories.Internal.Tutorial
 import Categories.Internal.Instance.Setoids

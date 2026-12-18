@@ -1600,6 +1600,12 @@ the prelude, and no milestone numbers.
   the classical case). Every example is a real, typechecked module under `src` or
   `_scratch`, linked from the text.
   *Done when* a reader can reproduce both examples from the tutorial alone.
+  *Status: **done** (2026-12-18)*: `Tutorial.md` plus the checked module
+  `src/Categories/Internal/Tutorial.agda` (imported by the `Categories.Internal` index, so
+  `make check` covers it; 3.6 s). Findings recorded in the text: for the empty context the
+  stage is not inferable from `ρ`, so `_⊨_ {Δ = Δ}` is needed; a proof of `∃` is a witness on
+  a cover (`φ-reading`). Not covered: a worked `∨`/`⇒` example and excluded middle in a model;
+  add them if readers ask.
 - *d. Logic prelude* (added 2026-12-18). One module, parameterised like `Logic`
   (`regular extensive`, optional `H` and `pnno`), re-exporting a small list: forcing
   (`_⊩_`, `⊩-∧ ⊩-∨ ⊩-∃ ⊩-Eq`, intro forms, `⊩-local`, `⊩-stable`, `⊩-resp-≈`), locality
@@ -1616,7 +1622,10 @@ the prelude, and no milestone numbers.
   should be re-exported from `Logic` (5 modules; check for name clashes first); (iii) leave
   `Induction` separate because of the `pnno` parameter. The export list above stays as the
   target for (i).
-  *Status:* (i) **done** (2026-12-18): Logic.md §5.0 "Which one to open". (ii) and (iii) open.
+  *Status:* (i) **done** (2026-12-18): Logic.md §5.0 "Which one to open". (ii) **decided: no**:
+  `Formula` imports `Logic`, so `Logic` cannot re-export it (an import cycle), and a new
+  umbrella module would add `Formula`'s names (`Fm`, `Var`, `var`, `⟦_⟧ᶠ`, …) to the 74 modules
+  that only need `Logic`, risking clashes for 5 modules' benefit. (iii) **decided: keep apart**.
 - *e. Irrelevance and `Decidable` experiment* (added 2026-12-18). Time irrelevant proof
   fields, and `from-yes (decide …)` on closed instances, against the current definitions
   on one slow record (candidate: an `OrderedField` record, or `Formula` instances). Record
