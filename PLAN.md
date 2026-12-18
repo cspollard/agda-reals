@@ -1585,6 +1585,12 @@ the prelude, and no milestone numbers.
   typecheck change expected). The layout comments in §4 above are the exception: they
   are PLAN.md.
   *Done when* the grep finds hits only in PLAN.md.
+  *Status: **done** (2026-12-18), commit 40d89b3.* 119 source files, Logic.md, Performance.md,
+  the Makefile, `scripts/m12-rename.py` and ChrisQs.md. Comment-only in `src` (no non-comment
+  line differs). Descriptive uses ("the rationals object of M4") became module names. Local
+  variables called `M3`, `M4`, `M5` in `Properties/ProductAssoc` are not milestones and were
+  kept. `make check` over the whole library was still running when committed; re-run it before
+  relying on this commit.
 - *c. Logic tutorial.* New section or file (Logic.md §0, or `Tutorial.md`) that comes
   before the reference material. Contents: (i) a worked `1 + 1 ≈ 2` as an equation of maps
   `⊤ ⇒ N`, by PNNO recursion and β-laws with no forcing; (ii) a worked `∃ n. n + 1 ≈ 2`
@@ -1602,6 +1608,14 @@ the prelude, and no milestone numbers.
   pullback plumbing, lattice laws (`∃⊣^*`, Frobenius, Beck–Chevalley). Types first: the
   export list is written before anything moves. Then migrate callers one subsystem at a
   time. *Done when* a typical module of the reals needs only the prelude plus `using` lists.
+  *Scoping finding (2026-12-18):* 74 modules already open `Logic regular extensive`, which
+  already re-exports `Local`, `Cover`, `Lattice` and `Heyting`; only 5 open `Formula` and 6
+  `Induction` (which also needs the `pnno`). So `Logic` already is the prelude for almost
+  every consumer, and a new module would mostly rename it. Revised scope: (i) document in
+  Logic.md that `Logic` is the entry point and what it exports; (ii) decide whether `Formula`
+  should be re-exported from `Logic` (5 modules; check for name clashes first); (iii) leave
+  `Induction` separate because of the `pnno` parameter. The export list above stays as the
+  target for (i).
 - *e. Irrelevance and `Decidable` experiment* (added 2026-12-18). Time irrelevant proof
   fields, and `from-yes (decide …)` on closed instances, against the current definitions
   on one slow record (candidate: an `OrderedField` record, or `Formula` instances). Record
