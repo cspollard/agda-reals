@@ -8,7 +8,7 @@
 -- a : Γ ⇒ X forces φ, a ⊩ φ, when a factors through φ. The clauses
 -- below characterise forcing of each connective by covers of the stage
 -- Γ: this is how axioms with ∨ and ∃ (cotransitivity, Archimedes) are
--- stated and checked in M5–M7.
+-- stated and checked in the specification and the Dedekind construction.
 --
 -- This module collects the logic in one place. It is proved where the
 -- pieces are built:

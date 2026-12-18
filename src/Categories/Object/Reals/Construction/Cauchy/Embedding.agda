@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8, part 6: F inside the Cauchy reals.
+-- Part 6: F inside the Cauchy reals.
 --
 -- ι : F ⇒ ℝ sends c to the class of the constant sequence; it is a ring
 -- map. A 1-regular sequence x has a class [ x ] (cls), two classes agree

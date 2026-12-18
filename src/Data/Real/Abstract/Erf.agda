@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- The error function as the antiderivative power series of the Gaussian
--- (PLAN.md M18c).
+--.
 --
 --   erf₀ x = Σ (-1)^k x^(2k+1) / (k! (2k+1))       (= ∫₀ˣ exp (- t²) dt)
 --   erf x  = κ * erf₀ x   with  κ * √π = 2          (κ = 2/√π)

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Power series, step 1 (PLAN.md M18a).
+-- Power series, step 1.
 -- A total sum operator on absolutely summable series, with its algebra.
 --
 --   Σ∞ S      the chosen sum of  f  given  S : IsAbsSummable f

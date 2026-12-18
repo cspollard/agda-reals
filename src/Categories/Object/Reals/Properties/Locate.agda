@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Cuts are arbitrarily narrow (M7): for 0 < δ, locally there is a ∈ L
+-- Cuts are arbitrarily narrow: for 0 < δ, locally there is a ∈ L
 -- with a + δ ∈ U.
 --
 -- Classically: walk up from a₀ ∈ L in steps of σ, 0 < σ < δ. If

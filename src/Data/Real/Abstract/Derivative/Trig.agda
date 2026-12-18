@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- sin′ = cos and cos′ = - sin on every compact interval [ l , u ], for any
--- IsTrig (PLAN.md M17c), with no hypothesis beyond the structure.  With
+-- IsTrig, with no hypothesis beyond the structure.  With
 -- h = y - x,
 --
 --   sin y - sin x - cos x * h = sin x * (cos h - 1) + cos x * (sin h - h),

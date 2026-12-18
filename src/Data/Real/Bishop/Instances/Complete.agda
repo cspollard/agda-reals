@@ -59,7 +59,7 @@ private
   module C = Complete isOrderedHeytingField
   module S = Specification isOrderedHeytingField
 
--- Performance (Performance.md, M13d): comparing terms of type ℝ expands
+-- Performance (Performance.md): comparing terms of type ℝ expands
 -- them by eta, even identical ones, and that normalised the proofs inside
 -- +-regular, neg-regular (Base) and inv (Instances.Field.inv′), taking
 -- minutes. Those three are opaque, all ℝ implicits below are written out,

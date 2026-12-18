@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- x ^ʳ (1/2) = √ x  (PLAN.md M15c).
+-- x ^ʳ (1/2) = √ x.
 --
 -- Stated for any h with  h + h ≈ 1#  (pow-sqrt), which needs no choice of
 -- the half; pow-half is the instance for  h = (1 + 1)⁻¹.  The proof is

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: addition of Dedekind reals. x + y is the cut
+-- Addition of Dedekind reals. x + y is the cut
 --   L = { q | ∃ r. r ∈ L x ∧ q − r ∈ L y },  U = { q | ∃ r. r ∈ U x ∧ q − r ∈ U y }
 -- (Categories.Object.Reals.Properties.Sum). It is natural in the stage, so it is an
 -- internal map ℝᴰ × ℝᴰ ⇒ ℝᴰ, and it is commutative.

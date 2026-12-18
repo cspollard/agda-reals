@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Convergence of series over an Archimedean Cauchy-complete ordered
--- Heyting field with a pseudo-ordered lattice (PLAN.md M17a), with the
+-- Heyting field with a pseudo-ordered lattice, with the
 -- moduli 1/[1+ n ] of Data.Real.Abstract.Complete and no ℚ.
 --
 --   Converges f l      Σ[< n ] f → l:  for every k there is K with

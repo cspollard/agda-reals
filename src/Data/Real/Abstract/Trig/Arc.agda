@@ -1,12 +1,12 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- arcsin and arccos (PLAN.md M17f), over an IsTrig with  cos 2 < 0  (as
+-- arcsin and arccos, over an IsTrig with  cos 2 < 0  (as
 -- Trig.Pi), an Archimedean Cauchy-complete ordered Heyting field with a
 -- pseudo-ordered lattice.
 --
 -- sin is strictly increasing on [ - π/2 , π/2 ] (Trig.Arc.Base), with
--- sin (- π/2) = - 1 and sin (π/2) = 1, so M15a's Inverse module gives
+-- sin (- π/2) = - 1 and sin (π/2) = 1, so the Inverse module (Data.Real.Abstract.Inverse) gives
 --
 --   arcsin = f⁻¹  (total by clamping to [ - 1 , 1 ]),
 --   arccos x = π/2 - arcsin x.

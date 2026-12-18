@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Estimates on powers for termwise differentiation (PLAN.md M18b), over an
+-- Estimates on powers for termwise differentiation, over an
 -- ordered Heyting field with a pseudo-ordered lattice.
 --
 --   abs-pow-≤      ∣ x ∣ ≤ K  →  ∣ x ^ n ∣ ≤ K ^ n

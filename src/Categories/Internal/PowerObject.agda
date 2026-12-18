@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Power objects, in Kripke–Joyal form (M7).
+-- Power objects, in Kripke–Joyal form.
 --
 -- P X classifies predicates on X with a parameter: a subobject
 -- φ ⊆ Γ × X has a name Γ ⇒ P X, whose members are those of φ, and two

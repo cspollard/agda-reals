@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Sequence objects, effective quotients and countable choice, in
--- Kripke–Joyal form (M8).
+-- Kripke–Joyal form.
 --
 -- SequenceObject X is the exponential X^N: maps Γ × N ⇒ X are the same
 -- as maps Γ ⇒ X^N (curry, uncurried by ev). Any exponential X^N in a

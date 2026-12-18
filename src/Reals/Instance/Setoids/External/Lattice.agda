@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M13f: a pseudo-ordered lattice (Data.Real.Abstract.Lattice) on the
+-- A pseudo-ordered lattice (Data.Real.Abstract.Lattice) on the
 -- order of an external ordered Heyting field gives binary maxima in the
 -- ordered field object of Setoids (Categories.Object.OrderedField.Lattice.Max).
 --

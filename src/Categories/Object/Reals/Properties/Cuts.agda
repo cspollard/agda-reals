@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Elementary facts about cuts (M7): the upper part is closed upwards,
+-- Elementary facts about cuts: the upper part is closed upwards,
 -- the lower part downwards, and every lower rational lies below every
 -- upper one; being a cut is stable under reindexing (IsCut-^*) and
 -- depends only on the forcing clauses (IsCut-resp).

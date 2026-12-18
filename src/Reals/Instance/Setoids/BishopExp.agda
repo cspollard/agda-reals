@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M13f: Bishop's reals with an exponential.
+-- Bishop's reals with an exponential.
 --
 -- The series exp (Categories.Object.Reals.Analysis.Exp), computed in
 -- Setoids 0ℓ 0ℓ, where Bishop's reals are Cauchy reals
@@ -9,7 +9,7 @@
 -- (Reals.Instance.Setoids.Exp). It depends on the categorical layer,
 -- so it is not under Data.Real (`make layout`).
 --
--- M15c: its logarithm and real powers, by applying the abstract existence
+-- Its logarithm and real powers, by applying the abstract existence
 -- theorem (Data.Real.Abstract.Exp.Log: log as the exact inverse of the
 -- natural exp, from Bishop's Archimedean and Cauchy-complete structure) and
 -- Data.Real.Abstract.Exp.Power.

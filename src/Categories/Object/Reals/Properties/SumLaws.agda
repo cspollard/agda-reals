@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Unit and inverse laws for the sum of cuts (M7), stated about any
+-- Unit and inverse laws for the sum of cuts, stated about any
 -- formulas with the right forcing clauses:
 --   Z ⇔ (· < 0)  ⇒  Sumₛ Z L ⇔ L,    Z ⇔ (0 < ·)  ⇒  Sumₛ Z U ⇔ U;
 --   N ⇔ −U       ⇒  Sumₛ L N ⇔ (· < 0),

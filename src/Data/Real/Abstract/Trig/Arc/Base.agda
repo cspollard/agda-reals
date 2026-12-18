@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- sin is strictly increasing on [ - π/2 , π/2 ] (PLAN.md M17f), over an
+-- sin is strictly increasing on [ - π/2 , π/2 ], over an
 -- IsTrig with  cos 2 < 0  (as Trig.Pi), an Archimedean Cauchy-complete
 -- ordered Heyting field with a pseudo-ordered lattice.
 --

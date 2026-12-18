@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the multiplicative laws of Dedekind reals. Each is one inclusion
+-- The multiplicative laws of Dedekind reals. Each is one inclusion
 -- of lower parts and one of upper parts (Properties.ProductLaws), which
 -- Properties.CutIncl turns into an equality.
 ------------------------------------------------------------------------

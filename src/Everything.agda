@@ -4,7 +4,7 @@
 -- Every module, through three aggregates.
 --
 -- Checking this module in one Agda process needs more than the 2 GB
--- limit of PLAN.md §1a (2.24 GB after M17), so `make check` and
+-- limit of PLAN.md §1a (2.24 GB once the trigonometry modules were added), so `make check` and
 -- `make progress` start from the three aggregates instead, each of which
 -- stays under it:
 --   Everything.Abstract     Data.Real.*   (about 1.1 GB)

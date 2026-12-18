@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M13f: the naturals, the moduli 1/(n+1) and Within, pointwise.
+-- The naturals, the moduli 1/(n+1) and Within, pointwise.
 --
 -- For an external ordered Heyting field E, seen as an ordered field
 -- object in Setoids (Reals.Instance.Setoids.External), the internal

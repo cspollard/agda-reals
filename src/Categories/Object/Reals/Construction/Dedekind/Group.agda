@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the additive group laws of Dedekind reals that need cut
+-- The additive group laws of Dedekind reals that need cut
 -- arithmetic: 0 + x ≈ x, x + (−x) ≈ 0 and associativity
 -- (Categories.Object.Reals.Properties.SumLaws).
 ------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # The internal logic
 
-How the logical connectives of M2 (`src/Categories/Internal/`) work, how M3–M9 use them,
+How the logical connectives (`src/Categories/Internal/`) work, how the rest of the library uses them,
 and what it is like to prove things with them.
 
 ## 1. The picture
@@ -83,7 +83,7 @@ Beck–Chevalley, distributivity) can be proved by forcing.
   used by `archimedean`, `#⇒invertible`, the completeness fields, the cut fields
   `inhabitedL/U` and `roundedL/U`, and `Dense`, `Dense⁺`, `Dense⁺⁺`. "∨" (`<-cotrans`,
   `#-cotrans`, `located`) stays a `BinaryCover`: the two halves carry different
-  properties, and a binary cover is the case split consumers want. So M3–M5 use the
+  properties, and a binary cover is the case split consumers want. So the algebra, number-object and specification modules use the
   formulas `∨ₛ`, `∃ₛ` only where a *predicate* must be an object: the cuts `L, U : Sub (Γ × ℚ)` in Dedekind completeness.
 
 ## 3. What a proof looks like
@@ -141,7 +141,7 @@ to (⊩-^* _ {<ₛ}) bφ  -- : ⟨…⟩ ∘ b ⊩ <ₛ, then ⟨⟩∘ to get a
 ## 4. Are they ergonomic?
 
 **Partly.** The *semantics* is the right one and the *statements* read well; the *proofs*
-carry a lot of plumbing. Rough measure: the M5 proofs (`src/Categories/Object/Reals/Properties/`, about
+carry a lot of plumbing. Rough measure: the proofs in `src/Categories/Object/Reals/Properties/` (about
 2100 lines) contain ~210 uses of `assoc`, 18 of `⟨⟩∘`, 64 typed `go` helpers to
 destructure cover-Σs, and 17 explicit `{φ = …}` annotations. Only 3 mention `∃ₛ`/`∨ₛ`
 directly.
@@ -380,7 +380,7 @@ Two Agda snags, each with a local workaround:
       is compared. 14 s. An opaque `Lmax`/`Umax` (with an `unfolding` block for the cut
       lemmas) was worse: it exhausted the 2 GB heap.
 
-- **Analysis by induction on N (M9).** Two patterns recur.
+- **Analysis by induction on N.** Two patterns recur.
   - *Search by walking.* "Some grid point has |f| small" is not a subobject one can
     search, but the disjunction "found one so far ∨ the current value is still negative"
     is. `IVT.walk` proves it at every n by `N-ind-⊩`, splitting each step by
@@ -517,7 +517,7 @@ building pullbacks by hand.
 - `N-ind-⊨ φ hz hs ρ n` for a formula whose last variable is in N: the same, read through
   `⊨`, so base and step are stated as plain Agda types.
 - Only subobjects can be inducted on. For `≤` or `Within`, rephrase as an equation or as a
-  disjunction first (see M9 patterns in §4).
+  disjunction first (see the analysis patterns in §4).
 - For a "search" use a disjunction "found ∨ not yet" as `φ` and split each step by
   cotransitivity.
 
@@ -535,7 +535,7 @@ Snapshot of `src/` (a count of hand-built uses outside `Categories/Internal/`).
 - Dedekind `Cut`, `Order` (`<ᶠ`), `Sum`, `Witness`, `Locate`, `Product`, and Cauchy
   `Formulas` (`Nullᶠ`, `Ltᶠ`, `Regᶠ`) define their predicates as formulas; `Locally` and `do`
   are used throughout the Dedekind and Cauchy construction and the cut proofs.
-- `N-ind-⊩` is used in M9 (`IVT`, `Series`, `Extreme`, `Bridge`, `Locate`); `Extreme` and
+- `N-ind-⊩` is used in the analysis modules (`IVT`, `Series`, `Extreme`, `Bridge`, `Locate`); `Extreme` and
   `Locate` combine it with a formula.
 
 **Gaps, most worthwhile first.**

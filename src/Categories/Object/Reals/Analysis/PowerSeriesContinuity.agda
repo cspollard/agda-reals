@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- The sum of a power series is bounded and Lipschitz on |x| ≤ s < r,
--- hence continuous (M10).
+-- hence continuous.
 --
 -- With q r = s and (1 − q) ρ = 1:
 --

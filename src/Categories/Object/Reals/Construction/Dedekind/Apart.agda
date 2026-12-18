@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: an invertible Dedekind real is apart from 0; apart rationals
+-- An invertible Dedekind real is apart from 0; apart rationals
 -- have apart cuts.
 --
 -- If x · y = 1 then 0 ∈ L (x · y): locally a box a < x < b, c < y < d

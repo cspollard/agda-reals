@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Square roots and n-th roots on an ordered Heyting field with a
--- pseudo-ordered lattice, as total functions (PLAN.md M15b).  Following
+-- pseudo-ordered lattice, as total functions.  Following
 -- the exponential (Data.Real.Abstract.Exp.Structures) the field is a
 -- parameter of the record, and the root is a function A → A:
 --

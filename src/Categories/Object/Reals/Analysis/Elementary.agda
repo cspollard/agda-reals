@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Elementary functions as power series (M10).
+-- Elementary functions as power series.
 --
 -- * exp: the coefficients 1/n! are entire, with |1/n!| rⁿ ≤ exp r
 --   (ExpContinuity.expS≤exp), and the sum is Exp.exp (exp-sum).
@@ -14,7 +14,7 @@
 --   (bound 1); log1p s is its sum on |x| ≤ s < 1.
 --
 -- Identities between them (sin² + cos² = 1, exp ∘ log1p = 1 + x) need
--- derivatives and are left to a later milestone.
+-- derivatives and are left for later work.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)

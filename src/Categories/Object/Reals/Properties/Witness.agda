@@ -6,7 +6,7 @@
 -- elimination at generalised elements; its roundedness for the
 -- relations q < u and ρ>(q, u) ⇔ u < q of a lower and an upper cut
 -- (`Wit-roundedL`, `Wit-roundedU`); and the two relations used by
--- the inverse of a positive cut (M7):
+-- the inverse of a positive cut:
 --
 --   ρ⁻L (q, u) ⇔ q · u < 1,      ρ⁻U (q, l) ⇔ 0 < l ∧ 1 < q · l.
 ------------------------------------------------------------------------

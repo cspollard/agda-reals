@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Termwise differentiation of an entire power series (PLAN.md M18b):
+-- Termwise differentiation of an entire power series:
 --
 --   entire-derivative E l u : IsDerivative l u (eval E) (eval (deriv-entire E))
 --   integ-derivative E l u  : IsDerivative l u (eval (integ-entire E)) (eval E)

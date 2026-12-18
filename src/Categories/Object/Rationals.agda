@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- The rationals object Q in a regular extensive category with a PNNO,
--- as reduced fractions; Q is a (discrete) ordered field object (M3).
+-- as reduced fractions; Q is a (discrete) ordered field object.
 --
 -- A fraction is p / (q + 1), an element of Frac = Z × N. reduce puts
 -- a fraction over its least denominator (NaturalNumbers.Division.lden,

@@ -3,7 +3,7 @@
 ------------------------------------------------------------------------
 -- The product formula moved along a map of stages, congruence in the
 -- factors (pointwise equivalence of the four parts), and commutativity
--- (M7). Proved once for a generic placement
+--. Proved once for a generic placement
 -- `rel` of q against the corner products, then for L× and U×.
 ------------------------------------------------------------------------
 

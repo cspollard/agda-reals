@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: multiplication of Dedekind reals. x · y is the cut whose lower
+-- Multiplication of Dedekind reals. x · y is the cut whose lower
 -- (upper) set is the q below (above) all four corner products of some
 -- box a < x < b, c < y < d (Categories.Object.Reals.Properties.Product). It is natural in
 -- the stage, so it is an internal map ℝᴰ × ℝᴰ ⇒ ℝᴰ, and it is

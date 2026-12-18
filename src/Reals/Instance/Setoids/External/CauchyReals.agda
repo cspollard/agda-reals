@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M13f: external Cauchy reals (Data.Real.Specification.Bundles) are
+-- External Cauchy reals (Data.Real.Specification.Bundles) are
 -- Cauchy reals objects in Setoids (Categories.Object.Reals.Specification)
 -- over the rationals object SetoidsQ.
 --
@@ -17,7 +17,7 @@
 -- construction is generic in the rationals object R, its inverses and
 -- the ring map f : R ⇒ A, as the instance at SetoidsQ unfolds the
 -- concrete construction (reduced fractions) and exhausts the heap
--- (Performance.md, M6).
+-- (Performance.md).
 ------------------------------------------------------------------------
 
 open import Level using (Level)

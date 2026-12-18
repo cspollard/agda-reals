@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Real powers  x ^ʳ y = exp (y * log x), for 0 < x, over any IsLog
--- (PLAN.md M15c; no completeness or Archimedean property needed).
+-- (no completeness or Archimedean property needed).
 --
 -- The operation takes the positivity of the base as an explicit proof,
 -- like log,

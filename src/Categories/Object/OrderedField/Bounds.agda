@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Bounds in an ordered field object without min or max (M7).
+-- Bounds in an ordered field object without min or max.
 --
 --   squares are not negative;
 --   any two elements have a common lower (upper) bound,

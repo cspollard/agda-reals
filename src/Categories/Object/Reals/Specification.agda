@@ -3,7 +3,7 @@
 ------------------------------------------------------------------------
 -- Real numbers objects: the specification (PLAN.md §3.3).
 --
--- Three separate predicates on an ordered field object F (M3), in a
+-- Three separate predicates on an ordered field object F, in a
 -- regular extensive category with a PNNO N and a rationals object ℚ:
 --
 --   IsArchimedean       ∀ x ∃ n : N. x < n
@@ -131,7 +131,7 @@ module _ (F : OrderedField) where
                     Locally (λ k → Σ[ n ∈ _ ⇒ N ] x ∘ k F.< ⌜ n ⌝ℕ)
 
   ----------------------------------------------------------------------
-  -- Cauchy completeness (Bishop's regular sequences, as in M1)
+  -- Cauchy completeness (Bishop's regular sequences, as in Data.Real.Bishop)
 
   -- |xₘ − xₙ| ≤ 1/(m+1) + 1/(n+1), at every stage over Γ.
   record IsRegular {Γ} (x : Γ ×ᶜ N ⇒ F.Carrier) : Set (o ⊔ ℓ ⊔ e) where

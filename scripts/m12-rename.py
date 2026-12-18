@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M12 library layout: rename modules (git mv) and rewrite references.
+"""Library layout: rename modules (git mv) and rewrite references.
 
 Usage: m12-rename.py [--dry-run]
 Idempotent: files already moved are skipped, rewrites only touch old names.

@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- The ratio test and the comparison test, with explicit data
--- (PLAN.md M17a), over an Archimedean ordered Heyting field with a
+--, over an Archimedean ordered Heyting field with a
 -- pseudo-ordered lattice.
 --
 --   ratio-summable   if  ∣ f (suc i) ∣ ≤ r * ∣ f i ∣  for i ≥ M, where r is

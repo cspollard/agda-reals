@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Sine and cosine are 1-Lipschitz (PLAN.md M17b), over an Archimedean
+-- Sine and cosine are 1-Lipschitz, over an Archimedean
 -- field (abstractly, from IsTrig):
 --
 --   ∣ sin x ∣ ≤ ∣ x ∣                      for every x

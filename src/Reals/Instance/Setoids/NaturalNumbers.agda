@@ -5,7 +5,7 @@
 -- ℕ with propositional equality, lifted to level ℓ.
 --
 -- It is stated for the cartesian structure that Setoids-Regular
--- carries (Setoids-Cartesian), so that it plugs into the M4 modules,
+-- carries (Setoids-Cartesian), so that it plugs into the number-object modules (Categories.Object.NaturalNumbers),
 -- which take the cartesian structure from the regular one.
 ------------------------------------------------------------------------
 

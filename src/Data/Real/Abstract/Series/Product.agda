@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The Cauchy product of absolutely convergent series (PLAN.md M17a):
+-- The Cauchy product of absolutely convergent series:
 --
 --   cauchy f g n = Σ[ i ≤ n ] f i * g (n - i)
 --

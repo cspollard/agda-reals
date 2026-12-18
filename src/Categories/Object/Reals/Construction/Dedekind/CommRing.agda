@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the Dedekind reals as a commutative ring object (from the laws
+-- The Dedekind reals as a commutative ring object (from the laws
 -- at generalised elements, Construction.Dedekind.{Group,Ring}), and the
 -- rationals ⌜_⌝ᴰ as a ring map ℚ ⇒ ℝᴰ.
 ------------------------------------------------------------------------

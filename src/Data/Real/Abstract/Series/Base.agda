@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Finite sums (partial sums of series) over an ordered Heyting field with
--- a pseudo-ordered lattice (PLAN.md M17a):
+-- a pseudo-ordered lattice:
 --
 --   Σ[< n ] f      f 0 + … + f (n - 1), by  Σ[< suc n ] f = Σ[< n ] f + f n
 --

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8, part 2: positive sequences in an ordered field F.
+-- Part 2: positive sequences in an ordered field F.
 --
 -- z is positive (Pos z) when, locally, it is eventually bounded below
 -- by some ε > 0: ε ≤ z (M + j) for all j. Positivity respects Null; it

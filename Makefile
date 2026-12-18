@@ -42,7 +42,7 @@ htmlserve: html
 clean:
 	find . -name '_build' -type d -prune -exec rm -rf {} +
 
-# Layout guard (PLAN.md M12): the stdlib-only side must not import Categories.*.
+# Layout guard: the stdlib-only side must not import Categories.*.
 layout:
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Categories\.' src/Data/Real; then \
 	  echo "layout: src/Data/Real must not import Categories.*"; exit 1; fi

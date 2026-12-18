@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8, part 4: the Cauchy reals as a quotient, and their ring structure.
+-- Part 4: the Cauchy reals as a quotient, and their ring structure.
 --
 -- ℝ = R / Null, with q : R ⇒ ℝ the (effective, regular epi) quotient
 -- map. Elements of ℝ lift along q locally (liftq). The ring operations

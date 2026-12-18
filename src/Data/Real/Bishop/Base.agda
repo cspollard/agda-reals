@@ -105,7 +105,7 @@ infix  8 -_
 +-seq x y n = x [ 1 ·⁺ n ] ℚ.+ y [ 1 ·⁺ n ]
 
 -- Opaque: a proof, and comparing two sums (even identical ones) expands
--- them by eta and would otherwise normalise it (Performance.md, M13d).
+-- them by eta and would otherwise normalise it (Performance.md).
 opaque
   +-regular : ∀ x y → IsRegular (+-seq x y)
   +-regular x y m n = ℚ.≤-trans

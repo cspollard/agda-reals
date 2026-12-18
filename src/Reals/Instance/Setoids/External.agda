@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M13f: an external ordered Heyting field (Data.Real.Abstract.Field) is
+-- An external ordered Heyting field (Data.Real.Abstract.Field) is
 -- an ordered field object in Setoids ℓ ℓ.
 --
 -- The carrier is the setoid (A, ≈), the ring operations are the field's

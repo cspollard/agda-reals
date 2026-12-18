@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The elementary functions of the series model (PLAN.md M17g): sin, cos,
+-- The elementary functions of the series model: sin, cos,
 -- π (Series.Pi) together with tan, arctan, arcsin, arccos and their laws,
 -- all instantiated at Trigs.isTrig and the fact cos 2 < 0 of
 -- Series.Bounds.  The applications are done here, abstractly, so that a

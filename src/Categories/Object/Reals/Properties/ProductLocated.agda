@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The product of two cuts is located, hence a cut (M7).
+-- The product of two cuts is located, hence a cut.
 --
 -- Given q < r: take a box (a₀, b₀, c₀, d₀) to bound x and y, a margin
 -- δ with q + δ < r − δ, and ε so small that a box of width ε around

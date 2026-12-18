@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Series over an Archimedean Cauchy-complete ordered Heyting field
--- (PLAN.md M17a): finite sums and their algebra (Base), convergence with
+--: finite sums and their algebra (Base), convergence with
 -- explicit moduli, limit laws and tail estimates (Convergence), the ratio
 -- and comparison tests (Ratio), the standard majorants C * r ^ n and
 -- x ^ n / n! (Standard), and the Cauchy product of absolutely convergent

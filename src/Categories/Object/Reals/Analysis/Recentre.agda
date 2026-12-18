@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Re-centring a power series (M10): the Taylor expansion about a point
+-- Re-centring a power series: the Taylor expansion about a point
 -- inside the radius.
 --
 -- With B (n, k) = C(n + k, k) = (n + k)! / (n! k!) (no truncation is

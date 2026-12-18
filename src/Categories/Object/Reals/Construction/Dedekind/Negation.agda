@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: negation of Dedekind reals. −x is the cut
+-- Negation of Dedekind reals. −x is the cut
 --   ({ q | −q ∈ U x }, { q | −q ∈ L x })
 -- (Categories.Object.Reals.Properties.Negation), natural in the stage.
 ------------------------------------------------------------------------

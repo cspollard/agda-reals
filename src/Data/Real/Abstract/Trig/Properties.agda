@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Consequences of IsTrig (PLAN.md M17b), with no completeness or
+-- Consequences of IsTrig, with no completeness or
 -- Archimedean property: sin 0 ≈ 0, cos 0 ≈ 1, parity, subtraction and
 -- double-angle formulas, ∣ sin x ∣ ≤ 1 and ∣ cos x ∣ ≤ 1.
 ------------------------------------------------------------------------

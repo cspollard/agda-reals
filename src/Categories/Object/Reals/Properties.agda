@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Properties of reals objects (M7–M9): Dedekind cuts and their
+-- Properties of reals objects: Dedekind cuts and their
 -- arithmetic, Cauchy limits, transport, uniqueness and the category of
 -- ℝ-fields. An index, not a re-export: the modules are parameterised by
 -- the ambient structure.

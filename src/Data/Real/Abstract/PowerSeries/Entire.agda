@@ -1,8 +1,8 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Entire power series  Σ c n * x ^ n  over the abstract field (PLAN.md
--- M18b), with termwise derivative and antiderivative coefficients.
+-- Entire power series  Σ c n * x ^ n  over the abstract field, with termwise
+-- derivative and antiderivative coefficients.
 --
 --   IsEntire c      for every K : ℕ,  Σ ∣ c n ∣ * K ^ n  is absolutely summable
 --   eval E x        the sum at x          (summable at every x by comparison)

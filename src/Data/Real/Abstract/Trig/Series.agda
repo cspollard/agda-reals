@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Sine and cosine as power series (PLAN.md M17b), over an Archimedean
+-- Sine and cosine as power series, over an Archimedean
 -- Cauchy-complete ordered Heyting field with a pseudo-ordered lattice:
 --
 --   sin x = Σ (-1)^k x^(2k+1) / (2k+1)!        cos x = Σ (-1)^k x^(2k) / (2k)!

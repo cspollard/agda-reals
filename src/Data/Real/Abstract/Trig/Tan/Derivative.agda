@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- tan′ = 1 + tan² and the strict increase of tan on [ - c , c ] for
--- c < π/2 (PLAN.md M17e), over an IsTrig with  cos 2 < 0  (as Trig.Pi).
+-- c < π/2, over an IsTrig with  cos 2 < 0  (as Trig.Pi).
 --
 -- On [ - c , c ] with 0 < c < π/2,  cos x ≥ cos c > 0  (Trig.Pi.cos-ge and
 -- cos-pos), so the quotient rule of Derivative.BoundFree applies to

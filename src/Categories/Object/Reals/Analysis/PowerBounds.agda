@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Estimates on powers, for the continuity of power series (M10).
+-- Estimates on powers, for the continuity of power series.
 --
 -- From xⁿ⁺¹ − yⁿ⁺¹ = x (xⁿ − yⁿ) + yⁿ (x − y), by induction,
 -- |xⁿ⁺¹ − yⁿ⁺¹| ≤ (n + 1) sⁿ |x − y| for |x|, |y| ≤ s (pow-diff).

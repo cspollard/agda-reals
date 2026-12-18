@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Algebra of power series (M10): sums, scalar multiples and the Cauchy
+-- Algebra of power series: sums, scalar multiples and the Cauchy
 -- product, generalising Binomial/ExpAdd.
 --
 -- Sums and multiples are coefficientwise, on a common radius.

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Shifting series (PLAN.md M18b): dropping the first term, prepending a
+-- Shifting series: dropping the first term, prepending a
 -- term, and the convergence of a series whose tail from index k converges.
 --
 --   summable-drop    IsAbsSummable f  →  IsAbsSummable (f ∘ suc)

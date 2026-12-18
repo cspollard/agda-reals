@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The lower bound 1 + x ≤ exp x for every x (M14a).
+-- The lower bound 1 + x ≤ exp x for every x.
 --
 -- ExpOrder has it for 0 ≤ x (the partial sum E (x, 2)). For y ≥ 0 write
 -- t = t (y, n) = yⁿ/n! and E = E (y, n). Then

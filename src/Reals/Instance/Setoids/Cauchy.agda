@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M6 / M13: Bishop's reals are Cauchy reals in Setoids.
+-- Bishop's reals are Cauchy reals in Setoids.
 --
 -- Bishop's reals are an external CauchyReals (Data.Real.Bishop.Instances:
 -- Archimedean-derived, Cauchy complete, every element a limit of its

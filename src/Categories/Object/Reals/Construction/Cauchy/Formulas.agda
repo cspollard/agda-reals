@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8, part 3: the subobjects of regular sequences, of null pairs and of
+-- Part 3: the subobjects of regular sequences, of null pairs and of
 -- ordered pairs, as formulas over the object of sequences.
 --
 -- With an object of sequences S = F^N (SequenceObject), an element

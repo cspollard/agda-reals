@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The tangent over an IsTrig (PLAN.md M17e): tan x p = sin x / cos x for
+-- The tangent over an IsTrig: tan x p = sin x / cos x for
 -- a proof p : 0 < cos x, proof-carrying like Exp.Log.log, and a total
 -- version tan⁺ m 0<m x = sin x / (cos x ⊔ m) for a fixed 0 < m, which
 -- agrees with tan wherever m ≤ cos x.  The total version is what the

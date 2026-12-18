@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- The logarithm as the exact inverse of a natural exponential
--- (PLAN.md M15c), over an Archimedean Cauchy-complete ordered Heyting
+--, over an Archimedean Cauchy-complete ordered Heyting
 -- field with a pseudo-ordered lattice.
 --
 --   exp-gap, exp-lip   exp x * (y - x) ≤ exp y - exp x ≤ exp y * (y - x)

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The binomial identity for the sine and cosine terms (PLAN.md M17b):
+-- The binomial identity for the sine and cosine terms:
 --
 --   ReQ x y n = Σ[ i ≤ n ] (ct x i * ct y (n - i) - st x i * st y (n - i)) = ct (x + y) n
 --   ImQ x y n = Σ[ i ≤ n ] (ct x i * st y (n - i) + st x i * ct y (n - i)) = st (x + y) n

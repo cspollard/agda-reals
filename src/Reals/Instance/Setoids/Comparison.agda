@@ -1,8 +1,8 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- In Setoids, Bishop's reals (M6, Reals.Instance.Setoids.Cauchy) and the
--- quotient construction (M8, Reals.Instance.Setoids.CauchyConstruction)
+-- In Setoids, Bishop's reals (Reals.Instance.Setoids.Cauchy) and the
+-- quotient construction (Reals.Instance.Setoids.CauchyConstruction)
 -- are both Cauchy reals objects over the same rationals object, so they
 -- are isomorphic as ordered fields (Uniqueness.cauchy-unique), by the
 -- unique maps between them.

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Associativity of the product of cuts (M7), as cross-disjointness:
+-- Associativity of the product of cuts, as cross-disjointness:
 -- no q lies both in L((xy)z) and in U(x(yz)). Unfolding both gives
 -- boxes for x, y, z; points s ∈ L x, t ∈ L y, u ∈ L z above all their
 -- lower ends lie inside every box, so q < (st)u = s(tu) < q.

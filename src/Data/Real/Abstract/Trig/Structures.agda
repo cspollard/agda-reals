@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Sine and cosine on an ordered Heyting field with a pseudo-ordered
--- lattice, stated by their properties only (PLAN.md M17b): no
+-- lattice, stated by their properties only: no
 -- completeness, no series.
 --
 --   IsTrig F L sin cos

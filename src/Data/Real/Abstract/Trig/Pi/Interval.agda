@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Cosine and sine on [ 1 , 2 ] (PLAN.md M17d), over an Archimedean field,
+-- Cosine and sine on [ 1 , 2 ], over an Archimedean field,
 -- abstractly from IsTrig and the single numerical hypothesis cos 2 < 0
 -- (which the series model proves in Trig.Series.Bounds):
 --

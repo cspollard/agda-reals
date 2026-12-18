@@ -9,7 +9,7 @@
 -- fromDiff : N × N ⇒ Z normalises a - b by comparing a and b (a test
 -- into 𝟚), and fromDiff ∘ toDiff = id. Two differences have the same
 -- normal form iff a + d = c + b (fromDiff-≈), so ring laws on Z follow
--- from semiring laws on N. Z is a commutative ring object (M3), with a
+-- from semiring laws on N. Z is a commutative ring object, with a
 -- decidable strict order.
 --
 -- Order lemmas: ≤-trans, monotonicity of +, − and · by a non-negative

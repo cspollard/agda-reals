@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Universal properties of the reals objects (PLAN.md §3.3, M5; HoTT
+-- Universal properties of the reals objects (PLAN.md §3.3; HoTT
 -- book §11.2–11.4; Johnstone, Elephant D4.7).
 --
 --   DedekindReals is terminal among Archimedean ordered fields:

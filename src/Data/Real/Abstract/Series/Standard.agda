@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The two standard majorants (PLAN.md M17a), over an Archimedean ordered
+-- The two standard majorants, over an Archimedean ordered
 -- Heyting field with a pseudo-ordered lattice:
 --
 --   geometric   C * r ^ i, for 0 ≤ r with a gap  r + 1/[1+ e ] ≤ 1#

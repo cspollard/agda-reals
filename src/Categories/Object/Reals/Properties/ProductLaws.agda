@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Laws of the product of cuts (M7), as one inclusion on each side
+-- Laws of the product of cuts, as one inclusion on each side
 -- (Properties.CutIncl turns these into equalities):
 --   1 · x : a < 1 < b and q below the corners of (a, b) × (c, d);
 --           round c up to t ∈ L x, then q < 1 · t = t (interpolation).

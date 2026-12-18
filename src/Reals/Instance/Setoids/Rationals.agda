@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The rationals object of M4, in Setoids (SetoidsQ). Kept apart from
+-- The rationals object (Categories.Object.Rationals), in Setoids (SetoidsQ). Kept apart from
 -- NaturalNumbers so that importing Setoids-PNNO does not pull in
 -- Categories.Object.Rationals.
 ------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Countable choice upgrades rational Cauchy completeness to Cauchy
--- completeness (M8).
+-- completeness.
 --
 -- Let F be Archimedean, rationally approximable (every element is a
 -- limit of a regular sequence of rationals, locally) and rationally

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Power series (M10): data, partial sums, convergence on |x| ≤ s < r.
+-- Power series: data, partial sums, convergence on |x| ≤ s < r.
 --
 -- A power series is a coefficient sequence c : Γ × N ⇒ F. A radius of
 -- c is an r > 0 with a bound K such that |cₙ| rⁿ ≤ K for all n

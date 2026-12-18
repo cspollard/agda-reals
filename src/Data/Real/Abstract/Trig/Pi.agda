@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- π (PLAN.md M17d), over an Archimedean Cauchy-complete ordered Heyting
+-- π, over an Archimedean Cauchy-complete ordered Heyting
 -- field, from any IsTrig with  cos 2 < 0  (Trig.Series.Bounds proves it
 -- for the series model).  Following Bishop–Bridges only in spirit: the
 -- classical definition of π/2 as the least zero of cos is replaced by the

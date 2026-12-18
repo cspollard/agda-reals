@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the Dedekind reals are Dedekind complete, hence a DedekindReals.
+-- The Dedekind reals are Dedekind complete, hence a DedekindReals.
 --
 -- A cut (L, U) of ℚ at Γ is itself an element x = make L U of ℝᴰ at Γ,
 -- no cover needed. Its value property is roundedness: q ∈ L iff some

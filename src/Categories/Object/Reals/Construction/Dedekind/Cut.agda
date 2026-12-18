@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the object of Dedekind cuts.
+-- The object of Dedekind cuts.
 --
 -- With a power object PQ of the rationals, a pair (L, U) of predicates
 -- on Γ × ℚ is a map Γ ⇒ PQ × PQ. The cut conditions of the

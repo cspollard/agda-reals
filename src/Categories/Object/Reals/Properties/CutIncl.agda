@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Two cuts with L ⊆ L′ and U ⊆ U′ are equal (M7): q ∈ L′ rounds up to
+-- Two cuts with L ⊆ L′ and U ⊆ U′ are equal: q ∈ L′ rounds up to
 -- r ∈ L′, and locating (L, U) at q < r puts q in L or r in U ⊆ U′,
 -- which is disjoint from L′. So each law of the reals needs one
 -- inclusion on each side. Everything goes through `cross-L`/`cross-U`;

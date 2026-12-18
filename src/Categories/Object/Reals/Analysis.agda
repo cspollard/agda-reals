@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Constructive analysis over a Cauchy reals object (M10–M12): limits,
+-- Constructive analysis over a Cauchy reals object: limits,
 -- series, continuity, the IVT, sup and extreme values, exp. An index,
 -- not a re-export: the modules are parameterised by the ambient
 -- structure and the reals object.

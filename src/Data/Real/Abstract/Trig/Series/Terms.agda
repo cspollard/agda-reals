@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The terms of the sine and cosine series (PLAN.md M17b), over an
+-- The terms of the sine and cosine series, over an
 -- Archimedean ordered Heyting field with a pseudo-ordered lattice.
 --
 --   trm x n = (ct x n , st x n)      the real and imaginary part of (i x)^n / n!

@@ -62,7 +62,7 @@ long time. Almost every fix below keeps Agda from unfolding ℚ arithmetic.
 | Irrefutable `let (c , q , …) = density⁺ … p` and `<-cotrans (up …) z`, with the implicit `x`, `y` left to inference (Uniqueness `apart`; Density `between-ℕ` as one big `let`) | Over 3 min, or out of heap at 2 GB. `x < y` is `⟨ x , y ⟩ ⊩ <ₛ`, and `⟨_,_⟩` is not injective, so Agda unfolds the pairing to solve `x`, `y` | Pass `{x = …} {y = …}` and destructure in a `where` helper with a written type (`go : Dense⁺ … → …`); split long `let` chains into small typed stages. 200s+ → 5s. |
 | One long proof term mixing a ring-hom lemma with the wrong stage (`FH.+-cong _` where `_` had to be inferred; Cauchy `loc`) and nested `<-trans`/`<-resp-≈` with inferred endpoints | Out of heap at 2 GB in 25 s, with no error message; the real type error only showed after stubbing | Bisect with `{!!}` (stub the suspect definition; if the rest is fast, refill it in pieces). Give each step a `where` binding with a written type, and pass the stage object (`FH.+-cong (Γ′ c) …`) and forcing implicits (`{a = …} {φ = …}`) explicitly. Out of heap → 14 s. |
 
-### Categorical layer (M2)
+### Categorical layer (internal logic)
 
 | Problem | Symptom | Fix |
 | --- | --- | --- |
@@ -74,30 +74,30 @@ long time. Almost every fix below keeps Agda from unfolding ℚ arithmetic.
 | `with` on a cotransitivity split inside the small-box lemmas (Bounds) | Out of heap at 2 GB | Match in a `go` helper whose argument type is written out, as for `compare`; Bounds 12 s. |
 | Setoids: `x ∈ φ` as a Σ, `pt x : ⋆ ⇒ X`, binders `{φ}` with no type | `Carrier ?X =?= Carrier X` never solves `?X`: unsolved metas everywhere | Make `_∈_` a record; give `pt` its setoid explicitly; annotate `{φ ψ : Sub X}`. |
 
-M3 (`Object.CommutativeRing` 0.9s, `Object.OrderedField` 7s cold) needed nothing new: the
+The internal algebra modules (`Object.CommutativeRing` 0.9s, `Object.OrderedField` 7s cold) needed nothing new: the
 rules above (explicit subobject implicits, `{a = …}` on `⊩-^*` / `⊩-∨`, `≤` as a record)
 were enough.
 
-M4 Recursion (3s) and Arithmetic (3s) also needed nothing new. Element-level laws are proved
+Number objects, Recursion (3s) and Arithmetic (3s) also needed nothing new. Element-level laws are proved
 through one principle (`by-rec`) whose hypotheses are short `○` chains, and implicit `f`/`g`
 of `rec-zero`/`rec-suc` are passed explicitly (`rec` unfolds, so it is not injective).
 
-M4 Boolean and Order (7s cold). `compare` was first written with `with split (x <? y)` and
+Number objects, Boolean and Order (7s cold). `compare` was first written with `with split (x <? y)` and
 took 10.5s alone; matching in a local `go` whose argument type is written out brings it to
 under 0.1s. The `with` abstracts the scrutinee out of a goal full of composites. Passing the
 implicit `x`/`y` of `≤⇔∸≈zero` etc. explicitly made no difference on its own.
 
-M4 Integers (11s cold, with its `CommutativeRing` dependency). Six `solve` calls with up to six
+Number objects, Integers (11s cold, with its `CommutativeRing` dependency). Six `solve` calls with up to six
 variables, over `homSemiring Γ` (the solver module is opened per lemma at that `Γ`), cost
 little. Ring laws are first proved at generalised elements and converted once by
 `fromElementLaws`, so no point-free reasoning is repeated per law.
 
-M4 Rationals (17s cold, 1.7 GB). `fromℤ-<⇔` alone never finished (over 150s): Z's `_<_` and
+Number objects, Rationals (17s cold, 1.7 GB). `fromℤ-<⇔` alone never finished (over 150s): Z's `_<_` and
 `_<F_` are plain definitions, so solving the implicits of `ℤ.<-resp-≈`, `<F-resp-~` and
 `<-cross` against the expected type unfolds Z arithmetic. Passing all their implicits
 explicitly brought it to under a second. Same rule as the ℝ rows above.
 
-M5 Specification ran out of heap (over 2 GB in 30s) as soon as `IsCut` mentioned ℚ's `_<_`:
+The Specification module ran out of heap (over 2 GB in 30s) as soon as `IsCut` mentioned ℚ's `_<_`:
 ℚ's order is `transport (rationals-unique …) C.isOrderedField`, and checking against it
 unfolded the concrete construction of Q. Making `toConcrete` and `isOrderedField` `opaque`
 in `Rationals/Ordered` brought the module to 5s and 0.5 GB. Rule: definitions built from a
@@ -106,7 +106,7 @@ The same happened with `positivesInvertible F = F.inverse …`: with any body, l
 unfolded the coequaliser construction inside `inverse` and ran out of heap. An `opaque`
 block (and explicit implicits) fixed it; use `proj₂` for the equation.
 
-### M6: Setoids instance (Cauchy.agda, 10 s)
+### Setoids instance (Cauchy.agda, 10 s)
 
 Here the ℝ is Bishop's, so conversion problems end in `mkℝ` and ℚ normalisation, and the
 rationals object is the concrete quotient construction, so they can also end in reduced
@@ -135,7 +135,7 @@ fractions inside Setoid maps.
   a single `mk⇔` (two lemmas instead), and `where`-abbreviations in implicit positions.
 - Bisect with holes: replace a body by `{!!}` and time each run under `timeout 40`.
 
-### M7: Dedekind cuts (Cut 15 s, Order 12 s, Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s, Dedekind/Negation 19 s, SumLaws 6 s, Group 11 s, RingSolver 3 s)
+### Dedekind cuts (Cut 15 s, Order 12 s, Rational 20 s, Locate 9 s, Sum 9 s, Properties/Negation 6 s, Addition 30 s, Dedekind/Negation 19 s, SumLaws 6 s, Group 11 s, RingSolver 3 s)
 
 - **`where`-bound abbreviations of formulas.** `T₂ = InhUₛ ∧ₛ T₃` etc. as `where`
   bindings inside `cut-⇔` made it time out: the bound `∧ₛ` terms were unfolded (to
@@ -174,7 +174,7 @@ fractions inside Setoid maps.
 - **Forcing lemmas with formula implicits** (`⊩-∧`, `⊩-^*`, …): pass `{φ = …}`
   explicitly; and use typed local functions instead of `with`.
 
-### M7: the field (CommRing 13 s, Positive 8 s, Apart 7 s, Witness 14 s, Properties/Inverse 9 s, Dedekind/Inverse 14 s, Field 7 s, Reals 11 s)
+### Dedekind reals: the field (CommRing 13 s, Positive 8 s, Apart 7 s, Witness 14 s, Properties/Inverse 9 s, Dedekind/Inverse 14 s, Field 7 s, Reals 11 s)
 
 - **Implicit stage-change arguments.** A helper `S< : x₀ ∘ h ≈ x′ → y₀ ∘ h ≈ y′ → x₀ < y₀ →
   x′ < y′` with `x₀ y₀` implicit left them unsolved whenever an equation was `refl` or
@@ -186,7 +186,7 @@ fractions inside Setoid maps.
   `Witₛ φ ρ` (∃ a witness in φ related by ρ), with roundedness proved once from two
   hypotheses (`shrink`, `closed`) — the same trick as `Properties/SumLaws`.
 
-### Later milestones (M6 Ring, M8, M9)
+### Later modules (Ring, Cauchy construction, analysis)
 
 - **Pointwise operations on a concrete carrier** (`Reals.Instance.Setoids.Ring`). With
   `(x + y) ⟨$⟩ γ` defined as Bishop's `+` applied pointwise, one pointwise conversion step
@@ -202,7 +202,7 @@ fractions inside Setoid maps.
   it into the proof of `density` and went over 2 GB. With `near` `opaque` the module
   checks in well under the budget.
 
-### M13: abstract structures (Data.Real.Abstract, all under 2.1 s and 280 MB cold)
+### Abstract structures (Data.Real.Abstract, all under 2.1 s and 280 MB cold)
 
 - Stdlib-only, with identities proved by hand (no ring solver), so every module checks in
   about 1–2 s. Order/Structures 0.6 s, Lattice/Properties 1.0 s, Field/Properties 2.1 s
@@ -234,6 +234,11 @@ fractions inside Setoid maps.
 - Keep the sequence of an ℝ operation that does real ℚ work behind `opaque` (as with
   `*-seq`), so that terms built with that operation compare by their arguments.
 - Don't abbreviate ℝ terms, or sequences of reals, with `where` bindings in statements.
+- Proof fields that are only carried (never used to build relevant data) can be `.irrelevant`
+  or `Prop`: this removed a > 100 s comparison in a ten-proof ℚ record. A field whose proof
+  is *used* (Bishop's `ℝ.regular`) cannot be: the projection is rejected without the unsafe
+  `--irrelevant-projections`. `Decidable` does not save time on closed ℚ.
+  Measurements: "Irrelevance, `Prop` and `Decidable`: measured" below.
   Use `let`, a λ, or write the term out.
 - Prefer a local function with a written-out argument type over `with` when the goal is a
   large categorical term.
@@ -268,8 +273,35 @@ fractions inside Setoid maps.
 - Don't declare records whose field types mention concrete formulas (`∃ₛ`, `∧ₛ`, …): the
   positivity check unfolds them. Use a function, or a record over an abstract `Sub`.
 
-## M17: splitting the aggregate check
+## Splitting the aggregate check
 
-After M17g, `src/Everything.agda` peaked at 2.24 GB checked in one process. `make check` and `make progress` now start from three aggregates: `Everything.Abstract` (1.07 GB), `Everything.Categorical` (1.50 GB) and `Everything.Setoids` (1.76 GB). `Everything.agda` imports all three and is only rendered to HTML (`make html RAMLIMIT=0`). A two-way split, with the abstract layer separate from the rest, was not enough: `Reals.Instance.Setoids` pulls in the Bishop side, so the categorical rest alone needed 2.20 GB.
+After the trigonometry layer, `src/Everything.agda` peaked at 2.24 GB checked in one process. `make check` and `make progress` now start from three aggregates: `Everything.Abstract` (1.07 GB), `Everything.Categorical` (1.50 GB) and `Everything.Setoids` (1.76 GB). `Everything.agda` imports all three and is only rendered to HTML (`make html RAMLIMIT=0`). A two-way split, with the abstract layer separate from the rest, was not enough: `Reals.Instance.Setoids` pulls in the Bishop side, so the categorical rest alone needed 2.20 GB.
 
-M17g lesson: applying many abstract module applications directly at Bishop's ℝ made one type comparison (`cos two < 0ℝ`) run for minutes. Doing all the applications abstractly in one module (`Trig/Series/Elementary`) and applying that once at ℝ took 7 s.
+Trigonometry lesson: applying many abstract module applications directly at Bishop's ℝ made one type comparison (`cos two < 0ℝ`) run for minutes. Doing all the applications abstractly in one module (`Trig/Series/Elementary`) and applying that once at ℝ took 7 s.
+
+## Irrelevance, `Prop` and `Decidable`: measured (2026-12-18)
+
+Benchmark script: `_scratch/IrrelExp/gen.py` generates one module per variant and times it on Agda 2.7.0.1 (`+RTS -M2G -c`, 3 runs, median). The baseline is an empty module with the same imports: 4.9 s, 0.72 GB, which is stdlib loading. All workloads use closed rationals (`+ k / (k + 3)`).
+
+| Signature | Variant | Result |
+|---|---|---|
+| **1.** record with one proof field `∀ m → ∣ seq m ∣ ≤ 1/[1+ m ]`, 300 instances, each compared with a beta-redex copy of its proof | relevant / `.irrelevant` / `Prop` | 5.0 / 5.0 / 5.1 s: no difference, all at baseline |
+| **2.** record with ten ℚ proof fields (`+-comm`, `*-distribˡ-+`, `≤` facts); `swp i ≡ i` where `swp` rebuilds the record from its fields | relevant | **> 100 s** with a single instance (declaration and construction: 5 s; the one comparison is the whole cost) |
+| | `.irrelevant` | 5.2 s |
+| | `Prop` (`Pr A : Prop`) | 5.2 s |
+| **3.** closed order facts `a ≤ b`, 1000 of them | hand proof (`*≤*` with the difference computed) | 14.0 s, 1.10 GB |
+| | `toWitness (a ≤? b)` | 15.8 s, 1.19 GB |
+| | `T ⌊ a ≤? b ⌋` (a `⊤` value, no ℚ-proof) | 19.3 s, 1.53 GB |
+| **4.** closed ℚ equations `(a + b) * a ≡ (b + a) * a`, 1000 of them | `refl` | 22.9 s, 1.89 GB |
+| | `toWitness (_ ≟ _)` | > 60 s, 2.25 GB |
+| | structural `cong (_* a) (+-comm a b)` | 43.1 s, 2.31 GB |
+
+What this says:
+
+- **Irrelevance removes proof comparison, and when it matters it matters enormously.** In 2, one conversion between two instances of a ten-proof record over closed rationals went from over 100 s to nothing. Ordinary `.field` and `Prop` fields behave the same. In 1 there was nothing to save because the compared proofs were syntactically close. So the benefit shows up exactly when two proof terms that are convertible only by evaluation get compared, and it is large then.
+- **`Decidable` did not help here.** In 3 the `⊤`-valued form was not cheaper than the hand proof (19.3 s against 14.0 s), because evaluating the decision procedure on closed rationals (gcd normalisation) is itself the cost, as predicted. In 4 `toWitness (_ ≟ _)` was the slowest of the three. The η-on-`⊤` saving is real but is paid for by running the procedure. It does not help with free variables, where the procedure is stuck.
+- **Even refl on closed ℚ terms is expensive** (4): 1000 equations cost 18 s over baseline. Avoid closed ℚ literals in proofs; use `opaque` fractions (see the rows above).
+- **Irrelevance is not free to adopt.** Making `regular` irrelevant in Bishop's `ℝ` (`.regular : IsRegular seq`) fails at its first use: `+-regular` builds a relevant `≤` proof from `regular x …`, and Agda reports `Projection regular is irrelevant. Turn on option --irrelevant-projections`. That flag is unsafe, so with `--safe` an irrelevant field can only be projected in irrelevant positions. The field has to be a `Prop`, or a type whose elimination is only used irrelevantly (stdlib `_≤_` on ℚ is `Set`-valued, so it is not).
+
+Rule: irrelevance or `Prop` for proof fields that are only *carried* and never *used* to build relevant data; `opaque` for data whose unfolding is the cost; `Decidable` only for closed instances with a cheap procedure.
+Caveats: fixed workloads on one machine; 1 and 4 are small, and the 3000-instance runs hit the 2 GB heap or the timeout, so those numbers measure top-level-declaration count more than proofs. The cause of 2's cost was identified by removing the comparison, not by profiling.

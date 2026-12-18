@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8: the Cauchy reals, as a quotient of regular rational sequences.
+-- The Cauchy reals, as a quotient of regular rational sequences.
 --
 -- Ambient structure: regular + extensive + PNNO, ∀ (HeytingSubobjects),
 -- the object of rational sequences ℚ^N (SequenceObject) and effective

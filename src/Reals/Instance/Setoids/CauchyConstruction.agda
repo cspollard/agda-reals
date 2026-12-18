@@ -1,11 +1,11 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8: the Cauchy-reals construction (Categories.Object.Reals.Construction.Cauchy),
+-- The Cauchy-reals construction (Categories.Object.Reals.Construction.Cauchy),
 -- instantiated in Setoids.
 --
 -- Setoids is regular, extensive and Heyting, with a PNNO and the
--- rationals object of M4. The remaining parameters are:
+-- rationals object (Categories.Object.Rationals). The remaining parameters are:
 --
 -- * ℚ^N (seq): the setoid of functions N → X under pointwise equality.
 --   N has propositional equality, so every function out of it is a

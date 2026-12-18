@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Consequences of IsSqrt and IsRoot (PLAN.md M15b), over an ordered
+-- Consequences of IsSqrt and IsRoot, over an ordered
 -- Heyting field with a pseudo-ordered lattice.  No Archimedean or
 -- completeness hypothesis is used.
 --

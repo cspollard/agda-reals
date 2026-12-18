@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- Powers on an ordered Heyting field with a pseudo-ordered lattice, for
--- the n-th roots (PLAN.md M15b).  x ^ n is stdlib's repeated
+-- the n-th roots.  x ^ n is stdlib's repeated
 -- multiplication (Data.Real.Abstract.Root.Structures).
 --
 --   ^-nonneg, ^-pos, ^-mono-≤         0 ≤ x ≤ y  gives  x ^ n ≤ y ^ n

@@ -1563,6 +1563,95 @@ Lessons: `eval E y + - eval E x` does not parse (`+ -` reads as the integer pref
 - `interleave-cong`, `interleave-pow : interleave f n * (c * x ^ n) ≈ interleave (λ j → f j * (c * (x * x) ^ j)) n` (two-step induction generalising `f` and `c`), `gc-exp : expTerm (- t) k ≈ gc k * t ^ k`, hence the one pointwise lemma `gcoef-term : term gcoef x n ≈ interleave (expTerm (- (x * x))) n`, used twice: `gcoef-entire` (comparison with `summable-interleave (expTerm-summable (- K²))`) and `gauss : eval gcoef-entire x ≈ exp (- (x * x))` (`Converges-interleave` of the `exp` series).
 - `erf₀-0` (every term vanishes at 0), `erf₀-odd` (`termodd` from `odd-pow : interleave f m * (- x) ^ suc m ≈ - (interleave f m * x ^ suc m)`, again a two-step induction), `erf-derivative = derivative-const-* κ … (derivative-resp-f′ gauss (integ-derivative …))`, `κ-pos` (`0<*⇒0<ˡ`), `erf-cong`, `erf-increasing l u l<u` (`derivative⇒strictly-increasing` with the lower bound `κ exp (- b) ≤ κ exp (- x²)` on `[ l , u ]`, `x² ≤ b = K * K`, and `small-ℕ`), `erf-uc l u l<u`. Deviation: `erf-increasing` and `erf-uc` take `l < u` (the existing `derivative⇒strictly-increasing` does). Deferred: none.
 
+**M19 – Documentation and API hygiene.** Five items from `ChrisQs.md` (a–c added 2026-12-17, d–e 2026-12-18).
+No new mathematics. Order: a, b, d, c, e, so the tutorial is written against settled signatures,
+the prelude, and no milestone numbers.
+- *a. Explicit vs implicit audit.* Convention: an argument is implicit when it is inferable
+  from a later argument or the result type, and explicit only where inference demonstrably
+  fails (e.g. `⊩-∨`'s `{a} {φ} {ψ}`, since `⟨_,_⟩` is not injective) or for performance.
+  Every argument that stays explicit although it looks inferable gets a one-line
+  `-- explicit: <reason>` comment. Method: for each public signature, try flipping to
+  implicit and typecheck; keep the flip if it passes and is not slower, otherwise keep it
+  explicit and add the note. Do it one subsystem at a time (Internal, OrderedField, Reals
+  properties, Data/Real/Abstract), committing after each passes `make check`. Callers need
+  editing, so no module may exceed the 1 min / 2 GB budget afterwards.
+  *Done when* every public signature either follows the convention or carries an
+  `-- explicit:` note.
+- *b. Remove milestone references from documentation.* Milestone numbers (`M3`, `M18c`, …)
+  stay only in PLAN.md and commit messages. In `src` headers and comments, Logic.md,
+  Performance.md, Audit.md and README.md, replace each by the module name or topic.
+  Method: `grep -rnE '\bM[0-9]+[a-z]?\b'`, rewrite each hit by hand (many are cross-references
+  that need the target module's name), review the diff, `make check` (comment-only, so no
+  typecheck change expected). The layout comments in §4 above are the exception: they
+  are PLAN.md.
+  *Done when* the grep finds hits only in PLAN.md.
+- *c. Logic tutorial.* New section or file (Logic.md §0, or `Tutorial.md`) that comes
+  before the reference material. Contents: (i) a worked `1 + 1 ≈ 2` as an equation of maps
+  `⊤ ⇒ N`, by PNNO recursion and β-laws with no forcing; (ii) a worked `∃ n. n + 1 ≈ 2`
+  showing the cover and `⊩-∃`/`Locally`; (iii) a table of the constructive reading of each
+  connective against its classical reading (∨ and ∃ are local; excluded middle
+  `φ ∨ ¬φ` as an extra axiom, equivalent to Booleanness; Setoids at Γ = ⊤ with choice as
+  the classical case). Every example is a real, typechecked module under `src` or
+  `_scratch`, linked from the text.
+  *Done when* a reader can reproduce both examples from the tutorial alone.
+- *d. Logic prelude* (added 2026-12-18). One module, parameterised like `Logic`
+  (`regular extensive`, optional `H` and `pnno`), re-exporting a small list: forcing
+  (`_⊩_`, `⊩-∧ ⊩-∨ ⊩-∃ ⊩-Eq`, intro forms, `⊩-local`, `⊩-stable`, `⊩-resp-≈`), locality
+  (`Locally`, `Locally-do`, `runᴸ`, `glueᴸ`, `Refute`), syntax (`Fm`, `⟦_⟧ᶠ`, `_⊨_`, `sound`
+  and the `⊨-…` helpers) and induction (`N-ind-⊨`, `N-ind-⊩`). Not exported: cover and
+  pullback plumbing, lattice laws (`∃⊣^*`, Frobenius, Beck–Chevalley). Types first: the
+  export list is written before anything moves. Then migrate callers one subsystem at a
+  time. *Done when* a typical module of the reals needs only the prelude plus `using` lists.
+- *e. Irrelevance and `Decidable` experiment* (added 2026-12-18). Time irrelevant proof
+  fields, and `from-yes (decide …)` on closed instances, against the current definitions
+  on one slow record (candidate: an `OrderedField` record, or `Formula` instances). Record
+  the outcome as a row in Performance.md, with timings and heap. Hypothesis to test:
+  irrelevance and `T (isYes d) = ⊤` (η) save only proof-body comparison, not data
+  unfolding. *Done when* Performance.md says when each is worth using.
+  *Status: **done** (2026-12-18)*: results in Performance.md ("Irrelevance, `Prop` and `Decidable`: measured"); benchmark script in `_scratch/IrrelExp/gen.py` (untracked scratch; the generated variants and the numbers are reproduced in Performance.md). Headline: irrelevance and `Prop` removed a > 100 s proof comparison in a ten-field ℚ record; `Decidable` gave no saving on closed ℚ; irrelevant `ℝ.regular` is blocked by `--irrelevant-projections` under `--safe`.
+  *Consequences for the plan:* (i) M19a (explicit/implicit audit) need not treat irrelevance as a
+  performance lever for fields like `ℝ.regular`; (ii) a candidate follow-up is to look for
+  *carried-only* proof fields in large records (e.g. `OrderedField` laws, `Formula` instances)
+  and make them `.irrelevant` or `Prop`, measuring each against the typecheck budget, one record
+  at a time; not scheduled; (iii) M21 (algebra pilot) should measure the layered record
+  declarations with and without `.irrelevant` law fields; (iv) the `Decidable` idea is dropped for
+  closed ℚ facts, where `opaque` fractions remain the fix. Limits of the experiment: one machine,
+  fixed workloads on closed rationals; the 3000-instance runs hit the 2 GB heap and measure
+  declaration count more than proofs; the cause of the > 100 s case was found by removing the
+  comparison, not by profiling.
+
+**M20 – Reals objects by universal property** (proposed 2026-12-18; types first, from
+`ChrisQs.md`). State `CauchyReals` as the initial object, and `DedekindReals` as the
+terminal object, of the category of Archimedean (Cauchy-complete) ordered field objects in
+𝒞. Keep the predicate bundles of `Specification` unchanged and prove the two forms
+equivalent. Then approximability is a consequence of initiality, not a hypothesis.
+- *Open question first:* terminal Dedekind needs cuts of size beyond the ambient universe
+  (Setoids over `Set` puts them in `Set₁`), so decide the statement's universe levels
+  before drafting. Possible answers: terminal among fields of a bounded size only; a
+  topos-level statement; or keep the predicate form for Dedekind.
+- *Order:* (a) the category of fields and field homs (types only, headline lemma
+  statements); (b) initial ⇒ predicates (approximability from uniqueness); (c) predicates
+  ⇒ initial (existing `Uniqueness`/`Transport` modules should supply most of it);
+  (d) terminal Dedekind, if the universe question has an answer.
+*Done when* the headline equivalences are stated and the universe decision is recorded
+here. Proofs follow only on the user's sign-off.
+
+**M21 – Algebra hierarchy pilot** (proposed 2026-12-18; investigation, from `ChrisQs.md`).
+The questions: smaller `ElementLaws` records; elementwise structures declared first, with the
+usual versions derived; a generic (Lawvere-theory) declaration that gives homs,
+functoriality and naturality for free; the standard records kept as thin wrappers.
+- *Pilot:* one equational chain, Monoid → Group → Ring. Layer the laws as stdlib does
+  (`IsMagma → IsSemigroup → IsMonoid`). Read "elementwise" as a natural family over all
+  stages Γ (Yoneda), not "instantiated at ⊤", which fails without enough points.
+- *Measure:* typecheck time and heap per module against the budget, and boilerplate line
+  count removed, before and after. Performance.md already records that record
+  declarations mentioning our own operations can be slow.
+- *Scope limit:* Lawvere theories cover only equational structure. Ordered fields (≤, #,
+  inverses where nonzero) need coherent theories, so a generic framework would stop at
+  rings unless that is extended.
+- *Decision gate:* stop and report; do not convert the hierarchy without sign-off.
+*Done when* the pilot is measured and a recommendation is written here.
+
 **Unattended-run rules (M16, M17; the user's decisions of 2026-12-12).**
 - Commit and push to `main` after each stage that passes `make check` and `make layout`.
   A stage that fails is left uncommitted, with a written report.
@@ -1591,6 +1680,18 @@ against tens of seconds; see Performance.md), so plan for several modules per it
   Performance.md); `--lossy-unification` is not used.
 - **Choice of minimal ambient structure.** The specification and M5–M6 use regular +
   extensive + PNNO; M7 adds Heyting subobjects and a power object of ℚ; a weaker setting (arithmetic universe) would need ∀ restated.
+- **Reals objects: which categories have them** (added 2026-12-18). In a topos with an NNO,
+  both Dedekind reals (power objects) and Cauchy reals (exponentials and quotients) exist,
+  and NNO implies PNNO (Elephant D4.7); they can differ. For a pretopos with a PNNO
+  existence is not automatic, because the constructions need exponential- or power-like
+  structure. The specification only *states* the axioms in regular extensive categories
+  with a PNNO and asserts no existence there. Not checked against the sources.
+- **Topos versus pretopos for the logic** (added 2026-12-18). Every topos is a pretopos,
+  and every pretopos is regular and extensive. Pretoposes add effective quotients but not
+  ∀ or ⇒, which need locally cartesian closed structure (today's `HeytingSubobjects`
+  parameter). In a topos `Sub X` is Heyting and Ω exists, so `H` would stop being a
+  parameter and cuts could be maps into Ω. The cost is that the spec would no longer apply
+  to regular extensive categories that are not toposes. Open: is that coverage wanted?
 - **Upstreaming.** `Categories.Internal.*`, ring objects, the Setoids NNO are natural
   contributions back to agda-categories; the M1 reals to stdlib.
 - **Cleanup: consolidate `glue⟨⟩`.** Done: the gluing lemmas are defined once in

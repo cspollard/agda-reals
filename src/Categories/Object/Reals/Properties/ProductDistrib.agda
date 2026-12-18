@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Distributivity of the product of cuts over the sum (M7), as the two
+-- Distributivity of the product of cuts over the sum, as the two
 -- inclusions L(xy + xz) ⊆ L(x(y + z)) and U(xy + xz) ⊆ U(x(y + z)).
 --
 -- Given r below the corners of (a₁, b₁) × (c₁, d₁) and s below those

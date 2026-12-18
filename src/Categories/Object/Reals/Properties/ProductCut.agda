@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The product of two cuts is inhabited, rounded and disjoint (M7).
+-- The product of two cuts is inhabited, rounded and disjoint.
 -- Locatedness, and the assembled IsCut, are in Properties.ProductLocated.
 ------------------------------------------------------------------------
 

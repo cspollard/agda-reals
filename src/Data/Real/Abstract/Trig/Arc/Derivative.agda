@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- arcsin′ = 1 / √ (1 - x²) and arccos′ = - 1 / √ (1 - x²) away from ±1
--- (PLAN.md M17f), over an IsTrig with  cos 2 < 0  (as Trig.Pi) and any
+--, over an IsTrig with  cos 2 < 0  (as Trig.Pi) and any
 -- IsSqrt.
 --
 -- The derivatives exist only on intervals [ a , b ] with  - 1 < a  and

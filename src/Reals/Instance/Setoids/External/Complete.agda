@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M13f: an externally Cauchy complete ordered Heyting field is Cauchy
+-- An externally Cauchy complete ordered Heyting field is Cauchy
 -- complete as an ordered field object in Setoids.
 --
 -- The limit is chosen on the discrete cover of the stage Γ, where a map

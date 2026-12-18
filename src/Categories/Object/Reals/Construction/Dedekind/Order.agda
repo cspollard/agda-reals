@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the order on the Dedekind reals (HoTT book §11.2.1, Def. 11.2.7).
+-- The order on the Dedekind reals (HoTT book §11.2.1, Def. 11.2.7).
 --
 -- x < y when some rational lies above x and below y:
 --   <ₛ = ∃ q. q ∈ U x ∧ q ∈ L y.

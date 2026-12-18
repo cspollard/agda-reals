@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8, part 1: linearly regular sequences in an ordered field F.
+-- Part 1: linearly regular sequences in an ordered field F.
 --
 -- x is K-regular (LinReg K x) when, at every stage,
 --

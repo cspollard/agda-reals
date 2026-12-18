@@ -4,7 +4,7 @@
 -- Every rational as (a − b) · 1/(d+1) with a, b, d natural numbers.
 --
 -- Used to name a stdlib rational inside a rationals object built from
--- the naturals alone (M6, Setoids).
+-- the naturals alone (see Reals.Instance.Setoids).
 ------------------------------------------------------------------------
 
 module Data.Real.Rational.Represent where

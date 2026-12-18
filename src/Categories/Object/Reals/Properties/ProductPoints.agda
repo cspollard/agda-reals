@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Towards associativity of the product of cuts (M7): Pt h q a₁ a₂ a₃
+-- Towards associativity of the product of cuts: Pt h q a₁ a₂ a₃
 -- says that a relation between q and s, t, u holds for all s ∈ L₁,
 -- t ∈ L₂, u ∈ L₃ above the given lower ends, at all later stages.
 -- lowPt unfolds q ∈ L((xy)z) into such a statement for q < (st)u.

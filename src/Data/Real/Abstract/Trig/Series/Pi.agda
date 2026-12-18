@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- π for the series model (PLAN.md M17d): the abstract Trig.Pi applied to
+-- π for the series model: the abstract Trig.Pi applied to
 -- Trigs.isTrig and the numerical fact cos 2 < 0 of Trig.Series.Bounds.
 -- Stage g (Bishop's reals) instantiates Models for its Archimedean and
 -- Cauchy-complete structure.

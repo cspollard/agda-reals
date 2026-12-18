@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the product of two positive Dedekind reals is positive.
+-- The product of two positive Dedekind reals is positive.
 --
 -- With 0 < a ∈ L x, b ∈ U x, 0 < c ∈ L y and d ∈ U y at one stage, every
 -- corner of the box [a, b] × [c, d] is at least a · c > 0, so a rational

@@ -2,8 +2,8 @@
 
 ------------------------------------------------------------------------
 -- Constructions of reals objects: Dedekind reals in a Heyting category
--- with power objects (M9), Cauchy reals from ℚ^N and effective
--- quotients (M8). An index, not a re-export: the modules are
+-- with power objects, Cauchy reals from ℚ^N and effective
+-- quotients. An index, not a re-export: the modules are
 -- parameterised by the ambient structure.
 ------------------------------------------------------------------------
 

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The internal logic of Setoids: a sanity check of the M2 layer.
+-- The internal logic of Setoids: a sanity check of the internal logic layer.
 --
 -- Setoids is regular and extensive (agda-categories), and Heyting. A
 -- subobject is a setoid embedding, and the logical operations agree
@@ -223,7 +223,7 @@ open HeytingSubobjects-Properties Setoids-Heyting
   (λ h → mk∈ (y , h) (refl Y))
 
 ------------------------------------------------------------------------
--- Covers and initial stages in Setoids, for building models (M6)
+-- Covers and initial stages in Setoids, for building models
 
 -- A surjection is a cover.
 surjCover : ∀ {A} (c : A ⇒ Γ) → (∀ γ → Σ[ a ∈ Carrier A ] Setoid._≈_ Γ (c ⟨$⟩ a) γ) → Cover Γ

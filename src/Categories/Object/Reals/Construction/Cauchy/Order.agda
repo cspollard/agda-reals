@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M8, part 5: the order on the Cauchy reals.
+-- Part 5: the order on the Cauchy reals.
 --
 -- x < y on ℝ is the image of Ltₛ along q ⁂ q: locally, x and y are
 -- classes of regular sequences s and t with t − s eventually bounded

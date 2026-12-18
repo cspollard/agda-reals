@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: elements of ℝᴰ from cuts, and the rational cuts.
+-- Elements of ℝᴰ from cuts, and the rational cuts.
 --
 -- The rational q is the cut ({r | r < q}, {r | q < r}) (named by
 -- make, Construction.Dedekind.Cut). The embedding preserves and

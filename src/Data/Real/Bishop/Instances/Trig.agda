@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Trigonometry for Bishop's reals (PLAN.md M17g): the abstract elementary
+-- Trigonometry for Bishop's reals: the abstract elementary
 -- functions of the series model (Data.Real.Abstract.Trig.Series.Elementary)
 -- applied once to Bishop's Archimedean Cauchy-complete ordered Heyting field
 -- with its lattice (Instances.Field, Instances.Lattice, Instances.Complete),

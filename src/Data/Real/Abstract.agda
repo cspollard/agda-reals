@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Abstract structures at the setoid level (PLAN.md M13): pseudo-orders,
+-- Abstract structures at the setoid level: pseudo-orders,
 -- pseudo-ordered lattices, ordered Heyting fields, and exponential and
 -- logarithm on them, and the Archimedean and Cauchy completeness predicates
 -- (without ℚ), uniform derivatives with the rules of differentiation, uniform

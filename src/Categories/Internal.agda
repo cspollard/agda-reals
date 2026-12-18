@@ -2,8 +2,8 @@
 
 ------------------------------------------------------------------------
 -- Internal logic of regular extensive (coherent) and Heyting
--- categories, over generalised elements (M2), with sequences and
--- quotients (M8). An index, not a re-export: the modules are
+-- categories, over generalised elements, with sequences and
+-- quotients. An index, not a re-export: the modules are
 -- parameterised by the ambient structure.
 ------------------------------------------------------------------------
 

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: inverses of Dedekind reals apart from 0.
+-- Inverses of Dedekind reals apart from 0.
 --
 -- For 0 < x the inverse cut of Categories.Object.Reals.Properties.Inverse gives x⁻¹ with
 -- x · x⁻¹ = 1, by cross-disjointness: q ∈ L (x · x⁻¹) ∩ U 1 and

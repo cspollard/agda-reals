@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M7: the Dedekind reals are an Archimedean ordered field object.
+-- The Dedekind reals are an Archimedean ordered field object.
 --
 -- The order laws come from Construction/Dedekind/Order, the field laws
 -- from Positive (·-pos), Inverse (#⇒invertible) and Apart

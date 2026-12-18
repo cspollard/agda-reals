@@ -2,7 +2,7 @@
 
 ------------------------------------------------------------------------
 -- arctan is uniformly continuous and  arctan′ = 1 / (1 + x²)  on every
--- [ a , b ]  (PLAN.md M17e), over an IsTrig with  cos 2 < 0.
+-- [ a , b ], over an IsTrig with  cos 2 < 0.
 --
 -- Both are the inverse rule of Derivative.Inverse applied to
 -- g = arctan (Tan.Arctan) and  f = tanW  on  [ - cut N , cut N ],  where N

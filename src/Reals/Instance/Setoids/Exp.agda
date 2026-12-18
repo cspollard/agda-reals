@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- M13f: the series exp, read back as an external IsExp.
+-- The series exp, read back as an external IsExp.
 --
 -- An external Cauchy reals R (Data.Real.Specification.Bundles) is a
 -- Cauchy reals object in Setoids (Reals.Instance.Setoids.External.

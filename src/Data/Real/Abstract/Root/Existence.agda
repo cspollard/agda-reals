@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Existence of square roots and n-th roots (PLAN.md M15b), over an
+-- Existence of square roots and n-th roots, over an
 -- Archimedean Cauchy-complete ordered Heyting field with a
 -- pseudo-ordered lattice, from the exact intermediate value theorem of
 -- Data.Real.Abstract.Inverse (Bishop–Bridges, ch. 2 §4):

@@ -1,7 +1,7 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Numerical bounds for the series model (PLAN.md M17d): cos 2 < 0.
+-- Numerical bounds for the series model: cos 2 < 0.
 --
 -- The model needs one fact that the abstract structure cannot give, an
 -- upper bound for cos 1.  The ratio tail exp-tail at index 4 (for the
