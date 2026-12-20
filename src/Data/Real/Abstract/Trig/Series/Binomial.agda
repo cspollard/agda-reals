@@ -33,19 +33,16 @@ module Data.Real.Abstract.Trig.Series.Binomial
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Integer.Base using (+_)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc)
-import Data.Nat.Properties as ℕP
-open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
-open import Relation.Binary.Bundles using (Poset)
-open import Relation.Binary.PropositionalEquality.Core using (_≡_)
-import Relation.Binary.PropositionalEquality.Core as ≡
+open import Data.Product.Base using (_×_; _,_)
 
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Properties F
-open import Data.Real.Abstract.Archimedean F using (fromℕ; fromℕ-zero; fromℕ-+)
-open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
+open import Data.Real.Abstract.Archimedean F using (fromℕ)
 open import Data.Real.Abstract.Field.Abs F L using (-0≈0)
-open import Data.Real.Abstract.Series.Base F L
-open import Data.Real.Abstract.Series.Product F L using (cauchy)
+open import Data.Real.Abstract.Series.Product F L
+  using (cauchy)
+open import Data.Real.Abstract.Series.Product F L public
+  using (Σ-shift; cauchy-scaleˡ; cauchy-scaleʳ; fromℕ-≡; cauchy-weight; cancel)
 open import Data.Real.Abstract.Trig.Series.Terms F L
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
@@ -57,82 +54,10 @@ module EQ = SetoidReasoning setoid
 
 open import Data.Real.Abstract.Solver.Ring CR
 
--- Σ[< suc m ] G = G 0 + Σ[< m ] (G ∘ suc)
-Σ-shift : ∀ (G : ℕ → A) m → (Σ[< suc m ] G) ≈ (G 0 + (Σ[< m ] (λ j → G (suc j))))
-Σ-shift G m = trans (Σ-split G 1 m) (+-cong (+-identityˡ (G 0)) refl)
-
-cauchy-scaleˡ : ∀ k (f g : ℕ → A) n → cauchy (λ i → k * f i) g n ≈ (k * cauchy f g n)
-cauchy-scaleˡ k f g n =
-  trans (Σ-cong (suc n) (λ i → *-assoc k (f i) (g (n ℕ.∸ i)))) (Σ-*ˡ k (λ i → f i * g (n ℕ.∸ i)) (suc n))
-
-cauchy-scaleʳ : ∀ k (f g : ℕ → A) n → cauchy f (λ i → k * g i) n ≈ (k * cauchy f g n)
-cauchy-scaleʳ k f g n =
-  trans (Σ-cong (suc n) (λ i → solve 3 (λ a k b → a :* (k :* b) := k :* (a :* b)) refl (f i) k (g (n ℕ.∸ i))))
-        (Σ-*ˡ k (λ i → f i * g (n ℕ.∸ i)) (suc n))
-
-fromℕ-≡ : ∀ {m n} → m ≡ n → fromℕ m ≈ fromℕ n
-fromℕ-≡ ≡.refl = refl
-
--- (n + 1) * cauchy f g (n + 1) = cauchy α g n + cauchy f β n
--- when  (j + 1) f (j + 1) = α j  and  (j + 1) g (j + 1) = β j:
--- weigh the term i by n + 1 = i + (n + 1 - i); the first part shifts f, the second g
-cauchy-weight : ∀ (f g α β : ℕ → A) →
-  (∀ j → (fromℕ (suc j) * f (suc j)) ≈ α j) →
-  (∀ j → (fromℕ (suc j) * g (suc j)) ≈ β j) →
-  ∀ n → (fromℕ (suc n) * cauchy f g (suc n)) ≈ (cauchy α g n + cauchy f β n)
-cauchy-weight f g α β hf hg n = EQ.begin
-  fromℕ (suc n) * cauchy f g (suc n)
-    EQ.≈˘⟨ Σ-*ˡ (fromℕ (suc n)) (λ i → f i * g (suc n ℕ.∸ i)) (suc (suc n)) ⟩
-  Σ[< suc (suc n) ] (λ i → fromℕ (suc n) * (f i * g (suc n ℕ.∸ i)))
-    EQ.≈⟨ Σ-cong< (suc (suc n)) split ⟩
-  Σ[< suc (suc n) ] (λ i → U i + V i)
-    EQ.≈⟨ Σ-+ U V (suc (suc n)) ⟩
-  (Σ[< suc (suc n) ] U) + (Σ[< suc (suc n) ] V)
-    EQ.≈⟨ +-cong sU sV ⟩
-  cauchy α g n + cauchy f β n
-    EQ.∎
-  where
-  U V : ℕ → A
-  U i = fromℕ i * (f i * g (suc n ℕ.∸ i))
-  V i = fromℕ (suc n ℕ.∸ i) * (f i * g (suc n ℕ.∸ i))
-
-  split : ∀ i → i ℕ.< suc (suc n) → (fromℕ (suc n) * (f i * g (suc n ℕ.∸ i))) ≈ (U i + V i)
-  split i i< = trans (*-cong (trans (fromℕ-≡ (≡.sym (ℕP.m+[n∸m]≡n (ℕP.≤-pred i<)))) (fromℕ-+ i (suc n ℕ.∸ i))) refl)
-                 (solve 3 (λ p q w → (p :+ q) :* w := p :* w :+ q :* w) refl (fromℕ i) (fromℕ (suc n ℕ.∸ i)) (f i * g (suc n ℕ.∸ i)))
-
-  U0 : U 0 ≈ 0#
-  U0 = trans (*-cong fromℕ-zero refl) (zeroˡ _)
-
-  Us : ∀ j → U (suc j) ≈ (α j * g (n ℕ.∸ j))
-  Us j = trans (solve 3 (λ G a b → G :* (a :* b) := (G :* a) :* b) refl (fromℕ (suc j)) (f (suc j)) (g (n ℕ.∸ j)))
-               (*-cong (hf j) refl)
-
-  sU : (Σ[< suc (suc n) ] U) ≈ cauchy α g n
-  sU = trans (Σ-shift U (suc n)) (trans (+-cong U0 (Σ-cong (suc n) Us)) (+-identityˡ _))
-
-  Vgen : ∀ i {m} {k} → m ≡ suc k → (fromℕ m * (f i * g m)) ≈ (f i * β k)
-  Vgen i {m} {k} ≡.refl = trans (solve 3 (λ G a b → G :* (a :* b) := a :* (G :* b)) refl (fromℕ (suc k)) (f i) (g (suc k)))
-                            (*-cong refl (hg k))
-
-  Vi : ∀ i → i ℕ.< suc n → V i ≈ (f i * β (n ℕ.∸ i))
-  Vi i i< = Vgen i (ℕP.+-∸-assoc 1 (ℕP.≤-pred i<))
-
-  Vlast : V (suc n) ≈ 0#
-  Vlast = trans (*-cong (trans (fromℕ-≡ (ℕP.n∸n≡0 n)) fromℕ-zero) refl) (zeroˡ _)
-
-  sV : (Σ[< suc (suc n) ] V) ≈ cauchy f β n
-  sV = trans (+-cong (Σ-cong< (suc n) Vi) Vlast) (+-identityʳ _)
-
 -- the real and imaginary parts of the Cauchy product of the series of x and y
 ReQ ImQ : A → A → ℕ → A
 ReQ x y n = cauchy (ct x) (ct y) n - cauchy (st x) (st y) n
 ImQ x y n = cauchy (ct x) (st y) n + cauchy (st x) (ct y) n
-
--- (n + 1) R ≈ W gives R ≈ W / (n + 1)
-cancel : ∀ n {R W} → (fromℕ (suc n) * R) ≈ W → R ≈ (W * 1/[1+ n ])
-cancel n {R} {W} h =
-  trans (sym (*-identityʳ R)) (trans (*-cong refl (sym (1/[1+]-inverse n)))
-    (trans (sym (*-assoc R (fromℕ (suc n)) 1/[1+ n ])) (*-cong (trans (*-comm R (fromℕ (suc n))) h) refl)))
 
 -- it is the series of x + y
 binomial : ∀ x y n → (ReQ x y n ≈ ct (x + y) n) × (ImQ x y n ≈ st (x + y) n)

@@ -22,6 +22,10 @@
 --   ∣ P N - C N ∣ ≤ A * T_g h + T_f h * B.
 -- Then ∣ P N - l * m ∣ ≤ T_f N * B + A * T_g N, and the moduli are combined
 -- through a natural bound of A + A + B + B.
+--
+-- Also exports the generic weight/scaling helpers (cauchy-scaleˡ,
+-- cauchy-scaleʳ, cauchy-weight, cancel) used to prove binomial identities
+-- for the exp, sin and cos series.
 ------------------------------------------------------------------------
 
 open import Algebra.Core using (Op₁; Op₂)
@@ -47,8 +51,8 @@ import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 open IsOrderedHeytingField F
 open import Data.Real.Abstract.Field.Properties F
-open import Data.Real.Abstract.Archimedean F using (fromℕ; IsArchimedean)
-open import Data.Real.Abstract.Complete F using (1/[1+_])
+open import Data.Real.Abstract.Archimedean F using (fromℕ; fromℕ-zero; fromℕ-+; IsArchimedean)
+open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Field.Abs F L
 open import Data.Real.Abstract.Field.Modulus F
 open import Data.Real.Abstract.Series.Base F L
@@ -317,3 +321,75 @@ cauchy-product arch {f} {g} {l} {m} S R cf cg k = n₀ , go
                          (Σ[< n ] f) l (Σ[< n ] g) m)
            (∣+∣≤ (∣*∣≤ {(Σ[< n ] f) - l} {Σ[< n ] g} {SF.T n} {Bg} tf sg)
                  (∣*∣≤ {l} {(Σ[< n ] g) - m} {Af} {SG.T n} lb tg))
+
+-- Σ[< suc m ] G = G 0 + Σ[< m ] (G ∘ suc)
+Σ-shift : ∀ (G : ℕ → A) m → (Σ[< suc m ] G) ≈ (G 0 + (Σ[< m ] (λ j → G (suc j))))
+Σ-shift G m = trans (Σ-split G 1 m) (+-cong (+-identityˡ (G 0)) refl)
+
+cauchy-scaleˡ : ∀ k (f g : ℕ → A) n → cauchy (λ i → k * f i) g n ≈ (k * cauchy f g n)
+cauchy-scaleˡ k f g n =
+  trans (Σ-cong (suc n) (λ i → *-assoc k (f i) (g (n ℕ.∸ i)))) (Σ-*ˡ k (λ i → f i * g (n ℕ.∸ i)) (suc n))
+
+cauchy-scaleʳ : ∀ k (f g : ℕ → A) n → cauchy f (λ i → k * g i) n ≈ (k * cauchy f g n)
+cauchy-scaleʳ k f g n =
+  trans (Σ-cong (suc n) (λ i → solve 3 (λ a k b → a :* (k :* b) := k :* (a :* b)) refl (f i) k (g (n ℕ.∸ i))))
+        (Σ-*ˡ k (λ i → f i * g (n ℕ.∸ i)) (suc n))
+
+fromℕ-≡ : ∀ {m n} → m ≡ n → fromℕ m ≈ fromℕ n
+fromℕ-≡ ≡.refl = refl
+
+-- (n + 1) * cauchy f g (n + 1) = cauchy α g n + cauchy f β n
+-- when  (j + 1) f (j + 1) = α j  and  (j + 1) g (j + 1) = β j:
+-- weigh the term i by n + 1 = i + (n + 1 - i); the first part shifts f, the second g
+cauchy-weight : ∀ (f g α β : ℕ → A) →
+  (∀ j → (fromℕ (suc j) * f (suc j)) ≈ α j) →
+  (∀ j → (fromℕ (suc j) * g (suc j)) ≈ β j) →
+  ∀ n → (fromℕ (suc n) * cauchy f g (suc n)) ≈ (cauchy α g n + cauchy f β n)
+cauchy-weight f g α β hf hg n = EQ.begin
+  fromℕ (suc n) * cauchy f g (suc n)
+    EQ.≈˘⟨ Σ-*ˡ (fromℕ (suc n)) (λ i → f i * g (suc n ℕ.∸ i)) (suc (suc n)) ⟩
+  Σ[< suc (suc n) ] (λ i → fromℕ (suc n) * (f i * g (suc n ℕ.∸ i)))
+    EQ.≈⟨ Σ-cong< (suc (suc n)) split ⟩
+  Σ[< suc (suc n) ] (λ i → U i + V i)
+    EQ.≈⟨ Σ-+ U V (suc (suc n)) ⟩
+  (Σ[< suc (suc n) ] U) + (Σ[< suc (suc n) ] V)
+    EQ.≈⟨ +-cong sU sV ⟩
+  cauchy α g n + cauchy f β n
+    EQ.∎
+  where
+  U V : ℕ → A
+  U i = fromℕ i * (f i * g (suc n ℕ.∸ i))
+  V i = fromℕ (suc n ℕ.∸ i) * (f i * g (suc n ℕ.∸ i))
+
+  split : ∀ i → i ℕ.< suc (suc n) → (fromℕ (suc n) * (f i * g (suc n ℕ.∸ i))) ≈ (U i + V i)
+  split i i< = trans (*-cong (trans (fromℕ-≡ (≡.sym (ℕP.m+[n∸m]≡n (ℕP.≤-pred i<)))) (fromℕ-+ i (suc n ℕ.∸ i))) refl)
+                 (solve 3 (λ p q w → (p :+ q) :* w := p :* w :+ q :* w) refl (fromℕ i) (fromℕ (suc n ℕ.∸ i)) (f i * g (suc n ℕ.∸ i)))
+
+  U0 : U 0 ≈ 0#
+  U0 = trans (*-cong fromℕ-zero refl) (zeroˡ _)
+
+  Us : ∀ j → U (suc j) ≈ (α j * g (n ℕ.∸ j))
+  Us j = trans (solve 3 (λ G a b → G :* (a :* b) := (G :* a) :* b) refl (fromℕ (suc j)) (f (suc j)) (g (n ℕ.∸ j)))
+               (*-cong (hf j) refl)
+
+  sU : (Σ[< suc (suc n) ] U) ≈ cauchy α g n
+  sU = trans (Σ-shift U (suc n)) (trans (+-cong U0 (Σ-cong (suc n) Us)) (+-identityˡ _))
+
+  Vgen : ∀ i {m} {k} → m ≡ suc k → (fromℕ m * (f i * g m)) ≈ (f i * β k)
+  Vgen i {m} {k} ≡.refl = trans (solve 3 (λ G a b → G :* (a :* b) := a :* (G :* b)) refl (fromℕ (suc k)) (f i) (g (suc k)))
+                            (*-cong refl (hg k))
+
+  Vi : ∀ i → i ℕ.< suc n → V i ≈ (f i * β (n ℕ.∸ i))
+  Vi i i< = Vgen i (ℕP.+-∸-assoc 1 (ℕP.≤-pred i<))
+
+  Vlast : V (suc n) ≈ 0#
+  Vlast = trans (*-cong (trans (fromℕ-≡ (ℕP.n∸n≡0 n)) fromℕ-zero) refl) (zeroˡ _)
+
+  sV : (Σ[< suc (suc n) ] V) ≈ cauchy f β n
+  sV = trans (+-cong (Σ-cong< (suc n) Vi) Vlast) (+-identityʳ _)
+
+-- (n + 1) R ≈ W gives R ≈ W / (n + 1)
+cancel : ∀ n {R W} → (fromℕ (suc n) * R) ≈ W → R ≈ (W * 1/[1+ n ])
+cancel n {R} {W} h =
+  trans (sym (*-identityʳ R)) (trans (*-cong refl (sym (1/[1+]-inverse n)))
+    (trans (sym (*-assoc R (fromℕ (suc n)) 1/[1+ n ])) (*-cong (trans (*-comm R (fromℕ (suc n))) h) refl)))

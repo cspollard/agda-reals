@@ -51,5 +51,6 @@ import Data.Real.Abstract.PowerSeries.Shift
 import Data.Real.Abstract.PowerSeries.Powers
 import Data.Real.Abstract.PowerSeries.Entire
 import Data.Real.Abstract.PowerSeries.Derivative
+import Data.Real.Abstract.Exp.Series
 import Data.Real.Abstract.Erf
 import Data.Real.Abstract.Trig
