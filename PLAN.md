@@ -1678,6 +1678,28 @@ equivalent. Then approximability is a consequence of initiality, not a hypothesi
   (d) terminal Dedekind, if the universe question has an answer.
 *Done when* the headline equivalences are stated and the universe decision is recorded
 here. Proofs follow only on the user's sign-off.
+*Design signed off (2026-12-20):*
+- *Universe decision:* keep the universal properties internal in `𝒞 : Category o ℓ e` at
+  level `o ⊔ ℓ ⊔ e` (no universe jump inside `𝒞`, since cuts are subobjects
+  `Sub (Γ ×ᶜ ℚ)`); document the `Setoids 0ℓ 0ℓ` size caveat (cuts live in `Set₁`, so
+  `ℝᴰ` is not an object of `Setoids 0ℓ 0ℓ`); keep `Data.Real.Specification` in predicate
+  form on the stdlib side.
+- *Cauchy converses:* implement **both** Route A (via `Construction.Cauchy`) and Route B
+  (subfield `Iₐ ⊆ I` of rationally approximable elements, avoiding `EffectiveQuotients`),
+  **plus** a **choice-free** version over `ℝℚ-Fields` (Archimedean, rationally
+  Cauchy-complete ordered field objects: `RationallyCauchyReals` ↔
+  `RationallyCauchyRealsᵁ`), alongside the `CountableChoice` version over `ℝ-Fields`.
+- *Dedekind converse:* prove `universal⇒dedekind-from-construction` from
+  `Construction.Dedekind.Reals.dedekindReals` (`HeytingSubobjects` + `PowerObject ℚ`,
+  choice-free).
+- *Wiring:* restore `--safe` on all M20 modules and wire them into
+  `src/Everything/Categorical.agda`.
+*Status: **done** (2026-12-20).* Modules (all `--safe`, imported by `Everything/Categorical.agda`, `10.43 s`, `1432 MiB`):
+- `Categories/Object/Reals/Universal` (`5.97 s`, `768 MiB`): `Arch-Field`, `Arch-Fields`, `ℝℚ-Field`, `ℝℚ-Fields`, `RationallyCauchyReals`, `RationallyCauchyRealsᵁ`, `CauchyRealsᵁ`, `DedekindRealsᵁ`; `rationallyCauchy⇒universal`, `cauchy⇒universal`, `dedekind⇒universal`, `dedekindᵁ⇒terminalℝ`, and the existence-assisted converses (`universal⇒rationallyCauchy-with`, `universal⇒cauchy-with`, `universal⇒dedekindℝ-with`, `universal⇒dedekind-with`).
+- `Categories/Object/Reals/Universal/FromConstruction` (`7.45 s`, `1008 MiB`): Route A converses `universal⇒rationallyCauchy-from-construction` (choice-free), `universal⇒cauchy-from-construction` (`CountableChoice`), and `universal⇒dedekind-from-construction` (choice-free, via `PowerObject ℚ`).
+- `Categories/Object/Reals/Universal/Subfield/Base` (`20.90 s`, `1760 MiB`): opaque internal subobject `Approxₛ ⊆ I` of rationally approximable elements with choice-free closure under `0, 1, -, +, ·, #⇒invertible`.
+- `Categories/Object/Reals/Universal/Subfield` (`14.76 s`, `1274 MiB`): Route B ordered field `Fₐ = Iₐ ↣ I` (no `EffectiveQuotients`), choice-free `approximable-from-initialℚ` and `universal⇒rationallyCauchy-subfield`, and `CountableChoice` `approximable-from-initial` and `universal⇒cauchy-subfield`.
+- `make layout` passed; `make check` passed (`19m4s`). Deviations: none. Deferred: none.
 
 **M21 – Algebra hierarchy pilot** (proposed 2026-12-18; investigation, from `ChrisQs.md`).
 The questions: smaller `ElementLaws` records; elementwise structures declared first, with the

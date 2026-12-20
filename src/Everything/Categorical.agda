@@ -15,3 +15,7 @@ import Categories.Object.Reals.Specification
 import Categories.Object.Reals.Construction
 import Categories.Object.Reals.Properties
 import Categories.Object.Reals.Analysis
+import Categories.Object.Reals.Universal
+import Categories.Object.Reals.Universal.FromConstruction
+import Categories.Object.Reals.Universal.Subfield.Base
+import Categories.Object.Reals.Universal.Subfield
