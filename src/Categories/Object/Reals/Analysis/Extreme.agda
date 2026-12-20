@@ -52,10 +52,10 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
-open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊩)
+open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊨)
 import Categories.Internal.Formula as Formula
 open Formula regular extensive
-  using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∈ᶠ_; ⟦_⟧ᶠ; sound)
+  using (∙; _▹_; Fm; Var; var; v₀; v₁; ∃ⁿ; _∈ᶠ_; _∨ᶠ_; ⟦_⟧ᶠ; sound; ⊨-∨₁; ⊨-∨₂)
 open import Categories.Internal.Term
 open OF regular extensive using (cartesian)
 open import Categories.Object.OrderedField.Properties regular extensive
@@ -139,54 +139,28 @@ module _ {A : Obj} (G V : A ×ᶜ N ⇒ C) (y Y : A ⇒ C) where
     (G ∘ ⟨ a ∘ e₁ c , n ∘ e₁ c ⟩ < y ∘ (a ∘ e₁ c) × Y ∘ (a ∘ e₂ c) < V ∘ ⟨ a ∘ e₂ c , n ∘ e₂ c ⟩)
 
   private
-    Left⁺ Up⁺ Walk : Sub (A ×ᶜ N)
-    Left⁺ = ⟨ G , y ∘ π₁ ⟩ ^* <ₛ
-    Up⁺   = ⟨ Y ∘ π₁ , V ⟩ ^* <ₛ
-    Walk  = Left⁺ ∨ₛ Up⁺
-
-    atom : ∀ {X Δ} (s t : X ⇒ C) (p : Δ ⇒ X) → p ⊩ (⟨ s , t ⟩ ^* <ₛ) ⇔ s ∘ p < t ∘ p
-    atom s t p = mk⇔ (λ q → ⊩-resp-≈ {φ = <ₛ} ⟨⟩∘ (to (⊩-^* ⟨ s , t ⟩ {<ₛ}) q))
-                     (λ q → from (⊩-^* ⟨ s , t ⟩ {<ₛ}) (⊩-resp-≈ {φ = <ₛ} (⟺ ⟨⟩∘) q))
-
-    π₁-at : ∀ {Δ X} (h : A ⇒ X) (a : Δ ⇒ A) (n : Δ ⇒ N) → (h ∘ π₁) ∘ ⟨ a , n ⟩ ≈ h ∘ a
-    π₁-at h a n = pullʳ project₁
-
-    left-in : ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → G ∘ ⟨ a , n ⟩ < y ∘ a → ⟨ a , n ⟩ ⊩ Walk
-    left-in a n p = ⊩-∨₁ {φ = Left⁺} {Up⁺} (from (atom G (y ∘ π₁) _) (<-resp-≈ refl (⟺ (π₁-at y a n)) p))
-
-    up-in : ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → Y ∘ a < V ∘ ⟨ a , n ⟩ → ⟨ a , n ⟩ ⊩ Walk
-    up-in a n p = ⊩-∨₂ {φ = Left⁺} {Up⁺} (from (atom (Y ∘ π₁) V _) (<-resp-≈ (⟺ (π₁-at Y a n)) refl p))
+    ltL ltU Walkᶠ : Fm (∙ ▹ A ▹ N)
+    ltL   = ‵⟨ G ⊚ ‵⟨ v₁ , v₀ ⟩ , y ⊚ v₁ ⟩ ∈ᶠ <ₛ
+    ltU   = ‵⟨ Y ⊚ v₁ , V ⊚ ‵⟨ v₁ , v₀ ⟩ ⟩ ∈ᶠ <ₛ
+    Walkᶠ = ltL ∨ᶠ ltU
 
     pt∘ : ∀ {Δ E} (a : Δ ⇒ A) (n : Δ ⇒ N) (h : E ⇒ Δ) → ⟨ a , n ⟩ ∘ h ≈ ⟨ a ∘ h , n ∘ h ⟩
     pt∘ a n h = ⟨⟩∘
-
-    sweep-in : ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → Sweep a n → ⟨ a , n ⟩ ⊩ Walk
-    sweep-in a n (c , l , u) = ⊩-glue {φ = Walk} c
-      (⊩-resp-≈ {φ = Walk} (⟺ (pt∘ a n (e₁ c))) (left-in _ _ l))
-      (⊩-resp-≈ {φ = Walk} (⟺ (pt∘ a n (e₂ c))) (up-in _ _ u))
-
-    sweep-out : ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → ⟨ a , n ⟩ ⊩ Walk → Sweep a n
-    sweep-out a n q =
-      let (c , l , u) = to (⊩-∨ {φ = Left⁺} {Up⁺}) q
-      in c , <-resp-≈ refl (π₁-at y _ _)
-               (to (atom G (y ∘ π₁) ⟨ a ∘ e₁ c , n ∘ e₁ c ⟩) (⊩-resp-≈ {φ = Left⁺} (pt∘ a n (e₁ c)) l))
-           , <-resp-≈ (π₁-at Y _ _) refl
-               (to (atom (Y ∘ π₁) V ⟨ a ∘ e₂ c , n ∘ e₂ c ⟩) (⊩-resp-≈ {φ = Up⁺} (pt∘ a n (e₂ c)) u))
 
   sweep : (∀ {Δ} (a : Δ ⇒ A) → Sweep a ℕ.zero) →
           (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → Y ∘ a < V ∘ ⟨ a , n ⟩ → Y ∘ a < V ∘ ⟨ a , ℕ.suc n ⟩) →
           (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → G ∘ ⟨ a , n ⟩ < y ∘ a → Sweep a (ℕ.suc n)) →
           ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → y ∘ a ≤ G ∘ ⟨ a , n ⟩ → Y ∘ a < V ∘ ⟨ a , n ⟩
-  sweep base stepU stepL a n y≤G = fin (sweep-out a n (N-ind-⊩ Walk (λ b → sweep-in b ℕ.zero (base b)) step′ a n))
+  sweep base stepU stepL a n y≤G = fin (N-ind-⊨ Walkᶠ (λ (_ , b) → base b) step′ (tt , a) n)
     where
-    step′ : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ Walk → ⟨ b , ℕ.suc m ⟩ ⊩ Walk
-    step′ b m q =
-      let (c , l , u) = sweep-out b m q
-      in ⊩-glue {φ = Walk} c
-           (⊩-resp-≈ {φ = Walk} (⟺ (pt∘ b (ℕ.suc m) (e₁ c) ○ ⟨⟩-cong₂ refl (suc∘ m (e₁ c))))
-             (sweep-in _ _ (stepL (b ∘ e₁ c) (m ∘ e₁ c) l)))
-           (⊩-resp-≈ {φ = Walk} (⟺ (pt∘ b (ℕ.suc m) (e₂ c) ○ ⟨⟩-cong₂ refl (suc∘ m (e₂ c))))
-             (up-in _ _ (stepU (b ∘ e₂ c) (m ∘ e₂ c) u)))
+    step′ : ∀ {Δ} (ρ : Formula.Env regular extensive Δ (∙ ▹ A)) (m : Δ ⇒ N) →
+            Sweep (proj₂ ρ) m → Sweep (proj₂ ρ) (ℕ.suc m)
+    step′ (_ , b) m (c , l , u) = to (sound Walkᶠ ((tt , b) , ℕ.suc m))
+      (⊩-glue {φ = ⟦ Walkᶠ ⟧ᶠ} c
+        (⊩-resp-≈ {φ = ⟦ Walkᶠ ⟧ᶠ} (⟺ (pt∘ b (ℕ.suc m) (e₁ c) ○ ⟨⟩-cong₂ refl (suc∘ m (e₁ c))))
+          (from (sound Walkᶠ _) (stepL (b ∘ e₁ c) (m ∘ e₁ c) l)))
+        (⊩-resp-≈ {φ = ⟦ Walkᶠ ⟧ᶠ} (⟺ (pt∘ b (ℕ.suc m) (e₂ c) ○ ⟨⟩-cong₂ refl (suc∘ m (e₂ c))))
+          (from (sound Walkᶠ _) (⊨-∨₂ ltL ltU (stepU (b ∘ e₂ c) (m ∘ e₂ c) u)))))
 
     fin : Sweep a n → Y ∘ a < V ∘ ⟨ a , n ⟩
     fin (c , l , u) = glue⟨⟩ {φ = <ₛ} c (⊩-initial {φ = <ₛ} init)
@@ -216,9 +190,7 @@ module _ {A : Obj} (S T : A ×ᶜ N ⇒ C) where
   hit : (∀ {Δ} (a : Δ ⇒ A) → Hit a ℕ.zero) →
         (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → Hit a n → Hit a (ℕ.suc n)) →
         ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → Hit a n
-  hit base step a n = to (sound Hitᶠ ((tt , a) , n))
-    (N-ind-⊩ ⟦ Hitᶠ ⟧ᶠ (λ b → from (sound Hitᶠ ((tt , b) , ℕ.zero)) (base b))
-      (λ b m q → from (sound Hitᶠ ((tt , b) , ℕ.suc m)) (step b m (to (sound Hitᶠ ((tt , b) , m)) q))) a n)
+  hit base step a n = N-ind-⊨ Hitᶠ (λ (_ , b) → base b) (λ (_ , b) m q → step b m q) (tt , a) n
 
   private
     hit-in : ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → Hit a n → ⟨ a , n ⟩ ⊩ ⟦ Hitᶠ ⟧ᶠ

@@ -839,7 +839,7 @@ only the proofs and the definitions of the subobjects move.
   reverted and the reason recorded.
 - *Done when* `make check` passes, Logic.md §6 lists no gap, and line counts and times are
   recorded per module.
-*Status: not started.*
+*Status: **done** (2026-12-20).* All six gaps of Logic.md §6 closed with no public type changes and zero reverts (full before/after line counts, timings, and peak RAM recorded in Logic.md §6; every touched module checks faster than baseline). Lifted `#⇔` into `OrderedField.Relations` (with `hiding (#⇔)` in `Reals/Instance/Setoids/External.agda`), removing `swap ^*` across `Integers`, `Rationals`, `Rationals/Ordered`, `Dedekind/Inverse`, `Cauchy/Order`, and `Universal/Subfield`; converted `Integers` (`<ₛ`, `≤ₛ′`, `#ₛ`), `Rationals` (`<ₛ`, `≟-split′`), `Rationals/Ordered` (`<ₛᴿ`), `Dedekind/Order` (`<-cotrans`), `Properties/Cauchy` (`loc`), `Cauchy/Order` (`opaque <ℝₛ` + `<ℝ-cotrans`), and `Dedekind/Rational` (`Lᵠ`, `Uᵠ`) to `Formula` + `sound`; converted `Extreme` (`sweep`, `hit`) and `Bridge` (`climb`, `≈-ind`) to `N-ind-⊨`. `make layout` and `make check` pass (`18m38s`, all `--safe`; `Everything.Categorical` 10.34 s / 1429 MiB warm, `Everything.Setoids` 21.5 s / 1748 MiB).
 
 **M12 – Library layout.** Separate the stdlib-based development from the categorical one,
 joined by the isomorphism in Setoids. Done after M11, so renames do not collide with proof

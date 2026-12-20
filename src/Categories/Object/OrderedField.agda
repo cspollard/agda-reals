@@ -110,6 +110,17 @@ module _ (R : CommutativeRing) where
     #-stable : ∀ {x y : Γ ⇒ Carrier} (g : Δ ⇒ Γ) → x # y → x ∘ g # y ∘ g
     #-stable g p = ⊩-resp-≈ ⟨⟩∘ (⊩-stable {φ = #ₛ} g p)
 
+    #⇔ : ∀ {x y : Γ ⇒ Carrier} →
+         x # y ⇔ (Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c < y ∘ e₁ c × y ∘ e₂ c < x ∘ e₂ c))
+    #⇔ {x = x} {y} = mk⇔′
+      (λ p → let (c , l , r) = to (⊩-∨ {a = ⟨ x , y ⟩} {<ₛ} {swap ^* <ₛ}) p
+             in c , ⊩-resp-≈ ⟨⟩∘ l
+                  , ⊩-resp-≈ (swap∘⟨⟩ ○ ⟨⟩-cong₂ refl refl)
+                      (⊩-resp-≈ (refl⟩∘⟨ ⟨⟩∘)
+                        (to (⊩-^* {a = ⟨ x , y ⟩ ∘ e₂ c} swap {<ₛ}) r)))
+      (λ (c , l , r) → glue⟨⟩ {φ = #ₛ} c (#-inl l) (#-inr r))
+      where open import Function.Bundles using () renaming (mk⇔ to mk⇔′)
+
   -- The pseudo-order alone (Troelstra–van Dalen 5.2.1), field for field as in
   -- Data.Real.Abstract.Order.Structures.IsPseudoOrder. The equivalence and
   -- <-resp-≈ of the external record are automatic here: ≈ is the equality of
@@ -190,17 +201,6 @@ module _ (R : CommutativeRing) where
 
     --------------------------------------------------------------------
     -- Derived: apartness
-
-    #⇔ : ∀ {x y : Γ ⇒ Carrier} →
-         x # y ⇔ (Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c < y ∘ e₁ c × y ∘ e₂ c < x ∘ e₂ c))
-    #⇔ {x = x} {y} = mk⇔′
-      (λ p → let (c , l , r) = to (⊩-∨ {a = ⟨ x , y ⟩} {<ₛ} {swap ^* <ₛ}) p
-             in c , ⊩-resp-≈ ⟨⟩∘ l
-                  , ⊩-resp-≈ (swap∘⟨⟩ ○ ⟨⟩-cong₂ refl refl)
-                      (⊩-resp-≈ (refl⟩∘⟨ ⟨⟩∘)
-                        (to (⊩-^* {a = ⟨ x , y ⟩ ∘ e₂ c} swap {<ₛ}) r)))
-      (λ (c , l , r) → glue⟨⟩ {φ = #ₛ} c (#-inl l) (#-inr r))
-      where open import Function.Bundles using () renaming (mk⇔ to mk⇔′)
 
     #-irrefl : ∀ {x : Γ ⇒ Carrier} → x # x → IsInitial Γ
     #-irrefl p = let (c , l , r) = to #⇔ p in initial-glue c (<-irrefl l) (<-irrefl r)

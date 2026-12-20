@@ -27,6 +27,7 @@ module Categories.Object.Reals.Analysis.Bridge
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Data.Integer.Base using (+_)
 open import Function.Bundles using (module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
@@ -37,8 +38,9 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
-open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊩)
-open OF regular extensive using (cartesian)
+open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊨)
+open import Categories.Internal.Formula regular extensive using (coherent; ∙; _▹_; v₀; v₁; _∈ᶠ_; _≐_)
+open OF regular extensive using (cartesian; _⊚_; ‵⟨_,_⟩)
 open import Categories.Object.OrderedField.Properties regular extensive
   using (≤-resp-≈; +-mono-≤; ≤⇒0≤-; 0≤-⇒≤; <+1; inv-pos; <⇒0<-)
 open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ; fromℕᴿ-suc; fromℕᴿ-zero)
@@ -81,19 +83,10 @@ private
           (∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≤ u ∘ ⟨ a , ℕ.suc n ⟩) →
           ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → x ∘ a < u ∘ ⟨ a , n ⟩
   climb {A} x u base step a n =
-    out a n (N-ind-⊩ φ (λ b → into b ℕ.zero (base b))
-                       (λ b m q → into b (ℕ.suc m) (<-≤-trans (out b m q) (step b m))) a n)
-    where
-    ψ : A ×ᶜ N ⇒ Carrier ×ᶜ Carrier
-    ψ = ⟨ x ∘ π₁ , u ⟩
-    φ : Sub (A ×ᶜ N)
-    φ = ψ ^* <ₛ
-    ψ-at : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ψ ∘ ⟨ b , m ⟩ ≈ ⟨ x ∘ b , u ∘ ⟨ b , m ⟩ ⟩
-    ψ-at b m = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁) refl
-    into : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → x ∘ b < u ∘ ⟨ b , m ⟩ → ⟨ b , m ⟩ ⊩ φ
-    into b m p = from (⊩-^* ψ {<ₛ}) (⊩-resp-≈ {φ = <ₛ} (⟺ (ψ-at b m)) p)
-    out : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ φ → x ∘ b < u ∘ ⟨ b , m ⟩
-    out b m q = ⊩-resp-≈ {φ = <ₛ} (ψ-at b m) (to (⊩-^* ψ {<ₛ}) q)
+    N-ind-⊨ {fr = coherent} {Γ = ∙ ▹ A} (‵⟨ x ⊚ v₁ , u ⊚ ‵⟨ v₁ , v₀ ⟩ ⟩ ∈ᶠ <ₛ)
+            (λ (_ , b) → base b)
+            (λ (_ , b) m q → <-≤-trans q (step b m))
+            (tt , a) n
 
 -- two sequences with the same start and the same steps are equal
 ≈-ind : ∀ {A} (u v : A ×ᶜ N ⇒ Carrier) →
@@ -102,16 +95,10 @@ private
            u ∘ ⟨ a , ℕ.suc n ⟩ ≈ v ∘ ⟨ a , ℕ.suc n ⟩) →
         ∀ {Δ} (a : Δ ⇒ A) (n : Δ ⇒ N) → u ∘ ⟨ a , n ⟩ ≈ v ∘ ⟨ a , n ⟩
 ≈-ind {A} u v base step a n =
-  out a n (N-ind-⊩ φ (λ b → into b ℕ.zero (base b))
-                     (λ b m q → into b (ℕ.suc m) (step b m (out b m q))) a n)
-  where
-  E = Eqₛ Carrier
-  φ : Sub (A ×ᶜ N)
-  φ = ⟨ u , v ⟩ ^* E
-  into : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → u ∘ ⟨ b , m ⟩ ≈ v ∘ ⟨ b , m ⟩ → ⟨ b , m ⟩ ⊩ φ
-  into b m p = from (⊩-^* ⟨ u , v ⟩ {E}) (⊩-resp-≈ {φ = E} (⟺ ⟨⟩∘) (from ⊩-Eq p))
-  out : ∀ {Δ} (b : Δ ⇒ A) (m : Δ ⇒ N) → ⟨ b , m ⟩ ⊩ φ → u ∘ ⟨ b , m ⟩ ≈ v ∘ ⟨ b , m ⟩
-  out b m q = to ⊩-Eq (⊩-resp-≈ {φ = E} ⟨⟩∘ (to (⊩-^* ⟨ u , v ⟩ {E}) q))
+  N-ind-⊨ {fr = coherent} {Γ = ∙ ▹ A} (u ⊚ ‵⟨ v₁ , v₀ ⟩ ≐ v ⊚ ‵⟨ v₁ , v₀ ⟩)
+          (λ (_ , b) → base b)
+          (λ (_ , b) m q → step b m q)
+          (tt , a) n
 
 ------------------------------------------------------------------------
 -- The naturals in F

@@ -30,6 +30,7 @@ module Categories.Object.Rationals.Ordered
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
@@ -39,6 +40,8 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ; cancelˡ)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open import Categories.Internal.Logic regular extensive
+open import Categories.Internal.Formula regular extensive
+  using (Fm; ∙; _▹_; v₀; v₁; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 open import Categories.Object.OrderedField regular extensive
 open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N)
@@ -81,14 +84,16 @@ module _ {R S : CommutativeRing} (φ : R ≅ᴿ S) (S-ordered : IsOrderedField S
     f = F.arr
     g = G.arr
 
+    <ᶠ : Fm (∙ ▹ R.Carrier ▹ R.Carrier)
+    <ᶠ = ‵⟨ f ⊚ v₁ , f ⊚ v₀ ⟩ ∈ᶠ S.<ₛ
+
     <ₛᴿ : Sub (R.Carrier ×ᶜ R.Carrier)
-    <ₛᴿ = (f ⁂ f) ^* S.<ₛ
+    <ₛᴿ = ⟦ <ᶠ ⟧ᶠ
 
     module Rel = Relations R <ₛᴿ
 
     <⇔ : ∀ {x y : Γ ⇒ R.Carrier} → x Rel.< y ⇔ f ∘ x S.< f ∘ y
-    <⇔ = mk⇔ (λ p → ⊩-resp-≈ ⁂∘⟨⟩ (to (⊩-^* (f ⁂ f) {S.<ₛ}) p))
-             (λ q → from (⊩-^* (f ⁂ f) {S.<ₛ}) (⊩-resp-≈ (⟺ ⁂∘⟨⟩) q))
+    <⇔ {x = x} {y} = sound <ᶠ ((tt , x) , y)
 
     up : ∀ {x y : Γ ⇒ R.Carrier} → x Rel.< y → f ∘ x S.< f ∘ y
     up = to <⇔
@@ -123,10 +128,9 @@ module _ {R S : CommutativeRing} (φ : R ≅ᴿ S) (S-ordered : IsOrderedField S
     cancel = ≅ᴿ-cancel φ
 
     #-up : ∀ {x y : Γ ⇒ R.Carrier} → x Rel.# y → f ∘ x S.# f ∘ y
-    #-up {x = x} {y} p =
-      let (c , l , r) = to (⊩-∨ {a = ⟨ x , y ⟩} {<ₛᴿ} {swap ^* <ₛᴿ}) p
-      in from S.#⇔ (c , upₐ (⊩-resp-≈ ⟨⟩∘ l)
-                       , upₐ (⊩-resp-≈ ((refl⟩∘⟨ ⟨⟩∘) ○ swap∘⟨⟩) (to (⊩-^* swap {<ₛᴿ}) r)))
+    #-up p =
+      let (c , l , r) = to Rel.#⇔ p
+      in from S.#⇔ (c , upₐ l , upₐ r)
 
     #-down : ∀ {x y : Γ ⇒ R.Carrier} → f ∘ x S.# f ∘ y → x Rel.# y
     #-down p =

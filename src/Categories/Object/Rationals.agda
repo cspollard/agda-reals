@@ -26,6 +26,7 @@ module Categories.Object.Rationals
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 import Algebra.Bundles as Alg
 import Algebra.Properties.CommutativeSemigroup as CSProps
@@ -41,6 +42,8 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 
 open import Categories.Internal.Logic regular extensive
+open import Categories.Internal.Formula regular extensive
+  using (Fm; ∙; _▹_; v₀; v₁; _∈ᶠ_; _≐_; _∨ᶠ_; ⟦_⟧ᶠ; sound; ⊨-∨₁; ⊨-∨₂)
 open import Categories.Object.OrderedField regular extensive
 
 import Categories.Object.Integers
@@ -56,7 +59,7 @@ open HomReasoning
 open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; π₁; π₂; _⁂_; ⁂∘⟨⟩; ⟨⟩∘; ⟨⟩-cong₂; project₁; project₂; swap; swap∘⟨⟩) renaming (_×_ to _×ᶜ_)
+  using (⟨_,_⟩; π₁; π₂; _⁂_; ⁂∘⟨⟩; ⟨⟩∘; ⟨⟩-cong₂; project₁; project₂; g-η; swap; swap∘⟨⟩) renaming (_×_ to _×ᶜ_)
 open Terminal (Cartesian.terminal cartesian) using (⊤; !; !-unique)
 open BinaryCover using (e₁; e₂)
 open Cocartesian (Extensive.cocartesian extensive) using ([_,_]; ∘[]; []-cong₂; inject₁)
@@ -516,8 +519,11 @@ private
   cross : Q ×ᶜ Q ⇒ Z ×ᶜ Z
   cross = ⟨ num (ι ∘ π₁) ℤ.· den (ι ∘ π₂) , num (ι ∘ π₂) ℤ.· den (ι ∘ π₁) ⟩
 
+<ᶠ : Fm (∙ ▹ Q ▹ Q)
+<ᶠ = (cross ⊚ ‵⟨ v₁ , v₀ ⟩) ∈ᶠ ℤ.<ₛ
+
 <ₛ : Sub (Q ×ᶜ Q)
-<ₛ = cross ^* ℤ.<ₛ
+<ₛ = ⟦ <ᶠ ⟧ᶠ
 
 private
   module QR = Relations ℚ-ring <ₛ
@@ -537,8 +543,8 @@ private
 
   <-cross : ∀ {x y : Γ ⇒ Q} → x QR.< y ⇔ ι ∘ x <F ι ∘ y
   <-cross {x = x} {y} = mk⇔
-    (λ p → ⊩-resp-≈ (cross-elt x y) (to (⊩-^* {a = ⟨ x , y ⟩} cross {ℤ.<ₛ}) p))
-    (λ q → from (⊩-^* {a = ⟨ x , y ⟩} cross {ℤ.<ₛ}) (⊩-resp-≈ (⟺ (cross-elt x y)) q))
+    (λ p → ⊩-resp-≈ (cross-elt x y) (to (sound <ᶠ ((tt , x) , y)) p))
+    (λ q → from (sound <ᶠ ((tt , x) , y)) (⊩-resp-≈ (⟺ (cross-elt x y)) q))
 
   -- From fractions at a later stage.
   <-at : ∀ {x y : Γ ⇒ Q} (k : Δ ⇒ Γ) → (ι ∘ x) ∘ k <F (ι ∘ y) ∘ k → x ∘ k QR.< y ∘ k
@@ -680,14 +686,10 @@ private
 
   #-split : ∀ {x : Γ ⇒ Q} → x QR.# 0# →
             Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c QR.< 0# × 0# QR.< x ∘ e₂ c)
-  #-split {x = x} p = go (to (⊩-∨ {a = ⟨ x , 0# ⟩} {φ = <ₛ} {swap ^* <ₛ}) p)
-    where
-    go : Σ[ c ∈ BinaryCover _ ] (⟨ x , 0# ⟩ ∘ e₁ c ⊩ <ₛ × ⟨ x , 0# ⟩ ∘ e₂ c ⊩ swap ^* <ₛ) →
-         Σ[ c ∈ BinaryCover _ ] (x ∘ e₁ c QR.< 0# × 0# QR.< x ∘ e₂ c)
-    go (c , l , r) = c
-      , ⊩-resp-≈ (⟨⟩∘ ○ ⟨⟩-cong₂ refl (∘-0 _)) l
-      , ⊩-resp-≈ (pullˡ swap∘⟨⟩ ○ ⟨⟩∘ ○ ⟨⟩-cong₂ (∘-0 _) refl)
-                 (to (⊩-^* {a = ⟨ x , 0# ⟩ ∘ e₂ c} swap {<ₛ}) r)
+  #-split p =
+    let (c , l , r) = to QR.#⇔ p
+    in c , ⊩-resp-≈ (⟨⟩-cong₂ refl (∘-0 _)) l
+         , ⊩-resp-≈ (⟨⟩-cong₂ (∘-0 _) refl) r
 
   inv-correct′ : ∀ {x : Γ ⇒ Q} → x QR.# 0# → x · (invQ ∘ x) ≈ 1#
   inv-correct′ {x = x} p = go (#-split p)
@@ -796,23 +798,23 @@ private
 
   ≟-split′ : ∀ (x y : Γ ⇒ Q) →
              Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c ≈ y ∘ e₁ c × x ∘ e₂ c QR.# y ∘ e₂ c)
-  ≟-split′ {Γ = Γ} x y = fin (to (⊩-∨ {a = ⟨ x , y ⟩} {φ = Eqₛ Q} {QR.#ₛ}) (go₁ (compare′ x y)))
+  ≟-split′ {Γ = Γ} x y = to (sound Dᶠ ((tt , x) , y)) (go₁ (compare′ x y))
     where
-    D : Sub (Q ×ᶜ Q)
-    D = Eqₛ Q ∨ₛ QR.#ₛ
-    fin : Σ[ c ∈ BinaryCover Γ ] (⟨ x , y ⟩ ∘ e₁ c ⊩ Eqₛ Q × ⟨ x , y ⟩ ∘ e₂ c ⊩ QR.#ₛ) →
-          Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c ≈ y ∘ e₁ c × x ∘ e₂ c QR.# y ∘ e₂ c)
-    fin (c , l , r) = c , to ⊩-Eq (⊩-resp-≈ ⟨⟩∘ l) , ⊩-resp-≈ ⟨⟩∘ r
+    eqᶠ apᶠ Dᶠ : Fm (∙ ▹ Q ▹ Q)
+    eqᶠ = v₁ ≐ v₀
+    apᶠ = ‵⟨ v₁ , v₀ ⟩ ∈ᶠ QR.#ₛ
+    Dᶠ  = eqᶠ ∨ᶠ apᶠ
     go₂ : ∀ {Δ} (g : Δ ⇒ Γ) → y ∘ g QR.≤ x ∘ g →
           Σ[ c ∈ BinaryCover Δ ] ((y ∘ g) ∘ e₁ c QR.< (x ∘ g) ∘ e₁ c × (x ∘ g) ∘ e₂ c QR.≤ (y ∘ g) ∘ e₂ c) →
-          ⟨ x ∘ g , y ∘ g ⟩ ⊩ D
-    go₂ g r (c , l , r′) = glue⟨⟩ {φ = D} c
-      (⊩-∨₂ {φ = Eqₛ Q} {QR.#ₛ} (QR.#-inr l))
-      (⊩-∨₁ {φ = Eqₛ Q} {QR.#ₛ} (from ⊩-Eq (≤-antisym′ r′ (≤-stableQ (e₂ c) r))))
-    go₁ : Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c QR.< y ∘ e₁ c × y ∘ e₂ c QR.≤ x ∘ e₂ c) → ⟨ x , y ⟩ ⊩ D
-    go₁ (c , l , r) = glue⟨⟩ {φ = D} c
-      (⊩-∨₂ {φ = Eqₛ Q} {QR.#ₛ} (QR.#-inl l))
-      (go₂ (e₂ c) r (compare′ (y ∘ e₂ c) (x ∘ e₂ c)))
+          ⟨ x ∘ g , y ∘ g ⟩ ⊩ ⟦ Dᶠ ⟧ᶠ
+    go₂ g r (c , l , r′) = ⊩-glue {φ = ⟦ Dᶠ ⟧ᶠ} c
+      (⊩-resp-≈ (⟺ ⟨⟩∘) (from (sound Dᶠ _) (⊨-∨₂ eqᶠ apᶠ (QR.#-inr l))))
+      (⊩-resp-≈ (⟺ ⟨⟩∘) (from (sound Dᶠ _) (⊨-∨₁ eqᶠ apᶠ (≤-antisym′ r′ (≤-stableQ (e₂ c) r)))))
+    go₁ : Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c QR.< y ∘ e₁ c × y ∘ e₂ c QR.≤ x ∘ e₂ c) →
+          ⟨ x , y ⟩ ⊩ ⟦ Dᶠ ⟧ᶠ
+    go₁ (c , l , r) = ⊩-glue {φ = ⟦ Dᶠ ⟧ᶠ} c
+      (⊩-resp-≈ (⟺ ⟨⟩∘) (from (sound Dᶠ _) (⊨-∨₂ eqᶠ apᶠ (QR.#-inl l))))
+      (⊩-resp-≈ (⟺ ⟨⟩∘) (go₂ (e₂ c) r (compare′ (y ∘ e₂ c) (x ∘ e₂ c))))
 
 -- Equality is decidable: the stage splits into x = y and x # y.
 ≟-split : ∀ (x y : Γ ⇒ Q) →
@@ -830,13 +832,27 @@ lt? = (ℤ.pos? ∘ ℤ.addᶻ ∘ ⟨ π₂ , ℤ.negᶻ ∘ π₁ ⟩) ∘ cro
 
 <?-correct : ∀ {x y : Γ ⇒ Q} → x < y ⇔ lt? ∘ ⟨ x , y ⟩ ≈ ℕ.true
 <?-correct {x = x} {y} = mk⇔
-  (λ p → assoc ○ to ℕ.⊩-true (to (⊩-^* {a = cross ∘ ⟨ x , y ⟩} T {ℕ.trueₛ})
-           (to (⊩-^* {a = ⟨ x , y ⟩} cross {ℤ.<ₛ}) p)))
-  (λ t → from (⊩-^* {a = ⟨ x , y ⟩} cross {ℤ.<ₛ})
-           (from (⊩-^* {a = cross ∘ ⟨ x , y ⟩} T {ℕ.trueₛ}) (from ℕ.⊩-true (sym-assoc ○ t))))
+  (λ p → ⟺ eq ○ to ℕ.⊩-true (to (sound ℤ.<ᶠ ((tt , π₁ ∘ cross ∘ ⟨ x , y ⟩) , π₂ ∘ cross ∘ ⟨ x , y ⟩))
+                  (⊩-resp-≈ (⟺ g-η) (to (sound <ᶠ ((tt , x) , y)) p))))
+  (λ t → from (sound <ᶠ ((tt , x) , y))
+           (⊩-resp-≈ g-η (from (sound ℤ.<ᶠ ((tt , π₁ ∘ cross ∘ ⟨ x , y ⟩) , π₂ ∘ cross ∘ ⟨ x , y ⟩))
+             (from ℕ.⊩-true (eq ○ t)))))
   where
-  T : Z ×ᶜ Z ⇒ 𝟚
-  T = ℤ.pos? ∘ ℤ.addᶻ ∘ ⟨ π₂ , ℤ.negᶻ ∘ π₁ ⟩
+  eq : (ℤ.pos? ∘ ℤ.addᶻ) ∘ ⟨ π₂ ∘ cross ∘ ⟨ x , y ⟩ , ℤ.negᶻ ∘ π₁ ∘ cross ∘ ⟨ x , y ⟩ ⟩
+     ≈ lt? ∘ ⟨ x , y ⟩
+  eq = begin
+    (ℤ.pos? ∘ ℤ.addᶻ) ∘ ⟨ π₂ ∘ cross ∘ ⟨ x , y ⟩ , ℤ.negᶻ ∘ π₁ ∘ cross ∘ ⟨ x , y ⟩ ⟩
+      ≈⟨ refl⟩∘⟨ ⟨⟩-cong₂ refl sym-assoc ⟩
+    (ℤ.pos? ∘ ℤ.addᶻ) ∘ ⟨ π₂ ∘ cross ∘ ⟨ x , y ⟩ , (ℤ.negᶻ ∘ π₁) ∘ (cross ∘ ⟨ x , y ⟩) ⟩
+      ≈⟨ refl⟩∘⟨ ⟨⟩∘ ⟨
+    (ℤ.pos? ∘ ℤ.addᶻ) ∘ (⟨ π₂ , ℤ.negᶻ ∘ π₁ ⟩ ∘ (cross ∘ ⟨ x , y ⟩))
+      ≈⟨ sym-assoc ⟩
+    ((ℤ.pos? ∘ ℤ.addᶻ) ∘ ⟨ π₂ , ℤ.negᶻ ∘ π₁ ⟩) ∘ (cross ∘ ⟨ x , y ⟩)
+      ≈⟨ sym-assoc ⟩
+    (((ℤ.pos? ∘ ℤ.addᶻ) ∘ ⟨ π₂ , ℤ.negᶻ ∘ π₁ ⟩) ∘ cross) ∘ ⟨ x , y ⟩
+      ≈⟨ (assoc ⟩∘⟨refl) ⟩∘⟨refl ⟩
+    lt? ∘ ⟨ x , y ⟩
+      ∎
 
 inv-correct : ∀ {x : Γ ⇒ Q} → x # 0# → x · (invQ ∘ x) ≈ 1#
 inv-correct = inv-correct′

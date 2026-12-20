@@ -216,13 +216,11 @@ module SubfieldOf
       (λ (I.mk≤ f) → Rel.mk≤ λ g p → f g (I.<-resp-≈ sym-assoc sym-assoc (to <ₐ⇔ p)))
 
     #ₐ⇔ : ∀ {x y : Γ ⇒ Iₐ} → (x Rel.# y) ⇔ ((ιₐ ∘ x) I.# (ιₐ ∘ y))
-    #ₐ⇔ {x = x} {y} = mk⇔
-      (λ p → let (c , l , r) = to (⊩-∨ {a = ⟨ x , y ⟩} {<ₛₐ} {swap ^* <ₛₐ}) p
+    #ₐ⇔ = mk⇔
+      (λ p → let (c , l , r) = to Rel.#⇔ p
              in glue⟨⟩ {φ = I.#ₛ} c
-                  (I.#-inl (I.<-resp-≈ sym-assoc sym-assoc (to <ₐ⇔ (⊩-resp-≈ ⟨⟩∘ l))))
-                  (I.#-inr (I.<-resp-≈ sym-assoc sym-assoc (to <ₐ⇔
-                    (⊩-resp-≈ (sym-assoc ○ (swap∘⟨⟩ ⟩∘⟨refl) ○ ⟨⟩∘)
-                      (to (⊩-^* {a = ⟨ x , y ⟩ ∘ e₂ c} _ {<ₛₐ}) r))))))
+                  (I.#-inl (I.<-resp-≈ sym-assoc sym-assoc (to <ₐ⇔ l)))
+                  (I.#-inr (I.<-resp-≈ sym-assoc sym-assoc (to <ₐ⇔ r))))
       (λ p → let (c , l , r) = to I.#⇔ p
              in glue⟨⟩ {φ = Rel.#ₛ} c
                   (Rel.#-inl (from <ₐ⇔ (I.<-resp-≈ assoc assoc l)))

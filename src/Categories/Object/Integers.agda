@@ -29,6 +29,7 @@ module Categories.Object.Integers
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 import Algebra.Bundles as Alg
@@ -42,10 +43,13 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 
 open import Categories.Internal.Logic regular extensive
+open import Categories.Internal.Formula regular extensive
+  using (Fm; ∙; _▹_; v₀; v₁; _∈ᶠ_; _∨ᶠ_; ⟦_⟧ᶠ; sound; ⊨-∨₁; ⊨-∨₂)
 
 import Categories.Object.NaturalNumbers.Order
 module ℕ = Categories.Object.NaturalNumbers.Order regular extensive pnno
 open ℕ using (cartesian; N; z; s; 𝟚; true; false; if_then_else_; not; trueₛ)
+open import Categories.Internal.Term cartesian using (_⊚_; ‵⟨_,_⟩)
 
 open import Categories.Object.CommutativeRing cartesian
 
@@ -462,9 +466,13 @@ pos? nonneg? : Z ⇒ 𝟚
 pos?    = [ not ℕ.isZero , false ]
 nonneg? = [ true , false ]
 
+<ᶠ ≤ᶠ : Fm (∙ ▹ Z ▹ Z)
+<ᶠ = ((pos? ∘ addᶻ) ⊚ ‵⟨ v₀ , negᶻ ⊚ v₁ ⟩) ∈ᶠ trueₛ
+≤ᶠ = ((nonneg? ∘ addᶻ) ⊚ ‵⟨ v₀ , negᶻ ⊚ v₁ ⟩) ∈ᶠ trueₛ
+
 <ₛ ≤ₛ′ : Sub (Z ×ᶜ Z)
-<ₛ  = (pos? ∘ addᶻ ∘ ⟨ π₂ , negᶻ ∘ π₁ ⟩) ^* trueₛ
-≤ₛ′ = (nonneg? ∘ addᶻ ∘ ⟨ π₂ , negᶻ ∘ π₁ ⟩) ^* trueₛ
+<ₛ  = ⟦ <ᶠ ⟧ᶠ
+≤ₛ′ = ⟦ ≤ᶠ ⟧ᶠ
 
 infix 4 _<_ _≤_
 
@@ -474,8 +482,13 @@ x ≤ y = ⟨ x , y ⟩ ⊩ ≤ₛ′
 
 infix 4 _#_
 
+lt₁ lt₂ #ᶠ : Fm (∙ ▹ Z ▹ Z)
+lt₁ = ‵⟨ v₁ , v₀ ⟩ ∈ᶠ <ₛ
+lt₂ = ‵⟨ v₀ , v₁ ⟩ ∈ᶠ <ₛ
+#ᶠ  = lt₁ ∨ᶠ lt₂
+
 #ₛ : Sub (Z ×ᶜ Z)
-#ₛ = <ₛ ∨ₛ (swap ^* <ₛ)
+#ₛ = ⟦ #ᶠ ⟧ᶠ
 
 -- Apartness: locally x < y or y < x.
 _#_ : (x y : Γ ⇒ Z) → Set _
@@ -546,34 +559,30 @@ private
                         ○ ℕ.+-sucˡ b _ ○ ⟺ (ℕ.+-sucʳ b _)
 
   test∘ : ∀ (t : Z ⇒ 𝟚) {x y : Γ ⇒ Z} {a b c d : Γ ⇒ N} → x ≈ a ⊖ b → y ≈ c ⊖ d →
-          (t ∘ addᶻ ∘ ⟨ π₂ , negᶻ ∘ π₁ ⟩) ∘ ⟨ x , y ⟩ ≈ t ∘ ((c ℕ.+ b) ⊖ (d ℕ.+ a))
-  test∘ t hx hy = pullʳ (pullʳ ⟨⟩∘)
-    ○ (refl⟩∘⟨ (∙-cong (project₂ ○ hy) (pullʳ project₁ ○ (refl⟩∘⟨ hx) ○ -‿diff′ _ _)
-                ○ +-diff′ _ _ _ _))
+          (t ∘ addᶻ) ∘ ⟨ y , negᶻ ∘ x ⟩ ≈ t ∘ ((c ℕ.+ b) ⊖ (d ℕ.+ a))
+  test∘ t hx hy = pullʳ (∙-cong hy ((refl⟩∘⟨ hx) ○ -‿diff′ _ _) ○ +-diff′ _ _ _ _)
 
 -- The order on normal forms.
 <-diff : ∀ {x y : Γ ⇒ Z} {a b c d : Γ ⇒ N} → x ≈ a ⊖ b → y ≈ c ⊖ d →
          x < y ⇔ a ℕ.+ d ℕ.< c ℕ.+ b
 <-diff {x = x} {y} {a} {b} {c} {d} hx hy = mk⇔
   (λ p → ℕ.<-resp-≈ (ℕ.+-comm d a) refl
-           (from ℕ.<?-correct (⟺ eq ○ to ℕ.⊩-true (to (⊩-^* {a = ⟨ x , y ⟩} T {trueₛ}) p))))
-  (λ q → from (⊩-^* {a = ⟨ x , y ⟩} T {trueₛ})
+           (from ℕ.<?-correct (⟺ eq ○ to ℕ.⊩-true (to (sound <ᶠ ((tt , x) , y)) p))))
+  (λ q → from (sound <ᶠ ((tt , x) , y))
            (from ℕ.⊩-true (eq ○ to ℕ.<?-correct (ℕ.<-resp-≈ (ℕ.+-comm a d) refl q))))
   where
-  T = pos? ∘ addᶻ ∘ ⟨ π₂ , negᶻ ∘ π₁ ⟩
-  eq : T ∘ ⟨ x , y ⟩ ≈ (d ℕ.+ a) ℕ.<? (c ℕ.+ b)
+  eq : (pos? ∘ addᶻ) ∘ ⟨ y , negᶻ ∘ x ⟩ ≈ (d ℕ.+ a) ℕ.<? (c ℕ.+ b)
   eq = test∘ pos? hx hy ○ pos?-diff _ _
 
 ≤-diff : ∀ {x y : Γ ⇒ Z} {a b c d : Γ ⇒ N} → x ≈ a ⊖ b → y ≈ c ⊖ d →
          x ≤ y ⇔ a ℕ.+ d ℕ.≤ c ℕ.+ b
 ≤-diff {x = x} {y} {a} {b} {c} {d} hx hy = mk⇔
   (λ p → ℕ.≤-resp-≈ (ℕ.+-comm d a) refl
-           (from ℕ.≤?-correct (⟺ eq ○ to ℕ.⊩-true (to (⊩-^* {a = ⟨ x , y ⟩} T {trueₛ}) p))))
-  (λ q → from (⊩-^* {a = ⟨ x , y ⟩} T {trueₛ})
+           (from ℕ.≤?-correct (⟺ eq ○ to ℕ.⊩-true (to (sound ≤ᶠ ((tt , x) , y)) p))))
+  (λ q → from (sound ≤ᶠ ((tt , x) , y))
            (from ℕ.⊩-true (eq ○ to ℕ.≤?-correct (ℕ.≤-resp-≈ (ℕ.+-comm a d) refl q))))
   where
-  T = nonneg? ∘ addᶻ ∘ ⟨ π₂ , negᶻ ∘ π₁ ⟩
-  eq : T ∘ ⟨ x , y ⟩ ≈ (d ℕ.+ a) ℕ.≤? (c ℕ.+ b)
+  eq : (nonneg? ∘ addᶻ) ∘ ⟨ y , negᶻ ∘ x ⟩ ≈ (d ℕ.+ a) ℕ.≤? (c ℕ.+ b)
   eq = test∘ nonneg? hx hy ○ nonneg?-diff _ _
 
 private
@@ -626,10 +635,7 @@ private
 
   #-intro : ∀ {x y : Γ ⇒ Z} (c : BinaryCover Γ) →
             x ∘ e₁ c < y ∘ e₁ c → y ∘ e₂ c < x ∘ e₂ c → x # y
-  #-intro {x = x} {y} c l r = from (⊩-∨ {a = ⟨ x , y ⟩} {<ₛ} {swap ^* <ₛ})
-    ( c , ⊩-resp-≈ (⟺ ⟨⟩∘) l
-        , from (⊩-^* {a = ⟨ x , y ⟩ ∘ e₂ c} swap {<ₛ})
-               (⊩-resp-≈ (⟺ ((refl⟩∘⟨ ⟨⟩∘) ○ swap∘⟨⟩)) r) )
+  #-intro {x = x} {y} c l r = from (sound #ᶠ ((tt , x) , y)) (c , l , r)
 
   -- Distinct representatives give apart integers.
   #-from-≢ : ∀ (x y : Γ ⇒ Z) →
@@ -867,18 +873,13 @@ nonneg-· {y = y} hx hy = ≤-resp-≈ (ZR.zeroˡ _ y) refl (·-mono-≤-nonneg 
 private
   #-elim : ∀ {x y : Γ ⇒ Z} → x # y →
            Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c < y ∘ e₁ c × y ∘ e₂ c < x ∘ e₂ c)
-  #-elim {x = x} {y} p =
-    let (c , l , r) = to (⊩-∨ {a = ⟨ x , y ⟩} {<ₛ} {swap ^* <ₛ}) p
-    in c , ⊩-resp-≈ ⟨⟩∘ l
-         , ⊩-resp-≈ ((refl⟩∘⟨ ⟨⟩∘) ○ swap∘⟨⟩)
-             (to (⊩-^* {a = ⟨ x , y ⟩ ∘ e₂ c} swap {<ₛ}) r)
+  #-elim {x = x} {y} p = to (sound #ᶠ ((tt , x) , y)) p
 
 #-inl : ∀ {x y : Γ ⇒ Z} → x < y → x # y
-#-inl = ⊩-∨₁ {φ = <ₛ} {swap ^* <ₛ}
+#-inl {x = x} {y} p = from (sound #ᶠ ((tt , x) , y)) (⊨-∨₁ lt₁ lt₂ p)
 
 #-inr : ∀ {x y : Γ ⇒ Z} → y < x → x # y
-#-inr {x = x} {y} p = ⊩-∨₂ {φ = <ₛ} {swap ^* <ₛ}
-  (from (⊩-^* {a = ⟨ x , y ⟩} swap {<ₛ}) (⊩-resp-≈ (⟺ swap∘⟨⟩) p))
+#-inr {x = x} {y} p = from (sound #ᶠ ((tt , x) , y)) (⊨-∨₂ lt₁ lt₂ p)
 
 #-resp-≈ : ∀ {x x′ y y′ : Γ ⇒ Z} → x ≈ x′ → y ≈ y′ → x # y → x′ # y′
 #-resp-≈ p q = ⊩-resp-≈ (⟨⟩-cong₂ p q)

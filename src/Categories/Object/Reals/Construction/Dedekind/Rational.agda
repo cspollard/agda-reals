@@ -28,6 +28,7 @@ module Categories.Object.Reals.Construction.Dedekind.Rational
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
@@ -35,7 +36,8 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 
 open Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+open import Categories.Internal.Formula regular extensive using (Fm; ∙; _▹_; v₀; v₁; _∈ᶠ_; ⟦_⟧ᶠ; sound)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; _⊚_; ‵⟨_,_⟩)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.Reals.Specification regular extensive pnno as S
@@ -68,25 +70,19 @@ private
 <ℚ-local : ∀ {a b : Γ ⇒ Qᶜ} (c : Cover Γ) → a ∘ cover c ℚo.< b ∘ cover c → a ℚo.< b
 <ℚ-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = ℚo.<ₛ} c (⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ ⟨⟩∘) p)
 
+Lᵠᶠ Uᵠᶠ : Γ ⇒ Qᶜ → Fm (∙ ▹ Γ ▹ Qᶜ)
+Lᵠᶠ q = ‵⟨ v₀ , q ⊚ v₁ ⟩ ∈ᶠ ℚo.<ₛ
+Uᵠᶠ q = ‵⟨ q ⊚ v₁ , v₀ ⟩ ∈ᶠ ℚo.<ₛ
+
 Lᵠ Uᵠ : Γ ⇒ Qᶜ → Sub (Γ ×ᶜ Qᶜ)
-Lᵠ q = ⟨ π₂ , q ∘ π₁ ⟩ ^* ℚo.<ₛ
-Uᵠ q = ⟨ q ∘ π₁ , π₂ ⟩ ^* ℚo.<ₛ
+Lᵠ q = ⟦ Lᵠᶠ q ⟧ᶠ
+Uᵠ q = ⟦ Uᵠᶠ q ⟧ᶠ
 
 ⊩-Lᵠ : ∀ (q : Γ ⇒ Qᶜ) (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → ⟨ g , r ⟩ ⊩ Lᵠ q ⇔ r ℚo.< q ∘ g
-⊩-Lᵠ q g r = mk⇔
-  (λ h → ⊩-resp-≈ {φ = ℚo.<ₛ} eq (to (⊩-^* ⟨ π₂ , q ∘ π₁ ⟩ {ℚo.<ₛ}) h))
-  (λ h → from (⊩-^* ⟨ π₂ , q ∘ π₁ ⟩ {ℚo.<ₛ}) (⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ eq) h))
-  where
-  eq : ⟨ π₂ , q ∘ π₁ ⟩ ∘ ⟨ g , r ⟩ ≈ ⟨ r , q ∘ g ⟩
-  eq = ⟨⟩∘ ○ ⟨⟩-cong₂ project₂ (pullʳ project₁)
+⊩-Lᵠ q g r = sound (Lᵠᶠ q) ((tt , g) , r)
 
 ⊩-Uᵠ : ∀ (q : Γ ⇒ Qᶜ) (g : Δ ⇒ Γ) (r : Δ ⇒ Qᶜ) → ⟨ g , r ⟩ ⊩ Uᵠ q ⇔ q ∘ g ℚo.< r
-⊩-Uᵠ q g r = mk⇔
-  (λ h → ⊩-resp-≈ {φ = ℚo.<ₛ} eq (to (⊩-^* ⟨ q ∘ π₁ , π₂ ⟩ {ℚo.<ₛ}) h))
-  (λ h → from (⊩-^* ⟨ q ∘ π₁ , π₂ ⟩ {ℚo.<ₛ}) (⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ eq) h))
-  where
-  eq : ⟨ q ∘ π₁ , π₂ ⟩ ∘ ⟨ g , r ⟩ ≈ ⟨ q ∘ g , r ⟩
-  eq = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ project₁) project₂
+⊩-Uᵠ q g r = sound (Uᵠᶠ q) ((tt , g) , r)
 
 isCutᵠ : ∀ (q : Γ ⇒ Qᶜ) → S.IsCut isRationals (Lᵠ q) (Uᵠ q)
 isCutᵠ {Γ} q = record

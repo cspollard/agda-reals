@@ -34,6 +34,7 @@ module Categories.Object.Reals.Construction.Cauchy.Order
 
 open import Level using (_⊔_)
 open import Data.Product.Base using (Σ-syntax; _×_; _,_; proj₁; proj₂)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Function.Bundles using (_⇔_; module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
@@ -44,10 +45,12 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ)
 
 open Logic regular extensive
+open import Categories.Internal.Formula regular extensive
+  using (Fm; ∙; _▹_; ∃ᶠ; v₀; v₁; v₂; _∈ᶠ_; _≐_; _∧ᶠ_; _∨ᶠ_; _∘ᵉ_; ⟦_⟧ᶠ; _⊨_; sound; ⊨-descends)
 open Cover using (cover)
 open BinaryCover using (e₁; e₂)
 open OF regular extensive
-  using (cartesian; CommutativeRing; OrderedField; IsOrderedField; module Relations; module ElementLaws)
+  using (cartesian; CommutativeRing; OrderedField; IsOrderedField; module Relations; module ElementLaws; _⊚_; ‵⟨_,_⟩)
 open import Categories.Object.OrderedField.Properties regular extensive using (≤-resp-≈; +-mono-<-≤; sub-add)
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F using (Converges; limit-resp; limit-+; limit-const)
 open import Categories.Object.Reals.Construction.Cauchy.Sequences regular extensive pnno F
@@ -155,8 +158,15 @@ lift⁺₃ x y z = lift⁺₂ x y >>=ᴸ λ k (lx , ly) →
 ------------------------------------------------------------------------
 -- The order
 
-<ℝₛ : Sub (ℝ ×ᶜ ℝ)
-<ℝₛ = ∃ₛ (q ⁂ q) Ltₛ
+<ℝᶠ : Fm (∙ ▹ ℝ ▹ ℝ)
+<ℝᶠ = ∃ᶠ (R ×ᶜ R) (((q ⁂ q) ⊚ v₀ ≐ ‵⟨ v₂ , v₁ ⟩) ∧ᶠ (v₀ ∈ᶠ Ltₛ))
+
+opaque
+  <ℝₛ : Sub (ℝ ×ᶜ ℝ)
+  <ℝₛ = ⟦ <ℝᶠ ⟧ᶠ
+
+  <ℝ-⇔ : ∀ {x y : Γ ⇒ ℝ} → ⟨ x , y ⟩ ⊩ <ℝₛ ⇔ ((tt , x) , y) ⊨ <ℝᶠ
+  <ℝ-⇔ {x = x} {y} = sound <ℝᶠ ((tt , x) , y)
 
 infix 4 _<ℝ_
 _<ℝ_ : (x y : Γ ⇒ ℝ) → Set (ℓ ⊔ e)
@@ -179,17 +189,17 @@ Rep-null : ∀ {k : Δ ⇒ Γ} {x y : Γ ⇒ ℝ} {s t} → Rep k x s → Rep k 
 Rep-null rx ry n = ⟺ (q-pt rx) ○ from q-≈ (null-resp (⟺ (rep-pt rx)) (⟺ (rep-pt ry)) n) ○ q-pt ry
 
 lt-intro : ∀ {k : Δ ⇒ Γ} {x y : Γ ⇒ ℝ} {s t} → Rep k x s → Rep k y t → Pos (t - s) → x ∘ k <ℝ y ∘ k
-lt-intro rx ry p = ⊩-∃-introᴸ (q ⁂ q) {Ltₛ} (pureᴸ
+lt-intro rx ry p = from <ℝ-⇔ (pureᴸ
   ( ⟨ pt rx , pt ry ⟩
-  , (⁂∘⟨⟩ ○ ⟨⟩-cong₂ (q-pt rx) (q-pt ry) ○ ⟺ identityʳ)
+  , (⁂∘⟨⟩ ○ ⟨⟩-cong₂ (q-pt rx ○ ⟺ identityʳ) (q-pt ry ○ ⟺ identityʳ))
   , from (lt-⇔ (pt rx) (pt ry))
       (pos-resp (⟺ (refl⟩∘⟨ ⟨⟩-cong₂ (rep-pt ry) (refl⟩∘⟨ rep-pt rx))) p) ))
 
 lt-elim : ∀ {k : Δ ⇒ Γ} {x y : Γ ⇒ ℝ} {s t} → Rep k x s → Rep k y t → x ∘ k <ℝ y ∘ k → Pos (t - s)
-lt-elim {k = k} {x} {y} {s} {t} rx ry p = pos-join (mapᴸ step (⊩-∃-elim (q ⁂ q) {Ltₛ} p))
+lt-elim {k = k} {x} {y} {s} {t} rx ry p = pos-join (mapᴸ step (to <ℝ-⇔ p))
   where
   step : ∀ {E} (j : E ⇒ _) →
-         Σ[ b ∈ E ⇒ R ×ᶜ R ] ((q ⁂ q) ∘ b ≈ ⟨ x ∘ k , y ∘ k ⟩ ∘ j × b ⊩ Ltₛ) →
+         Σ[ b ∈ E ⇒ R ×ᶜ R ] ((q ⁂ q) ∘ b ≈ ⟨ (x ∘ k) ∘ j , (y ∘ k) ∘ j ⟩ × b ⊩ Ltₛ) →
          Pos ((t - s) ∘ (j ⁂ id))
   step j (b , eq , lt) =
     pos-resp (⟺ (∘-− t s _))
@@ -197,9 +207,9 @@ lt-elim {k = k} {x} {y} {s} {t} rx ry p = pos-join (mapᴸ step (⊩-∃-elim (q
         (to (lt-⇔ (π₁ ∘ b) (π₂ ∘ b)) (⊩-resp-≈ (⟺ g-η) lt)))
     where
     qu : q ∘ (π₁ ∘ b) ≈ x ∘ (k ∘ j)
-    qu = sym-assoc ○ (⟺ π₁∘⁂ ⟩∘⟨refl) ○ assoc ○ (refl⟩∘⟨ eq) ○ sym-assoc ○ (project₁ ⟩∘⟨refl) ○ assoc
+    qu = sym-assoc ○ (⟺ π₁∘⁂ ⟩∘⟨refl) ○ assoc ○ (refl⟩∘⟨ eq) ○ project₁ ○ assoc
     qv : q ∘ (π₂ ∘ b) ≈ y ∘ (k ∘ j)
-    qv = sym-assoc ○ (⟺ π₂∘⁂ ⟩∘⟨refl) ○ assoc ○ (refl⟩∘⟨ eq) ○ sym-assoc ○ (project₂ ⟩∘⟨refl) ○ assoc
+    qv = sym-assoc ○ (⟺ π₂∘⁂ ⟩∘⟨refl) ○ assoc ○ (refl⟩∘⟨ eq) ○ project₂ ○ assoc
 
 ------------------------------------------------------------------------
 -- The axioms
@@ -223,36 +233,21 @@ private
 
 <ℝ-cotrans : ∀ {x y : Γ ⇒ ℝ} → x <ℝ y → ∀ z →
              Σ[ c ∈ BinaryCover Γ ] (x ∘ e₁ c <ℝ z ∘ e₁ c × z ∘ e₂ c <ℝ y ∘ e₂ c)
-<ℝ-cotrans {Γ} {x} {y} p z =
-  let (c , l , r) = to (⊩-∨ {a = a} {φ} {ψ}) (runᴸ (⊩-descends {a = a} {φ = φ ∨ₛ ψ}) local)
-  in c , ⊩-resp-≈ (eqφ (e₁ c)) (to (⊩-^* {a = a ∘ e₁ c} _ {<ℝₛ}) l)
-       , ⊩-resp-≈ (eqψ (e₂ c)) (to (⊩-^* {a = a ∘ e₂ c} _ {<ℝₛ}) r)
+<ℝ-cotrans {Γ} {x} {y} p z = runᴸ (⊨-descends Dᶠ {ρ = ((tt , x) , y) , z}) local
   where
-  a : Γ ⇒ (ℝ ×ᶜ ℝ) ×ᶜ ℝ
-  a = ⟨ ⟨ x , y ⟩ , z ⟩
-  φ ψ : Sub ((ℝ ×ᶜ ℝ) ×ᶜ ℝ)
-  φ = ⟨ π₁ ∘ π₁ , π₂ ⟩ ^* <ℝₛ
-  ψ = ⟨ π₂ , π₂ ∘ π₁ ⟩ ^* <ℝₛ
+  Dᶠ : Fm (∙ ▹ ℝ ▹ ℝ ▹ ℝ)
+  Dᶠ = (‵⟨ v₂ , v₀ ⟩ ∈ᶠ <ℝₛ) ∨ᶠ (‵⟨ v₀ , v₁ ⟩ ∈ᶠ <ℝₛ)
 
-  eqφ : ∀ {D} (h : D ⇒ Γ) → ⟨ π₁ ∘ π₁ , π₂ ⟩ ∘ (a ∘ h) ≈ ⟨ x ∘ h , z ∘ h ⟩
-  eqφ h = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullʳ (pullˡ project₁) ○ pullˡ project₁) (pullˡ project₂)
-  eqψ : ∀ {D} (h : D ⇒ Γ) → ⟨ π₂ , π₂ ∘ π₁ ⟩ ∘ (a ∘ h) ≈ ⟨ z ∘ h , y ∘ h ⟩
-  eqψ h = ⟨⟩∘ ○ ⟨⟩-cong₂ (pullˡ project₂) (pullʳ (pullˡ project₁) ○ pullˡ project₂)
-
-  re : ∀ {D D′ D″} (k : D ⇒ Γ) (j : D′ ⇒ D) (m : D″ ⇒ D′) → a ∘ (k ∘ (j ∘ m)) ≈ (a ∘ (k ∘ j)) ∘ m
-  re k j m = (refl⟩∘⟨ sym-assoc) ○ sym-assoc
-
-  local : Locally (λ k → a ∘ k ⊩ φ ∨ₛ ψ)
+  local : Locally (λ k → (((tt , x) , y) , z) ∘ᵉ k ⊨ Dᶠ)
   local = lift⁺₃ x y z >>=ᴸ λ k ((s , rx , (Ks , 0<Ks , rs)) , (t , ry , (Kt , 0<Kt , rt)) ,
                                  (u , rz , (Ku , 0<Ku , ru))) →
-    mapᴸ (λ j (b , pu , pv) →
-      ⊩-glue {φ = φ ∨ₛ ψ} b
-        (⊩-resp-≈ (re k j (e₁ b)) (⊩-∨₁ {φ = φ} {ψ} (from (⊩-^* _ {<ℝₛ}) (⊩-resp-≈ (⟺ (eqφ _))
-           (lt-intro (Rep-stable rx (j ∘ e₁ b)) (Rep-stable rz (j ∘ e₁ b))
-                     (pos-resp (∘-− u s _) (posOn⇒pos pu)))))))
-        (⊩-resp-≈ (re k j (e₂ b)) (⊩-∨₂ {φ = φ} {ψ} (from (⊩-^* _ {<ℝₛ}) (⊩-resp-≈ (⟺ (eqψ _))
-           (lt-intro (Rep-stable rz (j ∘ e₂ b)) (Rep-stable ry (j ∘ e₂ b))
-                     (pos-resp (∘-− t u _) (posOn⇒pos pv))))))))
+    mapᴸ (λ j (b , pu , pv) → b
+      , <ℝ-resp ((refl⟩∘⟨ sym-assoc) ○ sym-assoc) ((refl⟩∘⟨ sym-assoc) ○ sym-assoc)
+                (lt-intro (Rep-stable rx (j ∘ e₁ b)) (Rep-stable rz (j ∘ e₁ b))
+                          (pos-resp (∘-− u s _) (posOn⇒pos pu)))
+      , <ℝ-resp ((refl⟩∘⟨ sym-assoc) ○ sym-assoc) ((refl⟩∘⟨ sym-assoc) ○ sym-assoc)
+                (lt-intro (Rep-stable rz (j ∘ e₂ b)) (Rep-stable ry (j ∘ e₂ b))
+                          (pos-resp (∘-− t u _) (posOn⇒pos pv))))
       (pos-split arch (0<+ 0<Ku 0<Ks) (0<+ 0<Kt 0<Ku)
          (linreg-+ ru (linreg-neg rs)) (linreg-+ rt (linreg-neg ru))
          (pos-resp (split-diff s t u) (lt-elim rx ry (<ℝ-stable p k))))
@@ -339,11 +334,11 @@ private
 
   #⇒sq : ∀ {x : Γ ⇒ ℝ} → x ℝR.# 0ℝ → 0ℝ <ℝ mulℝ ∘ ⟨ x , x ⟩
   #⇒sq {x = x} p =
-    let (c , l , r) = to (⊩-∨ {a = ⟨ x , 0ℝ ⟩} {<ℝₛ} {swap ^* <ℝₛ}) p
+    let (c , l , r) = to ℝR.#⇔ p
         l′ : x ∘ e₁ c <ℝ 0ℝ
-        l′ = <ℝ-resp refl (0-∘ (e₁ c)) (⊩-resp-≈ ⟨⟩∘ l)
+        l′ = <ℝ-resp refl (0-∘ (e₁ c)) l
         r′ : 0ℝ <ℝ x ∘ e₂ c
-        r′ = <ℝ-resp (0-∘ (e₂ c)) refl (⊩-resp-≈ (sym-assoc ○ (swap∘⟨⟩ ⟩∘⟨refl) ○ ⟨⟩∘) (to (⊩-^* swap {<ℝₛ}) r))
+        r′ = <ℝ-resp (0-∘ (e₂ c)) refl r
     in glue⟨⟩ {φ = <ℝₛ} c (<ℝ-resp (⟺ (0-∘ _)) (⟺ (sq-∘ x _)) (sq-neg l′))
                          (<ℝ-resp (⟺ (0-∘ _)) (⟺ (sq-∘ x _)) (sq-pos r′))
 

@@ -41,7 +41,7 @@ open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; module Relations)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
@@ -243,12 +243,12 @@ inv-neg {Γ} {x} nx =
 -- x # 0 ⇒ x is invertible on a cover
 #⇒invertibleᴰ : ∀ {x : Γ ⇒ ℝᴰ} → x # R.0# →
                 Locally (λ k → Σ[ y ∈ _ ⇒ ℝᴰ ] (x ∘ k) R.· y ≈ R.1#)
-#⇒invertibleᴰ {Γ} {x} p = go (to (⊩-∨ {a = ⟨ x , R.0# ⟩} {φ = <ₛ} {ψ = swap ^* <ₛ}) p)
+#⇒invertibleᴰ {Γ} {x} p = go (to (Relations.#⇔ ringᴰ <ₛ) p)
   where
   z : ∀ {D} (h : D ⇒ Γ) → R.0# ∘ h ≈ 0ᴰ
   z h = R.∘-0 h ○ 0ᴰ!
 
-  go : Σ[ b ∈ BinaryCover Γ ] (⟨ x , R.0# ⟩ ∘ e₁ b ⊩ <ₛ × ⟨ x , R.0# ⟩ ∘ e₂ b ⊩ swap ^* <ₛ) →
+  go : Σ[ b ∈ BinaryCover Γ ] (x ∘ e₁ b < R.0# ∘ e₁ b × R.0# ∘ e₂ b < x ∘ e₂ b) →
        Locally (λ k → Σ[ y ∈ _ ⇒ ℝᴰ ] (x ∘ k) R.· y ≈ R.1#)
   go (b , l , r) = record { cover = [ e₁ b , e₂ b ] ; covers = BinaryCover.covers b }
                  ▸ ( [ y₁ , y₂ ]
@@ -256,10 +256,9 @@ inv-neg {Γ} {x} nx =
                                           (piece i₂ inject₂ inject₂ (inv-pos m)) ○ +-g-η))
     where
     n : x ∘ e₁ b < 0ᴰ
-    n = ⊩-resp-≈ {φ = <ₛ} (⟨⟩∘ ○ ⟨⟩-cong₂ refl (z (e₁ b))) l
+    n = ⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ refl (z (e₁ b))) l
     m : 0ᴰ < x ∘ e₂ b
-    m = ⊩-resp-≈ {φ = <ₛ} (sym-assoc ○ (swap∘⟨⟩ ⟩∘⟨refl) ○ ⟨⟩∘ ○ ⟨⟩-cong₂ (z (e₂ b)) refl)
-          (to (⊩-^* {a = ⟨ x , R.0# ⟩ ∘ e₂ b} swap {<ₛ}) r)
+    m = ⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ (z (e₂ b)) refl) r
     y₁ = negᴰ ∘ invᴰ⁺ (neg-posᴰ n)
     y₂ = invᴰ⁺ m
 

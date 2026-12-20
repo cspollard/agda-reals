@@ -72,7 +72,7 @@ LtS = restrictₛ (ℝₛ ×ᶜ ℝₛ) (λ p → proj₁ p A.< proj₂ p)
 <ₛ : Sub (ℝₛ ×ᶜ ℝₛ)
 <ₛ = LtS , record { mor = restrictι _ ; mono = λ _ _ e → e }
 
-open Relations ℝᴿ <ₛ public
+open Relations ℝᴿ <ₛ public hiding (#⇔)
 open CommutativeRing ℝᴿ public using (0#; 1#; _+_; _·_; _-_; -_)
 
 private

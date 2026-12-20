@@ -27,6 +27,7 @@ module Categories.Object.Reals.Properties.Cauchy
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
+open import Data.Unit.Polymorphic.Base using (tt)
 open import Function.Bundles using (mk⇔; module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
 
@@ -37,7 +38,7 @@ open import Categories.Object.Initial 𝒞 using (IsInitial)
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 open import Categories.Internal.Formula regular extensive
-  using (Fm; ∙; _▹_; ∃ᶠ; v₀; v₁; v₂; ⟦_⟧ᶠ; sound; ⊨-∃-intro; ⊨-∃-elim)
+  using (Fm; ∙; _▹_; ∃ᶠ; v₀; v₁; v₂; _∈ᶠ_; _∨ᶠ_; ⟦_⟧ᶠ; sound; ⊨-∃-intro; ⊨-∃-elim; ⊨-local)
 open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) renaming (zero to zeroᴺ)
 open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.Reals.Specification regular extensive pnno
@@ -430,27 +431,15 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
 
         loc : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q Qo.< r →
               Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ L × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ U)
-        loc {Δ} g {q} {r} q<r = out (to (⊩-∨ {a = id} {φ₁} {φ₂}) (go (density⁺⁺ isRationals F arch (Ordered.hom-< isRationals F E q<r))))
+        loc {Δ} g {q} {r} q<r = go (density⁺⁺ isRationals F arch (Ordered.hom-< isRationals F E q<r))
           where
-          φ₁ φ₂ φ : Sub Δ
-          φ₁ = ⟨ g , q ⟩ ^* L
-          φ₂ = ⟨ g , r ⟩ ^* U
-          φ = φ₁ ∨ₛ φ₂
+          Dᶠ : Fm (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ)
+          Dᶠ = (‵⟨ v₂ , v₁ ⟩ ∈ᶠ L) ∨ᶠ (‵⟨ v₂ , v₀ ⟩ ∈ᶠ U)
 
-          into : ∀ {D} {ψ} (t : Δ ⇒ Qᶜ) (h : D ⇒ Δ) → ⟨ g ∘ h , t ∘ h ⟩ ⊩ ψ → h ⊩ ⟨ g , t ⟩ ^* ψ
-          into {ψ = ψ} t h p = from (⊩-^* {a = h} ⟨ g , t ⟩ {ψ}) (⊩-resp-≈ {φ = ψ} (⟺ ⟨⟩∘) p)
-
-          outof : ∀ {D} {ψ} (t : Δ ⇒ Qᶜ) (h : D ⇒ Δ) → id ∘ h ⊩ ⟨ g , t ⟩ ^* ψ → ⟨ g ∘ h , t ∘ h ⟩ ⊩ ψ
-          outof {ψ = ψ} t h p =
-            ⊩-resp-≈ {φ = ψ} ⟨⟩∘ (to (⊩-^* {a = h} ⟨ g , t ⟩ {ψ}) (⊩-resp-≈ {φ = ⟨ g , t ⟩ ^* ψ} identityˡ p))
-
-          out : Σ[ c ∈ BinaryCover Δ ] (id ∘ e₁ c ⊩ φ₁ × id ∘ e₂ c ⊩ φ₂) →
-                Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ L × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ U)
-          out (c , l , u) = c , outof {ψ = L} q (e₁ c) l , outof {ψ = U} r (e₂ c) u
-
-          go : Dense⁺⁺ isRationals F ⌜ q ⌝F ⌜ r ⌝F → id ⊩ φ
+          go : Dense⁺⁺ isRationals F ⌜ q ⌝F ⌜ r ⌝F →
+               Σ[ c ∈ BinaryCover Δ ] (⟨ g ∘ e₁ c , q ∘ e₁ c ⟩ ⊩ L × ⟨ g ∘ e₂ c , r ∘ e₂ c ⟩ ⊩ U)
           go (c ▸ (s , m , l , u)) =
-            ⊩-local {a = id} {φ = φ} c (⊩-resp-≈ {φ = φ} (⟺ identityˡ) (go₂ (F.<-cotrans {x = a} {y = b} a<b z)))
+            ⊨-local Dᶠ {ρ = ((tt , g) , q) , r} c (go₂ (F.<-cotrans {x = a} {y = b} a<b z))
             where
             C = cover c
             i = invℚ isRationals F m
@@ -460,9 +449,11 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
             z = x ∘ ⟨ g ∘ C , m ⟩
             a<b : a F.< b
             a<b = F.+-mono-< (ε m) (F.<-resp-≈ assoc refl l)
-            go₂ : Σ[ bc ∈ BinaryCover (Γ′ c) ] (a ∘ e₁ bc F.< z ∘ e₁ bc × z ∘ e₂ bc F.< b ∘ e₂ bc) → C ⊩ φ
-            go₂ (bc , l₁ , r₁) = ⊩-local′ {a = C} {φ = φ} (BinaryCover.covers bc)
-                                   (⊩-[] {a = C} {e₁ = E₁} {e₂ = E₂} {φ = φ} left right)
+            go₂ : Σ[ bc ∈ BinaryCover (Γ′ c) ] (a ∘ e₁ bc F.< z ∘ e₁ bc × z ∘ e₂ bc F.< b ∘ e₂ bc) →
+                  Σ[ bc ∈ BinaryCover (Γ′ c) ]
+                    (⟨ (g ∘ C) ∘ e₁ bc , (q ∘ C) ∘ e₁ bc ⟩ ⊩ L ×
+                     ⟨ (g ∘ C) ∘ e₂ bc , (r ∘ C) ∘ e₂ bc ⟩ ⊩ U)
+            go₂ (bc , l₁ , r₁) = bc , left , right
               where
               E₁ : BinaryCover.Γ₁ bc ⇒ Γ′ c
               E₁ = e₁ bc
@@ -472,30 +463,30 @@ module _ {ℚ : CommutativeRing} (isRationals : IsRationals ℚ) where
               lw : ⌜ q ∘ C ∘ E₁ ⌝F F.+ ε (m ∘ E₁) F.< x ∘ ⟨ g ∘ C ∘ E₁ , m ∘ E₁ ⟩
               lw = F.<-resp-≈ (⟦⟧-∘ (‵⌜ q ⊚ ‵ C ⌝F F.‵+ ‵ε (‵ m)) E₁) (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₁) l₁
 
-              left : C ∘ E₁ ⊩ φ
-              left = ⊩-∨₁ {a = C ∘ E₁} {φ₁} {φ₂} (into {ψ = L} q (C ∘ E₁)
-                       (L-intro (g ∘ C ∘ E₁) (q ∘ C ∘ E₁) (m ∘ E₁) lw))
+              left : ⟨ (g ∘ C) ∘ E₁ , (q ∘ C) ∘ E₁ ⟩ ⊩ L
+              left = L-intro ((g ∘ C) ∘ E₁) ((q ∘ C) ∘ E₁) (m ∘ E₁)
+                (F.<-resp-≈ (FH.+-congʳ _ (refl⟩∘⟨ sym-assoc)) (refl⟩∘⟨ ⟨⟩-cong₂ sym-assoc refl) lw)
 
               s′ : BinaryCover.Γ₂ bc ⇒ F.Carrier
               s′ = ⌜ s ∘ E₂ ⌝F F.+ ε (m ∘ E₂)
-              step₁ : x ∘ ⟨ g ∘ C ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< s′ F.+ ε (m ∘ E₂)
+              step₁ : x ∘ ⟨ (g ∘ C) ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< s′ F.+ ε (m ∘ E₂)
               step₁ = F.+-mono-< (ε (m ∘ E₂))
-                        (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₂) (⟦⟧-∘ (‵⌜ ‵ s ⌝F F.‵+ ‵ε (‵ m)) E₂) r₁)
+                        (F.<-resp-≈ (⟦⟧-∘ (x ⊚ ‵⟨ g ⊚ ‵ C , ‵ m ⟩) E₂ ○ (refl⟩∘⟨ ⟨⟩-cong₂ sym-assoc refl))
+                                    (⟦⟧-∘ (‵⌜ ‵ s ⌝F F.‵+ ‵ε (‵ m)) E₂) r₁)
               sii : ⌜ s ℚ.+ i ℚ.+ i ⌝F ≈ ⌜ s ⌝F F.+ ε m F.+ ε m
               sii = arr-+ E (s ℚ.+ i) i
                   ○ FH.+-cong (Γ′ c) (arr-+ E s i ○ FH.+-congˡ (Γ′ c) (⌜invℚ⌝ isRationals F m)) (⌜invℚ⌝ isRationals F m)
               eqL : ⌜ s ℚ.+ i ℚ.+ i ⌝F ∘ E₂ ≈ s′ F.+ ε (m ∘ E₂)
               eqL = (sii ⟩∘⟨refl) ○ ⟦⟧-∘ (‵⌜ ‵ s ⌝F F.‵+ ‵ε (‵ m) F.‵+ ‵ε (‵ m)) E₂
-              eqR : (⌜ r ⌝F ∘ C) ∘ E₂ ≈ ⌜ r ∘ C ∘ E₂ ⌝F
-              eqR = assoc ○ assoc
-              step₂ : s′ F.+ ε (m ∘ E₂) F.< ⌜ r ∘ C ∘ E₂ ⌝F
+              eqR : (⌜ r ⌝F ∘ C) ∘ E₂ ≈ ⌜ (r ∘ C) ∘ E₂ ⌝F
+              eqR = assoc ○ assoc ○ (refl⟩∘⟨ sym-assoc)
+              step₂ : s′ F.+ ε (m ∘ E₂) F.< ⌜ (r ∘ C) ∘ E₂ ⌝F
               step₂ = F.<-resp-≈ eqL eqR (F.<-stable E₂ u)
-              uw : x ∘ ⟨ g ∘ C ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< ⌜ r ∘ C ∘ E₂ ⌝F
+              uw : x ∘ ⟨ (g ∘ C) ∘ E₂ , m ∘ E₂ ⟩ F.+ ε (m ∘ E₂) F.< ⌜ (r ∘ C) ∘ E₂ ⌝F
               uw = F.<-trans step₁ step₂
 
-              right : C ∘ E₂ ⊩ φ
-              right = ⊩-∨₂ {a = C ∘ E₂} {φ₁} {φ₂} (into {ψ = U} r (C ∘ E₂)
-                        (U-intro (g ∘ C ∘ E₂) (r ∘ C ∘ E₂) (m ∘ E₂) uw))
+              right : ⟨ (g ∘ C) ∘ E₂ , (r ∘ C) ∘ E₂ ⟩ ⊩ U
+              right = U-intro ((g ∘ C) ∘ E₂) ((r ∘ C) ∘ E₂) (m ∘ E₂) uw
 
       -- The value of the cut is the limit.
       limit-of-value : ∀ (c : Cover Γ) (v : Γ′ c ⇒ F.Carrier) →

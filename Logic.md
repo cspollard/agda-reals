@@ -558,39 +558,58 @@ To define and use a new predicate over the reals: write the formula in `Formula`
 
 ## 6. Audit: is the machinery used for ℚ and ℝ?
 
-Snapshot of `src/` (a count of hand-built uses outside `Categories/Internal/`).
+Snapshot of `src/` after closing the six gaps found in the earlier audit. All six are
+resolved without changing any public exported type, and every touched module stays well
+under the 1 min / 2 GB budget (in fact, every touched module checks faster than before).
 
 **Where it is used as intended.**
-- Dedekind `Cut`, `Order` (`<ᶠ`), `Sum`, `Witness`, `Locate`, `Product`, and Cauchy
-  `Formulas` (`Nullᶠ`, `Ltᶠ`, `Regᶠ`) define their predicates as formulas; `Locally` and `do`
-  are used throughout the Dedekind and Cauchy construction and the cut proofs.
-- `N-ind-⊩` is used in the analysis modules (`IVT`, `Series`, `Extreme`, `Bridge`, `Locate`); `Extreme` and
-  `Locate` combine it with a formula.
+- `OrderedField.Relations` exports `#⇔`, so every ordered-field builder (`Rationals`,
+  `Rationals/Ordered`, `Dedekind/Inverse`, `Cauchy/Order`, `Universal/Subfield`) eliminates
+  apartness through `#⇔` rather than unpacking `swap ^* <ₛ` and `⊩-∨`.
+- `Integers` defines `<ₛ`, `≤ₛ′`, and `#ₛ` as formulas (`<ᶠ`, `≤ᶠ`, `#ᶠ`), with `<-diff`,
+  `≤-diff`, `#-intro`, `#-elim`, `#-inl`, and `#-inr` going through `sound`, `⊨-∨₁`, and
+  `⊨-∨₂`. `Rationals` defines `<ₛ` as `<ᶠ = (cross ⊚ ‵⟨ v₁ , v₀ ⟩) ∈ᶠ ℤ.<ₛ`, proves
+  `<-cross` and `<?-correct` via `sound`, simplifies `#-split` via `QR.#⇔`, and proves
+  `≟-split′` via the disjunction formula `(v₁ ≐ v₀) ∨ᶠ (‵⟨ v₁ , v₀ ⟩ ∈ᶠ QR.#ₛ)`.
+  `Rationals/Ordered` defines `<ₛᴿ` as `‵⟨ f ⊚ v₁ , f ⊚ v₀ ⟩ ∈ᶠ S.<ₛ` (keeping
+  `toConcrete` and `isOrderedField` `opaque`) and simplifies `#-up` via `Rel.#⇔`.
+- `Dedekind/Order` proves `<-cotrans` via a `∨ᶠ` formula and `⊨-local`, removing the
+  hand-built `φ₁`, `φ₂`, `into`, `outof`, and `⊩-∨` boilerplate.
+- `Properties/Cauchy` proves `loc` (the Dedekind located axiom) via a `∨ᶠ` formula and
+  `⊨-local`, removing the hand-built `φ₁`, `φ₂`, `into`, `outof`, `⊩-local′`, `⊩-[]`,
+  and `⊩-∨₁/₂` calls.
+- `Cauchy/Order` defines `<ℝₛ` as an `opaque` formula (`<ℝᶠ = ∃ᶠ (R ×ᶜ R) (((q ⁂ q) ⊚ v₀ ≐ ‵⟨ v₂ , v₁ ⟩) ∧ᶠ (v₀ ∈ᶠ Ltₛ))`)
+  exposed by `<ℝ-⇔`, proves `lt-intro` and `lt-elim` via `<ℝ-⇔`, proves `<ℝ-cotrans` via
+  a `∨ᶠ` formula and `⊨-descends`, and simplifies `#⇒sq` via `ℝR.#⇔`.
+- `Dedekind/Rational` defines `Lᵠ` and `Uᵠ` as formulas (`‵⟨ v₀ , q ⊚ v₁ ⟩ ∈ᶠ ℚo.<ₛ` and
+  `‵⟨ q ⊚ v₁ , v₀ ⟩ ∈ᶠ ℚo.<ₛ`) with `⊩-Lᵠ` and `⊩-Uᵠ` proved directly by `sound`;
+  `Dedekind/Inverse` simplifies `#⇒invertibleᴰ` via `Relations.#⇔`;
+  `Dedekind/Multiplication` and `Dedekind/CommRing` already consume `Properties/Product`'s
+  formula-based cuts (with no remaining `^*`, `∃ₛ`, `∨ₛ`, `⊩-∨`, or `⊩-∃`); `Negₛ` is left
+  untouched as a single pullback.
+- `Universal/Subfield` simplifies `#ₐ⇔` via `Rel.#⇔`.
+- `Analysis/Extreme` proves both `sweep` (via `Walkᶠ`) and `hit` (via `Hitᶠ`) directly
+  with `N-ind-⊨`, and `Analysis/Bridge` proves both `climb` and `≈-ind` directly with
+  `N-ind-⊨`.
 
-**Gaps, most worthwhile first.**
-1. **`Categories/Object/Rationals.agda`, `Rationals/Ordered.agda`,
-   `Object/Integers.agda`** (≈2300 lines). `<ₛ`, `≤ₛ′`, `#ₛ` are hand-built `^*`/`∨ₛ`
-   subobjects; `#-split`, `≟-split′`, `#-intro/inl/inr` call `⊩-∨`, `⊩-∨₁/₂` with explicit
-   `{a}{φ}{ψ}`. Cases like `x # y` could be `<ᶠ ∨ᶠ …` with `sound`, which removes the
-   `swap ^*` plumbing. `Locally` is barely used here (3 and 2 mentions) and `Formula` not
-   at all. These sit below the field axioms, so a formula for `#` would be reused by
-   every consumer.
-2. **`Dedekind/Order.agda` `<-cotrans`** (lines ~181–217). It defines `φ₁ φ₂ : Sub Γ` and
-   proves `id ⊩ φ₁ ∨ₛ φ₂` with `⊩-local` twice, although `<ᶠ` is already a formula in the
-   same file. A `∨ᶠ` formula with `sound` (or `Locally` plus `glueᴸ`) would replace the
-   manual covers.
-3. **`Properties/Cauchy.agda` ~433–500** repeats the same hand-written `φ₁ ∨ₛ φ₂` for
-   the Dedekind located axiom, with `⊩-∨₁/₂` at `C ∘ E₁`, `C ∘ E₂`.
-4. **`Cauchy/Order.agda`**. `<ℝₛ = ∃ₛ (q ⁂ q) Ltₛ` is a hand-built image (with
-   `lt-intro`, `lt-elim`) and the ∨-split at lines ~227–253 is manual `⊩-glue`. `Ltₛ`
-   itself is a formula, but the quantification over the representative (`q ⁂ q`) is not.
-   This is the shape the formula layer was built for, if `q`/`rep` can be a term.
-5. **`Dedekind/Rational.agda`, `Multiplication`, `CommRing`, `Inverse`.** Lᵠ/Uᵠ,
-   `MulLₛ`, `L⁻`, `Lp/Up′` are `^*` subobjects with hand-written `⊩-Lᵠ`-style lemmas
-   (`⟨ π₂ , q ∘ π₁ ⟩ ∘ ⟨ g , r ⟩ ≈ …`). `Inverse` mentions `∃ₛ` and `∨ₛ`. These are the
-   remaining de Bruijn projections of pain point 4, and `Negₛ` was left on purpose.
-6. **`N-ind-⊨`** has no callers. Where `N-ind-⊩` is used with a formula (`Extreme`, `Bridge`),
-   `N-ind-⊨` would remove the `from (sound …)` / `to (sound …)` wrapping at base and step.
+**Measurements (fresh check, `+RTS -M2G -c -s -RTS --safe`).**
+
+| module | lines (before → after) | elapsed s (before → after) | peak MiB (before → after) |
+|---|---|---|---|
+| `Categories/Object/OrderedField.agda` | 360 → 360 | 12.55 → 12.40 | 1311 → 1288 |
+| `Categories/Object/Integers.agda` | 1073 → 1074 | 16.52 → 14.79 | 1227 → 1311 |
+| `Categories/Object/Rationals.agda` | 1128 → 1144 | 17.11 → 14.71 | 1259 → 1464 |
+| `Categories/Object/Rationals/Ordered.agda` | 284 → 288 | 7.85 → 6.70 | 850 → 660 |
+| `Reals/Construction/Dedekind/Order.agda` | 309 → 300 | 13.15 → 12.36 | 986 → 925 |
+| `Reals/Properties/Cauchy.agda` | 568 → 559 | 13.54 → 13.13 | 1138 → 1138 |
+| `Reals/Construction/Cauchy/Order.agda` | 398 → 393 | 14.47 → 12.45 | 1239 → 1251 |
+| `Reals/Construction/Dedekind/Rational.agda` | 207 → 203 | 14.22 → 12.07 | 904 → 760 |
+| `Reals/Construction/Dedekind/Inverse.agda` | 270 → 269 | 14.84 → 13.50 | 1289 → 1267 |
+| `Reals/Universal/Subfield.agda` | 460 → 458 | 14.50 → 14.37 | 1186 → 1212 |
+| `Reals/Analysis/Extreme.agda` | 650 → 622 | 17.06 → 16.00 | 1419 → 1287 |
+| `Reals/Analysis/Bridge.agda` | 339 → 326 | 9.04 → 8.64 | 938 → 865 |
+
+(The `Reals/` rows live under `src/Categories/Object/`.)
 
 **Not gaps.**
 - `Data/Real/Rational.agda` and `Rational/Represent.agda` are stdlib-ℚ facts (unit fractions,
@@ -600,9 +619,7 @@ Snapshot of `src/` (a count of hand-built uses outside `Categories/Internal/`).
 - `Dedekind/Negation`, `Addition`, `Ring`, `Group` use only `Locally` and re-exported
   lemmas, and are small.
 
-**Suggested order.** (1) a `#`/`<` formula pair for ℤ and ℚ; (2)+(3) replace the two
-hand-written ∨ splits; (4) make `<ℝₛ` a formula; (7) convert `Extreme`/`Bridge` to `N-ind-⊨`.
-Each is a localised change and can be checked with the module's own typecheck budget.
+No open gaps remain in this audit.
 
 ## 7. Where to look
 

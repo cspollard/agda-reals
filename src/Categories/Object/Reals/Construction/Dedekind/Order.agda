@@ -40,12 +40,12 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open import Categories.Object.Initial 𝒞 using (IsInitial)
 
 open Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; _⊚_)
+open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; _⊚_; ‵⟨_,_⟩)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.Reals.Specification regular extensive pnno as S
 import Categories.Object.Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
 import Categories.Internal.Formula as Formula
-open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; ⟦_⟧ᶠ; _⊨_; sound)
+open Formula regular extensive using (∙; _▹_; Fm; Var; var; v₀; v₁; v₂; ∃ⁿ; _∈ᶠ_; _∧ᶠ_; _∨ᶠ_; ⟦_⟧ᶠ; _⊨_; sound; ⊨-local)
 open import Categories.Object.Reals.Construction.Dedekind.Cut regular extensive pnno heyting isRationals PQ
 
 open Category 𝒞
@@ -178,54 +178,45 @@ between-at {x = x} {y} {D} g p = go (to ⊩-< (<-stable g p))
 
 <-cotrans : ∀ {x y : Γ ⇒ ℝᴰ} → x < y → ∀ z →
             Σ[ b ∈ BinaryCover Γ ] (x ∘ e₁ b < z ∘ e₁ b × z ∘ e₂ b < y ∘ e₂ b)
-<-cotrans {Γ} {x} {y} p z = out (to (⊩-∨ {a = id} {φ₁} {φ₂}) (go (to ⊩-< p)))
+<-cotrans {Γ} {x} {y} p z = go (to ⊩-< p)
   where
-  φ₁ φ₂ : Sub Γ
-  φ₁ = ⟨ x , z ⟩ ^* <ₛ
-  φ₂ = ⟨ z , y ⟩ ^* <ₛ
-
-  into : ∀ {D} (a b : Γ ⇒ ℝᴰ) (h : D ⇒ Γ) → a ∘ h < b ∘ h → h ⊩ ⟨ a , b ⟩ ^* <ₛ
-  into a b h q = from (⊩-^* {a = h} ⟨ a , b ⟩ {<ₛ}) (⊩-resp-≈ {φ = <ₛ} (⟺ ⟨⟩∘) q)
-
-  outof : ∀ {D} (a b : Γ ⇒ ℝᴰ) (h : D ⇒ Γ) → id ∘ h ⊩ ⟨ a , b ⟩ ^* <ₛ → a ∘ h < b ∘ h
-  outof a b h q = ⊩-resp-≈ {φ = <ₛ} ⟨⟩∘
-    (to (⊩-^* {a = h} ⟨ a , b ⟩ {<ₛ}) (⊩-resp-≈ {φ = ⟨ a , b ⟩ ^* <ₛ} identityˡ q))
-
-  out : (Σ[ b ∈ BinaryCover Γ ] (id ∘ e₁ b ⊩ φ₁ × id ∘ e₂ b ⊩ φ₂)) →
-        Σ[ b ∈ BinaryCover Γ ] (x ∘ e₁ b < z ∘ e₁ b × z ∘ e₂ b < y ∘ e₂ b)
-  out (b , l , r) = b , outof x z (e₁ b) l , outof z y (e₂ b) r
+  Dᶠ : Fm (∙ ▹ ℝᴰ ▹ ℝᴰ ▹ ℝᴰ)
+  Dᶠ = (‵⟨ v₂ , v₀ ⟩ ∈ᶠ <ₛ) ∨ᶠ (‵⟨ v₀ , v₁ ⟩ ∈ᶠ <ₛ)
 
   module ICy = S.IsCut (isCut y)
   module ICz = S.IsCut (isCut z)
 
-  go : Between x y → id ⊩ φ₁ ∨ₛ φ₂
-  go (c ▸ (q , qUx , qLy)) =
-    ⊩-local {a = id} {φ = φ₁ ∨ₛ φ₂} c
-      (⊩-resp-≈ {φ = φ₁ ∨ₛ φ₂} (⟺ identityˡ) (step (to (ICy.roundedL C q) qLy)))
+  go : Between x y → Σ[ b ∈ BinaryCover Γ ] (x ∘ e₁ b < z ∘ e₁ b × z ∘ e₂ b < y ∘ e₂ b)
+  go (c ▸ (q , qUx , qLy)) = ⊨-local Dᶠ {ρ = ((tt , x) , y) , z} c (step (to (ICy.roundedL C q) qLy))
     where
     C = cover c
     step : Locally (λ k → Σ[ q′ ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< q′ × ⟨ C ∘ k , q′ ⟩ ⊩ lower (cutOf y))) →
-           C ⊩ φ₁ ∨ₛ φ₂
+           Σ[ b ∈ BinaryCover (Γ′ c) ] ((x ∘ C) ∘ e₁ b < (z ∘ C) ∘ e₁ b × (z ∘ C) ∘ e₂ b < (y ∘ C) ∘ e₂ b)
     step (d ▸ (q′ , q<q′ , q′Ly)) =
-      ⊩-local {a = C} {φ = φ₁ ∨ₛ φ₂} d (split (ICz.located (C ∘ D) q<q′))
+      ⊨-local Dᶠ {ρ = ((tt , x ∘ C) , y ∘ C) , z ∘ C} d (split (ICz.located (C ∘ D) q<q′))
       where
       D = cover d
       split : (Σ[ b ∈ BinaryCover (Γ′ d) ]
                  (⟨ (C ∘ D) ∘ e₁ b , (q ∘ D) ∘ e₁ b ⟩ ⊩ lower (cutOf z) ×
                   ⟨ (C ∘ D) ∘ e₂ b , q′ ∘ e₂ b ⟩ ⊩ upper (cutOf z))) →
-              C ∘ D ⊩ φ₁ ∨ₛ φ₂
-      split (b , l , u) = from (⊩-∨ {a = C ∘ D} {φ₁} {φ₂}) (b , left , right)
+              Σ[ b ∈ BinaryCover (Γ′ d) ]
+                (((x ∘ C) ∘ D) ∘ e₁ b < ((z ∘ C) ∘ D) ∘ e₁ b × ((z ∘ C) ∘ D) ∘ e₂ b < ((y ∘ C) ∘ D) ∘ e₂ b)
+      split (b , l , u) = b , left , right
         where
         h₁ = (C ∘ D) ∘ e₁ b
         h₂ = (C ∘ D) ∘ e₂ b
         qUx′ : ⟨ h₁ , (q ∘ D) ∘ e₁ b ⟩ ⊩ upper (cutOf x)
         qUx′ = ⊩-resp-≈ {φ = upper (cutOf x)} (⟨⟩-cong₂ sym-assoc sym-assoc)
                  (⊩-later {φ = upper (cutOf x)} (D ∘ e₁ b) qUx)
-        left : (C ∘ D) ∘ e₁ b ⊩ φ₁
-        left = into x z h₁ (between x z h₁ ((q ∘ D) ∘ e₁ b) qUx′ l)
-        right : (C ∘ D) ∘ e₂ b ⊩ φ₂
-        right = into z y h₂ (between z y h₂ (q′ ∘ e₂ b) u
-                  (⊩-later {φ = lower (cutOf y)} (e₂ b) q′Ly))
+        re : ∀ (a : Γ ⇒ ℝᴰ) {E} (k : E ⇒ Γ′ d) → a ∘ ((C ∘ D) ∘ k) ≈ ((a ∘ C) ∘ D) ∘ k
+        re a k = (refl⟩∘⟨ assoc) ○ sym-assoc ○ sym-assoc
+        left : ((x ∘ C) ∘ D) ∘ e₁ b < ((z ∘ C) ∘ D) ∘ e₁ b
+        left = ⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ (re x (e₁ b)) (re z (e₁ b)))
+                 (between x z h₁ ((q ∘ D) ∘ e₁ b) qUx′ l)
+        right : ((z ∘ C) ∘ D) ∘ e₂ b < ((y ∘ C) ∘ D) ∘ e₂ b
+        right = ⊩-resp-≈ {φ = <ₛ} (⟨⟩-cong₂ (re z (e₂ b)) (re y (e₂ b)))
+                  (between z y h₂ (q′ ∘ e₂ b) u
+                    (⊩-later {φ = lower (cutOf y)} (e₂ b) q′Ly))
 
 ------------------------------------------------------------------------
 -- The weak order, and antisymmetry
