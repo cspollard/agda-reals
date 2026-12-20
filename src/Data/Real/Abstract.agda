@@ -8,7 +8,10 @@
 -- continuity, exact inverses of strictly increasing functions, and square
 -- and n-th roots, the logarithm as the inverse of a natural exponential, and
 -- real powers, and series (partial sums, convergence tests, the Cauchy product),
--- and sine and cosine (IsTrig, its properties, the power series model, π).
+-- and sine and cosine (IsTrig, its properties, the power series model, π),
+-- entire power series (total sums Σ∞, termwise derivatives and
+-- antiderivatives), the power-series exponential (Exp.Series), and the
+-- error function (Erf, Erf.Series).
 -- Imports only the standard library.
 ------------------------------------------------------------------------
 

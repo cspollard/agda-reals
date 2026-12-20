@@ -31,6 +31,12 @@ in a realizability topos, or in any other model with enough structure.
   - Conversely, once each kind exists, every initial object is a Cauchy reals object and
     every terminal object a Dedekind reals object, so the two are characterised by
     their position in `ℝ-Fields`.
+  - `Categories.Object.Reals.Universal` packages these universal-property definitions
+    (`Arch-Fields`, `ℝℚ-Fields`, `ℝ-Fields`, `RationallyCauchyRealsᵁ`, `CauchyRealsᵁ`,
+    `DedekindRealsᵁ`) together with existence-free converses: via the Cauchy and Dedekind
+    constructions (`Universal.FromConstruction`), and via the subfield of rationally
+    approximable elements (`Universal.Subfield`, choice-free for `RationallyCauchyReals`
+    and under countable choice for `CauchyReals`).
   - The individual statements are slightly sharper. The Dedekind reals are terminal
     among all Archimedean ordered fields. The Cauchy reals are initial among those in
     which every regular sequence of rationals converges.
@@ -45,32 +51,44 @@ in a realizability topos, or in any other model with enough structure.
   - limits, Cauchy moduli and continuity;
   - an approximate intermediate value theorem and approximate extreme values;
   - series: comparison, geometric (with an explicit rate), alternating and ratio tests;
-  - `exp`, with its continuity and `exp (x + y) = exp x · exp y`;
+  - `exp`, with its continuity, `exp (x + y) = exp x · exp y`, order laws and `1 + x ≤ exp x`;
+  - power series, re-centring (Taylor expansion), and elementary series (`sin`, `cos`, `log (1 + x)`);
   - exact sups on `[a, b]` for a uniform modulus of continuity.
+- **Abstract setoid-level layer (`Data.Real.Abstract`).** Imports only the standard
+  library: pseudo-orders, pseudo-ordered lattices, ordered Heyting fields, uniform
+  derivatives and rules, uniform continuity, exact inverses, square and `n`-th roots,
+  logarithms and real powers, series and Cauchy products, trigonometry (`sin`, `cos`, `π`,
+  `tan`, `arctan`, `arcsin`, `arccos` and their derivatives), entire power series, the
+  power-series exponential (`Exp.Series`), and the error function (`Erf`, `Erf.Series`).
 - **A concrete model.** In Setoids, Bishop's regular-sequence reals over stdlib's ℚ form
   a `CauchyReals` object. They are also usable on their own as a setoid-level real-number
-  library.
+  library, with instances of the abstract layer in `Data.Real.Bishop.Instances` (including
+  roots, trigonometry, `erf`, and the power-series `exp`).
 - **Fully checked:** `--without-K --safe`, no postulates, no holes.
 
 ## A short tour
 
 | Where | What |
 |---|---|
-| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, induction over a PNNO. See [Logic.md](Logic.md). |
+| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, induction over a PNNO, checked tutorial examples. See [Tutorial.md](Tutorial.md) and [Logic.md](Logic.md). |
 | `Categories.Object.{NumberObjects,OrderedField,Rationals.*}` | Ring and ordered-field objects; ℕ, ℤ and ℚ objects with their universal properties and arithmetic. |
 | `Categories.Object.Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |
 | `Categories.Object.Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, and countable choice ⇒ Cauchy completeness. `Category` has the category `ℝ-Fields`, with `cauchy-initial`, `dedekind-terminal`, `compare` (`compare-mono`, `compare-iso`) and the converses `initial⇒cauchy`, `terminal⇒dedekind`. |
+| `Categories.Object.Reals.Universal{,.FromConstruction,.Subfield,.Subfield.Base}` | `Arch-Fields`, `ℝℚ-Fields`, `RationallyCauchyRealsᵁ`, `CauchyRealsᵁ`, `DedekindRealsᵁ`; existence-free converses via the constructions (Route A) and via the subfield of rationally approximable elements (Route B). |
 | `Categories.Object.Reals.Construction.Dedekind.*` | The Dedekind reals in a category with ∀, ⇒ and a power object of ℚ (`dedekindReals`). |
 | `Categories.Object.Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
-| `Categories.Object.Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `SeriesLimits`, `Alternating`, `Ratio`, `Exp`, `ExpAdd`, `Sup`, … |
-| `Data.Real.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, and `Comparison` shows it is isomorphic to Bishop's reals. |
+| `Categories.Object.Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `SeriesLimits`, `Alternating`, `Ratio`, `Exp`, `ExpAdd`, `ExpOrder`, `ExpLower`, `Sup`, `PowerSeries`, `Recentre`, `Elementary`, `Seq`, … |
+| `Data.Real.Abstract.*`, `Data.Real.Bishop.Instances.*` | Stdlib-only abstract ordered fields, derivatives, roots, log/powers, series, trig, entire power series, `Exp.Series`, `Erf` and `Erf.Series`, instantiated for Bishop's reals (`Order`, `Lattice`, `Field`, `Complete`, `Root`, `Trig`, `Erf`). |
+| `Data.Real.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, `Comparison` shows it is isomorphic to Bishop's reals (`Headline`), and `Exp`/`BishopExp` lift the categorical series `exp` (plus `log` and real powers) to Bishop's reals. |
 | `Data.Real.Algebra.Solver.Ring` | A complete solver for commutative rings, used throughout. |
 
 Each subsystem has an index module (`Categories.Internal`, `Categories.Object.Numbers`,
 `Categories.Object.Algebra`, `Categories.Object.Reals.Construction`, `Categories.Object.Reals.Properties`, `Categories.Object.Reals.Analysis`,
-`Reals.Instance.Setoids`) listing its submodules. They are parameterised by the ambient
-structure, so these import rather than re-export; `Everything` goes through them, via three
-aggregates `Everything.{Abstract,Categorical,Setoids}` that are each checked under 2 GB.
+`Data.Real.Abstract`, `Reals.Instance.Setoids`) listing its submodules (and `Data.Real.Bishop.Instances`
+re-exports its submodules). Most are parameterised by the ambient structure, so they import
+rather than re-export; `Everything` goes through them (and `Universal*` directly), via three
+aggregates `Everything.{Abstract,Categorical,Setoids}` that cover all 258 other modules and
+are each checked under 2 GB.
 
 As a taste, here are the headline results of `Categories.Object.Reals.Construction.Cauchy`. They are
 proved for any category with the required structure:
@@ -91,7 +109,7 @@ Requires Agda 2.7.0.1, `standard-library-2.3` and `agda-categories`.
 
 ```bash
 make progress   # check src/Everything/{Abstract,Categorical,Setoids}.agda; allows open holes
-make check      # every module, one process each, hole-free and --safe (about 10 minutes)
+make check      # every module, one process each, hole-free and --safe (about 19 minutes)
 make html RAMLIMIT=0  # browsable HTML in ./html (Everything.agda needs > 2 GB)
 ```
 
@@ -101,6 +119,7 @@ minute.
 ## Further reading
 
 - [PLAN.md](PLAN.md): design decisions, references and the module layout.
+- [Tutorial.md](Tutorial.md): a gentle introduction to the internal logic with checked examples.
 - [Logic.md](Logic.md): how the internal logic works (forcing, covers, connectives).
 - [Performance.md](Performance.md): notes on keeping typechecking fast.
 

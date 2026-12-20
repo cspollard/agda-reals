@@ -190,7 +190,7 @@ Existing modules; `(planned)` marks files not yet written.
 agda-reals.agda-lib          depend: standard-library-2.3 agda-categories
 src/
   Everything.agda                      -- reaches every module via the three aggregates below; only for `make html RAMLIMIT=0` (> 2 GB in one process)
-  Everything/{Abstract,Categorical,Setoids}.agda -- M17: the roots of `make check` and `make progress` (Data.Real.*, Categories.*, Reals.*; 1.1 / 1.5 / 1.8 GB)
+  Everything/{Abstract,Categorical,Setoids}.agda -- M17: the roots of `make check` and `make progress` (Data.Real.*, Categories.*, Reals.*; ~1.0 / 1.4 / 1.8 GB)
   Categories/Internal.agda, Categories/Object/{Numbers,Algebra}.agda,
   Categories/Object/Reals/{Construction,Properties,Analysis}.agda, Reals/Instance/Setoids.agda
                                        -- index modules: import every submodule (parameterised, so no re-export)
@@ -204,7 +204,8 @@ src/
     Term.agda                          -- terms Tm over a stage, ⟦_⟧, restriction, ⟦⟧-∘
     Formula.agda                       -- contexts, formulas Fm/Fmᴴ, ⟦_⟧ᶠ, ⊨, soundness, named variables, ⟪_⟫
     Logic.agda                         -- re-exports the above; Eqₛ, ⊩-Eq, ⊩-¬, ⊩-⁂
-    Induction.agda                     -- induction on subobjects of a PNNO
+    Induction.agda                     -- induction on subobjects of a PNNO and formulas (N-ind-⊨)
+    Tutorial.agda                      -- M19c: worked examples for Tutorial.md
     Instance/Setoids.agda              -- sanity check: the logic of Setoids is pointwise
     Sequence.agda                      -- M8: sequence objects X^N, effective quotients, CountableChoice
     PowerObject.agda                   -- M7: power objects in Kripke–Joyal form (name, ∈, ext)
@@ -219,7 +220,7 @@ src/
     Rationals.agda                     -- Q as the splitting of `reduce` on Z × N⁺; IsRationals
     Rationals/Ordered.agda             -- any rationals object is an ordered field
     Rationals/Properties.agda          -- concrete ℚ: inverse laws where x # 0, maxQ
-    OrderedField.agda                  -- pseudo-order, apartness, Heyting field object; OrderedField⇒, id⇒ᴼ, _∘⇒ᴼ_, _≅ᴼ_
+    OrderedField.agda                  -- pseudo-order, apartness (#⇔ in Relations), Heyting field object; OrderedField⇒, id⇒ᴼ, _∘⇒ᴼ_, _≅ᴼ_
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
     OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
@@ -236,6 +237,10 @@ src/
     Properties/Transport.agda          -- approximability, Dedekind completeness along ordered-field isos
     Properties/CountableChoice.agda    -- M8: countable choice + rationally complete ⇒ Cauchy complete
     Properties/Cuts.agda               -- U upward closed, L downward closed, L < U
+    Universal.agda                     -- M20: Arch-Fields, ℝℚ-Fields, RationallyCauchyRealsᵁ, CauchyRealsᵁ, DedekindRealsᵁ; existence-assisted converses
+    Universal/FromConstruction.agda    -- M20: Route A existence-free converses (Construction.Cauchy, Construction.Dedekind)
+    Universal/Subfield/Base.agda       -- M20: opaque subobject Approxₛ ⊆ I and choice-free field closure
+    Universal/Subfield.agda            -- M20: Route B ordered field Fₐ = Iₐ ↣ I and choice-free / CountableChoice converses
     Construction/Dedekind/Cut.agda     -- M7: ℝᴰ ⊆ PQ × PQ, the object of cuts (cut-⇔)
     Construction/Dedekind/Order.agda   -- M7: <ₛ on ℝᴰ; asymmetry, cotransitivity, ≤-antisym
     Construction/Dedekind/Rational.agda -- M7: make (cut ↦ element), ⌜q⌝ᴰ, order embedding
@@ -344,25 +349,29 @@ src/
     Abstract/Continuity/Bounded.agda   -- M16: uc⇒bounded (uniformly continuous maps are bounded on [ l , u ])
     Abstract/Derivative/{Theorems,BoundFree,Inverse,Increasing}.agda -- M16: derivative⇒uc′/bounded/uc, bound-free product/quotient/chain rules, inverse rule, f′ ≥ c ⇒ strictly increasing
     Abstract/Derivative/Elementary.agda, Elementary/{Log,Root,Power}.agda -- M16: log′, (t ^ n)′, √′, n-th root′, ∂ₓ and ∂ᵧ of x ^ʳ y
-    Abstract/Series.agda, Series/{Base,Convergence,Ratio,Standard,Product}.agda -- M17a: partial sums Σ[< n ] f, Converges and IsAbsSummable with tail bounds, ratio and comparison tests, C * r ^ n and expTerm majorants, Cauchy product
+    Abstract/Series.agda, Series/{Base,Convergence,Ratio,Standard,Product}.agda -- M17a: partial sums Σ[< n ] f, Converges and IsAbsSummable with tail bounds, ratio and comparison tests, C * r ^ n and expTerm majorants, Cauchy product (and M18d weight/scaling helpers)
     Abstract/Trig.agda, Trig/{Structures,Properties,Lipschitz,Series}.agda, Trig/Series/{Terms,Binomial}.agda -- M17b: IsTrig and mkIsTrig, parity/double angle/bounds, 1-Lipschitz and uniform continuity, the power series model
-    Derivative/Trig.agda               -- M17c: sin′ = cos and cos′ = - sin for any IsTrig
+    Abstract/Derivative/Trig.agda      -- M17c: sin′ = cos and cos′ = - sin for any IsTrig
     Abstract/Trig/Pi/Interval.agda, Trig/Pi.agda, Trig/Series/{Bounds,Pi}.agda -- M17d: cos 2 < 0 in the model, sin ≥ 1/4 on [1, 2], - cos strictly increasing there, π/2 by exact-ivt, π and its laws, cos-pos, cos-ge
     Abstract/Trig/Tan/{Base,Derivative,Arctan}.agda, Trig/Tan/Arctan/Derivative.agda -- M17e: tan x p and the total tan⁺, tan′ = 1 + tan², strict increase on [- c , c], arctan by exact-ivt, its laws, arctan′ and uniform continuity
     Abstract/Trig/Arc.agda, Trig/Arc/{Base,Derivative}.agda -- M17f: sin strictly increasing on [- π/2 , π/2 ], arcsin = f⁻¹ and arccos = π/2 - arcsin with laws, uniform continuity, arcsin′ and arccos′ on [a, b] ⊂ (-1, 1)
-    Bishop/Instances/Trig.agda         -- M17g: sin, cos, π, tan, arctan, arcsin, arccos and their derivatives for Bishop's reals (Abstract/Trig/Series/Elementary supplies them abstractly)
+    Abstract/Trig/Series/Elementary.agda -- M17g: abstract instantiation of Trigs, Bounds, Pis, Tans, Arctans, Arcs and their derivatives
+    Bishop/Instances/Trig.agda         -- M17g: sin, cos, π, tan, arctan, arcsin, arccos and their derivatives for Bishop's reals (via Abstract/Trig/Series/Elementary)
     Abstract/PowerSeries/Sum.agda      -- M18a: total sum Σ∞ S of an IsAbsSummable series, its algebra (+, scalar, neg), congruence, interleaving zeros
     Abstract/PowerSeries/Shift.agda    -- M18b: summable-drop, summable-cons, Converges-pre (a series whose tail from k converges)
     Abstract/PowerSeries/Powers.agda   -- M18b: ∣ x ^ n ∣ ≤ K ^ n, bernoulli, the second-order remainder Rem and Rem-bound
     Abstract/PowerSeries/Entire.agda   -- M18b: IsEntire c, eval, deriv and integ of coefficients and their preservation of IsEntire, deriv (integ c) ≈ c
     Abstract/PowerSeries/Derivative.agda -- M18b: termwise derivative and antiderivative (IsDerivative on every [ l , u ])
+    Abstract/Exp/Series.agda           -- M18d: power-series exp = Σ∞ (expTerm-summable arch x), IsNaturalExp
     Abstract/Erf.agda                  -- M18c: gc, gcoef = interleave gc, erf₀ = eval (integ gcoef), erf = κ * erf₀ (κ * √π = 2), gauss, oddness, erf′ = κ exp (- x²), strict increase on [ l , u ] (l < u), uniform continuity
+    Abstract/Erf/Series.agda           -- M18e: abstract instantiation of Exps, Elementary, √π and Erfs
     Specification.agda                 -- M13d: ⌜_⌝ : ℚ → F, IsRationallyApproximable, IsCutValue, IsDedekindComplete (over stdlib ℚ)
     Specification/Cut.agda             -- M13d: IsCut on predicates of ℚ (no field)
     Specification/Bundles.agda         -- M13d: CauchyReals, DedekindReals
-    Bishop/Instances.agda              -- M13f: Bishop's ℝ as pseudo-order, lattice and ordered Heyting field (not re-exported by Data.Real.Bishop)
+    Bishop/Instances.agda              -- M13f/M15b/M17g/M18e: re-exports Bishop's ℝ instances (Order, Lattice, Field, Complete, Root, Trig, Erf; not re-exported by Data.Real.Bishop)
     Bishop/Instances/{Order,Lattice,Field,Complete}.agda -- M13f, M13d: the instances and their bundles (Complete: IsArchimedean, IsCauchyComplete, IsRationallyApproximable, cauchyReals)
     Bishop/Instances/Root.agda         -- M15b: √_, isSqrt, root n, isRoot n for Bishop's ℝ (from Abstract/Root/Existence)
+    Bishop/Instances/Erf.agda          -- M18e: exp, exp-series, isNaturalExp and erf (with laws and derivative) for Bishop's ℝ (via Abstract/Erf/Series)
   Reals/Instance/Setoids/
     NaturalNumbers.agda                -- NNO/PNNO for Setoids (absent upstream)
     Rationals.agda                     -- SetoidsQ: the rationals object of M4 in Setoids
@@ -591,7 +600,7 @@ for the generic rationals object Q of Setoids. Both completeness and approximati
 proved on the discrete cover of the stage, where a map may use a chosen representative's
 sequence: the limit of a regular sequence is M1's `limit`, and x is approximated by its own
 terms xₙ, each named in Q as (a − b) · 1/(d+1) (`Data.Real.Rational.Represent`). The Dedekind
-instance (countable choice) is not done. Timing: Cauchy 10 s under `+RTS -M2G`.
+instance (countable choice) is not done (in `Setoids 0ℓ 0ℓ`, cuts live in `Set₁`; see M20). Timing: Cauchy 10 s under `+RTS -M2G`.
 
 **M7 – Dedekind reals in a topos.** Given `Topos 𝒞` and an NNO, construct `R_D` as the
 subobject of `PQ × PQ` of two-sided cuts, define operations via the internal logic,
@@ -842,8 +851,8 @@ only the proofs and the definitions of the subobjects move.
 *Status: **done** (2026-12-20).* All six gaps of Logic.md §6 closed with no public type changes and zero reverts (full before/after line counts, timings, and peak RAM recorded in Logic.md §6; every touched module checks faster than baseline). Lifted `#⇔` into `OrderedField.Relations` (with `hiding (#⇔)` in `Reals/Instance/Setoids/External.agda`), removing `swap ^*` across `Integers`, `Rationals`, `Rationals/Ordered`, `Dedekind/Inverse`, `Cauchy/Order`, and `Universal/Subfield`; converted `Integers` (`<ₛ`, `≤ₛ′`, `#ₛ`), `Rationals` (`<ₛ`, `≟-split′`), `Rationals/Ordered` (`<ₛᴿ`), `Dedekind/Order` (`<-cotrans`), `Properties/Cauchy` (`loc`), `Cauchy/Order` (`opaque <ℝₛ` + `<ℝ-cotrans`), and `Dedekind/Rational` (`Lᵠ`, `Uᵠ`) to `Formula` + `sound`; converted `Extreme` (`sweep`, `hit`) and `Bridge` (`climb`, `≈-ind`) to `N-ind-⊨`. `make layout` and `make check` pass (`18m38s`, all `--safe`; `Everything.Categorical` 10.34 s / 1429 MiB warm, `Everything.Setoids` 21.5 s / 1748 MiB).
 
 **M12 – Library layout.** Separate the stdlib-based development from the categorical one,
-joined by the isomorphism in Setoids. Done after M11, so renames do not collide with proof
-changes. Pure renaming: no statement or proof changes.
+joined by the isomorphism in Setoids. Originally scheduled after M11, so renames do not collide with proof
+changes (actually completed 2026-12-06, before M11 on 2026-12-20). Pure renaming: no statement or proof changes.
 - *Stdlib side.* `Data/Real/Bishop/…`, `Data/Real/Rational.agda` and `Rational/Represent.agda`
   (formerly `Reals/Bishop/*`, `Reals/Rational*`). These import no `Categories.*`.
   The root name is a project prefix, since `Data.Real` may collide with a future stdlib
@@ -1477,9 +1486,9 @@ and `sin x ≤ x` are done abstractly. Lessons: `{- t}` starts a comment (write 
 integration theory, requested 2026-12-14. `erf x = κ · Σ (-1)ᵏ x²ᵏ⁺¹ / (k! (2k+1))` with
 `κ · √π = 2`: the antiderivative power series of the Gaussian, so `erf′ = κ exp (- x²)`
 comes from termwise differentiation. Over an Archimedean Cauchy-complete field with a
-lattice, in `Data/Real/Abstract`, under the M13 constraints. Types-first drafts of all three
-modules exist; each is imported by the index module `Abstract.agda` once its holes are filled
-(a, b, c are).
+lattice, in `Data/Real/Abstract`, under the M13 constraints. All five stages (a–e) are
+complete, hole-free, `--safe`, and wired into `Abstract.agda` (and `Bishop/Instances.agda`
+for e).
 
 Why a power-series layer first: M17 built sin and cos as hand-rolled series, and `Converges`
 is a relation (every statement carries "let `l` be the sum" and a `Converges-unique` call).
@@ -1514,9 +1523,10 @@ functions and the like.
   `erf-increasing : IsStrictlyIncreasing l u erf`; `erf-uc`.
 - Then `erf⁻¹` from M15a's inverse (`Abstract/Inverse`) as for arcsin, if wanted.
 
-*d. An abstract `exp`* (`Abstract/Exp/Series`, added 2026-12-14 after M18c). Bishop's ℝ has no
-`exp` instance (M17 needed none; the categorical side has `ExpAdd`/`ExpLower` for
-Dedekind only), and `Erfs` takes `exp`, `IsNaturalExp` and `exp-series` as parameters.
+*d. An abstract `exp`* (`Abstract/Exp/Series`, added 2026-12-14 after M18c; **done** 2026-12-20).
+At the time, `Data/Real/Bishop/Instances` had no stdlib-only `exp` instance (M17 needed none;
+`Reals/Instance/Setoids/BishopExp` wrapped the categorical `Analysis/Exp`, which works over any
+Cauchy-complete Archimedean field), and `Erfs` takes `exp`, `IsNaturalExp` and `exp-series` as parameters.
 Recommended: build them once for every Archimedean Cauchy-complete field rather than
 for Bishop alone, then instantiate (e).
 - `exp x = Σ∞ (expTerm-summable x)` (M18a's `Σ∞`), with `exp-series` by `Σ∞-conv`.
@@ -1608,8 +1618,8 @@ the prelude, and no milestone numbers.
   the Makefile, `scripts/m12-rename.py` and ChrisQs.md. Comment-only in `src` (no non-comment
   line differs). Descriptive uses ("the rationals object of M4") became module names. Local
   variables called `M3`, `M4`, `M5` in `Properties/ProductAssoc` are not milestones and were
-  kept. `make check` over the whole library was still running when committed; re-run it before
-  relying on this commit.
+  kept. `make check` over the whole library was still running when committed; subsequent
+  full `make check` runs passed (M19a, M20, M11).
 - *c. Logic tutorial.* New section or file (Logic.md §0, or `Tutorial.md`) that comes
   before the reference material. Contents: (i) a worked `1 + 1 ≈ 2` as an equation of maps
   `⊤ ⇒ N`, by PNNO recursion and β-laws with no forcing; (ii) a worked `∃ n. n + 1 ≈ 2`
@@ -1740,7 +1750,8 @@ against tens of seconds; see Performance.md), so plan for several modules per it
   elements) keeps it tractable; a deep-embedded internal type theory is out of scope.
 - **Universe levels.** `Setoids o ℓ` is not a topos without raising levels, so the
   Dedekind construction is not instantiated in `Setoids`; a topos instance (e.g.
-  presheaves) would be needed to exercise M7 concretely.
+  presheaves) would be needed to exercise M7 concretely. For the internal universal-property
+  characterisation (no universe jump inside `𝒞`), see M20 and `Universal.agda`.
 - **Performance.** agda-categories proofs are slow to check; keep modules small (see
   Performance.md); `--lossy-unification` is not used.
 - **Choice of minimal ambient structure.** The specification and M5–M6 use regular +

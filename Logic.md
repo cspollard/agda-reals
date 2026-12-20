@@ -246,7 +246,7 @@ Formula pilot: in Cauchy.agda the cuts are formulas,
 hand-written `φL`, `φU`, `φL-⇔`, `φU-⇔` and the component lemmas (`eqx`, `eqq`, `pg`, `pq`,
 `p₁`) are gone. `disj` is written in `do` style. The module is 46 lines shorter (626 to
 580) and faster, at 11.8 s and 1.48 GB against 15.2 s and 1.55 GB. `Formula.agda` itself
-was about 300 lines then; with the Heyting fragment and named variables it is about 500.
+was about 300 lines then; with the Heyting fragment and named variables it is 550.
 
 What did not get easier:
 - Variables are de Bruijn (`v₂` for g, `v₀` for n). Named binders would need automatic
@@ -462,8 +462,9 @@ available.
 ### 5.0 Which one to open
 
 Open **`Logic`** and nothing else, unless you need one of the two cases below. It is the
-entry point: 74 of the library's modules open `Logic regular extensive`, and only 5 also
-open `Formula` and 6 `Induction`. One `open import` gives you:
+entry point: 82 of the library's modules open `Logic regular extensive` (104 import it in
+total), 12 open `Formula` (22 import it in total, including qualified `import … as Formula`),
+and 6 open `Induction`. One `open import` gives you:
 
 | Comes with `Logic` | What it contains |
 |---|---|
@@ -634,12 +635,14 @@ No open gaps remain in this audit.
 | `Categories/Internal/Term.agda` | terms `Term V X` with variables `V`; over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
 | `Categories/Internal/Formula.agda` | contexts, `Formula`/`Fm`/`Fmᴴ`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-resp`, `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now`; comprehension `⟪_⟫`, `ρ⟪_⟫`, `⟪⟫-holds`, `⟪⟫-intro`, `⟪⟫-β` |
 | `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬`; `⊩-⁂` |
-| `Categories/Internal/Induction.agda` | induction on subobjects of N |
+| `Categories/Internal/Induction.agda` | induction on subobjects of N (`N-ind-⊩`, `N-ind-⊩₀`) and formulas (`N-ind-⊨`) |
 | `Categories/Internal/PowerObject.agda` | power objects `PX`, `∈ₚ`, comprehension; the Heyting structure they give |
 | `Categories/Internal/Sequence.agda` | sequence objects `X^N`, effective quotients, `CountableChoice` |
 | `Categories/Internal/Instance/Setoids.agda` | the Setoids model: forcing is membership (`⊩⇔∈`), discrete covers, `Setoids-Heyting` |
+| `Categories/Internal/Tutorial.agda` | checked examples accompanying [Tutorial.md](Tutorial.md) |
 | `Categories/Internal.agda` | index of the modules above (they are parameterised, so it does not re-export) |
-| `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, axioms in unpacked form |
+| `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, `#⇔` (in `Relations`), axioms in unpacked form |
+| `Categories/Object/Reals/Universal/Subfield{,/Base}.agda` | `Approxₛ` via `Formula`, `#ₐ⇔` via `OrderedField.Relations.#⇔`, Route B universal-property converses |
 | `Categories/Object/Reals/Analysis/Seq.agda` | sequences as evaluators: `Seq` (`mor`/`at`/`spec`), `_≈ˢ_`, `_≤ˢ_`, combinators, `≈-indˢ`, `≤-indˢ`, `ev`; ternary families `Tm` with `sub`, `bind` |
 
 References: Johnstone, *Elephant* A1.4 and D1.2; Mac Lane–Moerdijk, *Sheaves in Geometry

@@ -3,9 +3,11 @@
 ------------------------------------------------------------------------
 -- Bishop's reals as an instance of the abstract structures of
 -- Data.Real.Abstract: a pseudo-order with apartness, a pseudo-ordered
--- lattice (max, min), an ordered Heyting field, and Archimedean, Cauchy
--- complete and rationally approximable (CauchyReals).  Not re-exported from
--- Data.Real.Bishop, which stays import-light.
+-- lattice (max, min), an ordered Heyting field, Archimedean, Cauchy
+-- complete and rationally approximable (CauchyReals), square and n-th
+-- roots (Root), trigonometry (Trig), and the power-series exponential and
+-- error function (Erf).  Not re-exported from Data.Real.Bishop, which
+-- stays import-light.
 ------------------------------------------------------------------------
 
 module Data.Real.Bishop.Instances where
