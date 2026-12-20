@@ -1726,6 +1726,16 @@ functoriality and naturality for free; the standard records kept as thin wrapper
   rings unless that is extended.
 - *Decision gate:* stop and report; do not convert the hierarchy without sign-off.
 *Done when* the pilot is measured and a recommendation is written here.
+*Status: **pilot done** (2026-12-20, on branch `dev/lawvere`); stopped at decision gate (no production hierarchy converted).*
+Seven `--without-K --safe` modules under `src/Categories/Object/Algebra/Pilot/` (zero warnings, holes, or forbidden tokens; `make layout` passed; production files and `Everything/*` untouched). Fresh checks (`+RTS -M2G -c -s -RTS --safe`, cold `.agdai`):
+- Baseline `Categories/Object/CommutativeRing.agda`: 437 LOC, 3.91 s, 398 MiB (252.0 MB max res).
+- Pilot A — layered Yoneda / elementwise-first: `Pilot/Layered` 476 LOC, 4.23 s, 450 MiB (247.7 MB max res); `Pilot/LayeredIrrel` 233 LOC, 2.62 s, 317 MiB (167.0 MB max res; omits `homRing`, `toIs*`, `fromIs*`, and homs).
+- Pilot B — syntactic equational / Lawvere-style framework: `Pilot/Theory` 362 LOC, 2.95 s, 292 MiB (177.3 MB max res); `Pilot/Functorial` 211 LOC, 3.59 s, 353 MiB (254.7 MB max res); `Pilot/Examples` 423 LOC, 3.41 s, 368 MiB (222.4 MB max res); `Pilot/Wrappers` 357 LOC, 4.55 s, 440 MiB (287.3 MB max res); `Pilot/TheoryIrrel` 114 LOC, 3.10 s, 385 MiB (198.6 MB max res).
+Key findings:
+1. `agda-categories` 0.3.0's `Categories.Theory.Lawvere` ships only the semantic interface (`Identity`/`Triv`), with no syntactic presentation builder and no model-category/hom infrastructure.
+2. `.irrelevant` law fields give `refl` proof-erasure (`trivialRing₁ ≡ trivialRing₂`, `ℤ-modelᴵ₁ ≡ ℤ-modelᴵ₂`) with negligible standalone speedup, but under `--safe` (no `--irrelevant-projections`) they cannot be projected into relevant `agda-categories`/`stdlib` records (`IsMonoid`, `IsCommutativeRing`, `CommutativeRingᴬ`).
+3. Pilot B (`Theory` + `Functorial`, 573 LOC) gives naturality, the Yoneda bridge, `Model⇒`, `Models T`, `forget`, and `CartesianF` `liftModels` for free, but `Examples` + `Wrappers` add 780 LOC due to `X ^ 2 = X × (X × ⊤)` mismatching `X × X`, `Fin`-indexed terms under `mapTerm`, and `_^_` non-injectivity — and equational/Lawvere theories stop at rings before `OrderedField`.
+*Recommendation:* do **not** convert the production hierarchy to `EqTheory` / `Categories.Theory.Lawvere`, and do **not** use `.irrelevant` on core algebraic law fields. If layering / elementwise-first declarations are wanted, adopt **Pilot A (`Layered`, relevant law fields)** — or leave `CommutativeRing.agda` as-is until additional equational structures (e.g. semirings, modules) are needed.
 
 **Unattended-run rules (M16, M17; the user's decisions of 2026-12-12).**
 - Commit and push to `main` after each stage that passes `make check` and `make layout`.
