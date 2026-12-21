@@ -39,7 +39,7 @@ open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRin
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Category.Equivalence using (StrongEquivalence)
-open import Categories.Functor using (Functor)
+open import Categories.Functor using (Functor; _∘F_)
 open import Categories.NaturalTransformation.NaturalIsomorphism using (niHelper)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 open import Categories.Morphism.Reasoning 𝒞
@@ -312,31 +312,32 @@ private
         f-lt → preserves-rel (id⇒ {M = M}) f-lt
     }
 
-  field-round : ∀ (F : OrderedField) → OrderedField⇒ (fromModel (Functor.F₀ ToModels F)) F
+  -- Typed directly, with the equations given by hand: reusing the proofs
+  -- of id⇒ᴼ {F} would compare the ring of F with the ring fromElementLaws
+  -- builds from toModel F, which fails only after unfolding all of it.
+  field-round : ∀ (F : OrderedField) → OrderedField⇒ (Functor.F₀ (FromModels ∘F ToModels) F) F
   field-round F = record
     { ring⇒       = record
         { arr           = id
-        ; preserves-add = CommutativeRing⇒.preserves-add R⇒
-        ; preserves-mul = CommutativeRing⇒.preserves-mul R⇒
-        ; preserves-0   = CommutativeRing⇒.preserves-0 R⇒
-        ; preserves-1   = CommutativeRing⇒.preserves-1 R⇒
+        ; preserves-add = idOp 2 Equiv.refl
+        ; preserves-mul = idOp 2 Equiv.refl
+        ; preserves-0   = idOp 0 Equiv.refl ○ identityʳ
+        ; preserves-1   = idOp 0 Equiv.refl ○ identityʳ
         }
-    ; preserves-< = OrderedField⇒.preserves-< (id⇒ᴼ {F})
+    ; preserves-< = λ p → ⊩-resp-≈ (⟨⟩-cong₂ (⟺ identityˡ) (⟺ identityˡ)) p
     }
-    where R⇒ = OrderedField⇒.ring⇒ (id⇒ᴼ {F})
 
-  field-round⁻¹ : ∀ (F : OrderedField) → OrderedField⇒ F (fromModel (Functor.F₀ ToModels F))
+  field-round⁻¹ : ∀ (F : OrderedField) → OrderedField⇒ F (Functor.F₀ (FromModels ∘F ToModels) F)
   field-round⁻¹ F = record
     { ring⇒       = record
         { arr           = id
-        ; preserves-add = CommutativeRing⇒.preserves-add R⇒
-        ; preserves-mul = CommutativeRing⇒.preserves-mul R⇒
-        ; preserves-0   = CommutativeRing⇒.preserves-0 R⇒
-        ; preserves-1   = CommutativeRing⇒.preserves-1 R⇒
+        ; preserves-add = idOp 2 Equiv.refl
+        ; preserves-mul = idOp 2 Equiv.refl
+        ; preserves-0   = idOp 0 Equiv.refl ○ identityʳ
+        ; preserves-1   = idOp 0 Equiv.refl ○ identityʳ
         }
-    ; preserves-< = OrderedField⇒.preserves-< (id⇒ᴼ {F})
+    ; preserves-< = λ p → ⊩-resp-≈ (⟨⟩-cong₂ (⟺ identityˡ) (⟺ identityˡ)) p
     }
-    where R⇒ = OrderedField⇒.ring⇒ (id⇒ᴼ {F})
 
 OrderedFields≃Models : StrongEquivalence OrderedFields (Models OrderedFieldT)
 OrderedFields≃Models = record
