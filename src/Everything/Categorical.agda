@@ -10,6 +10,7 @@ module Everything.Categorical where
 
 import Categories.Internal
 import Categories.Object.Algebra
+import Categories.Object.Algebra.Pilot
 import Categories.Object.Numbers
 import Categories.Object.Reals.Specification
 import Categories.Object.Reals.Construction
