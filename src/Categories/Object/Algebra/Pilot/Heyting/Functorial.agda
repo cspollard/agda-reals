@@ -1,10 +1,11 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- Functoriality for free: every Heyting functor (a cartesian functor
--- with subobject lifting preserving ^*, ⊤, ⊥, ∧, ∨, ⇨, ∃, ∀, Eq)
--- lifts models and homomorphisms of any Heyting theory T, yielding a
--- functor Models C T → Models D T.
+-- Functoriality for free: every coherent functor (a cartesian functor
+-- with subobject lifting preserving ^*, ⊤, ⊥, ∧, ∨, ∃, Eq) lifts models
+-- and homomorphisms of any coherent theory T, and every Heyting functor
+-- (additionally preserving ⇨ and ∀) those of any Heyting theory,
+-- yielding a functor Models C T → Models D T.
 --
 -- Split for speed: HeytingFunctor (the categories and functors), Functorial.Terms
 -- (context isomorphisms, term lifting), Functorial.Forcing (⊩-lift).
@@ -35,6 +36,7 @@ import Categories.Morphism.Reasoning as MR
 open import Categories.Internal.Subobject.Heyting as HSub using ()
 open import Categories.Object.Algebra.Pilot.Heyting.Syntax
 import Categories.Object.Algebra.Pilot.Heyting.Semantics as Sem
+import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
 
 open Equivalence using (to; from)
 
@@ -42,22 +44,29 @@ open import Categories.Object.Algebra.Pilot.Heyting.HeytingFunctor public
 import Categories.Object.Algebra.Pilot.Heyting.Functorial.Terms as Terms
 import Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing as Forcing
 
+-- Lifting along a coherent functor, for the fragment fr of the theories
+-- and evidence fe that the functor respects it (cohᶠ, or heyᶠ for a
+-- Heyting functor's extra preservation).
 module Lift
   {o ℓ e o′ ℓ′ e′ : Level}
-  (C : HeytingCategory o ℓ e)
-  (D : HeytingCategory o′ ℓ′ e′)
-  (HF : HeytingF C D) where
+  (C : CoherentCategory o ℓ e)
+  (D : CoherentCategory o′ ℓ′ e′)
+  (HF : CoherentF C D)
+  (fr : HFrag)
+  {evC : Core.Ev (CoherentCategory.regular C) (CoherentCategory.extensive C) fr}
+  {evD : Core.Ev (CoherentCategory.regular D) (CoherentCategory.extensive D) fr}
+  (fe : FEv HF evC evD) where
 
   private
-    module C   = HeytingCategory C
-    module D   = HeytingCategory D
+    module C   = CoherentCategory C
+    module D   = CoherentCategory D
     module PC  = BinaryProducts C.products
     module PD  = BinaryProducts D.products
     module TC  = Terminal C.terminal
     module TD  = Terminal D.terminal
-    module HF  = HeytingF HF
-    module MC  = Sem C.regular C.extensive C.heyting
-    module MD  = Sem D.regular D.extensive D.heyting
+    module HF  = CoherentF HF
+    module MC  = Sem C.regular C.extensive fr evC
+    module MD  = Sem D.regular D.extensive fr evD
     module DC  = MR D.U
 
   open Category D.U using (Obj; _⇒_; _≈_; _∘_; id; assoc; sym-assoc; identityˡ; identityʳ; module HomReasoning)
@@ -65,12 +74,12 @@ module Lift
   open DC
 
   open Terms C D HF public
-  open Forcing C D HF public
+  open Forcing C D HF using (⊩-lift)
 
   ----------------------------------------------------------------------
   -- Lifting models, homomorphisms, and the functor Models C T → Models D T
 
-  liftModel : ∀ {T} → MC.Model T → MD.Model T
+  liftModel : ∀ {T : HTheory fr} → MC.Model T → MD.Model T
   liftModel {T} M = record
     { struct    = liftStruct (MC.struct M)
     ; satisfies = λ a →
@@ -78,12 +87,12 @@ module Lift
             A = MD.⟦ ant T a ⟧ₕ (liftStruct S)
             B = MD.⟦ cons T a ⟧ₕ (liftStruct S)
         in MD.⊩⇒≤ {φ = A} {B}
-             (from (⊩-lift S (cons T a) (MD.ιₛ A))
+             (from (⊩-lift fe S (cons T a) (MD.ιₛ A))
                (MD.⊩-≤ (HF.mapSub-≤ (MC.satisfies M a))
-                 (to (⊩-lift S (ant T a) (MD.ιₛ A)) (MD.⊩-ι A))))
+                 (to (⊩-lift fe S (ant T a) (MD.ιₛ A)) (MD.⊩-ι A))))
     }
 
-  liftHom : ∀ {T} {M N : MC.Model T} → MC.Model⇒ M N → MD.Model⇒ (liftModel M) (liftModel N)
+  liftHom : ∀ {T : HTheory fr} {M N : MC.Model T} → MC.Model⇒ M N → MD.Model⇒ (liftModel M) (liftModel N)
   liftHom {T} {M} {N} f = record
     { arr          = HF.F₁ (MC.arr f)
     ; preserves-op = λ o →
@@ -122,7 +131,7 @@ module Lift
                          (to (MD.⊩-^* pX {HF.mapSub Rₘ}) (MD.⊩-ι (pX MD.^* HF.mapSub Rₘ)))))))))
     }
 
-  liftModels : (T : HTheory) → Functor (MC.Models T) (MD.Models T)
+  liftModels : (T : HTheory fr) → Functor (MC.Models T) (MD.Models T)
   liftModels T = record
     { F₀           = liftModel
     ; F₁           = liftHom
@@ -132,3 +141,19 @@ module Lift
     }
 
 
+
+-- The two instances.
+module Coherent
+  {o ℓ e o′ ℓ′ e′ : Level}
+  (C : CoherentCategory o ℓ e)
+  (D : CoherentCategory o′ ℓ′ e′)
+  (HF : CoherentF C D) =
+  Lift C D HF coh cohᶠ
+
+module Heyting
+  {o ℓ e o′ ℓ′ e′ : Level}
+  (C : HeytingCategory o ℓ e)
+  (D : HeytingCategory o′ ℓ′ e′)
+  (HF : HeytingF C D) =
+  Lift (HeytingCategory.coherent C) (HeytingCategory.coherent D) (HeytingF.coherentF HF)
+       hey (heyᶠ (HeytingF.ext HF))

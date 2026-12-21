@@ -26,7 +26,8 @@ import Categories.Morphism.Reasoning as MR
 
 open import Categories.Internal.Subobject.Heyting as HSub using ()
 open import Categories.Object.Algebra.Pilot.Heyting.Syntax
-import Categories.Object.Algebra.Pilot.Heyting.Semantics as Sem
+import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Subobject.Heyting as HSub using ()
 
 open Equivalence using (to; from)
 
@@ -35,20 +36,20 @@ import Categories.Object.Algebra.Pilot.Heyting.Functorial.Terms as Terms
 
 module Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing
   {o ℓ e o′ ℓ′ e′ : Level}
-  (C : HeytingCategory o ℓ e)
-  (D : HeytingCategory o′ ℓ′ e′)
-  (HF : HeytingF C D) where
+  (C : CoherentCategory o ℓ e)
+  (D : CoherentCategory o′ ℓ′ e′)
+  (HF : CoherentF C D) where
 
   private
-    module C   = HeytingCategory C
-    module D   = HeytingCategory D
+    module C   = CoherentCategory C
+    module D   = CoherentCategory D
     module PC  = BinaryProducts C.products
     module PD  = BinaryProducts D.products
     module TC  = Terminal C.terminal
     module TD  = Terminal D.terminal
-    module HF  = HeytingF HF
-    module MC  = Sem C.regular C.extensive C.heyting
-    module MD  = Sem D.regular D.extensive D.heyting
+    module HF  = CoherentF HF
+    module MC  = Core C.regular C.extensive
+    module MD  = Core D.regular D.extensive
     module DC  = MR D.U
 
   open Category D.U using (Obj; _⇒_; _≈_; _∘_; id; assoc; sym-assoc; identityˡ; identityʳ; module HomReasoning)
@@ -78,10 +79,10 @@ module Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing
 
   open HFm using () renaming (rel to relₕ)
 
-  Lift⊩ : ∀ {s} (S : MC.Struct s) {n} → HFm s n → Set _
-  Lift⊩ S {n} φ = ∀ {Γ} (a : Γ ⇒ MD.⟦ MD.Xs (HF.F₀ (MC.Carrier S)) n ⟧ᶜ) →
-    a MD.⊩ MD.⟦ φ ⟧ₕ (liftStruct S)
-    ⇔ (_≅_.to (ctx-iso (MC.Carrier S) n) ∘ a) MD.⊩ HF.mapSub (MC.⟦ φ ⟧ₕ S)
+  Lift⊩ : ∀ {s fr} → MC.Ev fr → MD.Ev fr → (S : MC.Struct s) {n : ℕ} → HFm s fr n → Set _
+  Lift⊩ evC evD S {n} φ = ∀ {Γ} (a : Γ ⇒ MD.⟦ MD.Xs (HF.F₀ (MC.Carrier S)) n ⟧ᶜ) →
+    a MD.⊩ MD.subᴴ (liftStruct S) evD φ
+    ⇔ (_≅_.to (ctx-iso (MC.Carrier S) n) ∘ a) MD.⊩ HF.mapSub (MC.subᴴ S evC φ)
 
   ∧-core : ∀ {W W′} (p : W′ ⇒ HF.F₀ W) {A B : MC.Sub W} {A′ B′ : MD.Sub W′} →
     (∀ {Γ} (a : Γ ⇒ W′) → a MD.⊩ A′ ⇔ (p ∘ a) MD.⊩ HF.mapSub A) →
@@ -102,7 +103,7 @@ module Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing
         in from (MD.⊩-∧ {φ = A′} {B′}) (from (ih₁ a) h₁ , from (ih₂ a) h₂))
 
 
-  ⊩-lift-∧ : ∀ {s} (S : MC.Struct s) {n} (φ ψ : HFm s n) → Lift⊩ S φ → Lift⊩ S ψ → Lift⊩ S (φ ∧ₕ ψ)
+  ⊩-lift-∧ : ∀ {s fr} {evC : MC.Ev fr} {evD : MD.Ev fr} (S : MC.Struct s) {n} (φ ψ : HFm s fr n) → Lift⊩ evC evD S φ → Lift⊩ evC evD S ψ → Lift⊩ evC evD S (φ ∧ₕ ψ)
   ⊩-lift-∧ S {n} φ ψ ih₁ ih₂ = ∧-core (_≅_.to (ctx-iso (MC.Carrier S) n)) ih₁ ih₂
 
   ∨-core : ∀ {W W′} (p : W′ ⇒ HF.F₀ W) {A B : MC.Sub W} {A′ B′ : MD.Sub W′} →
@@ -128,45 +129,17 @@ module Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing
                 , from (ih₂ _) (MD.⊩-resp-≈ assoc r)))
 
 
-  ⊩-lift-∨ : ∀ {s} (S : MC.Struct s) {n} (φ ψ : HFm s n) → Lift⊩ S φ → Lift⊩ S ψ → Lift⊩ S (φ ∨ₕ ψ)
+  ⊩-lift-∨ : ∀ {s fr} {evC : MC.Ev fr} {evD : MD.Ev fr} (S : MC.Struct s) {n} (φ ψ : HFm s fr n) → Lift⊩ evC evD S φ → Lift⊩ evC evD S ψ → Lift⊩ evC evD S (φ ∨ₕ ψ)
   ⊩-lift-∨ S {n} φ ψ ih₁ ih₂ = ∨-core (_≅_.to (ctx-iso (MC.Carrier S) n)) ih₁ ih₂
 
-  ⇒-core : ∀ {W W′} (p : W′ ⇒ HF.F₀ W) {A B : MC.Sub W} {A′ B′ : MD.Sub W′} →
-    (∀ {Γ} (a : Γ ⇒ W′) → a MD.⊩ A′ ⇔ (p ∘ a) MD.⊩ HF.mapSub A) →
-    (∀ {Γ} (a : Γ ⇒ W′) → a MD.⊩ B′ ⇔ (p ∘ a) MD.⊩ HF.mapSub B) →
-    ∀ {Γ} (a : Γ ⇒ W′) → a MD.⊩ (A′ MD.⇨ₛ B′) ⇔ (p ∘ a) MD.⊩ HF.mapSub (A MC.⇨ₛ B)
-  ⇒-core p {A} {B} {A′} {B′} ih₁ ih₂ a =
-    let FA = HF.mapSub A
-        FB = HF.mapSub B
-    in mk⇔
-      (λ h →
-        MD.⊩-≅ {φ = FA MD.⇨ₛ FB} {HF.mapSub (A MC.⇨ₛ B)}
-          (MD.≅ₛ-sym {x = HF.mapSub (A MC.⇨ₛ B)} {FA MD.⇨ₛ FB} (HF.mapSub-⇨ A B))
-          (from (MD.⊩-⇨ {φ = FA} {FB}) λ k x →
-            MD.⊩-resp-≈ sym-assoc
-              (to (ih₂ (a ∘ k))
-                (to (MD.⊩-⇨ {φ = A′} {B′}) h k
-                  (from (ih₁ (a ∘ k)) (MD.⊩-resp-≈ assoc x))))))
-      (λ h →
-        from (MD.⊩-⇨ {φ = A′} {B′}) λ k x →
-          from (ih₂ (a ∘ k))
-            (MD.⊩-resp-≈ assoc
-              (to (MD.⊩-⇨ {φ = FA} {FB})
-                (MD.⊩-≅ {φ = HF.mapSub (A MC.⇨ₛ B)} {FA MD.⇨ₛ FB} (HF.mapSub-⇨ A B) h) k
-                (MD.⊩-resp-≈ sym-assoc (to (ih₁ (a ∘ k)) x)))))
-
-
-  ⊩-lift-⇒ : ∀ {s} (S : MC.Struct s) {n} (φ ψ : HFm s n) → Lift⊩ S φ → Lift⊩ S ψ → Lift⊩ S (φ ⇒ₕ ψ)
-  ⊩-lift-⇒ S {n} φ ψ ih₁ ih₂ = ⇒-core (_≅_.to (ctx-iso (MC.Carrier S) n)) ih₁ ih₂
-
-  ⊩-lift-∃ : ∀ {s} (S : MC.Struct s) {n} (φ : HFm s (suc n)) → Lift⊩ S φ → Lift⊩ S (∃ₕ φ)
-  ⊩-lift-∃ S {n} φ ih₁ a =
+  ⊩-lift-∃ : ∀ {s fr} {evC : MC.Ev fr} {evD : MD.Ev fr} (S : MC.Struct s) {n} (φ : HFm s fr (suc n)) → Lift⊩ evC evD S φ → Lift⊩ evC evD S (∃ₕ φ)
+  ⊩-lift-∃ {evC = evC} {evD = evD} S {n} φ ih₁ a =
     let X  = MC.Carrier S
         e₁ = ctx-iso X (suc n)
         e₂ = ctx-iso X n
         sq = ctx-wk X n
-        A  = MC.⟦ φ ⟧ₕ S
-        A′ = MD.⟦ φ ⟧ₕ (liftStruct S)
+        A  = MC.subᴴ S evC φ
+        A′ = MD.subᴴ (liftStruct S) evD φ
         FA = HF.mapSub A
     in mk⇔
       (λ h →
@@ -188,36 +161,6 @@ module Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing
             f′-eq = cancel-to e₂ (pullˡ (⟺ sq) ○ pullʳ to-b′ ○ eq ○ assoc)
         in from (MD.⊩-∃ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′})
              (c , b′ , f′-eq , from (ih₁ b′) (MD.⊩-resp-≈ (⟺ to-b′) bφ)))
-
-  ⊩-lift-∀ : ∀ {s} (S : MC.Struct s) {n} (φ : HFm s (suc n)) → Lift⊩ S φ → Lift⊩ S (∀ₕ φ)
-  ⊩-lift-∀ S {n} φ ih₁ a =
-    let X  = MC.Carrier S
-        e₁ = ctx-iso X (suc n)
-        e₂ = ctx-iso X n
-        sq = ctx-wk X n
-        A  = MC.⟦ φ ⟧ₕ S
-        A′ = MD.⟦ φ ⟧ₕ (liftStruct S)
-        FA = HF.mapSub A
-    in mk⇔
-      (λ h →
-        MD.⊩-≅ {φ = MD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA} {HF.mapSub (MC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)}
-          (MD.≅ₛ-sym {x = HF.mapSub (MC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)} {MD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA}
-            (HF.mapSub-∀ (MC.wk {X = X} (MC.Xs X n)) A))
-          (from (MD.⊩-∀ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) {FA}) λ g b eq →
-            let b′ = _≅_.from e₁ ∘ b
-                to-b′ : _≅_.to e₁ ∘ b′ ≈ b
-                to-b′ = pullˡ (Iso.isoˡ (_≅_.iso e₁)) ○ identityˡ
-                f′-eq = cancel-to e₂ (pullˡ (⟺ sq) ○ pullʳ to-b′ ○ eq ○ assoc)
-            in MD.⊩-resp-≈ to-b′ (to (ih₁ b′)
-                 (to (MD.⊩-∀ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′}) h g b′ f′-eq))))
-      (λ h →
-        from (MD.⊩-∀ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′}) λ g b′ eq →
-          from (ih₁ b′)
-            (to (MD.⊩-∀ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) {FA})
-              (MD.⊩-≅ {φ = HF.mapSub (MC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)} {MD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA}
-                (HF.mapSub-∀ (MC.wk {X = X} (MC.Xs X n)) A) h)
-              g (_≅_.to e₁ ∘ b′)
-              (pullˡ sq ○ pullʳ eq ○ sym-assoc)))
 
   ≐-core : ∀ {W X W′} (p : W′ ⇒ HF.F₀ W) (u v : W C.⇒ X) (u′ v′ : W′ ⇒ HF.F₀ X) →
            u′ ≈ HF.F₁ u ∘ p → v′ ≈ HF.F₁ v ∘ p →
@@ -258,7 +201,7 @@ module Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing
                     (HF.mapSub-^* st (MC.Eqₛ X)) h))))))
 
 
-  ⊩-lift-≐ : ∀ {s} (S : MC.Struct s) {n} (s′ t : HTerm s n) → Lift⊩ S (s′ ≐ₕ t)
+  ⊩-lift-≐ : ∀ {s fr} {evC : MC.Ev fr} {evD : MD.Ev fr} (S : MC.Struct s) {n} (s′ t : HTerm s n) → Lift⊩ evC evD S (_≐ₕ_ {fr = fr} s′ t)
   ⊩-lift-≐ S {n} s t =
     ≐-core (_≅_.to (ctx-iso (MC.Carrier S) n))
       MC.⟦ MC.termᶠ S s ⟧ᵗ MC.⟦ MC.termᶠ S t ⟧ᵗ
@@ -307,25 +250,103 @@ module Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing
       xsC = MC.⟨⟩ᵗˢ (MC.termsᶠ S ts) MC.idᵉ
       xsD = MD.⟨⟩ᵗˢ (MD.termsᶠ (liftStruct S) ts) MD.idᵉ
 
-  ⊩-lift-rel : ∀ {s} (S : MC.Struct s) {n} (r : Rel s) (ts : Vec (HTerm s n) (relArity s r)) → Lift⊩ S (relₕ r ts)
+  ⊩-lift-rel : ∀ {s fr} {evC : MC.Ev fr} {evD : MD.Ev fr} (S : MC.Struct s) {n} (r : Rel s) (ts : Vec (HTerm s n) (relArity s r)) → Lift⊩ evC evD S (relₕ {fr = fr} r ts)
   ⊩-lift-rel {s} S {n} r ts =
     rel-core (_≅_.to (ctx-iso (MC.Carrier S) n)) (_≅_.to (pow-iso (MC.Carrier S) (relArity s r)))
       MC.⟦ MC.tupleᵗ (MC.termsᶠ S ts) ⟧ᵗ MD.⟦ MD.tupleᵗ (MD.termsᶠ (liftStruct S) ts) ⟧ᵗ
       (MC.Struct.rel S r) (rel-eq S ts)
 
-  ⊩-lift : ∀ {s} (S : MC.Struct s) {n} (φ : HFm s n) → Lift⊩ S φ
-  ⊩-lift S ⊤ₕ a = mk⇔
+
+  ----------------------------------------------------------------------
+  -- The Heyting connectives: ⇒ and ∀ need the extra preservation.
+
+  module Hey {hC : HSub.HeytingSubobjects C.regular C.extensive}
+             {hD : HSub.HeytingSubobjects D.regular D.extensive}
+             (ext′ : HeytingExt HF hC hD) where
+    private
+      module HC  = HSub.HeytingSubobjects-Properties C.regular C.extensive hC
+      module HD  = HSub.HeytingSubobjects-Properties D.regular D.extensive hD
+      module SC  = HSub.HeytingSubobjects hC
+      module SD  = HSub.HeytingSubobjects hD
+      module ext = HeytingExt ext′
+
+    ⇒-core : ∀ {W W′} (p : W′ ⇒ HF.F₀ W) {A B : MC.Sub W} {A′ B′ : MD.Sub W′} →
+      (∀ {Γ} (a : Γ ⇒ W′) → a MD.⊩ A′ ⇔ (p ∘ a) MD.⊩ HF.mapSub A) →
+      (∀ {Γ} (a : Γ ⇒ W′) → a MD.⊩ B′ ⇔ (p ∘ a) MD.⊩ HF.mapSub B) →
+      ∀ {Γ} (a : Γ ⇒ W′) → a MD.⊩ (A′ HD.⇨ₛ B′) ⇔ (p ∘ a) MD.⊩ HF.mapSub (A HC.⇨ₛ B)
+    ⇒-core p {A} {B} {A′} {B′} ih₁ ih₂ a =
+      let FA = HF.mapSub A
+          FB = HF.mapSub B
+      in mk⇔
+        (λ h →
+          MD.⊩-≅ {φ = FA HD.⇨ₛ FB} {HF.mapSub (A HC.⇨ₛ B)}
+            (MD.≅ₛ-sym {x = HF.mapSub (A HC.⇨ₛ B)} {FA HD.⇨ₛ FB} (ext.mapSub-⇨ A B))
+            (from (HD.⊩-⇨ {φ = FA} {FB}) λ k x →
+              MD.⊩-resp-≈ sym-assoc
+                (to (ih₂ (a ∘ k))
+                  (to (HD.⊩-⇨ {φ = A′} {B′}) h k
+                    (from (ih₁ (a ∘ k)) (MD.⊩-resp-≈ assoc x))))))
+        (λ h →
+          from (HD.⊩-⇨ {φ = A′} {B′}) λ k x →
+            from (ih₂ (a ∘ k))
+              (MD.⊩-resp-≈ assoc
+                (to (HD.⊩-⇨ {φ = FA} {FB})
+                  (MD.⊩-≅ {φ = HF.mapSub (A HC.⇨ₛ B)} {FA HD.⇨ₛ FB} (ext.mapSub-⇨ A B) h) k
+                  (MD.⊩-resp-≈ sym-assoc (to (ih₁ (a ∘ k)) x)))))
+
+
+    ⊩-lift-⇒ : ∀ {s} (S : MC.Struct s) {n} (φ ψ : HFm s hey n) → Lift⊩ (MC.heyᵉ hC) (MD.heyᵉ hD) S φ → Lift⊩ (MC.heyᵉ hC) (MD.heyᵉ hD) S ψ → Lift⊩ (MC.heyᵉ hC) (MD.heyᵉ hD) S (φ ⇒ₕ ψ)
+    ⊩-lift-⇒ S {n} φ ψ ih₁ ih₂ = ⇒-core (_≅_.to (ctx-iso (MC.Carrier S) n)) ih₁ ih₂
+
+
+    ⊩-lift-∀ : ∀ {s} (S : MC.Struct s) {n} (φ : HFm s hey (suc n)) → Lift⊩ (MC.heyᵉ hC) (MD.heyᵉ hD) S φ → Lift⊩ (MC.heyᵉ hC) (MD.heyᵉ hD) S (∀ₕ φ)
+    ⊩-lift-∀ S {n} φ ih₁ a =
+      let X  = MC.Carrier S
+          e₁ = ctx-iso X (suc n)
+          e₂ = ctx-iso X n
+          sq = ctx-wk X n
+          A  = MC.subᴴ S (MC.heyᵉ hC) φ
+          A′ = MD.subᴴ (liftStruct S) (MD.heyᵉ hD) φ
+          FA = HF.mapSub A
+      in mk⇔
+        (λ h →
+          MD.⊩-≅ {φ = SD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA} {HF.mapSub (SC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)}
+            (MD.≅ₛ-sym {x = HF.mapSub (SC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)} {SD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA}
+              (ext.mapSub-∀ (MC.wk {X = X} (MC.Xs X n)) A))
+            (from (HD.⊩-∀ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) {FA}) λ g b eq →
+              let b′ = _≅_.from e₁ ∘ b
+                  to-b′ : _≅_.to e₁ ∘ b′ ≈ b
+                  to-b′ = pullˡ (Iso.isoˡ (_≅_.iso e₁)) ○ identityˡ
+                  f′-eq = cancel-to e₂ (pullˡ (⟺ sq) ○ pullʳ to-b′ ○ eq ○ assoc)
+              in MD.⊩-resp-≈ to-b′ (to (ih₁ b′)
+                   (to (HD.⊩-∀ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′}) h g b′ f′-eq))))
+        (λ h →
+          from (HD.⊩-∀ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′}) λ g b′ eq →
+            from (ih₁ b′)
+              (to (HD.⊩-∀ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) {FA})
+                (MD.⊩-≅ {φ = HF.mapSub (SC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)} {SD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA}
+                  (ext.mapSub-∀ (MC.wk {X = X} (MC.Xs X n)) A) h)
+                g (_≅_.to e₁ ∘ b′)
+                (pullˡ sq ○ pullʳ eq ○ sym-assoc)))
+
+
+
+  ----------------------------------------------------------------------
+  -- Forcing preservation for every formula of the fragment
+
+  ⊩-lift : ∀ {s fr} {evC : MC.Ev fr} {evD : MD.Ev fr} → FEv HF evC evD →
+           ∀ (S : MC.Struct s) {n} (φ : HFm s fr n) → Lift⊩ evC evD S φ
+  ⊩-lift fe S ⊤ₕ a = mk⇔
     (λ _ → MD.⊩-≅ {φ = MD.⊤ₛ} {HF.mapSub MC.⊤ₛ} (MD.≅ₛ-sym {x = HF.mapSub MC.⊤ₛ} {MD.⊤ₛ} HF.mapSub-⊤) MD.⊩-⊤)
     (λ _ → MD.⊩-⊤)
-  ⊩-lift S ⊥ₕ a = mk⇔
+  ⊩-lift fe S ⊥ₕ a = mk⇔
     (λ h → MD.⊩-≅ {φ = MD.⊥ₛ} {HF.mapSub MC.⊥ₛ} (MD.≅ₛ-sym {x = HF.mapSub MC.⊥ₛ} {MD.⊥ₛ} HF.mapSub-⊥)
              (MD.⊩-initial (to MD.⊩-⊥ h)))
     (λ h → from MD.⊩-⊥ (to MD.⊩-⊥ (MD.⊩-≅ {φ = HF.mapSub MC.⊥ₛ} {MD.⊥ₛ} HF.mapSub-⊥ h)))
-  ⊩-lift S (φ ∧ₕ ψ) = ⊩-lift-∧ S φ ψ (⊩-lift S φ) (⊩-lift S ψ)
-  ⊩-lift S (φ ∨ₕ ψ) = ⊩-lift-∨ S φ ψ (⊩-lift S φ) (⊩-lift S ψ)
-  ⊩-lift S (φ ⇒ₕ ψ) = ⊩-lift-⇒ S φ ψ (⊩-lift S φ) (⊩-lift S ψ)
-  ⊩-lift S (∃ₕ φ) = ⊩-lift-∃ S φ (⊩-lift S φ)
-  ⊩-lift S (∀ₕ φ) = ⊩-lift-∀ S φ (⊩-lift S φ)
-  ⊩-lift S (s ≐ₕ t) = ⊩-lift-≐ S s t
-  ⊩-lift S (relₕ r ts) = ⊩-lift-rel S r ts
-
+  ⊩-lift {evC = eC} {evD = eD} fe S (φ ∧ₕ ψ) = ⊩-lift-∧ {evC = eC} {evD = eD} S φ ψ (⊩-lift fe S φ) (⊩-lift fe S ψ)
+  ⊩-lift {evC = eC} {evD = eD} fe S (φ ∨ₕ ψ) = ⊩-lift-∨ {evC = eC} {evD = eD} S φ ψ (⊩-lift fe S φ) (⊩-lift fe S ψ)
+  ⊩-lift {evC = eC} {evD = eD} fe S (∃ₕ φ) = ⊩-lift-∃ {evC = eC} {evD = eD} S φ (⊩-lift fe S φ)
+  ⊩-lift {evC = eC} {evD = eD} fe S (s ≐ₕ t) = ⊩-lift-≐ {evC = eC} {evD = eD} S s t
+  ⊩-lift {evC = eC} {evD = eD} fe S (relₕ r ts) = ⊩-lift-rel {evC = eC} {evD = eD} S r ts
+  ⊩-lift (heyᶠ ext) S (φ ⇒ₕ ψ) = Hey.⊩-lift-⇒ ext S φ ψ (⊩-lift (heyᶠ ext) S φ) (⊩-lift (heyᶠ ext) S ψ)
+  ⊩-lift (heyᶠ ext) S (∀ₕ φ) = Hey.⊩-lift-∀ ext S φ (⊩-lift (heyᶠ ext) S φ)

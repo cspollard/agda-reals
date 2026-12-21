@@ -27,7 +27,7 @@ import Categories.Morphism.Reasoning as MR
 
 open import Categories.Internal.Subobject.Heyting as HSub using ()
 open import Categories.Object.Algebra.Pilot.Heyting.Syntax
-import Categories.Object.Algebra.Pilot.Heyting.Semantics as Sem
+import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
 
 open Equivalence using (to; from)
 
@@ -35,20 +35,20 @@ open import Categories.Object.Algebra.Pilot.Heyting.HeytingFunctor
 
 module Categories.Object.Algebra.Pilot.Heyting.Functorial.Terms
   {o ℓ e o′ ℓ′ e′ : Level}
-  (C : HeytingCategory o ℓ e)
-  (D : HeytingCategory o′ ℓ′ e′)
-  (HF : HeytingF C D) where
+  (C : CoherentCategory o ℓ e)
+  (D : CoherentCategory o′ ℓ′ e′)
+  (HF : CoherentF C D) where
 
   private
-    module C   = HeytingCategory C
-    module D   = HeytingCategory D
+    module C   = CoherentCategory C
+    module D   = CoherentCategory D
     module PC  = BinaryProducts C.products
     module PD  = BinaryProducts D.products
     module TC  = Terminal C.terminal
     module TD  = Terminal D.terminal
-    module HF  = HeytingF HF
-    module MC  = Sem C.regular C.extensive C.heyting
-    module MD  = Sem D.regular D.extensive D.heyting
+    module HF  = CoherentF HF
+    module MC  = Core C.regular C.extensive
+    module MD  = Core D.regular D.extensive
     module DC  = MR D.U
 
   open Category D.U using (Obj; _⇒_; _≈_; _∘_; id; assoc; sym-assoc; identityˡ; identityʳ; module HomReasoning)

@@ -48,7 +48,9 @@ open import Categories.Object.OrderedField regular extensive as OF
          ElementLaws; fromElementLaws)
 
 open import Categories.Object.Algebra.Pilot.Heyting.Syntax
-open import Categories.Object.Algebra.Pilot.Heyting.Semantics regular extensive heyting
+import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open Core regular extensive using (heyᵉ)
+open import Categories.Object.Algebra.Pilot.Heyting.Semantics regular extensive hey (heyᵉ heyting)
 open import Categories.Object.Algebra.Pilot.Heyting.Examples
 
 open Category 𝒞 hiding (op)
@@ -139,7 +141,7 @@ toModel F .Model.satisfies = toModel-satisfies F
 
 opaque
   modelLaws : (M : Model OrderedFieldT) →
-              ElementLaws (op M r-add) (op M r-mul) (op M r-zero) (op M r-one) (op M r-neg)
+              ElementLaws (op (struct M) r-add) (op (struct M) r-mul) (op (struct M) r-zero) (op (struct M) r-one) (op (struct M) r-neg)
   modelLaws M =
     record
       { +-assoc     = λ x y z → satisfiesₖ M f-+-assoc (x ∷ y ∷ z ∷ []) _
@@ -156,52 +158,52 @@ opaque
       }
 
 modelRing : Model OrderedFieldT → CommutativeRing
-modelRing M .CommutativeRing.Carrier           = Carrier M
+modelRing M .CommutativeRing.Carrier           = Carrier (struct M)
 modelRing M .CommutativeRing.isCommutativeRing =
-  fromElementLaws (op M r-add) (op M r-mul) (op M r-zero) (op M r-one) (op M r-neg) (modelLaws M)
+  fromElementLaws (op (struct M) r-add) (op (struct M) r-mul) (op (struct M) r-zero) (op (struct M) r-one) (op (struct M) r-neg) (modelLaws M)
 
 -- The order laws of a model, opaque.
 module ModelLaws (M : Model OrderedFieldT) where
   private
     R : CommutativeRing
     R = modelRing M
-    <ₛ : Sub (Carrier M ×ᶜ Carrier M)
+    <ₛ : Sub (Carrier (struct M) ×ᶜ Carrier (struct M))
     <ₛ = Struct.rel (struct M) f-lt
     module R = CommutativeRing R
   open CommutativeRing R using (_+_; _·_; 0#; 1#)
   open OF.Relations R <ₛ
 
   opaque
-    <-asymᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier M} → x < y → y < x → IsInitial Γ
+    <-asymᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier (struct M)} → x < y → y < x → IsInitial Γ
     <-asymᴹ {x = x} {y} p q = satisfiesₖ M f-<-asym (x ∷ y ∷ []) (p , q)
 
-    <-cotransᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier M} → x < y → ∀ z →
+    <-cotransᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier (struct M)} → x < y → ∀ z →
                  Σ[ c ∈ BinaryCover Γ ] (x ∘ BinaryCover.e₁ c < z ∘ BinaryCover.e₁ c ×
                                          z ∘ BinaryCover.e₂ c < y ∘ BinaryCover.e₂ c)
     <-cotransᴹ {x = x} {y} p z = satisfiesₖ M f-<-cotrans (x ∷ y ∷ z ∷ []) p
 
-    ≤-antisymᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier M} → x ≤ y → y ≤ x → x ≈ y
+    ≤-antisymᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier (struct M)} → x ≤ y → y ≤ x → x ≈ y
     ≤-antisymᴹ {x = x} {y} p q =
       satisfiesₖ M f-≤-antisym (x ∷ y ∷ []) (_≤_.refute p , _≤_.refute q)
 
     0<1ᴹ : 0# {⊤} < 1#
     0<1ᴹ = satisfiesₖ M f-0<1 [] _
 
-    +-mono-<ᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier M} (z : Γ ⇒ Carrier M) → x < y → x + z < y + z
+    +-mono-<ᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier (struct M)} (z : Γ ⇒ Carrier (struct M)) → x < y → x + z < y + z
     +-mono-<ᴹ {x = x} {y} z p = satisfiesₖ M f-+-mono-< (x ∷ y ∷ z ∷ []) p
 
-    ·-posᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier M} → 0# < x → 0# < y → 0# < x · y
+    ·-posᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier (struct M)} → 0# < x → 0# < y → 0# < x · y
     ·-posᴹ {x = x} {y} p q = satisfiesₖ M f-·-pos (x ∷ y ∷ []) (p , q)
 
-    #⇒invertibleᴹ : ∀ {Γ} {x : Γ ⇒ Carrier M} → x # 0# →
-                    Locally (λ k → Σ[ y ∈ _ ⇒ Carrier M ] (x ∘ k) · y ≈ 1#)
+    #⇒invertibleᴹ : ∀ {Γ} {x : Γ ⇒ Carrier (struct M)} → x # 0# →
+                    Locally (λ k → Σ[ y ∈ _ ⇒ Carrier (struct M) ] (x ∘ k) · y ≈ 1#)
     #⇒invertibleᴹ {x = x} p =
       let (c , l , r) = to #⇔ p
       in satisfiesₖ M f-#⇒invertible (x ∷ [])
            (c , ⊩-resp-≈ (⟨⟩-cong₂ Equiv.refl (R.∘-0 _)) l
               , ⊩-resp-≈ (⟨⟩-cong₂ (R.∘-0 _) Equiv.refl) r)
 
-    invertible⇒#ᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier M} → x · y ≈ 1# → x # 0#
+    invertible⇒#ᴹ : ∀ {Γ} {x y : Γ ⇒ Carrier (struct M)} → x · y ≈ 1# → x # 0#
     invertible⇒#ᴹ {x = x} {y} eq =
       let (c , l , r) = satisfiesₖ M f-invertible⇒# (x ∷ y ∷ []) eq
       in from #⇔
@@ -364,7 +366,7 @@ OrderedFields≃Models = record
 -- distribʳ) ⇛ OrderedFieldT. distribʳ is not an axiom of OrderedFieldT;
 -- it holds in every model, proved through the model's ring.
 
-CommRingT⁺⇛OrderedFieldT : CommRingT⁺ ⇛ OrderedFieldT
+CommRingT⁺⇛OrderedFieldT : coh→heyT CommRingT⁺ ⇛ OrderedFieldT
 CommRingT⁺⇛OrderedFieldT = mk⇛ CommRingSig↪OrderedFieldSig λ M → λ where
     (base r-+-assoc)     → satisfiesₖ M f-+-assoc
     (base r-+-identityˡ) → satisfiesₖ M f-+-identityˡ

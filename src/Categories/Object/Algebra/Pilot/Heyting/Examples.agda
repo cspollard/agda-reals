@@ -2,9 +2,11 @@
 
 ------------------------------------------------------------------------
 -- Examples of Heyting theories:
---   * CommRingT      — commutative rings (equational, no relations)
+--   * CommRingT      — commutative rings (equational, no relations): a
+--                      coherent theory
 --   * CommRingT⁺     — CommRingT plus the derivable axiom distribʳ
---   * OrderedFieldT  — Heyting ordered fields, matching
+--   * OrderedFieldT  — Heyting ordered fields (only ≤-antisymmetry needs
+--                      ¬, hence the Heyting fragment), matching
 --                      Categories.Object.OrderedField axiom-for-axiom
 --   * CommRingT⇛OrderedFieldT — semantic theory morphism inducing the
 --                      forgetful functor OrderedFieldT-models → CommRingT-models
@@ -13,6 +15,7 @@
 module Categories.Object.Algebra.Pilot.Heyting.Examples where
 
 open import Data.Empty using (⊥)
+open import Level using (Level)
 open import Data.Nat.Base using (ℕ; suc)
 open import Data.Fin.Base using (zero; suc)
 open import Data.Vec.Base using ([]; _∷_)
@@ -21,11 +24,15 @@ open import Relation.Binary.PropositionalEquality using (refl)
 open import Categories.Category.Core using (Category)
 open import Categories.Category.Regular using (Regular)
 open import Categories.Category.Extensive using (Extensive)
-open import Categories.Functor using (Functor)
+open import Categories.Functor using (Functor; _∘F_)
 open import Categories.Internal.Subobject.Heyting as HSub using ()
 
 open import Categories.Object.Algebra.Pilot.Heyting.Syntax
+import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
 import Categories.Object.Algebra.Pilot.Heyting.Semantics as Sem
+import Categories.Object.Algebra.Pilot.Heyting.Embedding as Emb
+open import Categories.Object.Algebra.Pilot.Heyting.HeytingFunctor
+import Categories.Object.Algebra.Pilot.Heyting.Functorial as Functorial
 
 ------------------------------------------------------------------------
 -- Small helpers for writing de Bruijn terms concisely
@@ -96,7 +103,7 @@ data CommRingAx : Set where
   r-·-comm      : CommRingAx
   r-distribˡ    : CommRingAx
 
-CommRingT : HTheory
+CommRingT : HTheory coh
 CommRingT = record
   { sig  = CommRingSig
   ; Ax   = CommRingAx
@@ -136,7 +143,7 @@ data CommRingAx⁺ : Set where
   base       : CommRingAx → CommRingAx⁺
   r-distribʳ : CommRingAx⁺
 
-CommRingT⁺ : HTheory
+CommRingT⁺ : HTheory coh
 CommRingT⁺ = record
   { sig  = CommRingSig
   ; Ax   = CommRingAx⁺
@@ -185,7 +192,7 @@ private
   0ᶠ = app r-zero []
   1ᶠ = app r-one []
 
-  _<ᶠ_ : ∀ {n} → HTerm OrderedFieldSig n → HTerm OrderedFieldSig n → HFm OrderedFieldSig n
+  _<ᶠ_ : ∀ {fr n} → HTerm OrderedFieldSig n → HTerm OrderedFieldSig n → HFm OrderedFieldSig fr n
   x <ᶠ y = rel f-lt (x ∷ y ∷ [])
 
 data OrderedFieldAx : Set where
@@ -212,7 +219,7 @@ data OrderedFieldAx : Set where
   f-#⇒invertible  : OrderedFieldAx
   f-invertible⇒#  : OrderedFieldAx
 
-OrderedFieldT : HTheory
+OrderedFieldT : HTheory hey
 OrderedFieldT = record
   { sig  = OrderedFieldSig
   ; Ax   = OrderedFieldAx
@@ -270,7 +277,7 @@ OrderedFieldT = record
 
 ------------------------------------------------------------------------
 -- The signature inclusion CommRingSig ↪ OrderedFieldSig, and the theory
--- morphism CommRingT ⇛ OrderedFieldT in any Heyting category. Theory
+-- morphism coh→heyT CommRingT ⇛ OrderedFieldT in any Heyting category. Theory
 -- morphisms are semantic, so each translated axiom is proved in the
 -- models of OrderedFieldT; here every one is an axiom restated.
 
@@ -288,9 +295,12 @@ module Forgetful
   (extensive : Extensive 𝒞)
   (heyting : HSub.HeytingSubobjects regular extensive) where
 
-  open Sem regular extensive heyting using (Models; forget; _⇛_; mk⇛; satisfiesₖ)
+  open Core regular extensive using (heyᵉ)
+  open Sem regular extensive hey (heyᵉ heyting) using (Models; forget; _⇛_; mk⇛; satisfiesₖ)
+  open Emb regular extensive heyting using (⇓)
+  private module SC = Sem regular extensive coh Core.cohᵉ
 
-  CommRingT⇛OrderedFieldT : CommRingT ⇛ OrderedFieldT
+  CommRingT⇛OrderedFieldT : coh→heyT CommRingT ⇛ OrderedFieldT
   CommRingT⇛OrderedFieldT = mk⇛ CommRingSig↪OrderedFieldSig λ M → λ where
     r-+-assoc     → satisfiesₖ M f-+-assoc
     r-+-identityˡ → satisfiesₖ M f-+-identityˡ
@@ -304,5 +314,37 @@ module Forgetful
     r-·-comm      → satisfiesₖ M f-·-comm
     r-distribˡ    → satisfiesₖ M f-distribˡ
 
-  OrderedField→CommRing : Functor (Models OrderedFieldT) (Models CommRingT)
+  -- Ordered field models are models of the Heyting embedding of CommRingT,
+  -- hence (⇓) of the coherent theory CommRingT itself.
+  OrderedField→CommRing : Functor (Models OrderedFieldT) (Models (coh→heyT CommRingT))
   OrderedField→CommRing = forget CommRingT⇛OrderedFieldT
+
+  OrderedField→CommRingᶜ : Functor (Models OrderedFieldT) (SC.Models CommRingT)
+  OrderedField→CommRingᶜ = ⇓ CommRingT ∘F OrderedField→CommRing
+
+------------------------------------------------------------------------
+-- Models lift along structure-preserving functors, for free.
+
+-- CommRingT is a coherent theory: its models lift along any coherent
+-- functor (finite limits, images, finite unions).
+module CommRingLift
+  {o ℓ e o′ ℓ′ e′ : Level}
+  (C : CoherentCategory o ℓ e) (D : CoherentCategory o′ ℓ′ e′)
+  (F : CoherentF C D) where
+
+  CommRingT-lift : Functor
+    (Sem.Models (CoherentCategory.regular C) (CoherentCategory.extensive C) coh Core.cohᵉ CommRingT)
+    (Sem.Models (CoherentCategory.regular D) (CoherentCategory.extensive D) coh Core.cohᵉ CommRingT)
+  CommRingT-lift = Functorial.Coherent.liftModels C D F CommRingT
+
+-- OrderedFieldT is a Heyting theory (≤-antisymmetry has ¬): its models
+-- lift along Heyting functors.
+module OrderedFieldLift
+  {o ℓ e o′ ℓ′ e′ : Level}
+  (C : HeytingCategory o ℓ e) (D : HeytingCategory o′ ℓ′ e′)
+  (F : HeytingF C D) where
+
+  OrderedFieldT-lift : Functor
+    (Sem.Models (HeytingCategory.regular C) (HeytingCategory.extensive C) hey (Core.heyᵉ (HeytingCategory.heyting C)) OrderedFieldT)
+    (Sem.Models (HeytingCategory.regular D) (HeytingCategory.extensive D) hey (Core.heyᵉ (HeytingCategory.heyting D)) OrderedFieldT)
+  OrderedFieldT-lift = Functorial.Heyting.liftModels C D F OrderedFieldT
