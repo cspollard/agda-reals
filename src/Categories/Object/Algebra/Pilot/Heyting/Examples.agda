@@ -5,9 +5,10 @@
 --   * CommRingT      — commutative rings (equational, no relations): a
 --                      coherent theory
 --   * CommRingT⁺     — CommRingT plus the derivable axiom distribʳ
---   * OrderedFieldT  — Heyting ordered fields (only ≤-antisymmetry needs
---                      ¬, hence the Heyting fragment), matching
+--   * OrderedFieldN — ordered fields as a coherent theory with negative
+--                      hypotheses (only ≤-antisymmetry has any), matching
 --                      Categories.Object.OrderedField axiom-for-axiom
+--   * OrderedFieldT  — its Heyting reading, N→heyT OrderedFieldN
 --   * CommRingT⇛OrderedFieldT — semantic theory morphism inducing the
 --                      forgetful functor OrderedFieldT-models → CommRingT-models
 ------------------------------------------------------------------------
@@ -19,6 +20,7 @@ open import Level using (Level)
 open import Data.Nat.Base using (ℕ; suc)
 open import Data.Fin.Base using (zero; suc)
 open import Data.Vec.Base using ([]; _∷_)
+open import Data.List.Base using (List) renaming ([] to []ˡ; _∷_ to _∷ˡ_)
 open import Relation.Binary.PropositionalEquality using (refl)
 
 open import Categories.Category.Core using (Category)
@@ -31,6 +33,8 @@ open import Categories.Object.Algebra.Pilot.Heyting.Syntax
 import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
 import Categories.Object.Algebra.Pilot.Heyting.Semantics as Sem
 import Categories.Object.Algebra.Pilot.Heyting.Embedding as Emb
+import Categories.Object.Algebra.Pilot.Heyting.Negative as Neg
+import Categories.Object.Algebra.Pilot.Heyting.Negative.Heyting as NegH
 open import Categories.Object.Algebra.Pilot.Heyting.HeytingFunctor
 import Categories.Object.Algebra.Pilot.Heyting.Functorial as Functorial
 
@@ -219,11 +223,11 @@ data OrderedFieldAx : Set where
   f-#⇒invertible  : OrderedFieldAx
   f-invertible⇒#  : OrderedFieldAx
 
-OrderedFieldT : HTheory hey
-OrderedFieldT = record
-  { sig  = OrderedFieldSig
-  ; Ax   = OrderedFieldAx
-  ; ctx  = λ where
+OrderedFieldN : NTheory
+OrderedFieldN = record
+  { sigⁿ  = OrderedFieldSig
+  ; Axⁿ   = OrderedFieldAx
+  ; ctxⁿ  = λ where
       f-+-assoc       → 3
       f-+-identityˡ   → 1
       f-+-identityʳ   → 1
@@ -243,17 +247,19 @@ OrderedFieldT = record
       f-·-pos         → 2
       f-#⇒invertible  → 1
       f-invertible⇒#  → 2
-  ; ant  = λ where
+  ; antⁿ  = λ where
       f-<-asym        → (v0 <ᶠ v1) ∧ₕ (v1 <ᶠ v0)
       f-<-cotrans     → v0 <ᶠ v1
-      f-≤-antisym     → (¬ₕ (v1 <ᶠ v0)) ∧ₕ (¬ₕ (v0 <ᶠ v1))
       f-0<1           → ⊤ₕ
       f-+-mono-<      → v0 <ᶠ v1
       f-·-pos         → (0ᶠ <ᶠ v0) ∧ₕ (0ᶠ <ᶠ v1)
       f-#⇒invertible  → (v0 <ᶠ 0ᶠ) ∨ₕ (0ᶠ <ᶠ v0)
       f-invertible⇒#  → v0 ·ᶠ v1 ≐ₕ 1ᶠ
       _               → ⊤ₕ
-  ; cons = λ where
+  ; negⁿ  = λ where
+      f-≤-antisym     → (v1 <ᶠ v0) ∷ˡ (v0 <ᶠ v1) ∷ˡ []ˡ
+      _               → []ˡ
+  ; consⁿ = λ where
       f-+-assoc       → (v0 +ᶠ v1) +ᶠ v2 ≐ₕ v0 +ᶠ (v1 +ᶠ v2)
       f-+-identityˡ   → 0ᶠ +ᶠ v0 ≐ₕ v0
       f-+-identityʳ   → v0 +ᶠ 0ᶠ ≐ₕ v0
@@ -274,6 +280,11 @@ OrderedFieldT = record
       f-#⇒invertible  → ∃ₕ (v1 ·ᶠ v0 ≐ₕ 1ᶠ)
       f-invertible⇒#  → (v0 <ᶠ 0ᶠ) ∨ₕ (0ᶠ <ᶠ v0)
   }
+
+-- Its Heyting reading, in which ¬ is a connective of the logic: for the
+-- axioms without negative hypotheses this is the same sequent.
+OrderedFieldT : HTheory hey
+OrderedFieldT = N→heyT OrderedFieldN
 
 ------------------------------------------------------------------------
 -- The signature inclusion CommRingSig ↪ OrderedFieldSig, and the theory
@@ -338,7 +349,9 @@ module CommRingLift
   CommRingT-lift = Functorial.Coherent.liftModels C D F CommRingT
 
 -- OrderedFieldT is a Heyting theory (≤-antisymmetry has ¬): its models
--- lift along Heyting functors.
+-- lift along Heyting functors. Along a merely coherent functor the
+-- negation-free part (CommRingT) lifts, but ¬ is not preserved by such a
+-- functor, so no lifting of OrderedFieldN-models is claimed there.
 module OrderedFieldLift
   {o ℓ e o′ ℓ′ e′ : Level}
   (C : HeytingCategory o ℓ e) (D : HeytingCategory o′ ℓ′ e′)
@@ -348,3 +361,24 @@ module OrderedFieldLift
     (Sem.Models (HeytingCategory.regular C) (HeytingCategory.extensive C) hey (Core.heyᵉ (HeytingCategory.heyting C)) OrderedFieldT)
     (Sem.Models (HeytingCategory.regular D) (HeytingCategory.extensive D) hey (Core.heyᵉ (HeytingCategory.heyting D)) OrderedFieldT)
   OrderedFieldT-lift = Functorial.Heyting.liftModels C D F OrderedFieldT
+
+-- The same for the stage-wise models OrderedFieldN, through the
+-- equivalence with the Heyting models (Negative.Heyting).
+module OrderedFieldNLift
+  {o ℓ e o′ ℓ′ e′ : Level}
+  (C : HeytingCategory o ℓ e) (D : HeytingCategory o′ ℓ′ e′)
+  (F : HeytingF C D) where
+
+  private
+    module NC = NegH (CoherentCategory.regular (HeytingCategory.coherent C))
+                            (CoherentCategory.extensive (HeytingCategory.coherent C))
+                            (HeytingCategory.heyting C)
+    module ND = NegH (CoherentCategory.regular (HeytingCategory.coherent D))
+                            (CoherentCategory.extensive (HeytingCategory.coherent D))
+                            (HeytingCategory.heyting D)
+
+  OrderedFieldN-lift : Functor
+    (Neg.NModels (CoherentCategory.regular (HeytingCategory.coherent C)) (CoherentCategory.extensive (HeytingCategory.coherent C)) OrderedFieldN)
+    (Neg.NModels (CoherentCategory.regular (HeytingCategory.coherent D)) (CoherentCategory.extensive (HeytingCategory.coherent D)) OrderedFieldN)
+  OrderedFieldN-lift = ND.⇓ᴺ OrderedFieldN ∘F OrderedFieldT-lift ∘F NC.⇑ᴺ OrderedFieldN
+    where open OrderedFieldLift C D F

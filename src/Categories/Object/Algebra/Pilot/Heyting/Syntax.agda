@@ -12,6 +12,7 @@ module Categories.Object.Algebra.Pilot.Heyting.Syntax where
 open import Data.Nat.Base using (ℕ; zero; suc)
 open import Data.Fin.Base using (Fin; zero; suc)
 open import Data.Vec.Base using (Vec; []; _∷_)
+open import Data.List.Base using (List; []; _∷_)
 open import Relation.Binary.PropositionalEquality using (_≡_; sym; subst)
 
 ------------------------------------------------------------------------
@@ -96,6 +97,50 @@ coh→heyT T = record
   ; ctx  = ctx T
   ; ant  = λ a → coh→hey (ant T a)
   ; cons = λ a → coh→hey (cons T a)
+  }
+
+------------------------------------------------------------------------
+-- Coherent theories with negative hypotheses. A sequent is
+--     ant ∧ ¬ n₁ ∧ … ∧ ¬ nₖ ⊢ cons
+-- with ant, nᵢ, cons coherent. Negation is read stage-wise (Kripke), as
+-- refutation, so models need no Heyting subobjects. Production's
+-- ordered fields are such a theory: tightness has ¬(x < y) hypotheses.
+
+record NTheory : Set₁ where
+  field
+    sigⁿ  : HSignature
+    Axⁿ   : Set
+    ctxⁿ  : Axⁿ → ℕ
+    antⁿ  : (a : Axⁿ) → HFm sigⁿ coh (ctxⁿ a)
+    negⁿ  : (a : Axⁿ) → List (HFm sigⁿ coh (ctxⁿ a))
+    consⁿ : (a : Axⁿ) → HFm sigⁿ coh (ctxⁿ a)
+
+open NTheory public
+
+-- A coherent theory is one without negative hypotheses.
+coh→N : HTheory coh → NTheory
+coh→N T = record
+  { sigⁿ  = sig T
+  ; Axⁿ   = Ax T
+  ; ctxⁿ  = ctx T
+  ; antⁿ  = ant T
+  ; negⁿ  = λ _ → []
+  ; consⁿ = cons T
+  }
+
+-- The Heyting reading: ¬ n₁ ∧ (… ∧ (¬ nₖ ∧ ant)) ⊢ cons. With no negative
+-- hypotheses the antecedent is exactly coh→hey ant.
+negs→hey : ∀ {sig n} → HFm sig hey n → List (HFm sig coh n) → HFm sig hey n
+negs→hey a []       = a
+negs→hey a (χ ∷ xs) = (¬ₕ coh→hey χ) ∧ₕ negs→hey a xs
+
+N→heyT : NTheory → HTheory hey
+N→heyT T = record
+  { sig  = sigⁿ T
+  ; Ax   = Axⁿ T
+  ; ctx  = ctxⁿ T
+  ; ant  = λ a → negs→hey (coh→hey (antⁿ T a)) (negⁿ T a)
+  ; cons = λ a → coh→hey (consⁿ T a)
   }
 
 ------------------------------------------------------------------------
