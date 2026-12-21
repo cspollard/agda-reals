@@ -81,13 +81,14 @@ in a realizability topos, or in any other model with enough structure.
 | `Data.Real.Abstract.*`, `Data.Real.Bishop.Instances.*` | Stdlib-only abstract ordered fields, derivatives, roots, log/powers, series, trig, entire power series, `Exp.Series`, `Erf` and `Erf.Series`, instantiated for Bishop's reals (`Order`, `Lattice`, `Field`, `Complete`, `Root`, `Trig`, `Erf`). |
 | `Data.Real.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, `Comparison` shows it is isomorphic to Bishop's reals (`Headline`), and `Exp`/`BishopExp` lift the categorical series `exp` (plus `log` and real powers) to Bishop's reals. |
 | `Data.Real.Algebra.Solver.Ring` | A complete solver for commutative rings, used throughout. |
+| `Categories.Object.Algebra.Pilot{,.Heyting.*}` | Experimental (M21): first-order theories over a signature (coherent, Heyting, and coherent with negated hypotheses), compiled into `Internal.Formula`; categories of models, semantic theory morphisms, lifting models along coherent/Heyting functors, and `OrderedFields≃Models` (ordered field objects are exactly the models of `OrderedFieldN`, in any regular extensive category). Not used by the rest of the library; see PLAN.md M21. |
 
 Each subsystem has an index module (`Categories.Internal`, `Categories.Object.Numbers`,
-`Categories.Object.Algebra`, `Categories.Object.Reals.Construction`, `Categories.Object.Reals.Properties`, `Categories.Object.Reals.Analysis`,
+`Categories.Object.Algebra`, `Categories.Object.Algebra.Pilot`, `Categories.Object.Reals.Construction`, `Categories.Object.Reals.Properties`, `Categories.Object.Reals.Analysis`,
 `Data.Real.Abstract`, `Reals.Instance.Setoids`) listing its submodules (and `Data.Real.Bishop.Instances`
 re-exports its submodules). Most are parameterised by the ambient structure, so they import
 rather than re-export; `Everything` goes through them (and `Universal*` directly), via three
-aggregates `Everything.{Abstract,Categorical,Setoids}` that cover all 258 other modules and
+aggregates `Everything.{Abstract,Categorical,Setoids}` that cover all 276 other modules and
 are each checked under 2 GB.
 
 As a taste, here are the headline results of `Categories.Object.Reals.Construction.Cauchy`. They are

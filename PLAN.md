@@ -224,6 +224,16 @@ src/
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
     OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
+    Algebra/Pilot.agda                 -- M21: index of the theory-framework pilots (experimental; not used elsewhere)
+    Algebra/Pilot/{Layered,LayeredIrrel,Theory,TheoryIrrel,Functorial,Examples,Wrappers}.agda -- M21: equational pilots
+    Algebra/Pilot/Heyting/             -- M21: first-order theories compiled into Internal.Formula
+      Syntax.agda                      -- signatures, HFm (coh | hey), HTheory, NTheory (negated hypotheses)
+      Semantics/Core.agda, Semantics.agda -- Struct, fmᶠ, Model, Models T, _⇛_, forget
+      Embedding.agda                   -- coherent ⊂ Heyting: same models
+      Negative.agda, Negative/Heyting.agda -- stage-wise Refute satisfaction; NModels ≃ Models in Heyting categories
+      HeytingFunctor.agda, Functorial{,/Terms,/Forcing}.agda -- CoherentF, HeytingF; liftModels
+      Examples.agda                    -- CommRingT, OrderedFieldN/T, morphisms, lifts
+      Wrappers.agda, WrappersHeyting.agda -- OrderedFields≃Models (regular + extensive), Heyting variant
   Categories/Object/Reals/
     Specification.agda                 -- IsArchimedean, IsCauchyComplete, IsDedekindComplete; bundles
     Properties/Density.agda            -- ℚ dense in an Archimedean field

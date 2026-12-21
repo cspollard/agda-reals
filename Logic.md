@@ -643,6 +643,7 @@ No open gaps remain in this audit.
 | `Categories/Internal.agda` | index of the modules above (they are parameterised, so it does not re-export) |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, `#⇔` (in `Relations`), axioms in unpacked form |
 | `Categories/Object/Reals/Universal/Subfield{,/Base}.agda` | `Approxₛ` via `Formula`, `#ₐ⇔` via `OrderedField.Relations.#⇔`, Route B universal-property converses |
+| `Categories/Object/Algebra/Pilot/Heyting/*` | M21 pilot: first-order theories over a signature, compiled into `Formula` (`fmᶠ`); coherent and Heyting fragments map to `coherent`/`heyting H`; negated hypotheses read stage-wise as `Refute`; `soundₕ` is `sound` |
 | `Categories/Object/Reals/Analysis/Seq.agda` | sequences as evaluators: `Seq` (`mor`/`at`/`spec`), `_≈ˢ_`, `_≤ˢ_`, combinators, `≈-indˢ`, `≤-indˢ`, `ev`; ternary families `Tm` with `sub`, `bind` |
 
 References: Johnstone, *Elephant* A1.4 and D1.2; Mac Lane–Moerdijk, *Sheaves in Geometry

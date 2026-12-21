@@ -273,6 +273,13 @@ fractions inside Setoid maps.
 - Don't declare records whose field types mention concrete formulas (`∃ₛ`, `∧ₛ`, …): the
   positivity check unfolds them. Use a function, or a record over an abstract `Sub`.
 
+### Theory-framework pilot (M21, `Categories/Object/Algebra/Pilot/Heyting`)
+
+- **Type round-trip components at the composite's exact shape.** In `OrderedFields≃Models`, typing the components of `G∘F≈id` as `OrderedField⇒ (fromModel (toModel F)) F` made Agda unfold `fromElementLaws` while comparing records by eta (about 19 s each way). Typing them as `OrderedField⇒ (Functor.F₀ (FromModels ∘F ToModels) F) F` makes the comparison syntactic: 45 s down to 6 s. Writing `fromModel (F₀ ToModels F)` is not enough.
+- **Prove connective cases once, over abstract subobjects.** Lifting a formula along a functor (`⊩-lift`) checked in about 40 s while each case mentioned `⟦ fmᶠ S φ ⟧ᶠ`. Proving the ∧/∨/⇒/≐/rel steps once for arbitrary subobjects and morphisms (`∧-core`, …) and instantiating them took it to about 25 s, with the module split along the terms/forcing seam.
+- **A record, not a synonym, for homomorphisms.** `NModel⇒` defined as a synonym for `Model⇒` made `FromModels` take 33 s; a record with the same fields takes 6 s.
+- **Match on the formula before the evidence.** A compiler `fmᶠ ev φ` that splits on the fragment evidence first gets stuck on a neutral `ev`; split on `φ` first.
+
 ## Splitting the aggregate check
 
 After the trigonometry layer, `src/Everything.agda` peaked at 2.24 GB checked in one process. `make check` and `make progress` now start from three aggregates: `Everything.Abstract` (1.07 GB), `Everything.Categorical` (1.50 GB) and `Everything.Setoids` (1.76 GB). `Everything.agda` imports all three and is only rendered to HTML (`make html RAMLIMIT=0`). A two-way split, with the abstract layer separate from the rest, was not enough: `Reals.Instance.Setoids` pulls in the Bishop side, so the categorical rest alone needed 2.20 GB. After later additions (abstract `exp` and `erf`, reals by universal property, and internal-logic conversions), measured aggregate peaks are 955 MiB (`Everything.Abstract`), 1429–1432 MiB (`Everything.Categorical`), and 1748–1806 MiB (`Everything.Setoids`), with a full `make check` taking about 19 minutes across 258 modules.
