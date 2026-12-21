@@ -4,7 +4,7 @@
 -- Syntax of first-order intuitionistic (Heyting) theories:
 -- signatures (operations and relations with finite arities), terms
 -- with Vec-indexed arguments, Heyting formulas, sequent theories,
--- and theory morphisms.
+-- and signature morphisms with their syntactic translation.
 ------------------------------------------------------------------------
 
 module Categories.Object.Algebra.Pilot.Heyting.Syntax where
@@ -107,21 +107,5 @@ mapFm f (s ≐ₕ t)    = mapTerm f s ≐ₕ mapTerm f t
 mapFm f (rel r ts)  =
   rel (mapRel f r) (subst (Vec (HTerm _ _)) (sym (mapRel-arity f r)) (mapTerms f ts))
 
-------------------------------------------------------------------------
--- Syntactic entailment and theory morphisms
-
-infix 3 _⊢ₕ_⇒_
-
-data _⊢ₕ_⇒_ (T : HTheory) : ∀ {n} → HFm (sig T) n → HFm (sig T) n → Set where
-  ax      : (a : Ax T) → T ⊢ₕ ant T a ⇒ cons T a
-  h-refl  : ∀ {n} {φ : HFm (sig T) n} → T ⊢ₕ φ ⇒ φ
-  h-trans : ∀ {n} {φ ψ χ : HFm (sig T) n} → T ⊢ₕ φ ⇒ ψ → T ⊢ₕ ψ ⇒ χ → T ⊢ₕ φ ⇒ χ
-
-record HTheory⇒ (T₁ T₂ : HTheory) : Set where
-  field
-    sig⇒  : HSignature⇒ (sig T₁) (sig T₂)
-    mapAx : (a : Ax T₁) → T₂ ⊢ₕ mapFm sig⇒ (ant T₁ a) ⇒ mapFm sig⇒ (cons T₁ a)
-
-  open HSignature⇒ sig⇒ public
-
-open HTheory⇒ public
+-- Theory morphisms are semantic (Semantics._⇛_): a signature morphism
+-- under which every model of the target satisfies the translated axioms.

@@ -3,10 +3,11 @@
 ------------------------------------------------------------------------
 -- Examples of Heyting theories:
 --   * CommRingT      — commutative rings (equational, no relations)
+--   * CommRingT⁺     — CommRingT plus the derivable axiom distribʳ
 --   * OrderedFieldT  — Heyting ordered fields, matching
 --                      Categories.Object.OrderedField axiom-for-axiom
---   * CommRingT↪OrderedFieldT — theory inclusion inducing the forgetful
---                      functor OrderedFieldT-models → CommRingT-models
+--   * CommRingT⇛OrderedFieldT — semantic theory morphism inducing the
+--                      forgetful functor OrderedFieldT-models → CommRingT-models
 ------------------------------------------------------------------------
 
 module Categories.Object.Algebra.Pilot.Heyting.Examples where
@@ -127,6 +128,30 @@ CommRingT = record
   }
 
 ------------------------------------------------------------------------
+-- 1⁺. CommRingT⁺: CommRingT plus the (derivable) axiom distribʳ, used to
+-- exercise a theory morphism whose translated axiom is not an axiom of
+-- the target (Wrappers.CommRingT⁺⇛OrderedFieldT).
+
+data CommRingAx⁺ : Set where
+  base       : CommRingAx → CommRingAx⁺
+  r-distribʳ : CommRingAx⁺
+
+CommRingT⁺ : HTheory
+CommRingT⁺ = record
+  { sig  = CommRingSig
+  ; Ax   = CommRingAx⁺
+  ; ctx  = λ where
+      (base a)   → ctx CommRingT a
+      r-distribʳ → 3
+  ; ant  = λ where
+      (base a)   → ant CommRingT a
+      r-distribʳ → ⊤ₕ
+  ; cons = λ where
+      (base a)   → cons CommRingT a
+      r-distribʳ → (v1 +ᵣ v2) ·ᵣ v0 ≐ₕ (v1 ·ᵣ v0) +ᵣ (v2 ·ᵣ v0)
+  }
+
+------------------------------------------------------------------------
 -- 2. OrderedFieldT (matching Categories.Object.OrderedField 1-to-1)
 
 data OrderedFieldRel : Set where
@@ -244,38 +269,40 @@ OrderedFieldT = record
   }
 
 ------------------------------------------------------------------------
--- Theory inclusion CommRingT ↪ OrderedFieldT (zero congruence boilerplate!)
+-- The signature inclusion CommRingSig ↪ OrderedFieldSig, and the theory
+-- morphism CommRingT ⇛ OrderedFieldT in any Heyting category. Theory
+-- morphisms are semantic, so each translated axiom is proved in the
+-- models of OrderedFieldT; here every one is an axiom restated.
 
-CommRingT↪OrderedFieldT : HTheory⇒ CommRingT OrderedFieldT
-CommRingT↪OrderedFieldT = record
-  { sig⇒ = record
-      { mapOp        = λ o → o
-      ; mapOp-arity  = λ _ → refl
-      ; mapRel       = λ ()
-      ; mapRel-arity = λ ()
-      }
-  ; mapAx = λ where
-      r-+-assoc     → ax f-+-assoc
-      r-+-identityˡ → ax f-+-identityˡ
-      r-+-identityʳ → ax f-+-identityʳ
-      r-inverseˡ    → ax f-inverseˡ
-      r-inverseʳ    → ax f-inverseʳ
-      r-+-comm      → ax f-+-comm
-      r-·-assoc     → ax f-·-assoc
-      r-·-identityˡ → ax f-·-identityˡ
-      r-·-identityʳ → ax f-·-identityʳ
-      r-·-comm      → ax f-·-comm
-      r-distribˡ    → ax f-distribˡ
+CommRingSig↪OrderedFieldSig : HSignature⇒ CommRingSig OrderedFieldSig
+CommRingSig↪OrderedFieldSig = record
+  { mapOp        = λ o → o
+  ; mapOp-arity  = λ _ → refl
+  ; mapRel       = λ ()
+  ; mapRel-arity = λ ()
   }
 
--- Free forgetful functor in any Heyting category:
 module Forgetful
   {o ℓ e} {𝒞 : Category o ℓ e}
   (regular : Regular 𝒞)
   (extensive : Extensive 𝒞)
   (heyting : HSub.HeytingSubobjects regular extensive) where
 
-  open Sem regular extensive heyting using (Models; forget)
+  open Sem regular extensive heyting using (Models; forget; _⇛_; mk⇛; satisfiesₖ)
+
+  CommRingT⇛OrderedFieldT : CommRingT ⇛ OrderedFieldT
+  CommRingT⇛OrderedFieldT = mk⇛ CommRingSig↪OrderedFieldSig λ M → λ where
+    r-+-assoc     → satisfiesₖ M f-+-assoc
+    r-+-identityˡ → satisfiesₖ M f-+-identityˡ
+    r-+-identityʳ → satisfiesₖ M f-+-identityʳ
+    r-inverseˡ    → satisfiesₖ M f-inverseˡ
+    r-inverseʳ    → satisfiesₖ M f-inverseʳ
+    r-+-comm      → satisfiesₖ M f-+-comm
+    r-·-assoc     → satisfiesₖ M f-·-assoc
+    r-·-identityˡ → satisfiesₖ M f-·-identityˡ
+    r-·-identityʳ → satisfiesₖ M f-·-identityʳ
+    r-·-comm      → satisfiesₖ M f-·-comm
+    r-distribˡ    → satisfiesₖ M f-distribˡ
 
   OrderedField→CommRing : Functor (Models OrderedFieldT) (Models CommRingT)
-  OrderedField→CommRing = forget CommRingT↪OrderedFieldT
+  OrderedField→CommRing = forget CommRingT⇛OrderedFieldT

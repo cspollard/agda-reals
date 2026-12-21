@@ -172,32 +172,6 @@ module Lift
       ≈˘⟨ MD.tuple-cons (HF.F₁ x) (Vec.map HF.F₁ (y ∷ xs)) ⟩
     MD.tuple (Vec.map HF.F₁ (x ∷ y ∷ xs)) ∎
 
-  pow-iso-to-projs : ∀ {X} (n : ℕ) →
-                     (Vec.map HF.F₁ (MC.projs {X} n) MD.∘ᵥ _≅_.to (pow-iso X n)) MD.≈ᵥ MD.projs n
-  pow-iso-to-projs zero       = _
-  pow-iso-to-projs (suc zero) = ((HF.identity ⟩∘⟨refl) ○ identityˡ) , _
-  pow-iso-to-projs {X} (suc (suc n)) =
-    (begin
-      HF.F₁ PC.π₁ ∘ _≅_.to (HF.×-iso X (X MC.^ suc n)) ∘ (id PD.⁂ _≅_.to ih)
-        ≈⟨ pullˡ (HF.F-prod.project₁ X (X MC.^ suc n)) ⟩
-      PD.π₁ ∘ (id PD.⁂ _≅_.to ih)
-        ≈⟨ PD.project₁ ○ identityˡ ⟩
-      PD.π₁ ∎)
-    , MD.≈ᵥ-trans (map-∘ᵥ (MC.projs (suc n)) PC.π₂)
-        (MD.≈ᵥ-trans (MD.∘ᵥ-assoc (Vec.map HF.F₁ (MC.projs (suc n))) (HF.F₁ PC.π₂) _)
-          (MD.≈ᵥ-trans (MD.∘ᵥ-congʳ (Vec.map HF.F₁ (MC.projs (suc n))) π₂-eq)
-            (MD.≈ᵥ-trans (MD.≈ᵥ-sym (MD.∘ᵥ-assoc (Vec.map HF.F₁ (MC.projs (suc n))) (_≅_.to ih) PD.π₂))
-              (MD.∘ᵥ-congˡ PD.π₂ (pow-iso-to-projs (suc n))))))
-    where
-      ih = pow-iso X (suc n)
-      π₂-eq : HF.F₁ PC.π₂ ∘ _≅_.to (HF.×-iso X (X MC.^ suc n)) ∘ (id PD.⁂ _≅_.to ih)
-                ≈ _≅_.to ih ∘ PD.π₂
-      π₂-eq = pullˡ (HF.F-prod.project₂ X (X MC.^ suc n)) ○ PD.project₂
-
-      map-∘ᵥ : ∀ {A B k} (xs : Vec (B C.⇒ X) k) (g : A C.⇒ B) {Δ} {h : Δ ⇒ HF.F₀ A} →
-               (Vec.map HF.F₁ (xs MC.∘ᵥ g) MD.∘ᵥ h) MD.≈ᵥ ((Vec.map HF.F₁ xs MD.∘ᵥ HF.F₁ g) MD.∘ᵥ h)
-      map-∘ᵥ []       _ = _
-      map-∘ᵥ (_ ∷ xs) g = (HF.homomorphism ⟩∘⟨refl) , map-∘ᵥ xs g
 
   pow-iso-to-^₁ : ∀ {X Y n} (f : X C.⇒ Y) →
                   HF.F₁ (f MC.^₁ n) ∘ _≅_.to (pow-iso X n)
@@ -225,13 +199,71 @@ module Lift
       ≈⟨ sym-assoc ⟩
     _≅_.to (pow-iso Y (suc (suc n))) ∘ (HF.F₁ f MD.^₁ suc (suc n)) ∎
 
-  pow-iso-to-drop₀ : ∀ {X} (n : ℕ) →
-                     HF.F₁ (MC.drop₀ {X} n) ∘ _≅_.to (pow-iso X (suc n))
-                       ≈ _≅_.to (pow-iso X n) ∘ MD.drop₀ n
-  pow-iso-to-drop₀ {X} zero =
-    switch-fromtoˡ HF.⊤-iso TD.!-unique₂
-  pow-iso-to-drop₀ {X} (suc n) =
-    pullˡ (HF.F-prod.project₂ X (X MC.^ suc n)) ○ PD.project₂
+  ----------------------------------------------------------------------
+  -- Preservation of the contexts Xs X n (n copies of X, left-nested)
+
+  ctx-iso : ∀ (X : C.Obj) (n : ℕ) →
+            _≅_ D.U (HF.F₀ MC.⟦ MC.Xs X n ⟧ᶜ) MD.⟦ MD.Xs (HF.F₀ X) n ⟧ᶜ
+  ctx-iso X zero = HF.⊤-iso
+  ctx-iso X (suc zero) = record
+    { from = id
+    ; to   = id
+    ; iso  = record { isoˡ = identityˡ ; isoʳ = identityˡ }
+    }
+  ctx-iso X (suc (suc n)) =
+    let ih = ctx-iso X (suc n)
+        A  = MC.⟦ MC.Xs X (suc n) ⟧ᶜ
+        ×i = HF.×-iso A X
+    in record
+      { from = (_≅_.from ih PD.⁂ id) ∘ _≅_.from ×i
+      ; to   = _≅_.to ×i ∘ (_≅_.to ih PD.⁂ id)
+      ; iso  = record
+        { isoˡ = begin
+            (_≅_.to ×i ∘ (_≅_.to ih PD.⁂ id)) ∘ ((_≅_.from ih PD.⁂ id) ∘ _≅_.from ×i)
+              ≈⟨ pullʳ (pullˡ PD.⁂∘⁂) ⟩
+            _≅_.to ×i ∘ (((_≅_.to ih ∘ _≅_.from ih) PD.⁂ (id ∘ id)) ∘ _≅_.from ×i)
+              ≈⟨ refl⟩∘⟨ (((PD.⁂-cong₂ (Iso.isoˡ (_≅_.iso ih)) identityˡ ○ ⁂-id) ⟩∘⟨refl) ○ identityˡ) ⟩
+            _≅_.to ×i ∘ _≅_.from ×i
+              ≈⟨ Iso.isoˡ (_≅_.iso ×i) ⟩
+            id ∎
+        ; isoʳ = begin
+            ((_≅_.from ih PD.⁂ id) ∘ _≅_.from ×i) ∘ (_≅_.to ×i ∘ (_≅_.to ih PD.⁂ id))
+              ≈⟨ pullʳ (cancelˡ (Iso.isoʳ (_≅_.iso ×i))) ⟩
+            (_≅_.from ih PD.⁂ id) ∘ (_≅_.to ih PD.⁂ id)
+              ≈⟨ PD.⁂∘⁂ ○ PD.⁂-cong₂ (Iso.isoʳ (_≅_.iso ih)) identityˡ ○ ⁂-id ⟩
+            id ∎
+        }
+      }
+    where
+      ⁂-id : ∀ {A B} → id {A} PD.⁂ id {B} ≈ id
+      ⁂-id = PD.⟨⟩-cong₂ identityˡ identityˡ ○ PD.η
+
+  -- Dropping the innermost variable, and projecting it, commute with ctx-iso.
+  ctx-wk : ∀ (X : C.Obj) (n : ℕ) →
+           HF.F₁ (MC.wk {X = X} (MC.Xs X n)) ∘ _≅_.to (ctx-iso X (suc n))
+             ≈ _≅_.to (ctx-iso X n) ∘ MD.wk (MD.Xs (HF.F₀ X) n)
+  ctx-wk X zero    = switch-fromtoˡ HF.⊤-iso TD.!-unique₂
+  ctx-wk X (suc n) =
+    pullˡ (HF.F-prod.project₁ (MC.⟦ MC.Xs X (suc n) ⟧ᶜ) X) ○ PD.project₁
+
+  ctx-top : ∀ (X : C.Obj) (n : ℕ) →
+            HF.F₁ (MC.top {X = X} (MC.Xs X n)) ∘ _≅_.to (ctx-iso X (suc n))
+              ≈ MD.top (MD.Xs (HF.F₀ X) n)
+  ctx-top X zero    = (HF.identity ⟩∘⟨refl) ○ identityˡ
+  ctx-top X (suc n) =
+    pullˡ (HF.F-prod.project₂ (MC.⟦ MC.Xs X (suc n) ⟧ᶜ) X) ○ PD.project₂ ○ identityˡ
+
+  -- tuples
+  tuple-∘ : ∀ {Γ Δ X k} (xs : Vec (Γ ⇒ X) k) (p : Δ ⇒ Γ) →
+            MD.tuple xs ∘ p ≈ MD.tuple (Vec.map (_∘ p) xs)
+  tuple-∘ []           p = TD.!-unique₂
+  tuple-∘ (x ∷ [])     p = D.Equiv.refl
+  tuple-∘ (x ∷ y ∷ xs) p = PD.⟨⟩∘ ○ PD.⟨⟩-cong₂ D.Equiv.refl (tuple-∘ (y ∷ xs) p)
+
+  pow-to-tuple : ∀ {Γ X k} (xs : Vec (Γ C.⇒ X) k) →
+                 _≅_.to (pow-iso X k) ∘ MD.tuple (Vec.map HF.F₁ xs) ≈ HF.F₁ (MC.tuple xs)
+  pow-to-tuple {X = X} {k} xs =
+    ⟺ (refl⟩∘⟨ pow-iso-from-tuple xs) ○ cancelˡ (Iso.isoˡ (_≅_.iso (pow-iso X k)))
 
   ----------------------------------------------------------------------
   -- Quantifier preservation across commuting squares with iso legs
@@ -258,52 +290,58 @@ module Lift
     ; rel     = λ r → _≅_.to (pow-iso (MC.Carrier S) (relArity s r)) MD.^* HF.mapSub (MC.Struct.rel S r)
     }
 
+
+  ----------------------------------------------------------------------
+  -- Lifting terms: the interpretation of a term in the lifted structure
+  -- is the image of its interpretation, up to the context isomorphism.
+
+  var-lift : ∀ (X : C.Obj) {n} (i : Fin n) →
+             MD.lookup (MD.idᵉ {MD.Xs (HF.F₀ X) n}) (MD.varᶠ {X = HF.F₀ X} i)
+               ≈ HF.F₁ (MC.lookup (MC.idᵉ {MC.Xs X n}) (MC.varᶠ {X = X} i)) ∘ _≅_.to (ctx-iso X n)
+  var-lift X {suc n} Fin.zero    = ⟺ (ctx-top X n)
+  var-lift X {suc n} (Fin.suc i) = begin
+    MD.lookup (MD.idᵉ MD.∘ᵉ MD.wk (MD.Xs (HF.F₀ X) n)) (MD.varᶠ {X = HF.F₀ X} i)
+      ≈˘⟨ MD.⟨⟩ᵗ-∘ (MD.‵ MD.varᶠ {X = HF.F₀ X} i) MD.idᵉ (MD.wk (MD.Xs (HF.F₀ X) n)) ⟩
+    MD.lookup MD.idᵉ (MD.varᶠ {X = HF.F₀ X} i) ∘ MD.wk (MD.Xs (HF.F₀ X) n)
+      ≈⟨ var-lift X i ⟩∘⟨refl ⟩
+    (HF.F₁ (MC.lookup MC.idᵉ (MC.varᶠ {X = X} i)) ∘ _≅_.to (ctx-iso X n)) ∘ MD.wk (MD.Xs (HF.F₀ X) n)
+      ≈⟨ assoc ○ (refl⟩∘⟨ ⟺ (ctx-wk X n)) ⟩
+    HF.F₁ (MC.lookup MC.idᵉ (MC.varᶠ {X = X} i)) ∘ HF.F₁ (MC.wk (MC.Xs X n)) ∘ _≅_.to (ctx-iso X (suc n))
+      ≈⟨ sym-assoc ○ (⟺ HF.homomorphism ⟩∘⟨refl) ⟩
+    HF.F₁ (MC.lookup MC.idᵉ (MC.varᶠ {X = X} i) C.∘ MC.wk (MC.Xs X n)) ∘ _≅_.to (ctx-iso X (suc n))
+      ≈⟨ HF.F-resp-≈ (MC.⟨⟩ᵗ-∘ (MC.‵ MC.varᶠ {X = X} i) MC.idᵉ (MC.wk (MC.Xs X n))) ⟩∘⟨refl ⟩
+    HF.F₁ (MC.lookup (MC.idᵉ MC.∘ᵉ MC.wk (MC.Xs X n)) (MC.varᶠ {X = X} i)) ∘ _≅_.to (ctx-iso X (suc n)) ∎
+
   mutual
-    evalₑ-lift : ∀ {s} (S : MC.Struct s) {n Γ} (t : HTerm s n)
-                 (env : Vec (Γ C.⇒ MC.Carrier S) n) →
-                 HF.F₁ (MC.evalₑ S t env) ≈ MD.evalₑ (liftStruct S) t (Vec.map HF.F₁ env)
-    evalₑ-lift S (var i) env = helper env i
+    term-lift : ∀ {s} (S : MC.Struct s) {n} (t : HTerm s n) →
+                MD.⟦ MD.termᶠ (liftStruct S) t ⟧ᵗ
+                  ≈ HF.F₁ MC.⟦ MC.termᶠ S t ⟧ᵗ ∘ _≅_.to (ctx-iso (MC.Carrier S) n)
+    term-lift S (var i) = var-lift (MC.Carrier S) i
+    term-lift {s} S {n} (app o ts) = begin
+      MD.⟦ MD.termᶠ (liftStruct S) (app o ts) ⟧ᵗ
+        ≈⟨ MD.opᵗ-⟨⟩ (MD.op (liftStruct S) o) (MD.termsᶠ (liftStruct S) ts) MD.idᵉ ⟩
+      (HF.F₁ (MC.op S o) ∘ _≅_.to (pow-iso X k)) ∘ MD.tuple xsD
+        ≈⟨ refl⟩∘⟨ (MD.tuple-cong (terms-lift S ts) ○ ⟺ (tuple-∘ (Vec.map HF.F₁ xsC) p)) ⟩
+      (HF.F₁ (MC.op S o) ∘ _≅_.to (pow-iso X k)) ∘ (MD.tuple (Vec.map HF.F₁ xsC) ∘ p)
+        ≈⟨ assoc ○ (refl⟩∘⟨ (sym-assoc ○ (pow-to-tuple xsC ⟩∘⟨refl))) ⟩
+      HF.F₁ (MC.op S o) ∘ (HF.F₁ (MC.tuple xsC) ∘ p)
+        ≈⟨ sym-assoc ○ (⟺ HF.homomorphism ⟩∘⟨refl) ⟩
+      HF.F₁ (MC.op S o C.∘ MC.tuple xsC) ∘ p
+        ≈˘⟨ HF.F-resp-≈ (MC.opᵗ-⟨⟩ (MC.op S o) (MC.termsᶠ S ts) MC.idᵉ) ⟩∘⟨refl ⟩
+      HF.F₁ MC.⟦ MC.termᶠ S (app o ts) ⟧ᵗ ∘ p ∎
       where
-      helper : ∀ {n Γ X} (xs : Vec (Γ C.⇒ X) n) (i : Fin n) →
-               HF.F₁ (Vec.lookup xs i) ≈ Vec.lookup (Vec.map HF.F₁ xs) i
-      helper (_ ∷ _)  Fin.zero    = D.Equiv.refl
-      helper (_ ∷ xs) (Fin.suc i) = helper xs i
-    evalₑ-lift {s} S (app o ts) env = begin
-      HF.F₁ (MC.op S o C.∘ MC.tuple (MC.evalₑs S ts env))
-        ≈⟨ HF.homomorphism ⟩
-      HF.F₁ (MC.op S o) ∘ HF.F₁ (MC.tuple (MC.evalₑs S ts env))
-        ≈⟨ refl⟩∘⟨ (⟺ identityˡ ○ (⟺ (Iso.isoˡ (_≅_.iso (pow-iso X k))) ⟩∘⟨refl)) ⟩
-      HF.F₁ (MC.op S o) ∘ (_≅_.to (pow-iso X k) ∘ _≅_.from (pow-iso X k)) ∘ HF.F₁ (MC.tuple (MC.evalₑs S ts env))
-        ≈⟨ (refl⟩∘⟨ assoc) ○ sym-assoc ⟩
-      (HF.F₁ (MC.op S o) ∘ _≅_.to (pow-iso X k)) ∘ (_≅_.from (pow-iso X k) ∘ HF.F₁ (MC.tuple (MC.evalₑs S ts env)))
-        ≈⟨ refl⟩∘⟨ (pow-iso-from-tuple (MC.evalₑs S ts env) ○ MD.tuple-cong (evalₑs-lift S ts env)) ⟩
-      MD.op (liftStruct S) o ∘ MD.tuple (MD.evalₑs (liftStruct S) ts (Vec.map HF.F₁ env)) ∎
-      where
-        X = MC.Carrier S
-        k = opArity s o
+        X   = MC.Carrier S
+        k   = opArity s o
+        p   = _≅_.to (ctx-iso X n)
+        xsC = MC.⟨⟩ᵗˢ (MC.termsᶠ S ts) MC.idᵉ
+        xsD = MD.⟨⟩ᵗˢ (MD.termsᶠ (liftStruct S) ts) MD.idᵉ
 
-    evalₑs-lift : ∀ {s} (S : MC.Struct s) {n k Γ} (ts : Vec (HTerm s n) k)
-                  (env : Vec (Γ C.⇒ MC.Carrier S) n) →
-                  Vec.map HF.F₁ (MC.evalₑs S ts env) MD.≈ᵥ MD.evalₑs (liftStruct S) ts (Vec.map HF.F₁ env)
-    evalₑs-lift S []       env = _
-    evalₑs-lift S (t ∷ ts) env = evalₑ-lift S t env , evalₑs-lift S ts env
-
-  eval-lift : ∀ {s} (S : MC.Struct s) {n} (t : HTerm s n) →
-              MD.eval (liftStruct S) t ≈ HF.F₁ (MC.eval S t) ∘ _≅_.to (pow-iso (MC.Carrier S) n)
-  eval-lift S {n} t = begin
-    MD.evalₑ (liftStruct S) t (MD.projs n)
-      ≈˘⟨ MD.evalₑ-cong (liftStruct S) t (pow-iso-to-projs n) ⟩
-    MD.evalₑ (liftStruct S) t (Vec.map HF.F₁ (MC.projs n) MD.∘ᵥ _≅_.to (pow-iso X n))
-      ≈˘⟨ MD.evalₑ-nat (liftStruct S) t (Vec.map HF.F₁ (MC.projs n)) (_≅_.to (pow-iso X n)) ⟩
-    MD.evalₑ (liftStruct S) t (Vec.map HF.F₁ (MC.projs n)) ∘ _≅_.to (pow-iso X n)
-      ≈˘⟨ evalₑ-lift S t (MC.projs n) ⟩∘⟨refl ⟩
-    HF.F₁ (MC.eval S t) ∘ _≅_.to (pow-iso X n) ∎
-    where X = MC.Carrier S
-
-  evals-lift : ∀ {s} (S : MC.Struct s) {n k} (ts : Vec (HTerm s n) k) →
-               MD.evals (liftStruct S) ts MD.≈ᵥ (Vec.map HF.F₁ (MC.evals S ts) MD.∘ᵥ _≅_.to (pow-iso (MC.Carrier S) n))
-  evals-lift S []       = _
-  evals-lift S (t ∷ ts) = eval-lift S t , evals-lift S ts
+    terms-lift : ∀ {s} (S : MC.Struct s) {n k} (ts : Vec (HTerm s n) k) →
+                 MD.⟨⟩ᵗˢ (MD.termsᶠ (liftStruct S) ts) MD.idᵉ
+                   MD.≈ᵥ Vec.map (_∘ _≅_.to (ctx-iso (MC.Carrier S) n))
+                           (Vec.map HF.F₁ (MC.⟨⟩ᵗˢ (MC.termsᶠ S ts) MC.idᵉ))
+    terms-lift S []       = _
+    terms-lift S (t ∷ ts) = term-lift S t , terms-lift S ts
 
   ----------------------------------------------------------------------
   -- Forcing preservation for all Heyting formulas (directly on _⊩_,
@@ -311,9 +349,9 @@ module Lift
 
   open HFm using () renaming (rel to relₕ)
 
-  ⊩-lift : ∀ {s} (S : MC.Struct s) {n} (φ : HFm s n) {Γ} (a : Γ ⇒ (HF.F₀ (MC.Carrier S) MD.^ n)) →
+  ⊩-lift : ∀ {s} (S : MC.Struct s) {n} (φ : HFm s n) {Γ} (a : Γ ⇒ MD.⟦ MD.Xs (HF.F₀ (MC.Carrier S)) n ⟧ᶜ) →
            a MD.⊩ MD.⟦ φ ⟧ₕ (liftStruct S)
-           ⇔ (_≅_.to (pow-iso (MC.Carrier S) n) ∘ a) MD.⊩ HF.mapSub (MC.⟦ φ ⟧ₕ S)
+           ⇔ (_≅_.to (ctx-iso (MC.Carrier S) n) ∘ a) MD.⊩ HF.mapSub (MC.⟦ φ ⟧ₕ S)
   ⊩-lift S ⊤ₕ a = mk⇔
     (λ _ → MD.⊩-≅ {φ = MD.⊤ₛ} {HF.mapSub MC.⊤ₛ} (MD.≅ₛ-sym {x = HF.mapSub MC.⊤ₛ} {MD.⊤ₛ} HF.mapSub-⊤) MD.⊩-⊤)
     (λ _ → MD.⊩-⊤)
@@ -384,74 +422,74 @@ module Lift
                 (MD.⊩-resp-≈ sym-assoc (to (⊩-lift S φ (a ∘ k)) x)))))
   ⊩-lift S {n} (∃ₕ φ) a =
     let X  = MC.Carrier S
-        e₁ = pow-iso X (suc n)
-        e₂ = pow-iso X n
-        sq = pow-iso-to-drop₀ {X} n
+        e₁ = ctx-iso X (suc n)
+        e₂ = ctx-iso X n
+        sq = ctx-wk X n
         A  = MC.⟦ φ ⟧ₕ S
         A′ = MD.⟦ φ ⟧ₕ (liftStruct S)
         FA = HF.mapSub A
     in mk⇔
       (λ h →
-        let (c , b′ , eq , b′φ) = to (MD.⊩-∃ (MD.drop₀ n) {A′}) h
-        in MD.⊩-≅ {φ = MD.∃ₛ (HF.F₁ (MC.drop₀ n)) FA} {HF.mapSub (MC.∃ₛ (MC.drop₀ n) A)}
-             (MD.≅ₛ-sym {x = HF.mapSub (MC.∃ₛ (MC.drop₀ n) A)} {MD.∃ₛ (HF.F₁ (MC.drop₀ n)) FA}
-               (HF.mapSub-∃ (MC.drop₀ n) A))
-             (from (MD.⊩-∃ (HF.F₁ (MC.drop₀ n)) {FA})
+        let (c , b′ , eq , b′φ) = to (MD.⊩-∃ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′}) h
+        in MD.⊩-≅ {φ = MD.∃ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA} {HF.mapSub (MC.∃ₛ (MC.wk {X = X} (MC.Xs X n)) A)}
+             (MD.≅ₛ-sym {x = HF.mapSub (MC.∃ₛ (MC.wk {X = X} (MC.Xs X n)) A)} {MD.∃ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA}
+               (HF.mapSub-∃ (MC.wk {X = X} (MC.Xs X n)) A))
+             (from (MD.⊩-∃ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) {FA})
                (c , _≅_.to e₁ ∘ b′
                   , (pullˡ sq ○ pullʳ eq ○ sym-assoc)
                   , to (⊩-lift S φ b′) b′φ)))
       (λ h →
-        let (c , b , eq , bφ) = to (MD.⊩-∃ (HF.F₁ (MC.drop₀ n)) {FA})
-                                  (MD.⊩-≅ {φ = HF.mapSub (MC.∃ₛ (MC.drop₀ n) A)} {MD.∃ₛ (HF.F₁ (MC.drop₀ n)) FA}
-                                    (HF.mapSub-∃ (MC.drop₀ n) A) h)
+        let (c , b , eq , bφ) = to (MD.⊩-∃ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) {FA})
+                                  (MD.⊩-≅ {φ = HF.mapSub (MC.∃ₛ (MC.wk {X = X} (MC.Xs X n)) A)} {MD.∃ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA}
+                                    (HF.mapSub-∃ (MC.wk {X = X} (MC.Xs X n)) A) h)
             b′ = _≅_.from e₁ ∘ b
             to-b′ : _≅_.to e₁ ∘ b′ ≈ b
             to-b′ = pullˡ (Iso.isoˡ (_≅_.iso e₁)) ○ identityˡ
             f′-eq = cancel-to e₂ (pullˡ (⟺ sq) ○ pullʳ to-b′ ○ eq ○ assoc)
-        in from (MD.⊩-∃ (MD.drop₀ n) {A′})
+        in from (MD.⊩-∃ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′})
              (c , b′ , f′-eq , from (⊩-lift S φ b′) (MD.⊩-resp-≈ (⟺ to-b′) bφ)))
   ⊩-lift S {n} (∀ₕ φ) a =
     let X  = MC.Carrier S
-        e₁ = pow-iso X (suc n)
-        e₂ = pow-iso X n
-        sq = pow-iso-to-drop₀ {X} n
+        e₁ = ctx-iso X (suc n)
+        e₂ = ctx-iso X n
+        sq = ctx-wk X n
         A  = MC.⟦ φ ⟧ₕ S
         A′ = MD.⟦ φ ⟧ₕ (liftStruct S)
         FA = HF.mapSub A
     in mk⇔
       (λ h →
-        MD.⊩-≅ {φ = MD.∀ₛ (HF.F₁ (MC.drop₀ n)) FA} {HF.mapSub (MC.∀ₛ (MC.drop₀ n) A)}
-          (MD.≅ₛ-sym {x = HF.mapSub (MC.∀ₛ (MC.drop₀ n) A)} {MD.∀ₛ (HF.F₁ (MC.drop₀ n)) FA}
-            (HF.mapSub-∀ (MC.drop₀ n) A))
-          (from (MD.⊩-∀ (HF.F₁ (MC.drop₀ n)) {FA}) λ g b eq →
+        MD.⊩-≅ {φ = MD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA} {HF.mapSub (MC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)}
+          (MD.≅ₛ-sym {x = HF.mapSub (MC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)} {MD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA}
+            (HF.mapSub-∀ (MC.wk {X = X} (MC.Xs X n)) A))
+          (from (MD.⊩-∀ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) {FA}) λ g b eq →
             let b′ = _≅_.from e₁ ∘ b
                 to-b′ : _≅_.to e₁ ∘ b′ ≈ b
                 to-b′ = pullˡ (Iso.isoˡ (_≅_.iso e₁)) ○ identityˡ
                 f′-eq = cancel-to e₂ (pullˡ (⟺ sq) ○ pullʳ to-b′ ○ eq ○ assoc)
             in MD.⊩-resp-≈ to-b′ (to (⊩-lift S φ b′)
-                 (to (MD.⊩-∀ (MD.drop₀ n) {A′}) h g b′ f′-eq))))
+                 (to (MD.⊩-∀ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′}) h g b′ f′-eq))))
       (λ h →
-        from (MD.⊩-∀ (MD.drop₀ n) {A′}) λ g b′ eq →
+        from (MD.⊩-∀ (MD.wk (MD.Xs (HF.F₀ X) n)) {A′}) λ g b′ eq →
           from (⊩-lift S φ b′)
-            (to (MD.⊩-∀ (HF.F₁ (MC.drop₀ n)) {FA})
-              (MD.⊩-≅ {φ = HF.mapSub (MC.∀ₛ (MC.drop₀ n) A)} {MD.∀ₛ (HF.F₁ (MC.drop₀ n)) FA}
-                (HF.mapSub-∀ (MC.drop₀ n) A) h)
+            (to (MD.⊩-∀ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) {FA})
+              (MD.⊩-≅ {φ = HF.mapSub (MC.∀ₛ (MC.wk {X = X} (MC.Xs X n)) A)} {MD.∀ₛ (HF.F₁ (MC.wk {X = X} (MC.Xs X n))) FA}
+                (HF.mapSub-∀ (MC.wk {X = X} (MC.Xs X n)) A) h)
               g (_≅_.to e₁ ∘ b′)
               (pullˡ sq ○ pullʳ eq ○ sym-assoc)))
   ⊩-lift S {n} (s ≐ₕ t) a =
     let X   = MC.Carrier S
-        p   = _≅_.to (pow-iso X n)
+        p   = _≅_.to (ctx-iso X n)
         iso = _≅_.from (HF.×-iso X X)
-        st  = PC.⟨ MC.eval S s , MC.eval S t ⟩
-        st′ = PD.⟨ MD.eval (liftStruct S) s , MD.eval (liftStruct S) t ⟩
+        st  = PC.⟨ MC.⟦ MC.termᶠ S s ⟧ᵗ , MC.⟦ MC.termᶠ S t ⟧ᵗ ⟩
+        st′ = PD.⟨ MD.⟦ MD.termᶠ (liftStruct S) s ⟧ᵗ , MD.⟦ MD.termᶠ (liftStruct S) t ⟧ᵗ ⟩
         eq : st′ ≈ (iso ∘ HF.F₁ st) ∘ p
         eq = begin
-          PD.⟨ MD.eval (liftStruct S) s , MD.eval (liftStruct S) t ⟩
-            ≈⟨ PD.⟨⟩-cong₂ (eval-lift S s) (eval-lift S t) ⟩
-          PD.⟨ HF.F₁ (MC.eval S s) ∘ p , HF.F₁ (MC.eval S t) ∘ p ⟩
+          PD.⟨ MD.⟦ MD.termᶠ (liftStruct S) s ⟧ᵗ , MD.⟦ MD.termᶠ (liftStruct S) t ⟧ᵗ ⟩
+            ≈⟨ PD.⟨⟩-cong₂ (term-lift S s) (term-lift S t) ⟩
+          PD.⟨ HF.F₁ (MC.⟦ MC.termᶠ S s ⟧ᵗ) ∘ p , HF.F₁ (MC.⟦ MC.termᶠ S t ⟧ᵗ) ∘ p ⟩
             ≈˘⟨ PD.⟨⟩∘ ⟩
-          PD.⟨ HF.F₁ (MC.eval S s) , HF.F₁ (MC.eval S t) ⟩ ∘ p
-            ≈˘⟨ HF.F-resp-⟨⟩ (MC.eval S s) (MC.eval S t) ⟩∘⟨refl ⟩
+          PD.⟨ HF.F₁ (MC.⟦ MC.termᶠ S s ⟧ᵗ) , HF.F₁ (MC.⟦ MC.termᶠ S t ⟧ᵗ) ⟩ ∘ p
+            ≈˘⟨ HF.F-resp-⟨⟩ (MC.⟦ MC.termᶠ S s ⟧ᵗ) (MC.⟦ MC.termᶠ S t ⟧ᵗ) ⟩∘⟨refl ⟩
           (iso ∘ HF.F₁ st) ∘ p ∎
     in mk⇔
       (λ h →
@@ -475,20 +513,24 @@ module Lift
   ⊩-lift {s} S {n} (relₕ r ts) a =
     let X  = MC.Carrier S
         k  = relArity s r
-        p  = _≅_.to (pow-iso X n)
+        p  = _≅_.to (ctx-iso X n)
         q  = _≅_.to (pow-iso X k)
         R  = MC.Struct.rel S r
         FR = HF.mapSub R
-        g  = MC.tuple (MC.evals S ts)
-        g′ = MD.tuple (MD.evals (liftStruct S) ts)
+        xsC = MC.⟨⟩ᵗˢ (MC.termsᶠ S ts) MC.idᵉ
+        xsD = MD.⟨⟩ᵗˢ (MD.termsᶠ (liftStruct S) ts) MD.idᵉ
+        g  = MC.⟦ MC.tupleᵗ (MC.termsᶠ S ts) ⟧ᵗ
+        g′ = MD.⟦ MD.tupleᵗ (MD.termsᶠ (liftStruct S) ts) ⟧ᵗ
         eq : q ∘ g′ ≈ HF.F₁ g ∘ p
         eq = begin
-          q ∘ MD.tuple (MD.evals (liftStruct S) ts)
-            ≈⟨ refl⟩∘⟨ (MD.tuple-cong (evals-lift S ts) ○ ⟺ (MD.tuple-∘ (Vec.map HF.F₁ (MC.evals S ts)) p)) ⟩
-          q ∘ MD.tuple (Vec.map HF.F₁ (MC.evals S ts)) ∘ p
-            ≈˘⟨ refl⟩∘⟨ (pow-iso-from-tuple (MC.evals S ts) ⟩∘⟨refl) ⟩
-          q ∘ (_≅_.from (pow-iso X k) ∘ HF.F₁ g) ∘ p
-            ≈⟨ sym-assoc ○ (pullˡ (Iso.isoˡ (_≅_.iso (pow-iso X k))) ⟩∘⟨refl) ○ (identityˡ ⟩∘⟨refl) ⟩
+          q ∘ g′
+            ≈⟨ refl⟩∘⟨ MD.tupleᵗ-⟨⟩ (MD.termsᶠ (liftStruct S) ts) MD.idᵉ ⟩
+          q ∘ MD.tuple xsD
+            ≈⟨ refl⟩∘⟨ (MD.tuple-cong (terms-lift S ts) ○ ⟺ (tuple-∘ (Vec.map HF.F₁ xsC) p)) ⟩
+          q ∘ (MD.tuple (Vec.map HF.F₁ xsC) ∘ p)
+            ≈⟨ sym-assoc ○ (pow-to-tuple xsC ⟩∘⟨refl) ⟩
+          HF.F₁ (MC.tuple xsC) ∘ p
+            ≈˘⟨ HF.F-resp-≈ (MC.tupleᵗ-⟨⟩ (MC.termsᶠ S ts) MC.idᵉ) ⟩∘⟨refl ⟩
           HF.F₁ g ∘ p ∎
     in mk⇔
       (λ h →
@@ -567,3 +609,4 @@ module Lift
     ; homomorphism = HF.homomorphism
     ; F-resp-≈     = HF.F-resp-≈
     }
+
