@@ -60,7 +60,7 @@ open import Categories.Object.Reals.Analysis.Estimates regular extensive F using
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F using (Converges; Tail; mkTail)
 open import Categories.Object.Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; mkCauchy; cauchy; LimitRate; mkRate)
 open import Categories.Object.Reals.Analysis.Bridge regular extensive pnno F using (ι-nonneg; ι-suc; ι-mono; ι-·; r-odd; r≤2r; ≈-ind; rate⇒cauchy)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

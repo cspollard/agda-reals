@@ -61,7 +61,7 @@ open import Categories.Object.Reals.Analysis.ExpContinuity regular extensive pnn
 open import Categories.Object.Reals.Analysis.Kit regular extensive pnno F using (minus0)
 open import Categories.Object.Reals.Analysis.KitMax regular extensive pnno F M using (W-abs)
 open Lattice.Lattice regular extensive F M using (∣_∣; ∣∣-nonneg; ∣∣-pos; ∣0∣)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 
 open Category 𝒞

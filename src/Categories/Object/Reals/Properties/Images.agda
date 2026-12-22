@@ -37,7 +37,7 @@ open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Algebra.Properties.Ring as RingProperties
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) renaming (suc to sucᴺ)
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno using (N) renaming (suc to sucᴺ)
 import Algebra.Solver.Ring.NaturalCoefficients.Default as Solver
 open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.Reals.Specification regular extensive pnno

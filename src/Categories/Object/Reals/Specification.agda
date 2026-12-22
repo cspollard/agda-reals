@@ -65,7 +65,7 @@ open import Categories.Object.OrderedField regular extensive
 open import Categories.Object.OrderedField.Properties regular extensive public
   using (Within; module Within; mkWithin)
 open import Categories.Object.NumberObjects cartesian pnno
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno
   using (N; s) renaming (zero to zeroᴺ)
 open import Categories.Object.OrderedField.Naturals regular extensive pnno public
   using (fromℕ-suc-pos; positivesInvertible)

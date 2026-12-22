@@ -66,7 +66,7 @@ open import Categories.Object.Reals.Analysis.Estimates regular extensive I
   using (0≤-·; ·-monoˡ-≤; ·-monoʳ-≤; 0≤-half)
 open import Categories.Object.Reals.Analysis.Bridge regular extensive pnno I
   using (r-anti; r-scale; r-odd; ι-suc; ι-mono; ι-nonneg; ι-+; ι-·)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

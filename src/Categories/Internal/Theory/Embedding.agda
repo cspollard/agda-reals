@@ -13,7 +13,7 @@ open import Categories.Category.Regular using (Regular)
 open import Categories.Category.Extensive using (Extensive)
 open import Categories.Internal.Subobject.Heyting as HSub using ()
 
-module Categories.Object.Algebra.Pilot.Heyting.Embedding
+module Categories.Internal.Theory.Embedding
   {o ℓ e} {𝒞 : Category o ℓ e}
   (regular : Regular 𝒞)
   (extensive : Extensive 𝒞)
@@ -22,9 +22,9 @@ module Categories.Object.Algebra.Pilot.Heyting.Embedding
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; cong; cong₂; subst₂)
 
 open import Categories.Functor using (Functor)
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax hiding (rel)
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
-import Categories.Object.Algebra.Pilot.Heyting.Semantics as Sem
+open import Categories.Internal.Theory.Syntax hiding (rel)
+import Categories.Internal.Theory.Semantics.Core as Core
+import Categories.Internal.Theory.Semantics as Sem
 
 open Core regular extensive
   using (cohᵉ; heyᵉ; fmᶠ; subᴴ; Formula; coherent; heyting; ⟦_⟧ᶠ;

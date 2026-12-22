@@ -41,7 +41,7 @@ private
   cartesian : Cartesian
   cartesian = FinitelyComplete.cartesian (Regular.finitely-complete regular)
 
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N; s; zero; suc)
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno using (N; s; zero; suc)
 
 open Category 𝒞
 open HomReasoning

@@ -7,7 +7,7 @@
 -- and signature morphisms with their syntactic translation.
 ------------------------------------------------------------------------
 
-module Categories.Object.Algebra.Pilot.Heyting.Syntax where
+module Categories.Internal.Theory.Syntax where
 
 open import Data.Nat.Base using (ℕ; zero; suc)
 open import Data.Fin.Base using (Fin; zero; suc)

@@ -39,7 +39,7 @@ open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 open import Categories.Internal.Formula regular extensive
   using (Fm; ∙; _▹_; ∃ᶠ; v₀; v₁; v₂; _∈ᶠ_; _∨ᶠ_; ⟦_⟧ᶠ; sound; ⊨-∃-intro; ⊨-∃-elim; ⊨-local)
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N) renaming (zero to zeroᴺ)
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno using (N) renaming (zero to zeroᴺ)
 open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.Reals.Specification regular extensive pnno
 open import Categories.Object.Reals.Properties.Density regular extensive pnno

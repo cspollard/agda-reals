@@ -42,7 +42,7 @@ open OF regular extensive using (cartesian; module CommutativeRing; module IsOrd
 import Categories.Internal.Formula as Formula
 open Formula regular extensive
   using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∨ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound; Env; _⊨_; _⟨_⟩ᵗ; ⟪_⟫; ρ⟪_⟫; ⟪⟫-holds; ⟪⟫-intro; ⟪⟫-β)
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno
   using (N; ∘-suc) renaming (zero to zeroᴺ; suc to sucᴺ)
 open NO cartesian pnno using (fromℕᴿ; fromℕᴿ-zero; fromℕᴿ-suc)
 import Categories.Object.OrderedField.Properties regular extensive as OFP

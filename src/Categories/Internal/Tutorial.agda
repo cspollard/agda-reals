@@ -27,7 +27,7 @@ private
   cartesian : Cartesian 𝒞
   cartesian = FinitelyComplete.cartesian (Regular.finitely-complete regular)
 
-open import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno
+open import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno
 open import Categories.Internal.Logic regular extensive
 open import Categories.Internal.Formula regular extensive
 

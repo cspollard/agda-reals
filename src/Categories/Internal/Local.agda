@@ -54,7 +54,7 @@ open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products (FinitelyComplete.cartesian (Regular.finitely-complete regular)))
   using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
 open import Categories.Category.Cocartesian 𝒞 using (Cocartesian)
-open Cocartesian (Extensive.cocartesian extensive) using ([_,_]; _+_; i₁; i₂; coproducts)
+open Cocartesian (Extensive.cocartesian extensive) using ([_,_]; _+_; i₁; i₂; inject₁; inject₂; coproducts)
 open import Categories.Category.Cocartesian 𝒞 using (module BinaryCoproducts)
 open import Categories.Object.Coproduct 𝒞 using (IsCoproduct⇒Coproduct; up-to-iso)
 open import Categories.Diagram.Pullback 𝒞 using (Pullback)
@@ -311,3 +311,11 @@ refute-+ : ∀ {A B} {P : ∀ {Δ} → Δ ⇒ A + B → Set p} → Stable P →
 refute-+ st r₁ r₂ = refuted λ h x →
   let (c , h₁ , h₂ , eq₁ , eq₂) = split-+ h
   in initial-glue c (refuteᴿ r₁ h₁ (st (e₁ c) eq₁ x)) (refuteᴿ r₂ h₂ (st (e₂ c) eq₂ x))
+
+-- ... and over the two pieces of a binary cover.
+refute-glue : ∀ {P : ∀ {Δ} → Δ ⇒ Γ → Set p} → Stable P → (b : BinaryCover Γ) →
+              Refute (λ j → P (e₁ b ∘ j)) → Refute (λ j → P (e₂ b ∘ j)) → Refute P
+refute-glue {P = P} st b r₁ r₂ = refute-local st (glue-cover b idᶜ idᶜ ▸
+  refute-+ (λ j eq x → st j (assoc ○ (refl⟩∘⟨ eq)) x)
+    (refuted λ j x → refuteᴿ r₁ j (st id (identityʳ ○ sym-assoc ○ ((inject₁ ○ identityʳ) ⟩∘⟨refl)) x))
+    (refuted λ j x → refuteᴿ r₂ j (st id (identityʳ ○ sym-assoc ○ ((inject₂ ○ identityʳ) ⟩∘⟨refl)) x)))

@@ -39,7 +39,7 @@ open import Categories.Internal.Logic (Setoids-Regular ℓ) (Setoids-Extensive �
 open import Categories.Object.OrderedField (Setoids-Regular ℓ) (Setoids-Extensive ℓ) using (cartesian; CommutativeRing)
 open import Categories.Object.NumberObjects cartesian Setoids-PNNO
   using (fromℕᴿ; fromℕᴿ-zero; fromℕᴿ-suc)
-open import Categories.Object.NaturalNumbers.Recursion cartesian Setoids-PNNO using (s)
+open import Categories.Internal.NaturalNumbers.Recursion cartesian Setoids-PNNO using (s)
 import Categories.Object.Reals.Specification (Setoids-Regular ℓ) (Setoids-Extensive ℓ) Setoids-PNNO as S
 
 open import Data.Real.Abstract.Field.Properties (OrderedHeytingField.isOrderedHeytingField E) using (inverse-unique)

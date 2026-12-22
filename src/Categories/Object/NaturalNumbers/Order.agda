@@ -47,7 +47,7 @@ open import Categories.Internal.Logic regular extensive
 cartesian : Cartesian
 cartesian = FinitelyComplete.cartesian (Regular.finitely-complete regular)
 
-open import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno public
+open import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno public
 open import Categories.Object.Boolean regular extensive public
 
 open Category 𝒞

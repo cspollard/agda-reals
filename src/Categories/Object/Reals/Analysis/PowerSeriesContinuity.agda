@@ -64,7 +64,7 @@ open import Categories.Object.Reals.Analysis.Continuity regular extensive pnno F
   using (Continuous; lipschitz-cont; clamp; clamp-pt; clamp-lo; clamp-hi)
 open import Categories.Object.Reals.Analysis.PowerSeries regular extensive pnno F M
 open import Categories.Object.Reals.Analysis.PowerBounds regular extensive pnno F M public using (pow-diff; dgeo-bound)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

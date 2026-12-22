@@ -11,7 +11,7 @@
 -- (context isomorphisms, term lifting), Functorial.Forcing (⊩-lift).
 ------------------------------------------------------------------------
 
-module Categories.Object.Algebra.Pilot.Heyting.Functorial where
+module Categories.Internal.Theory.Functorial where
 
 open import Level using (Level; _⊔_) renaming (suc to lsuc)
 open import Data.Nat.Base using (ℕ; zero; suc)
@@ -34,15 +34,15 @@ open import Categories.Morphism using (_≅_; module Iso)
 import Categories.Morphism.Reasoning as MR
 
 open import Categories.Internal.Subobject.Heyting as HSub using ()
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax
-import Categories.Object.Algebra.Pilot.Heyting.Semantics as Sem
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Theory.Syntax
+import Categories.Internal.Theory.Semantics as Sem
+import Categories.Internal.Theory.Semantics.Core as Core
 
 open Equivalence using (to; from)
 
-open import Categories.Object.Algebra.Pilot.Heyting.HeytingFunctor public
-import Categories.Object.Algebra.Pilot.Heyting.Functorial.Terms as Terms
-import Categories.Object.Algebra.Pilot.Heyting.Functorial.Forcing as Forcing
+open import Categories.Internal.Theory.HeytingFunctor public
+import Categories.Internal.Theory.Functorial.Terms as Terms
+import Categories.Internal.Theory.Functorial.Forcing as Forcing
 
 -- Lifting along a coherent functor, for the fragment fr of the theories
 -- and evidence fe that the functor respects it (cohᶠ, or heyᶠ for a

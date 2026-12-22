@@ -58,7 +58,7 @@ open import Categories.Object.Reals.Analysis.Within regular extensive pnno F hid
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F
 open import Categories.Object.Reals.Construction.Cauchy.Sequences regular extensive pnno F
 open import Categories.Object.Reals.Construction.Cauchy.Positive regular extensive pnno F
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 
 open Category 𝒞

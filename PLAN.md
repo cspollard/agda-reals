@@ -209,11 +209,18 @@ src/
     Instance/Setoids.agda              -- sanity check: the logic of Setoids is pointwise
     Sequence.agda                      -- M8: sequence objects X^N, effective quotients, CountableChoice
     PowerObject.agda                   -- M7: power objects in Kripke–Joyal form (name, ∈, ext)
+    NaturalNumbers/{Recursion,Arithmetic}.agda -- parametrised recursion; add, mul, pred, monus
+    Do/{Base,Regular,Coherent,Heyting,Induction}.agda -- M23: do-notation over Internal.Formula
+    Theory/                            -- M21/M22: first-order theories compiled into Internal.Formula
+      Syntax.agda                      -- signatures, HFm (coh | hey), HTheory, NTheory (negated hypotheses)
+      Semantics/Core.agda, Semantics.agda -- Struct, fmᶠ, Model, Models T, _⇛_, forget
+      Embedding.agda                   -- coherent ⊂ Heyting: same models
+      Negative.agda, Negative/Heyting.agda -- stage-wise Refute satisfaction; NModels ≃ Models in Heyting categories
+      HeytingFunctor.agda, Functorial{,/Terms,/Forcing}.agda -- CoherentF, HeytingF; liftModels
   Categories/Object/                   -- internal algebra
     Boolean.agda                       -- 𝟚 = 1 + 1, decidable predicates
     NumberObjects.agda, Numbers.agda   -- PNNO bundle, re-exports
-    NaturalNumbers/Recursion.agda      -- parametrised recursion
-    NaturalNumbers/{Arithmetic,Order,Division}.agda
+    NaturalNumbers/{Order,Division}.agda
     Algebra.agda                       -- ring-object laws via generalised elements
     CommutativeRing.agda               -- internal commutative ring object
     Integers.agda, Integers/Universal.agda  -- Z ≅ N + N; initial commutative ring
@@ -223,15 +230,11 @@ src/
     OrderedField.agda                  -- pseudo-order, apartness (#⇔ in Relations), Heyting field object; OrderedField⇒, id⇒ᴼ, _∘⇒ᴼ_, _≅ᴼ_
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
+    OrderedField/Do.agda               -- M23: <, ≤ and cotransitivity for the do-notation
     OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
     Algebra/Pilot.agda                 -- M21: index of the theory-framework pilots (experimental; not used elsewhere)
     Algebra/Pilot/{Layered,LayeredIrrel,Theory,TheoryIrrel,Functorial,Examples,Wrappers}.agda -- M21: equational pilots
-    Algebra/Pilot/Heyting/             -- M21: first-order theories compiled into Internal.Formula
-      Syntax.agda                      -- signatures, HFm (coh | hey), HTheory, NTheory (negated hypotheses)
-      Semantics/Core.agda, Semantics.agda -- Struct, fmᶠ, Model, Models T, _⇛_, forget
-      Embedding.agda                   -- coherent ⊂ Heyting: same models
-      Negative.agda, Negative/Heyting.agda -- stage-wise Refute satisfaction; NModels ≃ Models in Heyting categories
-      HeytingFunctor.agda, Functorial{,/Terms,/Forcing}.agda -- CoherentF, HeytingF; liftModels
+    Algebra/Pilot/Heyting/             -- M21: ordered-field theories over Internal.Theory
       Examples.agda                    -- CommRingT, OrderedFieldN/T, morphisms, lifts
       Wrappers.agda, WrappersHeyting.agda -- OrderedFields≃Models (regular + extensive), Heyting variant
   Categories/Object/Reals/
@@ -1784,7 +1787,33 @@ OrderedFieldT over coherent categories (2026-12-21; same branch). Gap closed: pr
 **M22 – Split out internal logic library** (proposed 2026-12-21; later milestone, see `LogiSplit.md`).
 Extract the general `Categories.Internal.*` infrastructure (and optionally the generic core of the M21 `Pilot/Heyting/` framework, excluding `OrderedField` wrappers/examples) into a separate `--without-K --safe` Agda library depending only on `standard-library-2.3` and `agda-categories`, with `agda-reals` depending on it. Only two repo-local dependencies exist outside `Categories.Internal.*`: `NaturalNumbers.Recursion` (used by `Induction`) and `NaturalNumbers.Arithmetic` (used by `Tutorial`).
 - *Done when* the open decisions in `LogiSplit.md` §5 are settled, both libraries pass `make layout` and `make check` under `--without-K --safe` and `+RTS -M2G -c -RTS`, and no domain objects (`OrderedField`, `CommutativeRing`, `Reals.*`, `Data.Real.*`) are imported by the extracted library.
-*Status: proposed (not started).*
+*Status: **phase 1 done** (2026-12-21): all the logic is one self-contained hierarchy inside this
+repository. `NaturalNumbers.{Recursion,Arithmetic}` are now `Categories.Internal.NaturalNumbers.*`,
+and the generic M21 framework is `Categories.Internal.Theory.*` (`Examples` and the ordered-field
+wrappers stay in `Pilot/Heyting/`). `make layout` fails if `Categories.Internal` imports anything
+else from this library; `make layout` and `make check` pass. Not started: a separate `.agda-lib`.*
+
+**M23 – Lighter proofs in the internal language** (2026-12-21/22; investigation, see `LogicDSL.md`).
+Question: can proofs about objects in a category read like ordinary Agda proofs?
+- *In `src`:* `do`-notation over `Formula`, one level per amount of structure
+  (`Categories.Internal.Do.{Base,Regular,Coherent,Heyting,Induction}`), and its order lemmas
+  `Categories.Object.OrderedField.Do`. No existing proof was migrated.
+- *Prototype only (`_scratch/LogicDSL/`):* a proof syntax with one soundness theorem
+  (`ProofLang`), and on top of it `Rules`: lemmas applied to terms like functions inside a
+  `do`-block, statements with named variables, `casesⁿ` for case splits. All of
+  `Properties/Density` and the upper half of `IsMax` are ported (`DensityRules`, `MaxRules`),
+  within the 1 min / 2 GB budget.
+- *Findings:* proofs read step by step, but modules are not shorter (Density's logic: 171 lines
+  against 95); contexts must never be computed from earlier conclusions (checking time grows
+  exponentially); passing values as terms over the environment removes restriction equations
+  without a tactic; errors are reported at the right place but are hard to read.
+- *Ruled out:* witnesses as values defined on their own covers (`GermCheck.agda`).
+*Status: **investigation done** (2026-12-22); no migration. Open: readable errors; variables in
+proofs are still named by number; whether `Rules` moves to `Categories.Internal`.*
+
+**Possible improvement: a naturality tactic** (not scheduled; the user's decision of 2026-12-21 is
+to avoid it for now). It was not needed in the M23 prototypes, where restriction is definitional;
+it would still help element-level code and `do`-notation proofs that restrict compound values.
 
 **Unattended-run rules (M16, M17; the user's decisions of 2026-12-12).**
 - Commit and push to `main` after each stage that passes `make check` and `make layout`.

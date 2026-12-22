@@ -29,14 +29,14 @@ open import Categories.Category.Extensive using (Extensive)
 open import Categories.Functor using (Functor; _∘F_)
 open import Categories.Internal.Subobject.Heyting as HSub using ()
 
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
-import Categories.Object.Algebra.Pilot.Heyting.Semantics as Sem
-import Categories.Object.Algebra.Pilot.Heyting.Embedding as Emb
-import Categories.Object.Algebra.Pilot.Heyting.Negative as Neg
-import Categories.Object.Algebra.Pilot.Heyting.Negative.Heyting as NegH
-open import Categories.Object.Algebra.Pilot.Heyting.HeytingFunctor
-import Categories.Object.Algebra.Pilot.Heyting.Functorial as Functorial
+open import Categories.Internal.Theory.Syntax
+import Categories.Internal.Theory.Semantics.Core as Core
+import Categories.Internal.Theory.Semantics as Sem
+import Categories.Internal.Theory.Embedding as Emb
+import Categories.Internal.Theory.Negative as Neg
+import Categories.Internal.Theory.Negative.Heyting as NegH
+open import Categories.Internal.Theory.HeytingFunctor
+import Categories.Internal.Theory.Functorial as Functorial
 
 ------------------------------------------------------------------------
 -- Small helpers for writing de Bruijn terms concisely

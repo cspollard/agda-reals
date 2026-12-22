@@ -40,7 +40,7 @@ open import Categories.Object.Reals.Specification regular extensive pnno using (
 import Categories.Object.Reals.Specification regular extensive pnno as Spec
 open OF regular extensive using (cartesian)
 open import Categories.Object.NumberObjects cartesian pnno using (fromℕᴿ)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

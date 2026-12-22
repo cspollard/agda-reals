@@ -71,7 +71,7 @@ open import Categories.Object.Reals.Analysis.Descent regular extensive pnno F us
 open import Categories.Object.Reals.Analysis.Continuity regular extensive pnno F M using (clamp; clamp-id; clamp-lo; clamp-hi)
 open import Categories.Object.Reals.Analysis.Exp regular extensive pnno F M using (term; term-zero; term-suc)
 open Lattice.Lattice regular extensive F M using (∣_∣; ∘-∣∣; ∣∣-cong)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

@@ -57,7 +57,7 @@ open import Categories.Object.Reals.Construction.Cauchy.Sequences regular extens
 open import Categories.Object.Reals.Construction.Cauchy.Positive regular extensive pnno F
 open import Categories.Object.Reals.Construction.Cauchy.Formulas regular extensive pnno heyting F seqs
 open import Categories.Object.Reals.Construction.Cauchy.Quotient regular extensive pnno heyting F seqs quotients
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

@@ -44,7 +44,7 @@ open import Categories.Internal.Formula regular extensive
   using (Fm; ∙; _▹_; v₀; v₁; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 open import Categories.Object.OrderedField regular extensive
 open import Categories.Object.NumberObjects cartesian pnno
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N)
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno using (N)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 open import Categories.Object.OrderedField.Naturals regular extensive pnno using (fromℕ-suc-pos)
 import Categories.Object.Rationals as Concrete

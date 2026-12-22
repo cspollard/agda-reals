@@ -49,7 +49,7 @@ import Categories.Object.Reals.Specification regular extensive pnno as Spec
 open Spec using (Within; IsRegular; IsLimit; IsCauchyComplete; IsArchimedean; fromℕ-suc-pos; positivesInvertible)
 open import Categories.Object.Reals.Analysis.Within regular extensive pnno F
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

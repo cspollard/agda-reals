@@ -41,7 +41,7 @@ open import Categories.Object.Reals.Analysis.Within regular extensive pnno F
 open import Categories.Object.Reals.Analysis.Estimates regular extensive F
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F
 open import Categories.Object.Reals.Analysis.Products regular extensive pnno F using (choose; module Small)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

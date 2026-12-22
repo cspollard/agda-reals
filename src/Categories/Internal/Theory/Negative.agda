@@ -21,7 +21,7 @@ open import Categories.Category.Core using (Category)
 open import Categories.Category.Regular using (Regular)
 open import Categories.Category.Extensive using (Extensive)
 
-module Categories.Object.Algebra.Pilot.Heyting.Negative
+module Categories.Internal.Theory.Negative
   {o ℓ e} {𝒞 : Category o ℓ e}
   (regular : Regular 𝒞)
   (extensive : Extensive 𝒞) where
@@ -35,10 +35,10 @@ open import Data.Vec.Base using (Vec)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Relation.Binary.PropositionalEquality using (subst; sym)
 
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax hiding (rel)
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Theory.Syntax hiding (rel)
+import Categories.Internal.Theory.Semantics.Core as Core
 open Core regular extensive using (cohᵉ)
-import Categories.Object.Algebra.Pilot.Heyting.Semantics regular extensive coh cohᵉ as SC
+import Categories.Internal.Theory.Semantics regular extensive coh cohᵉ as SC
 open SC
   using (Struct; Carrier; Xs; toEnv; fromEnv; toEnv-fromEnv; fmᶠ; Env; _∘ᵉ_; ⟦_⟧ᵉ; ⟦_⟧ᶜ;
          _⊨_; sound; env-∘; Refute; refuted; refuteᴿ; mapᴿ; _⊩_; ⊩-resp-≈; op; _^₁_; _^*_; _≤ₛ_)

@@ -17,7 +17,7 @@ open import Categories.Category.Core using (Category)
 open import Categories.Category.Cartesian using (Cartesian)
 open import Categories.Object.NaturalNumbers.Parametrized using (ParametrizedNNO)
 
-module Categories.Object.NaturalNumbers.Recursion
+module Categories.Internal.NaturalNumbers.Recursion
   {o ℓ e} {𝒞 : Category o ℓ e} (cartesian : Cartesian 𝒞)
   (pnno : ParametrizedNNO 𝒞 cartesian) where
 

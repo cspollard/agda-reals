@@ -5,7 +5,7 @@
 -- (see Functorial).
 ------------------------------------------------------------------------
 
-module Categories.Object.Algebra.Pilot.Heyting.HeytingFunctor where
+module Categories.Internal.Theory.HeytingFunctor where
 
 open import Level using (Level; _⊔_) renaming (suc to lsuc)
 open import Data.Nat.Base using (ℕ; zero; suc)
@@ -28,8 +28,8 @@ open import Categories.Morphism using (_≅_; module Iso)
 import Categories.Morphism.Reasoning as MR
 
 open import Categories.Internal.Subobject.Heyting as HSub using ()
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax using (HFrag; coh; hey)
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Theory.Syntax using (HFrag; coh; hey)
+import Categories.Internal.Theory.Semantics.Core as Core
 
 open Equivalence using (to; from)
 

@@ -31,7 +31,7 @@ open import Categories.Object.Reals.Specification regular extensive pnno using (
 open import Categories.Object.Reals.Analysis.Within regular extensive pnno F using (within⇔dist)
 open import Categories.Object.Reals.Analysis.Kit regular extensive pnno F using (minus0)
 open import Categories.Object.Reals.Analysis.Series regular extensive pnno F M using (≤-ind)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 open Lattice.Lattice regular extensive F M using (∣_∣; ∘-∣∣; ∣∣-cong)
 

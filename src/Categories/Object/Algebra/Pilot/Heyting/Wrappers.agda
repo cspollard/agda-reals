@@ -47,12 +47,12 @@ open import Categories.Object.OrderedField regular extensive as OF
   using (OrderedField; OrderedField⇒; id⇒ᴼ; _∘⇒ᴼ_; CommutativeRing; CommutativeRing⇒;
          ElementLaws; fromElementLaws)
 
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Theory.Syntax
+import Categories.Internal.Theory.Semantics.Core as Core
 open Core regular extensive using (cohᵉ)
-open import Categories.Object.Algebra.Pilot.Heyting.Semantics regular extensive coh cohᵉ
+open import Categories.Internal.Theory.Semantics regular extensive coh cohᵉ
   hiding (struct; satisfies; satisfiesₖ; fromKripke; Model; Models; Model⇒; arr; preserves-op; preserves-rel; id⇒; _∘⇒_)
-open import Categories.Object.Algebra.Pilot.Heyting.Negative regular extensive
+open import Categories.Internal.Theory.Negative regular extensive
 open import Categories.Object.Algebra.Pilot.Heyting.Examples
 
 open Category 𝒞 hiding (op)

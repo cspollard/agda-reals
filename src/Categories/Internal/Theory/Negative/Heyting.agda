@@ -15,7 +15,7 @@ open import Categories.Category.Regular using (Regular)
 open import Categories.Category.Extensive using (Extensive)
 open import Categories.Internal.Subobject.Heyting as HSub using ()
 
-module Categories.Object.Algebra.Pilot.Heyting.Negative.Heyting
+module Categories.Internal.Theory.Negative.Heyting
   {o ℓ e} {𝒞 : Category o ℓ e}
   (regular : Regular 𝒞)
   (extensive : Extensive 𝒞)
@@ -31,13 +31,13 @@ open import Relation.Binary.PropositionalEquality using (subst; sym)
 open import Categories.Category.Equivalence using (StrongEquivalence)
 open import Categories.Functor using (Functor; _∘F_)
 open import Categories.NaturalTransformation.NaturalIsomorphism using (niHelper)
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax hiding (rel)
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Theory.Syntax hiding (rel)
+import Categories.Internal.Theory.Semantics.Core as Core
 open Core regular extensive using (cohᵉ; heyᵉ)
-import Categories.Object.Algebra.Pilot.Heyting.Semantics regular extensive coh cohᵉ as SC
-import Categories.Object.Algebra.Pilot.Heyting.Semantics regular extensive hey (heyᵉ H) as SH
-open import Categories.Object.Algebra.Pilot.Heyting.Embedding regular extensive H using (subᴴ-coh→hey)
-open import Categories.Object.Algebra.Pilot.Heyting.Negative regular extensive
+import Categories.Internal.Theory.Semantics regular extensive coh cohᵉ as SC
+import Categories.Internal.Theory.Semantics regular extensive hey (heyᵉ H) as SH
+open import Categories.Internal.Theory.Embedding regular extensive H using (subᴴ-coh→hey)
+open import Categories.Internal.Theory.Negative regular extensive
 
 open SC using (Struct; Carrier; Xs; toEnv; fmᶠ; subᴴ; Env; _∘ᵉ_; ⟦_⟧ᵉ; _⊨_; sound; env-∘;
                Refute; refuted; refuteᴿ; _⊩_; ⊩-resp-≈)

@@ -31,7 +31,7 @@ open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 open import Categories.Object.NumberObjects cartesian pnno
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno
   using (N; s) renaming (zero to zeroᴺ; suc to sucᴺ)
 open import Categories.Internal.Induction regular extensive pnno using (N-ind-⊩)
 

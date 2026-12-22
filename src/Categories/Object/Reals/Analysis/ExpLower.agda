@@ -73,7 +73,7 @@ open import Categories.Object.Reals.Analysis.Exp regular extensive pnno F M
   using (term; term-zero; term-suc; expS; exp; exp-converges)
 open import Categories.Object.Reals.Analysis.ExpContinuity regular extensive pnno F M using (term-nonneg)
 import Categories.Object.Reals.Analysis.ExpOrder regular extensive pnno F M as EO
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

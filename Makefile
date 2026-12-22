@@ -42,8 +42,15 @@ htmlserve: html
 clean:
 	find . -name '_build' -type d -prune -exec rm -rf {} +
 
-# Layout guard: the stdlib-only side must not import Categories.*.
+# Layout guard: the stdlib-only side must not import Categories.*, and the
+# internal logic (Categories.Internal) must not import the rest of this library.
 layout:
+	@bad=0; for f in src/Categories/Internal.agda $$(find src/Categories/Internal -name '*.agda'); do \
+	  for m in $$(sed -nE 's/^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+([^[:space:];()]+).*/\2/p' $$f); do \
+	    p=src/$$(echo $$m | tr . /).agda; \
+	    case $$p in src/Categories/Internal/*) continue;; esac; \
+	    if [ -f $$p ]; then echo "layout: $$f must not import $$m"; bad=1; fi; \
+	  done; done; exit $$bad
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Categories\.' src/Data/Real; then \
 	  echo "layout: src/Data/Real must not import Categories.*"; exit 1; fi
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+(Data\.Rational|Categories\.|Reals\.)' src/Data/Real/Abstract; then \

@@ -50,7 +50,7 @@ open import Categories.Object.Reals.Analysis.Within regular extensive pnno F
 open import Categories.Object.Reals.Analysis.Estimates regular extensive F using (0≤-·; ·-monoˡ-≤)
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F using (Converges)
 open import Categories.Object.Reals.Analysis.Cauchy regular extensive pnno F using (LimitRate; mkRate; rate; rate⇒converges; small; CauchyModulus; mkCauchy)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

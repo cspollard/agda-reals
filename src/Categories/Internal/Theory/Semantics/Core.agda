@@ -16,7 +16,7 @@ open import Categories.Category.Core using (Category)
 open import Categories.Category.Regular using (Regular)
 open import Categories.Category.Extensive using (Extensive)
 
-module Categories.Object.Algebra.Pilot.Heyting.Semantics.Core
+module Categories.Internal.Theory.Semantics.Core
   {o ℓ e} {𝒞 : Category o ℓ e}
   (regular : Regular 𝒞)
   (extensive : Extensive 𝒞) where
@@ -44,7 +44,7 @@ open import Categories.Internal.Formula regular extensive public
          ⟦_⟧ᵗ; _⟨_⟩ᵗ; ⟨⟩ᵗ-∘; env-∘; _≈ᵉ_; ≈ᵉ-refl; ≈ᵉ-sym; ≈ᵉ-trans; ∘ᵉ-cong; ∘ᵉ-assoc;
          ∘ᵉ-identity; ⟦⟧ᵉ-cong; Formula; Fmᴴ; _∈ᶠ_; _≐_; ⊤ᶠ; ⊥ᶠ; _∧ᶠ_; _∨ᶠ_; ∃ᶠ;
          _⇒ᶠ_; ∀ᶠ; ⟦_⟧ᶠ; _⊨_; sound; ⊨-resp; ρ⟪_⟫; ⟪⟫-holds; ⟦idᵉ∘ᵉ⟧ᵉ)
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax hiding (rel)
+open import Categories.Internal.Theory.Syntax hiding (rel)
 open HFm using () renaming (rel to relₕ)
 
 cartesian : Cartesian

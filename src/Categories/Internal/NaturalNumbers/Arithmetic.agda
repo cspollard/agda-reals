@@ -17,7 +17,7 @@ open import Categories.Category.Core using (Category)
 open import Categories.Category.Cartesian using (Cartesian)
 open import Categories.Object.NaturalNumbers.Parametrized using (ParametrizedNNO)
 
-module Categories.Object.NaturalNumbers.Arithmetic
+module Categories.Internal.NaturalNumbers.Arithmetic
   {o ℓ e} {𝒞 : Category o ℓ e} (cartesian : Cartesian 𝒞)
   (pnno : ParametrizedNNO 𝒞 cartesian) where
 
@@ -29,7 +29,7 @@ open import Data.Product using (_,_)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno public
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno public
 
 open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ)
 

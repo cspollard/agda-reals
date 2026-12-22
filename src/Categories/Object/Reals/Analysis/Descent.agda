@@ -35,7 +35,7 @@ open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian)
 open import Categories.Object.Reals.Analysis.Within regular extensive pnno F
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 
 open Category 𝒞

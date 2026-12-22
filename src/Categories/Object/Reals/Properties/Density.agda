@@ -37,7 +37,7 @@ import Categories.Object.OrderedField.Properties regular extensive as OFP
 open import Categories.Object.OrderedField.Naturals regular extensive pnno
   using (near-ℕ)
 open import Categories.Object.NumberObjects cartesian pnno
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno
   using (N; s) renaming (suc to sucᴺ)
 open import Categories.Object.Reals.Specification regular extensive pnno
 

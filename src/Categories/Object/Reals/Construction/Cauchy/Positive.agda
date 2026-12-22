@@ -47,7 +47,7 @@ open import Categories.Object.Reals.Analysis.Estimates regular extensive F
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F
 open import Categories.Object.Reals.Analysis.Bridge regular extensive pnno F using (r-anti; r≤2r)
 open import Categories.Object.Reals.Construction.Cauchy.Sequences regular extensive pnno F
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

@@ -273,7 +273,7 @@ fractions inside Setoid maps.
 - Don't declare records whose field types mention concrete formulas (`∃ₛ`, `∧ₛ`, …): the
   positivity check unfolds them. Use a function, or a record over an abstract `Sub`.
 
-### Theory-framework pilot (M21, `Categories/Object/Algebra/Pilot/Heyting`)
+### Theory framework (`Categories/Internal/Theory`) and its ordered-field wrappers (`Pilot/Heyting`)
 
 - **Type round-trip components at the composite's exact shape.** In `OrderedFields≃Models`, typing the components of `G∘F≈id` as `OrderedField⇒ (fromModel (toModel F)) F` made Agda unfold `fromElementLaws` while comparing records by eta (about 19 s each way). Typing them as `OrderedField⇒ (Functor.F₀ (FromModels ∘F ToModels) F) F` makes the comparison syntactic: 45 s down to 6 s. Writing `fromModel (F₀ ToModels F)` is not enough.
 - **Prove connective cases once, over abstract subobjects.** Lifting a formula along a functor (`⊩-lift`) checked in about 40 s while each case mentioned `⟦ fmᶠ S φ ⟧ᶠ`. Proving the ∧/∨/⇒/≐/rel steps once for arbitrary subobjects and morphisms (`∧-core`, …) and instantiating them took it to about 25 s, with the module split along the terms/forcing seam.

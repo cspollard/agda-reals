@@ -2,7 +2,10 @@
 
 Proposal (2026-12-21) for splitting the general categorical internal logic (and optionally the generic first-order theory framework from M21) out of `agda-reals` into a standalone `--without-K --safe` Agda library.
 
-This document defines the module boundaries and open decisions only; no files have been moved. See `PLAN.md` M22.
+**Phase 1 is done** (2026-12-21): Tier 1, Tier 1b (Option A) and Tier 2 form one hierarchy,
+`Categories.Internal.*`, guarded by `make layout`; see `PLAN.md` M22. The module paths below
+are the ones from before that move. The separate library (`.agda-lib`, §6 steps 2–3) is not
+started, and decisions 1 and 5 of §5 are still open.
 
 ## 1. Goal
 

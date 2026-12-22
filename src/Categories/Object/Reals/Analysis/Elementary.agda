@@ -66,7 +66,7 @@ open import Categories.Object.Reals.Analysis.ExpContinuity regular extensive pnn
 open import Categories.Object.Reals.Analysis.PowerSeries regular extensive pnno F M
 open import Categories.Object.Reals.Analysis.PowerSeriesContinuity regular extensive pnno F M using (entireSum-continuous)
 open Lattice.Lattice regular extensive F M using (∣_∣; ∘-∣∣; ∣∣-cong; max; ∘-max; max-cong; max-≤)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

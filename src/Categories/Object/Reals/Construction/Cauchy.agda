@@ -65,9 +65,9 @@ open OF regular extensive using (cartesian; OrderedField; OrderedField⇒; modul
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.Reals.Specification regular extensive pnno as S
 open S using (IsRegular; IsLimit; IsArchimedean; IsCauchyComplete)
-open import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno using (N)
+open import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno using (N)
 open import Categories.Object.NumberObjects cartesian pnno using (IsRationals; PositivesInvertible-⇒; fromℕᴿ)
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (s)
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno using (s)
 
 import Categories.Object.Reals.Properties.Cauchy regular extensive pnno as PC
 import Categories.Object.Reals.Properties.Uniqueness regular extensive pnno as U

@@ -57,7 +57,7 @@ open import Categories.Object.Reals.Analysis.Estimates regular extensive F using
 open import Categories.Object.Reals.Analysis.Bridge regular extensive pnno F using (ι-·; ι-+; ι-suc; ι-nonneg; ι-mono; r-odd; r-scale)
 open import Categories.Object.Reals.Analysis.Cauchy regular extensive pnno F using (small)
 open import Categories.Object.Reals.Analysis.Extreme regular extensive pnno F M using (evt-core)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

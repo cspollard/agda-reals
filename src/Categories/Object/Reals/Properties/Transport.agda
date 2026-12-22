@@ -30,7 +30,7 @@ open import Categories.Morphism.Reasoning 𝒞 using (cancelˡ)
 
 open import Categories.Internal.Logic regular extensive
 open import Categories.Object.OrderedField regular extensive
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N; s)
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno using (N; s)
 open import Categories.Object.NumberObjects cartesian pnno
   using (IsRationals; PositivesInvertible-⇒; fromℕᴿ; arr-+; arr-neg)
 open import Categories.Object.Reals.Specification regular extensive pnno

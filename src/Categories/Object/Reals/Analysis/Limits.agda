@@ -54,7 +54,7 @@ open import Categories.Object.OrderedField.Properties regular extensive
 open import Categories.Object.Reals.Specification regular extensive pnno using (Within; mkWithin)
 open import Categories.Object.Reals.Analysis.Within regular extensive pnno F
 import Categories.Object.OrderedField.Lattice regular extensive F as Lattice
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

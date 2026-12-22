@@ -32,7 +32,7 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open import Categories.Morphism.Reasoning 𝒞 using (pullˡ; pullʳ)
 open import Categories.Object.Terminal 𝒞 using (module Terminal)
 
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno
   using (N; s; rec; rec-zero; rec-suc; rec-unique; ∘-suc) renaming (zero to zeroᴺ; suc to sucᴺ)
 open import Categories.Object.CommutativeRing cartesian
 

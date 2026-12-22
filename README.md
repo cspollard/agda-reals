@@ -70,7 +70,8 @@ in a realizability topos, or in any other model with enough structure.
 
 | Where | What |
 |---|---|
-| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, induction over a PNNO, checked tutorial examples. See [Tutorial.md](Tutorial.md) and [Logic.md](Logic.md). |
+| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, parametrised natural numbers and induction over a PNNO, `do`-notation for these (`Internal.Do.*`, see [LogicDSL.md](LogicDSL.md)), checked tutorial examples. Self-contained (imports only itself, agda-categories and stdlib; guarded by `make layout`). See [Tutorial.md](Tutorial.md) and [Logic.md](Logic.md). |
+| `Categories.Internal.Theory.*` | First-order theories over a signature (coherent, Heyting, and coherent with negated hypotheses), compiled into `Internal.Formula`; categories of models, semantic theory morphisms, lifting models along coherent/Heyting functors. |
 | `Categories.Object.{NumberObjects,OrderedField,Rationals.*}` | Ring and ordered-field objects; ℕ, ℤ and ℚ objects with their universal properties and arithmetic. |
 | `Categories.Object.Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |
 | `Categories.Object.Reals.Properties.*` | Density of ℚ, uniqueness of maps into an Archimedean field, `toDedekind` (terminality), `fromCauchy` (initiality), Dedekind ⇒ Cauchy, and countable choice ⇒ Cauchy completeness. `Category` has the category `ℝ-Fields`, with `cauchy-initial`, `dedekind-terminal`, `compare` (`compare-mono`, `compare-iso`) and the converses `initial⇒cauchy`, `terminal⇒dedekind`. |
@@ -81,7 +82,7 @@ in a realizability topos, or in any other model with enough structure.
 | `Data.Real.Abstract.*`, `Data.Real.Bishop.Instances.*` | Stdlib-only abstract ordered fields, derivatives, roots, log/powers, series, trig, entire power series, `Exp.Series`, `Erf` and `Erf.Series`, instantiated for Bishop's reals (`Order`, `Lattice`, `Field`, `Complete`, `Root`, `Trig`, `Erf`). |
 | `Data.Real.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, `Comparison` shows it is isomorphic to Bishop's reals (`Headline`), and `Exp`/`BishopExp` lift the categorical series `exp` (plus `log` and real powers) to Bishop's reals. |
 | `Data.Real.Algebra.Solver.Ring` | A complete solver for commutative rings, used throughout. |
-| `Categories.Object.Algebra.Pilot{,.Heyting.*}` | Experimental (M21): first-order theories over a signature (coherent, Heyting, and coherent with negated hypotheses), compiled into `Internal.Formula`; categories of models, semantic theory morphisms, lifting models along coherent/Heyting functors, and `OrderedFields≃Models` (ordered field objects are exactly the models of `OrderedFieldN`, in any regular extensive category). Not used by the rest of the library; see PLAN.md M21. |
+| `Categories.Object.Algebra.Pilot{,.Heyting.*}` | Experimental (M21): algebra-hierarchy pilots, and ordered-field theories over `Internal.Theory`, with `OrderedFields≃Models` (ordered field objects are exactly the models of `OrderedFieldN`, in any regular extensive category). Not used by the rest of the library; see PLAN.md M21. |
 
 Each subsystem has an index module (`Categories.Internal`, `Categories.Object.Numbers`,
 `Categories.Object.Algebra`, `Categories.Object.Algebra.Pilot`, `Categories.Object.Reals.Construction`, `Categories.Object.Reals.Properties`, `Categories.Object.Reals.Analysis`,

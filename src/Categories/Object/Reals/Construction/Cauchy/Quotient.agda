@@ -53,7 +53,7 @@ open import Categories.Object.OrderedField.Properties regular extensive using (�
 open import Categories.Object.Reals.Analysis.Estimates regular extensive F using (0≤-·)
 open import Categories.Object.Reals.Construction.Cauchy.Sequences regular extensive pnno F
 open import Categories.Object.Reals.Construction.Cauchy.Formulas regular extensive pnno heyting F seqs
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 
 open Category 𝒞

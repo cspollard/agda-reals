@@ -51,7 +51,7 @@ open import Categories.Object.Reals.Analysis.Series regular extensive pnno F M
   using (psum; psum-zero; psum-suc; pow; pow-zero; pow-suc; ≤-ind; pow-nonneg)
 open import Categories.Object.Reals.Analysis.PowerSeries regular extensive pnno F M using (_^_; pow-at; pow-within)
 open Lattice.Lattice regular extensive F M using (∣_∣; ∘-∣∣; ∣∣-cong)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

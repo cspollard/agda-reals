@@ -63,7 +63,7 @@ open import Categories.Object.Reals.Analysis.Bridge regular extensive pnno F usi
 open import Categories.Object.Reals.Analysis.Series regular extensive pnno F M using (psum; psum-zero; psum-suc)
 open import Categories.Object.Reals.Analysis.Ratio regular extensive pnno F M using (ratio-test)
 open import Categories.Object.Reals.Analysis.Descent regular extensive pnno F using (limit-descend)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

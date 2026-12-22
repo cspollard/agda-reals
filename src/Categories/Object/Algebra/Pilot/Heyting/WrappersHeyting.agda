@@ -26,14 +26,14 @@ open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRin
 open import Categories.Category.Equivalence using (StrongEquivalence) renaming (trans to transᴱ)
 open import Categories.Object.OrderedField regular extensive using (CommutativeRing)
 
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Theory.Syntax
+import Categories.Internal.Theory.Semantics.Core as Core
 open Core regular extensive using (heyᵉ)
-open import Categories.Object.Algebra.Pilot.Heyting.Semantics regular extensive hey (heyᵉ H)
+open import Categories.Internal.Theory.Semantics regular extensive hey (heyᵉ H)
 open import Categories.Object.Algebra.Pilot.Heyting.Examples
 open import Categories.Object.Algebra.Pilot.Heyting.Wrappers regular extensive
   using (OrderedFields; OrderedFields≃Models; modelRing)
-open import Categories.Object.Algebra.Pilot.Heyting.Negative.Heyting regular extensive H
+open import Categories.Internal.Theory.Negative.Heyting regular extensive H
   using (NModels≃Models; fromHey)
 
 ------------------------------------------------------------------------

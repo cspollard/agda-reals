@@ -59,7 +59,7 @@ open import Categories.Object.Reals.Analysis.Within regular extensive pnno F
 open import Categories.Object.Reals.Analysis.Estimates regular extensive F using (sq-bound; bound-·; 0≤-·; 0≤-sq; half; half-∘; half-pos; halves)
 open import Categories.Internal.Local regular extensive using (mapᴸ)
 open import Categories.Object.Reals.Analysis.Limits regular extensive pnno F using (Converges; mkTail; tail)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

@@ -52,7 +52,7 @@ open import Categories.Object.Reals.Analysis.PowerSeries regular extensive pnno 
 open import Categories.Object.Reals.Analysis.Binom regular extensive pnno F M using (binom-zeroˡ; binom-zeroʳ; binom-pascal)
 open import Categories.Object.Reals.Analysis.RecentreCore regular extensive pnno F M using (recoeff-exists′; radius′)
 open import Categories.Object.Reals.Analysis.RecentreSum regular extensive pnno F M using (recentre′)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 
 open Category 𝒞

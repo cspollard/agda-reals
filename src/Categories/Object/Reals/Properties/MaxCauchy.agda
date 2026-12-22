@@ -45,7 +45,7 @@ open import Categories.Object.NumberObjects cartesian pnno
 open import Categories.Object.Boolean regular extensive
   using (𝟚; true; false; if_then_else_; split; true≢false; ∘-if; if-cong)
 open import Categories.Object.NaturalNumbers.Division regular extensive pnno using (if-at-true; if-at-false)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 open import Categories.Object.Reals.Specification regular extensive pnno
 import Categories.Object.OrderedField.Properties regular extensive as OFP

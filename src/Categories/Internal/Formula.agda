@@ -415,6 +415,13 @@ sound {Γ = Γ} {Δ = Δ} (∀ᶠ {H = H} X φ) ρ = mk⇔
 ⊨-local φ {ρ} c p =
   to (sound φ ρ) (⊩-local {φ = ⟦ φ ⟧ᶠ} c (⊩-resp-≈ (⟺ (env-∘ ρ (cover c))) (from (sound φ (ρ ∘ᵉ cover c)) p)))
 
+-- ... and glues over the two pieces of a binary cover.
+⊨-glue : (φ : Formula fr Γ) {ρ : Env Δ Γ} (c : BinaryCover Δ) →
+         ρ ∘ᵉ e₁ c ⊨ φ → ρ ∘ᵉ e₂ c ⊨ φ → ρ ⊨ φ
+⊨-glue φ {ρ} c p q = to (sound φ ρ) (⊩-glue {φ = ⟦ φ ⟧ᶠ} c
+  (⊩-resp-≈ (⟺ (env-∘ ρ (e₁ c))) (from (sound φ (ρ ∘ᵉ e₁ c)) p))
+  (⊩-resp-≈ (⟺ (env-∘ ρ (e₂ c))) (from (sound φ (ρ ∘ᵉ e₂ c)) q)))
+
 ⊨-descends : (φ : Formula fr Γ) {ρ : Env Δ Γ} → Descends (λ k → ρ ∘ᵉ k ⊨ φ) (ρ ⊨ φ)
 ⊨-descends φ = ⊨-local φ
 

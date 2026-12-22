@@ -50,7 +50,7 @@ open OF regular extensive
   using (cartesian; OrderedField; OrderedField⇒; CommutativeRing; CommutativeRing⇒;
          IsOrderedField; fromElementLaws; _∘⇒_; _∘⇒ᴼ_)
 open NO cartesian pnno using (IsRationals; PositivesInvertible-⇒; fromℕᴿ)
-open import Categories.Object.NaturalNumbers.Recursion cartesian pnno using (N; s)
+open import Categories.Internal.NaturalNumbers.Recursion cartesian pnno using (N; s)
 open Spec regular extensive pnno
   using (Within; mkWithin; IsArchimedean; IsRegular; IsLimit; IsCauchyComplete;
          IsRationallyApproximable; IsRationallyCauchyComplete;

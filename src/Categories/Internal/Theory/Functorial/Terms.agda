@@ -26,14 +26,14 @@ open import Categories.Morphism using (_≅_; module Iso)
 import Categories.Morphism.Reasoning as MR
 
 open import Categories.Internal.Subobject.Heyting as HSub using ()
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Theory.Syntax
+import Categories.Internal.Theory.Semantics.Core as Core
 
 open Equivalence using (to; from)
 
-open import Categories.Object.Algebra.Pilot.Heyting.HeytingFunctor
+open import Categories.Internal.Theory.HeytingFunctor
 
-module Categories.Object.Algebra.Pilot.Heyting.Functorial.Terms
+module Categories.Internal.Theory.Functorial.Terms
   {o ℓ e o′ ℓ′ e′ : Level}
   (C : CoherentCategory o ℓ e)
   (D : CoherentCategory o′ ℓ′ e′)

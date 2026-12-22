@@ -20,10 +20,10 @@
 open import Categories.Category.Core using (Category)
 open import Categories.Category.Regular using (Regular)
 open import Categories.Category.Extensive using (Extensive)
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax using (HFrag; HFm; HTheory)
-import Categories.Object.Algebra.Pilot.Heyting.Semantics.Core as Core
+open import Categories.Internal.Theory.Syntax using (HFrag; HFm; HTheory)
+import Categories.Internal.Theory.Semantics.Core as Core
 
-module Categories.Object.Algebra.Pilot.Heyting.Semantics
+module Categories.Internal.Theory.Semantics
   {o ℓ e} {𝒞 : Category o ℓ e}
   (regular : Regular 𝒞)
   (extensive : Extensive 𝒞)
@@ -39,7 +39,7 @@ open import Relation.Binary.PropositionalEquality
   using (_≡_; refl; sym; trans; subst; subst₂; cong; cong₂)
 
 open import Categories.Functor using (Functor)
-open import Categories.Object.Algebra.Pilot.Heyting.Syntax hiding (rel)
+open import Categories.Internal.Theory.Syntax hiding (rel)
 open Core regular extensive public
 open Category 𝒞 hiding (op)
 open HomReasoning

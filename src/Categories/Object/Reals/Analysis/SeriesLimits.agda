@@ -40,7 +40,7 @@ open import Categories.Object.Reals.Analysis.Products regular extensive pnno F u
 open import Categories.Object.Reals.Analysis.Cauchy regular extensive pnno F using (CauchyModulus; cauchy-converges)
 open import Categories.Object.Reals.Analysis.Series regular extensive pnno F M using (psum; psum-suc; comparison)
 open import Categories.Object.Reals.Analysis.Sums regular extensive pnno F M using (psum-+; psum-scale)
-import Categories.Object.NaturalNumbers.Arithmetic cartesian pnno as ℕ
+import Categories.Internal.NaturalNumbers.Arithmetic cartesian pnno as ℕ
 open ℕ using (N)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 

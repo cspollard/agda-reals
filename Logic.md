@@ -557,6 +557,24 @@ To define and use a new predicate over the reals: write the formula in `Formula`
 `S = ⟦ φ ⟧ᶠ` (opaque); get its reading from `sound`; prove consumers in `do` over
 `Locally`; leave through `runᴸ`/`⊩-local` once, at the end.
 
+### `do`-notation
+
+`Categories.Internal.Do.Coherent` writes ∃ and ∨ elimination as one `do`-block, with the
+goal's formula and environment inferred:
+
+```agda
+∨-comm : {ρ : Env Γ Ξ} {φ ψ : Formula fr Ξ} → ρ ⊪ φ ∨ᶠ ψ → ρ ⊪ ψ ∨ᶠ φ
+∨-comm d = do
+  k , h ← split d
+  case h of λ where
+    (inj₁ p) → inr p
+    (inj₂ q) → inl q
+```
+
+Give a type to anything a block binds that does not already have one. Where it helps and where
+it does not: [LogicDSL.md](LogicDSL.md) §6. A prototype in which lemmas are applied to terms
+inside `do`-blocks, not part of the library, is described in §§10–11 there.
+
 ## 6. Audit: is the machinery used for ℚ and ℝ?
 
 Snapshot of `src/` after closing the six gaps found in the earlier audit. All six are
@@ -635,15 +653,17 @@ No open gaps remain in this audit.
 | `Categories/Internal/Term.agda` | terms `Term V X` with variables `V`; over a stage: `Tm`, `⟦_⟧`, `_[_]`, `⟦⟧-∘`, `[]-∘` |
 | `Categories/Internal/Formula.agda` | contexts, `Formula`/`Fm`/`Fmᴴ`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-resp`, `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now`; comprehension `⟪_⟫`, `ρ⟪_⟫`, `⟪⟫-holds`, `⟪⟫-intro`, `⟪⟫-β` |
 | `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬`; `⊩-⁂` |
+| `Categories/Internal/Do/{Base,Regular,Coherent,Heyting,Induction}.agda` | `do`-notation over formulas, one level per amount of structure ([LogicDSL.md](LogicDSL.md) §6) |
 | `Categories/Internal/Induction.agda` | induction on subobjects of N (`N-ind-⊩`, `N-ind-⊩₀`) and formulas (`N-ind-⊨`) |
 | `Categories/Internal/PowerObject.agda` | power objects `PX`, `∈ₚ`, comprehension; the Heyting structure they give |
 | `Categories/Internal/Sequence.agda` | sequence objects `X^N`, effective quotients, `CountableChoice` |
 | `Categories/Internal/Instance/Setoids.agda` | the Setoids model: forcing is membership (`⊩⇔∈`), discrete covers, `Setoids-Heyting` |
+| `Categories/Internal/NaturalNumbers/{Recursion,Arithmetic}.agda` | parametrised recursion over a PNNO; `add mul pred monus` |
 | `Categories/Internal/Tutorial.agda` | checked examples accompanying [Tutorial.md](Tutorial.md) |
 | `Categories/Internal.agda` | index of the modules above (they are parameterised, so it does not re-export) |
 | `Categories/Object/OrderedField.agda` | `<ₛ`, `_<_`, `_≤_`, `#`, `#⇔` (in `Relations`), axioms in unpacked form |
 | `Categories/Object/Reals/Universal/Subfield{,/Base}.agda` | `Approxₛ` via `Formula`, `#ₐ⇔` via `OrderedField.Relations.#⇔`, Route B universal-property converses |
-| `Categories/Object/Algebra/Pilot/Heyting/*` | M21 pilot: first-order theories over a signature, compiled into `Formula` (`fmᶠ`); coherent and Heyting fragments map to `coherent`/`heyting H`; negated hypotheses read stage-wise as `Refute`; `soundₕ` is `sound` |
+| `Categories/Internal/Theory/*` | first-order theories over a signature, compiled into `Formula` (`fmᶠ`); coherent and Heyting fragments map to `coherent`/`heyting H`; negated hypotheses read stage-wise as `Refute`; `soundₕ` is `sound` |
 | `Categories/Object/Reals/Analysis/Seq.agda` | sequences as evaluators: `Seq` (`mor`/`at`/`spec`), `_≈ˢ_`, `_≤ˢ_`, combinators, `≈-indˢ`, `≤-indˢ`, `ev`; ternary families `Tm` with `sub`, `bind` |
 
 References: Johnstone, *Elephant* A1.4 and D1.2; Mac Lane–Moerdijk, *Sheaves in Geometry
