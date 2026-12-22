@@ -74,7 +74,7 @@ construction (it needs a power object).
 
 | Where | What |
 |---|---|
-| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, parametrised natural numbers and induction over a PNNO, `do`-notation for these (`Internal.Do.*`, see [LogicDSL.md](LogicDSL.md)), checked tutorial examples. Self-contained (imports only itself, agda-categories and stdlib; guarded by `make layout`). See [Tutorial.md](Tutorial.md) and [Logic.md](Logic.md). |
+| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, parametrised natural numbers and induction over a PNNO, `do`-notation for these (`Internal.Do.*`), a proof language for coherent logic with one soundness theorem (`Internal.Proof.*`; both in [LogicDSL.md](LogicDSL.md)), checked tutorial examples. Self-contained (imports only itself, agda-categories and stdlib; guarded by `make layout`). See [Tutorial.md](Tutorial.md) and [Logic.md](Logic.md). |
 | `Categories.Internal.Theory.*` | First-order theories over a signature (coherent, Heyting, and coherent with negated hypotheses), compiled into `Internal.Formula`; categories of models, semantic theory morphisms, lifting models along coherent/Heyting functors. |
 | `Categories.Object.{NumberObjects,OrderedField,Rationals.*}` | Ring and ordered-field objects; ℕ, ℤ and ℚ objects with their universal properties and arithmetic. |
 | `Categories.Object.Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |

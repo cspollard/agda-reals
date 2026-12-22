@@ -211,6 +211,7 @@ agda-internal-logic/         -- M22: the logic in its own folder; may not import
     PowerObject.agda                   -- M7: power objects in Kripke–Joyal form (name, ∈, ext)
     NaturalNumbers/{Recursion,Arithmetic}.agda -- parametrised recursion; add, mul, pred, monus
     Do/{Base,Regular,Coherent,Heyting,Induction}.agda -- M23: do-notation over Internal.Formula
+    Proof/{Substitution,Syntax,Soundness,Rules}.agda -- M23: proof language for coherent logic; Rules is the one to open
     Theory/                            -- M21/M22: first-order theories compiled into Internal.Formula
       Syntax.agda                      -- signatures, HFm (coh | hey), HTheory, NTheory (negated hypotheses)
       Semantics/Core.agda, Semantics.agda -- Struct, fmᶠ, Model, Models T, _⇛_, forget
@@ -1859,7 +1860,8 @@ Question: can proofs about objects in a category read like ordinary Agda proofs?
 - *In `src`:* `do`-notation over `Formula`, one level per amount of structure
   (`Categories.Internal.Do.{Base,Regular,Coherent,Heyting,Induction}`), and its order lemmas
   `Categories.Object.OrderedField.Do`. No existing proof was migrated.
-- *Prototype only (`_scratch/LogicDSL/`):* a proof syntax with one soundness theorem
+- *In `src` since 2026-12-22 (`Categories.Internal.Proof.*`; prototypes `ProofLang`, `Rules` in
+  `_scratch/LogicDSL/`):* a proof syntax with one soundness theorem
   (`ProofLang`), and on top of it `Rules`: lemmas applied to terms like functions inside a
   `do`-block, statements with named variables, `casesⁿ` for case splits. All of
   `Properties/Density` and the upper half of `IsMax` are ported (`DensityRules`, `MaxRules`),
@@ -1869,8 +1871,11 @@ Question: can proofs about objects in a category read like ordinary Agda proofs?
   exponentially); passing values as terms over the environment removes restriction equations
   without a tactic; errors are reported at the right place but are hard to read.
 - *Ruled out:* witnesses as values defined on their own covers (`GermCheck.agda`).
-*Status: **investigation done** (2026-12-22); no migration. Open: readable errors; variables in
-proofs are still named by number; whether `Rules` moves to `Categories.Internal`.*
+*Status: **core promoted** (2026-12-22); no existing proof migrated yet. Next, in order: a shared
+ordered-field vocabulary, so that each module does not restate its facts; readable errors; rules
+for induction, then ⇒ and ∀; a trial on `Reals/Properties/Sum` and `SumLaws`. Migrate further only
+if the total is no longer than today and within budget. Variables in proofs are still named by
+number.*
 
 **Possible improvement: a naturality tactic** (not scheduled; the user's decision of 2026-12-21 is
 to avoid it for now). It was not needed in the M23 prototypes, where restriction is definitional;

@@ -13,10 +13,11 @@ The prototypes are tracked in git under `_scratch/LogicDSL/`, outside both libra
 cd _scratch/LogicDSL && agda +RTS -M2G -RTS -i . -i ../../src LogicDSL.agda
 ```
 
-**Where this stands (2026-12-22).** The `do`-notation of §6 is in `src`
-(`Categories.Internal.Do`). The most readable design so far is the prototype `Rules.agda`
-(§§10–11): proofs read step by step and it handles case splits, but it is not shorter than the
-existing code, its error messages are poor, and nothing has been migrated to it.
+**Where this stands (2026-12-22).** Both layers are in the library: the `do`-notation of §6
+(`Categories.Internal.Do`) and the proof language of §§7–11 (`Categories.Internal.Proof`, §12).
+`Proof.Rules` is the most readable design so far: proofs read step by step and it handles case
+splits. It is not shorter than the existing code, its error messages are poor, and no existing
+proof has been migrated to it.
 
 §§1–5 are the audit of 2026-12-21, before anything was built; §§6–11 are in the order the work
 was done, so later sections revise earlier verdicts. The prototypes are checked with
@@ -460,3 +461,22 @@ term argument, a wrong hypothesis): each is reported at the exact
 expression.  The message itself is poor — a mismatch of de Bruijn indices
 (`there here != here`) followed by the whole hypothesis list as unreduced
 `subᶠ` terms, 900–1200 characters or more.
+
+## 12. In the library: `Categories.Internal.Proof` (2026-12-22)
+
+| module | contents | from |
+|---|---|---|
+| `Proof.Substitution` | substitution and weakening; `sub→`, `sub←` | `ProofLang` |
+| `Proof.Syntax` | `Hyps`, `Lemma`, `_⊢_`, `Proof` | `ProofLang` |
+| `Proof.Soundness` | `soundness` | `ProofLang` |
+| `Proof.Rules` | `get`, `find`, `find₂`, `cases`, `fact`, `Theorem`, `theorem`, `at-elements`, `sound∃₂` | `Rules` |
+
+Open `Proof.Rules`; it re-exports the rest. Do not open it together with `Do.*`: they share
+names. Differences from the prototypes:
+
+- `casesⁿ` is called `cases`, and the raw constructor is hidden.
+- `at-elements t x y p` reads a theorem at elements, replacing
+  `soundness (derivation t) ((_ , x) , y) (p , tt)`.
+
+The Density and `IsMax` ports check against it in 9.3 s (0.99 GB) and 5.7 s (0.67 GB).
+`sound∃₂` is defined in `Rules` for a reason: see Performance.md, "Proof language".

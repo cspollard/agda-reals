@@ -291,6 +291,16 @@ fractions inside Setoid maps.
 - **A record, not a synonym, for homomorphisms.** `NModel⇒` defined as a synonym for `Model⇒` made `FromModels` take 33 s; a record with the same fields takes 6 s.
 - **Match on the formula before the evidence.** A compiler `fmᶠ ev φ` that splits on the fragment evidence first gets stuck on a neutral `ev`; split on `φ` first.
 
+### Proof language (`Categories/Internal/Proof`)
+
+- **Where a lemma is defined can matter as much as its type.** With `sound∃₂` defined in
+  `Proof.Soundness` and re-exported by `Proof.Rules`, `let (c ▸ p) = sound∃₂ … in c , p` in the
+  Density port took 65 s; defined in `Rules` itself, the whole module takes 9 s. Importing it
+  directly from `Soundness` was also fast. Not explained: probably copies of copies made by the
+  two parameterised re-exports being unfolded in a comparison. If matching on the result of a
+  re-exported name is slow, import it from where it is defined.
+- `with` on such a result exhausted 2 GB; use `let`.
+
 ## Splitting the aggregate check
 
 After the trigonometry layer, `src/Everything.agda` peaked at 2.24 GB checked in one process. `make check` and `make progress` now start from three aggregates: `Everything.Abstract` (1.07 GB), `Everything.Categorical` (1.50 GB) and `Everything.Setoids` (1.76 GB). `Everything.agda` imports all three and is only rendered to HTML (`make html RAMLIMIT=0`). A two-way split, with the abstract layer separate from the rest, was not enough: `Reals.Instance.Setoids` pulls in the Bishop side, so the categorical rest alone needed 2.20 GB. After later additions (abstract `exp` and `erf`, reals by universal property, and internal-logic conversions), measured aggregate peaks are 955 MiB (`Everything.Abstract`), 1429–1432 MiB (`Everything.Categorical`), and 1748–1806 MiB (`Everything.Setoids`), with a full `make check` taking about 19 minutes across 258 modules (measured before the logic library was split off).

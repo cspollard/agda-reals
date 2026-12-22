@@ -572,8 +572,9 @@ goal's formula and environment inferred:
 ```
 
 Give a type to anything a block binds that does not already have one. Where it helps and where
-it does not: [LogicDSL.md](LogicDSL.md) §6. A prototype in which lemmas are applied to terms
-inside `do`-blocks, not part of the library, is described in §§10–11 there.
+it does not: [LogicDSL.md](LogicDSL.md) §6. `Categories.Internal.Proof.Rules`, in
+which lemmas are applied to terms inside `do`-blocks and no stages appear, is described in
+§§10–12 there.
 
 ## 6. Audit: is the machinery used for ℚ and ℝ?
 
@@ -656,6 +657,7 @@ No open gaps remain in this audit.
 | `Categories/Internal/Formula.agda` | contexts, `Formula`/`Fm`/`Fmᴴ`, `⟦_⟧ᶠ`, `_⊨_`, `sound`, `⊨-stable`, `⊨-local`, `⊨-resp`, `⊨-∃-intro`, `⊨-⇒-now`, `⊨-∀-now`; comprehension `⟪_⟫`, `ρ⟪_⟫`, `⟪⟫-holds`, `⟪⟫-intro`, `⟪⟫-β` |
 | `Categories/Internal/Logic.agda` | re-exports all of the above; `Eqₛ`; `⊩-Eq`; `⊩-¬`; `⊩-⁂` |
 | `Categories/Internal/Do/{Base,Regular,Coherent,Heyting,Induction}.agda` | `do`-notation over formulas, one level per amount of structure ([LogicDSL.md](LogicDSL.md) §6) |
+| `Categories/Internal/Proof/{Substitution,Syntax,Soundness,Rules}.agda` | proof language for coherent logic, with one soundness theorem ([LogicDSL.md](LogicDSL.md) §§7–12) |
 | `Categories/Internal/Induction.agda` | induction on subobjects of N (`N-ind-⊩`, `N-ind-⊩₀`) and formulas (`N-ind-⊨`) |
 | `Categories/Internal/PowerObject.agda` | power objects `PX`, `∈ₚ`, comprehension; the Heyting structure they give |
 | `Categories/Internal/Sequence.agda` | sequence objects `X^N`, effective quotients, `CountableChoice` |

@@ -30,6 +30,10 @@ import Categories.Internal.Do.Regular
 import Categories.Internal.Do.Coherent
 import Categories.Internal.Do.Heyting
 import Categories.Internal.Do.Induction
+import Categories.Internal.Proof.Substitution
+import Categories.Internal.Proof.Syntax
+import Categories.Internal.Proof.Soundness
+import Categories.Internal.Proof.Rules
 import Categories.Internal.PowerObject
 import Categories.Internal.Sequence
 import Categories.Internal.Tutorial
