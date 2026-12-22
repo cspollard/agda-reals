@@ -27,6 +27,7 @@ module Categories.Object.Rationals
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Data.Unit.Polymorphic.Base using (tt)
+open import Level using (_⊔_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 import Algebra.Bundles as Alg
 import Algebra.Properties.CommutativeSemigroup as CSProps
@@ -972,6 +973,22 @@ positivesInvertible = recip
 -- n · 1 in Q is the integer n.
 fromℕᴿ-Q : ∀ (n : Γ ⇒ N) → fromℕᴿ ℚ-ring ∘ n ≈ fromℤ ∘ fromℕ ∘ n
 fromℕᴿ-Q n = (⟺ (fromℕᴿ-natural fromℤ⇒) ⟩∘⟨refl) ○ ((refl⟩∘⟨ ℤᵁ.fromℕᴿ-ℤ) ⟩∘⟨refl) ○ assoc
+
+-- Every rational is a difference of naturals over a positive natural,
+-- x · (d+1) = a − b.  A record over any commutative ring, so that users
+-- generic in the ring can name it without comparing its equation.
+record Fraction (R : CommutativeRing) (x : Γ ⇒ CommutativeRing.Carrier R) : Set (ℓ ⊔ e) where
+  constructor fractionᶠ
+  field
+    above below pred-denominator : Γ ⇒ N
+    equation : CommutativeRing._·_ R x (fromℕᴿ R ∘ ℕ.suc pred-denominator)
+               ≈ CommutativeRing._-_ R (fromℕᴿ R ∘ above) (fromℕᴿ R ∘ below)
+
+diff-fraction : ∀ (x : Γ ⇒ Q) → Fraction ℚ-ring x
+diff-fraction x = fractionᶠ (ℤ.dpos (num (ι ∘ x))) (ℤ.dneg (num (ι ∘ x))) (π₂ ∘ ι ∘ x)
+  (QA.*-cong _ refl (fromℕᴿ-Q (ℕ.suc (π₂ ∘ ι ∘ x))) ○ x-den x
+   ○ (ℤᵁ.toRing-unique ℚ-ring fromℤ⇒ ⟩∘⟨ ℤᵁ.split (num (ι ∘ x)))
+   ○ ℤᵁ.toRing-⊖ ℚ-ring _ _)
 
 -- A positive rational is a quotient of positive naturals: y · (b+1) = a+1.
 pos-fraction : ∀ {y : Γ ⇒ Q} → 0# < y →

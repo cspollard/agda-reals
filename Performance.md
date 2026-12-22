@@ -259,6 +259,16 @@ fractions inside Setoid maps.
 - Keep a big formula reading (`Cutₛ = ⟦ Cutᶠ ⟧ᶠ`) `opaque`, and specialise a lemma to
   `π₁`, `π₂` only after proving it for variables: see Logic.md §4 (Rollout to the Dedekind
   modules, Gotchas) for the 30 s to 76 s and 4:42 cases.
+- **Facts about `SetoidsQ` next to ℝ** (`Reals.Instance.Setoids.DedekindCuts`, M24). The
+  proof written directly over `SetoidsQ` exhausted the heap, as did passing a fact about
+  it as a `Σ` of an equation. Write the argument in a module generic over the rationals
+  object, and hand it instance facts as a **record declared beside their proof**
+  (`Rationals.Fraction`), so the types are compared by name. With the same facts a
+  definition or an inline `Σ`, Agda unfolded the construction of ℚ to compare them.
+- **Inferring points under an embedding** (same module). `lt-of` and `L-down` take
+  points `a`, `b` that occur only as `ρ a` in the hypotheses. Leaving them implicit, inside
+  `mk⇔`, cost over 100 s; passing them explicitly and stating each direction as a lemma
+  with its type brought the module to 17 s. `with` in `L-open` cost 18 s (45 ms without).
 - A morphism obtained by descent (`proj₁` of a Σ built from `Locally` binds) should come from
   an `opaque` Σ. In `Categories.Object.Reals.Analysis.Exp`, `exp-converges = proj₂ (limit-descend …)` exhausted
   2 GB in 48 s, because Agda unfolded the whole local construction to compare the two

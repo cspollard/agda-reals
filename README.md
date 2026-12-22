@@ -14,8 +14,9 @@ and extensive and to have a parametrised natural numbers object. It does four th
 Everything is phrased in `𝒞`'s internal logic, using Kripke–Joyal forcing over
 generalised elements. The same theorems therefore hold in any category with the structure
 they assume, such as a topos of sheaves or a realizability topos with a natural numbers
-object. The only models constructed in this library are in Setoids, which covers the
-specification, the Cauchy construction and the analysis, but not the Dedekind
+object. The only models constructed in this library are in Setoids, where Bishop's reals
+are both Cauchy and Dedekind reals (`Reals.Instance.Setoids.{Cauchy,Dedekind}`). That
+covers the specification, the Cauchy construction and the analysis, but not the Dedekind
 construction (it needs a power object).
 
 ## Headlines
@@ -83,7 +84,7 @@ construction (it needs a power object).
 | `Categories.Object.Reals.Construction.Cauchy.*` | The Cauchy reals from ℚ^N and effective quotients (`orderedField`, `cauchyReals`). |
 | `Categories.Object.Reals.Analysis.*` | Analysis in any ordered field object: `Limits`, `Cauchy`, `Continuity`, `IVT`, `Extreme`, `Series`, `SeriesLimits`, `Alternating`, `Ratio`, `Exp`, `ExpAdd`, `ExpOrder`, `ExpLower`, `Sup`, `PowerSeries`, `Recentre`, `Elementary`, `Seq`, … |
 | `Data.Real.Abstract.*`, `Data.Real.Bishop.Instances.*` | Stdlib-only abstract ordered fields, derivatives, roots, log/powers, series, trig, entire power series, `Exp.Series`, `Erf` and `Erf.Series`, instantiated for Bishop's reals (`Order`, `Lattice`, `Field`, `Complete`, `Root`, `Trig`, `Erf`). |
-| `Data.Real.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `CauchyConstruction` instantiates the quotient construction in Setoids, `Comparison` shows it is isomorphic to Bishop's reals (`Headline`), and `Exp`/`BishopExp` lift the categorical series `exp` (plus `log` and real powers) to Bishop's reals. |
+| `Data.Real.Bishop`, `Reals.Instance.Setoids.*` | Bishop reals over stdlib, and the Setoids model. `Dedekind` shows they are Dedekind reals too (also in stdlib form, `Data.Real.Bishop.Instances.Dedekind`), `CauchyConstruction` instantiates the quotient construction in Setoids, `Comparison` shows it is isomorphic to Bishop's reals (`Headline`), and `Exp`/`BishopExp` lift the categorical series `exp` (plus `log` and real powers) to Bishop's reals. |
 | `Data.Real.Algebra.Solver.Ring` | A complete solver for commutative rings, used throughout. |
 | `Categories.Object.Algebra.Pilot{,.Heyting.*}` | Experimental (M21): algebra-hierarchy pilots, and ordered-field theories over `Internal.Theory`, with `OrderedFields≃Models` (ordered field objects are exactly the models of `OrderedFieldN`, in any regular extensive category). Not used by the rest of the library; see PLAN.md M21. |
 

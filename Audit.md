@@ -29,11 +29,12 @@ each definition says what its name suggests.
 
 In rough order of importance.
 
-1. **The Dedekind side has no model.** Nothing provides `PowerObject`, so
-   `Construction/Dedekind`, `MaxDedekind` and `SupDedekind` are never instantiated, and no
-   module inhabits `DedekindReals`, in either the categorical or the stdlib form. The
+1. **The Dedekind construction has no model.** Nothing provides `PowerObject`, so
+   `Construction/Dedekind`, `MaxDedekind` and `SupDedekind` are never instantiated. Their
    theorems are conditional on assumptions that are not shown here to be satisfiable
    together. (A topos with an NNO satisfies them mathematically; that is not formalised.)
+   *Since the audit:* the Dedekind **specification** has a model (M24: Bishop's reals in
+   Setoids, `Reals.Instance.Setoids.Dedekind`).
 2. **Two analysis developments side by side.** `Categories.Object.Reals.Analysis` (about
    11,700 lines) and `Data.Real.Abstract` (about 13,100) each have series, `exp`, power
    series and intermediate-value results. The bridge runs one way, from abstract structures
@@ -68,8 +69,8 @@ In rough order of importance.
 
 ## 3. How to improve
 
-The proposals, with an order, are in PLAN.md §5.0.1: a Dedekind model (starting with
-Dedekind completeness of Bishop's reals, which needs no new assumptions), a study of how to
+The proposals, with an order, are in PLAN.md §5.0.1: a Dedekind model (Dedekind
+completeness of Bishop's reals is now done), a study of how to
 model the Dedekind construction, one exponential, enforced budgets and pinned versions in CI,
 keeping the abstract layer separable, and three housekeeping decisions.
 

@@ -419,8 +419,8 @@ and no holes.
 | Area | Milestones | State |
 |---|---|---|
 | Logic, algebra, number objects, specification, uniqueness | M0–M5, M11, M12, M20 | done |
-| Constructions: Dedekind (M7), Cauchy (M8) | M7, M8 | done. Cauchy has a model (Setoids); Dedekind has none. |
-| Setoids model | M6 | Cauchy done; Dedekind completeness of Bishop's reals not done |
+| Constructions: Dedekind (M7), Cauchy (M8) | M7, M8 | done. Cauchy has a model (Setoids); the Dedekind construction has none. |
+| Setoids model | M6, M24 | done: Bishop's reals are Cauchy and Dedekind reals |
 | Analysis over reals objects | M9, M10 | done; derivatives only on the abstract side (see Internal parity) |
 | Abstract stdlib layer | M13–M18 | done |
 | Hygiene, algebra pilot, logic library, proof notation | M19, M21–M23 | done or concluded; M21 is at its decision gate |
@@ -431,10 +431,17 @@ Open: internal parity (not scheduled), the M7 `Topos` stretch goal, and the item
 
 In the order recommended:
 
-1. **M24, a model for the Dedekind specification.** Prove Bishop's reals Dedekind complete,
-   both in `Data.Real.Specification` form and as `DedekindReals` over `SetoidsQ`. The
-   categorical `IsDedekindComplete` quantifies over subobjects and needs no power object, so
-   this should not meet the size problem that blocks `ℝᴰ` in Setoids.
+1. **M24, a model for the Dedekind specification.** *Done (2026-12-22).*
+   - `Data.Real.Bishop.Instances.Dedekind`: every `IsCut L U` of stdlib's ℚ has a value.
+     Walk up a grid of mesh h using `located` until a bracket of width 2h is found; the
+     lower ends for h = 1/(n+1) form a regular sequence.
+   - `Reals.Instance.Setoids.DedekindCuts`: the same for internal cuts over any rationals
+     object R whose elements are fractions (a − b)/(d+1), by applying the stdlib form to
+     { r | (γ , named r) ∈ L } over the discrete cover of the stage.
+   - `Reals.Instance.Setoids.Dedekind`: `DedekindReals` over `SetoidsQ`. The one input is
+     `Categories.Object.Rationals.diff-fraction`.
+   - No power object, choice principle or new assumption was needed (in Setoids the choice
+     is in the metatheory). Timings and the memory traps are in Performance.md.
 2. **M25, a model for the Dedekind construction.** `PowerObject` has no instance, so
    `Construction/Dedekind`, `MaxDedekind` and `SupDedekind` are never instantiated. First a
    short study: either restate the construction for a class of small subobjects closed under
@@ -660,8 +667,8 @@ for the generic rationals object Q of Setoids. Both completeness and approximati
 proved on the discrete cover of the stage, where a map may use a chosen representative's
 sequence: the limit of a regular sequence is M1's `limit`, and x is approximated by its own
 terms xₙ, each named in Q as (a − b) · 1/(d+1) (`Data.Real.Rational.Represent`). The Dedekind
-instance (countable choice) is not done. The size problem noted under M20 concerns the object
-of cuts `ℝᴰ`; the completeness predicate itself can still be stated in `Setoids 0ℓ 0ℓ` (M24). Timing: Cauchy 10 s under `+RTS -M2G`.
+instance is M24 (§5.0.1). The size problem noted under M20 concerns the object
+of cuts `ℝᴰ`; the completeness predicate itself is stated and proved in `Setoids 0ℓ 0ℓ` (M24). Timing: Cauchy 10 s under `+RTS -M2G`.
 
 **M7 – Dedekind reals in a topos.** Given `Topos 𝒞` and an NNO, construct `R_D` as the
 subobject of `PQ × PQ` of two-sided cuts, define operations via the internal logic,

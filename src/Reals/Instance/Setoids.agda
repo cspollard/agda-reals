@@ -2,7 +2,8 @@
 
 ------------------------------------------------------------------------
 -- The Setoids model: its number objects, the Bishop reals as a
--- reals object, and the Cauchy-reals construction. An index, not a
+-- reals object, the Cauchy-reals construction, and Bishop's reals as
+-- Dedekind reals. An index, not a
 -- re-export: the modules are parameterised by a universe level.
 ------------------------------------------------------------------------
 
@@ -12,6 +13,8 @@ import Reals.Instance.Setoids.BishopExp
 import Reals.Instance.Setoids.Cauchy
 import Reals.Instance.Setoids.CauchyConstruction
 import Reals.Instance.Setoids.Comparison
+import Reals.Instance.Setoids.Dedekind
+import Reals.Instance.Setoids.DedekindCuts
 import Reals.Instance.Setoids.Exp
 import Reals.Instance.Setoids.External
 import Reals.Instance.Setoids.External.CauchyReals
