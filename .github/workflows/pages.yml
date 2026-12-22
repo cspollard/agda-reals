@@ -43,7 +43,6 @@ jobs:
           {
             echo ~/agda-stdlib/standard-library.agda-lib
             echo ~/agda-categories/agda-categories.agda-lib
-            echo "$GITHUB_WORKSPACE/agda-internal-logic/agda-internal-logic.agda-lib"
           } > ~/.agda/libraries
 
       - name: Typecheck and render html/

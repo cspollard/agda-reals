@@ -5,6 +5,10 @@ proofs; can a DSL with `do`-notation fix that for users in an arbitrary regular 
 category? **Largely yes for the logic, not by itself for the term equations.** A prototype
 typechecks (`_scratch/LogicDSL/LogicDSL.agda`, `--safe`, under 4 s, no instance arguments).
 
+The prototypes are tracked in git under `_scratch/LogicDSL/`, outside both libraries, so
+`make check` does not cover them. All of them typechecked on 2026-12-22, after the split into
+`agda-internal-logic/`.
+
 ```bash
 cd _scratch/LogicDSL && agda +RTS -M2G -RTS -i . -i ../../src LogicDSL.agda
 ```

@@ -7,10 +7,10 @@ theories with their models.  Everything is under `Categories.Internal`
 (index: `src/Categories/Internal.agda`).
 
 Requires Agda 2.7.0.1, `standard-library-2.3` and `agda-categories` 0.3.0.
-To use it, add the path of `agda-internal-logic.agda-lib` to
-`~/.agda/libraries` and put `agda-internal-logic` in your `depend:` line.
-
-It currently lives in the [agda-reals](https://github.com/cspollard/agda-reals)
-repository, whose `make check` checks it.  Its documentation is there:
+It is not yet a library of its own: it is part of
+[agda-reals](https://github.com/cspollard/agda-reals), whose `.agda-lib` includes
+`agda-internal-logic/src` and whose `make check` checks it.  It is kept separable:
+`make layout` fails if a module here imports anything from agda-reals' `src/`.
+Its documentation is at the repository root:
 [Tutorial.md](../Tutorial.md), [Logic.md](../Logic.md), and
 [LogicDSL.md](../LogicDSL.md) on the `do`-notation.

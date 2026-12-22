@@ -14,7 +14,8 @@ The limit holds per module but not for one process checking the whole library: a
 `agda src/Everything.agda` holds onto memory from every module it has checked and ran out of
 heap at Integers. So `make check` runs `scripts/check-each.py`, which checks one module per
 Agda process in dependency order (cold: about 19 minutes for the whole library, every
-module under a minute).
+module under a minute). `check-each.py` prints each module's time but does not fail on a
+slow one, and CI runs with `RAMLIMIT=0`, so neither limit is enforced automatically there.
 `make progress` still uses one process, so run it warm, or check modules one at a time.
 
 ## Diagnosing
@@ -282,13 +283,13 @@ fractions inside Setoid maps.
 
 ## Splitting the aggregate check
 
-After the trigonometry layer, `src/Everything.agda` peaked at 2.24 GB checked in one process. `make check` and `make progress` now start from three aggregates: `Everything.Abstract` (1.07 GB), `Everything.Categorical` (1.50 GB) and `Everything.Setoids` (1.76 GB). `Everything.agda` imports all three and is only rendered to HTML (`make html RAMLIMIT=0`). A two-way split, with the abstract layer separate from the rest, was not enough: `Reals.Instance.Setoids` pulls in the Bishop side, so the categorical rest alone needed 2.20 GB. After later additions (abstract `exp` and `erf`, reals by universal property, and internal-logic conversions), measured aggregate peaks are 955 MiB (`Everything.Abstract`), 1429–1432 MiB (`Everything.Categorical`), and 1748–1806 MiB (`Everything.Setoids`), with a full `make check` taking about 19 minutes across 258 modules.
+After the trigonometry layer, `src/Everything.agda` peaked at 2.24 GB checked in one process. `make check` and `make progress` now start from three aggregates: `Everything.Abstract` (1.07 GB), `Everything.Categorical` (1.50 GB) and `Everything.Setoids` (1.76 GB). `Everything.agda` imports all three and is only rendered to HTML (`make html RAMLIMIT=0`). A two-way split, with the abstract layer separate from the rest, was not enough: `Reals.Instance.Setoids` pulls in the Bishop side, so the categorical rest alone needed 2.20 GB. After later additions (abstract `exp` and `erf`, reals by universal property, and internal-logic conversions), measured aggregate peaks are 955 MiB (`Everything.Abstract`), 1429–1432 MiB (`Everything.Categorical`), and 1748–1806 MiB (`Everything.Setoids`), with a full `make check` taking about 19 minutes across 258 modules (measured before the logic library was split off).
 
 Trigonometry lesson: applying many abstract module applications directly at Bishop's ℝ made one type comparison (`cos two < 0ℝ`) run for minutes. Doing all the applications abstractly in one module (`Trig/Series/Elementary`) and applying that once at ℝ took 7 s.
 
 ## Irrelevance, `Prop` and `Decidable`: measured (2026-12-18)
 
-Benchmark script: `_scratch/IrrelExp/gen.py` generates one module per variant and times it on Agda 2.7.0.1 (`+RTS -M2G -c`, 3 runs, median). The baseline is an empty module with the same imports: 4.9 s, 0.72 GB, which is stdlib loading. All workloads use closed rationals (`+ k / (k + 3)`).
+Benchmark script: `_scratch/IrrelExp/gen.py` (not tracked by git) generates one module per variant and times it on Agda 2.7.0.1 (`+RTS -M2G -c`, 3 runs, median). The baseline is an empty module with the same imports: 4.9 s, 0.72 GB, which is stdlib loading. All workloads use closed rationals (`+ k / (k + 3)`).
 
 | Signature | Variant | Result |
 |---|---|---|

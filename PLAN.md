@@ -1,6 +1,6 @@
 # agda-reals: constructive real numbers objects in a category
 
-Plan, 2026-12-04. Targets Agda 2.7.0.1, `standard-library-2.3`, `agda-categories` 0.3.0
+Plan, started 2026-12-04, last revised 2026-12-22. Targets Agda 2.7.0.1, `standard-library-2.3`, `agda-categories` 0.3.0
 (the library versions the project is developed against).
 
 ## 1. Goal
@@ -14,6 +14,10 @@ A library that, for any category `𝒞` with "enough structure", provides
 3. **constructions** of such an object from the structure `𝒞` has;
 4. a concrete **model in `Setoids`**, which doubles as a usable setoid-level
    real-number library on top of `Data.Rational`.
+
+The project has since grown two further strands, both recorded in §5: elementary analysis
+over any reals object (M9, M10), and a stdlib-only layer of abstract ordered fields with
+its own analysis (M13–M18). §5.0 gives the current state.
 
 ## 1a. Guiding principles
 
@@ -112,10 +116,10 @@ ambient structure:
 | B. Cauchy reals (Bishop regular sequences) | subobject of `Q^N` of regular sequences, quotient by equivalence | CCC + PNNO + finite limits + quotients (exact) + ∀ over N (LCCC, or a Π-pretopos) |
 | C. Dedekind reals | pairs of subobjects `(L, U)` of `Q`, i.e. a subobject of `PQ × PQ` | elementary topos + NNO |
 
-Recommendation: do **A first, then C for toposes, and B concretely in `Setoids`**
+Original recommendation: do **A first, then C for toposes, and B concretely in `Setoids`**
 (where Cauchy and Dedekind reals coincide, e.g. under countable choice, which
-Setoids has – `Properties.Setoids.Choice`; they need not coincide in general). Route B in general (Π-pretopos) is
-a later stretch goal.
+Setoids has – `Properties.Setoids.Choice`; they need not coincide in general). Route B in general was a
+stretch goal and is now done (M8, under ∀, a sequence object ℚ^N and effective quotients).
 
 ### 3.2 How axioms are stated internally
 
@@ -187,8 +191,8 @@ Bundles and theorems:
 Existing modules; `(planned)` marks files not yet written.
 
 ```
-agda-reals.agda-lib          depend: standard-library-2.3 agda-categories agda-internal-logic
-agda-internal-logic/         -- M22: a second library (depend: standard-library-2.3 agda-categories)
+agda-reals.agda-lib          depend: standard-library-2.3 agda-categories; include: src, agda-internal-logic/src
+agda-internal-logic/         -- M22: the logic in its own folder; may not import from src/
   src/Categories/Internal.agda         -- index of the logic
   src/Categories/Internal/           -- general infrastructure, could be upstreamed
     Image.agda                         -- image factorisation, regular epis
@@ -410,6 +414,47 @@ src/
 Each milestone ends with everything type-checking under `--without-K --safe`
 and no holes.
 
+### 5.0 State on 2026-12-22
+
+| Area | Milestones | State |
+|---|---|---|
+| Logic, algebra, number objects, specification, uniqueness | M0–M5, M11, M12, M20 | done |
+| Constructions: Dedekind (M7), Cauchy (M8) | M7, M8 | done. Cauchy has a model (Setoids); Dedekind has none. |
+| Setoids model | M6 | Cauchy done; Dedekind completeness of Bishop's reals not done |
+| Analysis over reals objects | M9, M10 | done; derivatives only on the abstract side (see Internal parity) |
+| Abstract stdlib layer | M13–M18 | done |
+| Hygiene, algebra pilot, logic library, proof notation | M19, M21–M23 | done or concluded; M21 is at its decision gate |
+
+Open: internal parity (not scheduled), the M7 `Topos` stretch goal, and the items below.
+
+### 5.0.1 Proposed next (2026-12-22, from `Audit.md`; **not yet approved**)
+
+In the order recommended:
+
+1. **M24, a model for the Dedekind specification.** Prove Bishop's reals Dedekind complete,
+   both in `Data.Real.Specification` form and as `DedekindReals` over `SetoidsQ`. The
+   categorical `IsDedekindComplete` quantifies over subobjects and needs no power object, so
+   this should not meet the size problem that blocks `ℝᴰ` in Setoids.
+2. **M25, a model for the Dedekind construction.** `PowerObject` has no instance, so
+   `Construction/Dedekind`, `MaxDedekind` and `SupDedekind` are never instantiated. First a
+   short study: either restate the construction for a class of small subobjects closed under
+   the connectives it uses (which Setoids at a higher level might satisfy), or derive the
+   assumptions from a `Topos` and accept that no model is constructed in Agda.
+3. **M26, one exponential.** `Data.Real.Bishop.Instances.exp` and
+   `Reals.Instance.Setoids.BishopExp.exp` are separate developments with no proof that they
+   agree. Prove that `IsNaturalExp` determines `exp`, and give Bishop's `log` and real powers
+   from the abstract `exp` on the stdlib side.
+4. **M27, enforcement.** Let `check-each.py` fail on a module over the time budget, run
+   `make check` in CI with the memory limit (HTML separately), check pull requests, and pin
+   CI's agda-categories to the v0.3.0 release.
+5. **M28, keep the abstract layer separable** (`Data.Real.Abstract`, and possibly Bishop),
+   for a library of its own later. `make layout` already guards it, so this needs no work
+   until that library is wanted.
+6. Decisions to take: delete the equational pilots under `Algebra/Pilot/` (M21, superseded
+   by `Internal.Theory`); move this file's per-milestone log to a `HISTORY.md`; keep or
+   delete the tracked prototypes in `_scratch/LogicDSL/` (and, if kept, move them out of
+   `_scratch/`).
+
 **M0 – Scaffolding.** `.agda-lib`, `Everything.agda`, Makefile target
 `agda src/Everything.agda`, CI-less local check. (A planned `Reals.Prelude` re-exporting
 reasoning modules was not needed; modules open agda-categories directly.)
@@ -615,7 +660,8 @@ for the generic rationals object Q of Setoids. Both completeness and approximati
 proved on the discrete cover of the stage, where a map may use a chosen representative's
 sequence: the limit of a regular sequence is M1's `limit`, and x is approximated by its own
 terms xₙ, each named in Q as (a − b) · 1/(d+1) (`Data.Real.Rational.Represent`). The Dedekind
-instance (countable choice) is not done (in `Setoids 0ℓ 0ℓ`, cuts live in `Set₁`; see M20). Timing: Cauchy 10 s under `+RTS -M2G`.
+instance (countable choice) is not done. The size problem noted under M20 concerns the object
+of cuts `ℝᴰ`; the completeness predicate itself can still be stated in `Setoids 0ℓ 0ℓ` (M24). Timing: Cauchy 10 s under `+RTS -M2G`.
 
 **M7 – Dedekind reals in a topos.** Given `Topos 𝒞` and an NNO, construct `R_D` as the
 subobject of `PQ × PQ` of two-sided cuts, define operations via the internal logic,
@@ -1592,7 +1638,8 @@ Lessons: `eval E y + - eval E x` does not parse (`+ -` reads as the integer pref
 - `module Exps arch C`: `exp x = Σ∞ (expTerm-summable arch x)`, `exp-series`, `exp-cong`, `exp-0`, `exp-+` (via `cauchy-product` and `expTerm-binomial`), `exp-neg-inverse`, `exp-nonneg` (halving and `square-nonneg`), `1+≤exp-nonneg` (via `limit-≤` against the two-term sequence `1, x, 0, …`), `geo-exp` (`(1 - y) * exp y ≤ 1` via `arch-≤`), `1-y≤exp-neg`, `1+≤exp` (cotransitivity at `1`, with `exp x < 1` giving `0 ≤ - x` without needing `exp-reflects-<`), `isNaturalExp = mkIsNaturalExp exp-cong exp-+ 1+≤exp`, re-exporting `isExp`, `exp-mono-<`, `exp-reflects-<`, `exp-pos`. Deviations: none. Deferred: none.
 (e) `Abstract/Erf/Series` (`--safe`, 4.87 s, 590 MiB) and `Bishop/Instances/Erf` (7.36 s, 926 MiB), imported by `Abstract.agda` and re-exported from `Bishop/Instances.agda` (`Everything.Abstract` 7.99 s, 955 MiB; `Everything.Setoids` 13.43 s, 1806 MiB). `Erf/Series` (`module Models arch C S`) applies `Exps`, `Elementary` (`π`, `2<π`), `0<√` and `Erfs` abstractly once (`κ = div (1# + 1#) (√ π) √π#0`, `κ-spec = div-*-cancel`), so `Bishop/Instances/Erf` is a thin instantiation re-exporting `exp`, `exp-series`, `isNaturalExp`, `κ`, `κ-spec`, `κ-pos`, `erf₀`, `erf`, `erf₀-0`, `erf₀-odd`, `erf-cong`, `erf-derivative`, `erf-increasing`, `erf-uc` (leaving `√_` and `π` in `Instances/Root` and `Instances/Trig`). Deviations: none. Deferred: none.
 
-**M19 – Documentation and API hygiene.** Five items from `ChrisQs.md` (a–c added 2026-12-17, d–e 2026-12-18).
+**M19 – Documentation and API hygiene.** Five items from `ChrisQs.md`, a notes file since deleted
+(a–c added 2026-12-17, d–e 2026-12-18).
 No new mathematics. Order: a, b, d, c, e, so the tutorial is written against settled signatures,
 the prelude, and no milestone numbers.
 - *a. Explicit vs implicit audit.* Convention: an argument is implicit when it is inferable
@@ -1794,10 +1841,11 @@ repository. `NaturalNumbers.{Recursion,Arithmetic}` are now `Categories.Internal
 and the generic M21 framework is `Categories.Internal.Theory.*` (`Examples` and the ordered-field
 wrappers stay in `Pilot/Heyting/`). `make layout` fails if `Categories.Internal` imports anything
 else from this library; `make layout` and `make check` pass.*
-*Status: **phase 2 done** (2026-12-22): it is a separate library, `agda-internal-logic/`, in this
-repository (`depend:` from `agda-reals`). `make check` checks every module of it against its own
-`.agda-lib`, which is what keeps it self-contained; CI registers it in `pages.yml`. Not done, and
-not needed yet: a repository of its own (then `Tutorial.md` and `Logic.md` would move with it).*
+*Status: **phase 2 revised** (2026-12-22): the logic keeps its own folder,
+`agda-internal-logic/`, but is part of the `agda-reals` library, so nothing extra has to be
+registered. `make layout` fails if it imports anything from `src/`. (It was briefly a separate
+library, `8775bd2`.) Deferred until wanted: a separate library or repository (then `Tutorial.md`
+and `Logic.md` would move with it).*
 
 **M23 – Lighter proofs in the internal language** (2026-12-21/22; investigation, see `LogicDSL.md`).
 Question: can proofs about objects in a category read like ordinary Agda proofs?
@@ -1864,14 +1912,11 @@ against tens of seconds; see Performance.md), so plan for several modules per it
   to regular extensive categories that are not toposes. Open: is that coverage wanted?
 - **Upstreaming.** `Categories.Internal.*`, ring objects, the Setoids NNO are natural
   contributions back to agda-categories; the M1 reals to stdlib.
-- **Cleanup: consolidate `glue⟨⟩`.** Done: the gluing lemmas are defined once in
-  `Categories.Internal.Local` and the cover algebra in `Categories.Internal.Cover`, both
-  re-exported by Logic (see Logic.md §4).
-- **Cleanup: work through `Audit.md`.** Done. The duplicated helpers are
-  consolidated (ordered-field identities in `OrderedField/Properties`, `⊩-⁂` in Logic,
-  covers via `Image`), and each subsystem has an index module. Every subsystem's
-  convenience lemmas are added (Audit §3; deliberate skips are noted there), as are the
-  analysis gaps of §3.7. Conventions (§2.1):
+- **Models.** The Dedekind construction has no model here (M25), and nothing shows that the
+  reals compute: no module evaluates a Bishop real, and several proofs on the way are
+  `opaque`.
+- **Conventions** (from the 2026-12-05 audit, whose findings are all resolved except limits
+  of products in `Bishop/Completeness`; its text is in the git history of `Audit.md`):
   - Precomposition lemmas are named `∘-op`: `op x y ∘ g ≈ op (x ∘ g) (y ∘ g)`. Examples
     are `∘-max`, `∘-quot`, `∘-num`. Names like `pt-∘` or `⟦⟧-∘` are about semantics,
     not operations, and keep their names. `if-∘` is postcomposition.

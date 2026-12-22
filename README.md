@@ -12,8 +12,11 @@ and extensive and to have a parametrised natural numbers object. It does four th
 - develops elementary analysis that works in every such setting.
 
 Everything is phrased in `𝒞`'s internal logic, using Kripke–Joyal forcing over
-generalised elements. The same theorems therefore hold in Setoids, in a topos of sheaves,
-in a realizability topos, or in any other model with enough structure.
+generalised elements. The same theorems therefore hold in any category with the structure
+they assume, such as a topos of sheaves or a realizability topos with a natural numbers
+object. The only models constructed in this library are in Setoids, which covers the
+specification, the Cauchy construction and the analysis, but not the Dedekind
+construction (it needs a power object).
 
 ## Headlines
 
@@ -89,8 +92,8 @@ Each subsystem has an index module (`Categories.Internal`, `Categories.Object.Nu
 `Data.Real.Abstract`, `Reals.Instance.Setoids`) listing its submodules (and `Data.Real.Bishop.Instances`
 re-exports its submodules). Most are parameterised by the ambient structure, so they import
 rather than re-export; `Everything` goes through them (and `Universal*` directly), via three
-aggregates `Everything.{Abstract,Categorical,Setoids}` that cover all 276 other modules and
-are each checked under 2 GB.
+aggregates `Everything.{Abstract,Categorical,Setoids}` that together reach all the other
+modules and are each checked under 2 GB.
 
 As a taste, here are the headline results of `Categories.Object.Reals.Construction.Cauchy`. They are
 proved for any category with the required structure:
@@ -109,16 +112,14 @@ cauchyReals          : CountableChoice → CauchyReals isRationals
 
 Requires Agda 2.7.0.1, `standard-library-2.3` and `agda-categories`.
 
-The internal logic is a separate library in [agda-internal-logic/](agda-internal-logic/), which
-this one depends on. Register it once, from the repository root:
-
-```bash
-echo "$PWD/agda-internal-logic/agda-internal-logic.agda-lib" >> ~/.agda/libraries
-```
+The internal logic lives in its own folder, [agda-internal-logic/](agda-internal-logic/), which
+`agda-reals.agda-lib` includes, so there is nothing else to register. It may not import from
+`src/`, so that it can become a library of its own later; `make layout` checks this.
 
 ```bash
 make progress   # check src/Everything/{Abstract,Categorical,Setoids}.agda; allows open holes
-make check      # every module, one process each, hole-free and --safe (about 19 minutes)
+make layout     # import guards between the layers (also run by make check)
+make check      # every module, one process each, hole-free and --safe (20 to 40 minutes)
 make html RAMLIMIT=0  # browsable HTML in ./html (Everything.agda needs > 2 GB)
 ```
 
@@ -131,6 +132,8 @@ minute.
 - [Tutorial.md](Tutorial.md): a gentle introduction to the internal logic with checked examples.
 - [Logic.md](Logic.md): how the internal logic works (forcing, covers, connectives).
 - [Performance.md](Performance.md): notes on keeping typechecking fast.
+- [LogicDSL.md](LogicDSL.md): a study of lighter proof notation for the internal logic.
+- [Audit.md](Audit.md): the latest audit of the repository, with open problems.
 
 Conventions: universal properties first, reuse agda-categories and stdlib, no instance
 arguments in our own APIs, and no `rewrite`.

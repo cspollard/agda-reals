@@ -42,11 +42,16 @@ htmlserve: html
 clean:
 	find . -name '_build' -type d -prune -exec rm -rf {} +
 
-# Layout guard: the stdlib-only side must not import Categories.*, and the
-# internal logic (agda-internal-logic/) must not contain modules under other
-# namespaces.  That it does not import this library is enforced by the build:
-# its modules are checked against its own .agda-lib.
+# Layout guard: the stdlib-only side must not import Categories.*; the internal
+# logic (agda-internal-logic/) must not contain modules under other namespaces,
+# and must not import any module that lives in src/ (it may become a library of
+# its own, and Agda does not stop such an import).
 layout:
+	@bad=0; for m in $$(find agda-internal-logic/src -name '*.agda' -exec sed 's/--.*//' {} + \
+	    | grep -oE '(^|[[:space:]])import[[:space:]]+[^[:space:];()]+' | awk '{print $$NF}' | sort -u); do \
+	  if [ -e "src/$$(printf '%s' "$$m" | tr . /).agda" ]; then \
+	    grep -rnF "import $$m" agda-internal-logic/src; bad=1; fi; done; \
+	if [ $$bad = 1 ]; then echo "layout: agda-internal-logic must not import from src/"; exit 1; fi
 	@if find agda-internal-logic/src -name '*.agda' | grep -vE '^agda-internal-logic/src/Categories/Internal(\.agda$$|/)'; then \
 	  echo "layout: agda-internal-logic holds only Categories.Internal"; exit 1; fi
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Categories\.' src/Data/Real; then \

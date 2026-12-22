@@ -246,7 +246,7 @@ Formula pilot: in Cauchy.agda the cuts are formulas,
 hand-written `φL`, `φU`, `φL-⇔`, `φU-⇔` and the component lemmas (`eqx`, `eqq`, `pg`, `pq`,
 `p₁`) are gone. `disj` is written in `do` style. The module is 46 lines shorter (626 to
 580) and faster, at 11.8 s and 1.48 GB against 15.2 s and 1.55 GB. `Formula.agda` itself
-was about 300 lines then; with the Heyting fragment and named variables it is 550.
+was about 300 lines then; with the Heyting fragment and named variables it is about 560.
 
 What did not get easier:
 - Variables are de Bruijn (`v₂` for g, `v₀` for n). Named binders would need automatic
@@ -462,9 +462,9 @@ available.
 ### 5.0 Which one to open
 
 Open **`Logic`** and nothing else, unless you need one of the two cases below. It is the
-entry point: 82 of the library's modules open `Logic regular extensive` (104 import it in
-total), 12 open `Formula` (22 import it in total, including qualified `import … as Formula`),
-and 6 open `Induction`. One `open import` gives you:
+entry point: 81 of the library's modules open `Logic regular extensive` (111 import it in
+total), 18 open `Formula` (29 import it in total, including qualified `import … as Formula`),
+and 8 import `Induction`. One `open import` gives you:
 
 | Comes with `Logic` | What it contains |
 |---|---|
