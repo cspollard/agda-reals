@@ -16,7 +16,8 @@ cd _scratch/LogicDSL && agda +RTS -M2G -RTS -i . -i ../../src LogicDSL.agda
 **Where this stands (2026-12-22).** Both layers are in the library: the `do`-notation of §6
 (`Categories.Internal.Do`) and the proof language of §§7–11 (`Categories.Internal.Proof`, §12).
 `Proof.Rules` is the most readable design so far: proofs read step by step and it handles case
-splits. It is not shorter than the existing code and its error messages are poor. One existing
+splits. It is not shorter than the existing code. Error messages show the formulas as
+written (§13), with some rough edges. One existing
 proof has been migrated to it (§12).
 
 §§1–5 are the audit of 2026-12-21, before anything was built; §§6–11 are in the order the work
@@ -488,3 +489,35 @@ replaces the hand-built disjunction in `OrderedField.Lattice`. The proof is 50 l
 (non-blank, non-comment); `Lattice` is 46 lines shorter, and `MaxUpper` is 76 with its header.
 The gain is that nothing in it is about covers or restriction. It uses two of the 17 facts, so
 it does not show whether sharing them pays.
+
+## 13. Readable errors (2026-12-22)
+
+The hypotheses and goals in an error message were unreduced substitutions (§11). In
+`Proof.Rules` a statement is now a function of terms in any context, and `get` returns it applied
+to the terms given. With two hypotheses swapped in the `IsMax` proof, the goal at the end of the
+message changes from
+
+```
+subᶠ ⌊ ((tt , var 0) , var 1) , M (var 0) (var 1) ⌋
+  (variables … (∙ ▹ C ▹ C ▹ C) .proj₁ .proj₁ .proj₂ <′ variables … .proj₂)
+```
+
+to `var 0 <′ M (var 0) (var 1)`. Over four deliberate mistakes the messages went from 1.1–2.8 KB
+to 0.7–0.9 KB in the prototype; in the library, longer module names add about 0.2 KB.
+
+How: the types of `get` and `suppose` are computed by recursion on the context while carrying the
+statement along (`ForTerms`, `AtVariables`), so what remains is the statement's own body, already
+applied. The substitution lemma needed for soundness is a hypothesis, `Natural`.
+
+What it asks of the user:
+
+- `fact Θ statement refl proof` and `theorem t refl`: the `refl` proves `Natural`. It was
+  accepted for every statement of the Density and `IsMax` ports.
+- `∃ˢ[ t ∶ X ] φ` in statements, not `∃ᶠ[ t ∶ X ] φ`: the latter's named variable is numbered from
+  the outside, which does not compute in an unknown context. Inside `∃ˢ`, terms from outside are
+  still weakened by hand (`wkᵗ x`).
+
+Cost: none measurable (single runs: Density 12.4 s before, 11.6 s after; `IsMax` 7.6 s and 8.3 s).
+
+Still rough: a theorem's own variables print as `‵ there here`, not `var 1`; the first line of an
+error can be an index mismatch (`here != there here`); every message lists all hypotheses.

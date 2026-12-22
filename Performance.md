@@ -298,7 +298,8 @@ fractions inside Setoid maps.
   Density port took 65 s; defined in `Rules` itself, the whole module takes 9 s. Importing it
   directly from `Soundness` was also fast. Not explained: probably copies of copies made by the
   two parameterised re-exports being unfolded in a comparison. If matching on the result of a
-  re-exported name is slow, import it from where it is defined.
+  re-exported name is slow, import it from where it is defined. Seen again (24 s) when a further
+  module re-exported it from `Rules`: do not re-export `sound∃₂`.
 - `with` on such a result exhausted 2 GB; use `let`.
 
 ## Splitting the aggregate check

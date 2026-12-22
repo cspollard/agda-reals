@@ -26,6 +26,7 @@ open import Categories.Morphism.Reasoning 𝒞 using (pullʳ)
 
 open import Categories.Internal.Logic regular extensive using (BinaryCover)
 open import Categories.Internal.Formula regular extensive
+open import Relation.Binary.PropositionalEquality using () renaming (refl to ≡-refl)
 open import Categories.Internal.Proof.Rules regular extensive
 open OF regular extensive using (cartesian)
 open import Categories.Internal.Term cartesian using (‵⟨_,_⟩; _⊚_)
@@ -48,7 +49,7 @@ module _ {m : C ×ᶜ C ⇒ C}
     M a b = m ⊚ ‵⟨ a , b ⟩
 
     max-intro : Lemma
-    max-intro = fact (∙ ▹ C ▹ C ▹ C) (λ x y z → x <′ z ∧ᶠ y <′ z ⟹ M x y <′ z)
+    max-intro = fact (∙ ▹ C ▹ C ▹ C) (λ x y z → x <′ z ∧ᶠ y <′ z ⟹ M x y <′ z) ≡-refl
       λ x y z p → from max-< p
 
     -- x, y ≤ max x y
@@ -59,11 +60,11 @@ module _ {m : C ×ᶜ C ⇒ C}
     below-maxʳ x y = mk≤ λ g p → <-irrefl (proj₂ (to max-< (<-resp-≈ (pullʳ ⟨⟩∘) refl p)))
 
     <-maxˡ : Lemma
-    <-maxˡ = fact (∙ ▹ C ▹ C ▹ C) (λ x y z → z <′ x ⟹ z <′ M x y)
+    <-maxˡ = fact (∙ ▹ C ▹ C ▹ C) (λ x y z → z <′ x ⟹ z <′ M x y) ≡-refl
       λ x y z p → <-≤-trans p (below-maxˡ x y)
 
     <-maxʳ : Lemma
-    <-maxʳ = fact (∙ ▹ C ▹ C ▹ C) (λ x y z → z <′ y ⟹ z <′ M x y)
+    <-maxʳ = fact (∙ ▹ C ▹ C ▹ C) (λ x y z → z <′ y ⟹ z <′ M x y) ≡-refl
       λ x y z p → <-≤-trans p (below-maxʳ x y)
 
     fwdᵖ : Theorem (∙ ▹ C ▹ C ▹ C) (λ x y z → z <′ M x y ⟹ z <′ x ∨ᶠ z <′ y)

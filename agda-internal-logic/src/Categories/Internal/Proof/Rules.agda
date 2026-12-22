@@ -15,9 +15,12 @@
 -- get adds a lemma's conclusion to the hypotheses; find and find₂ also
 -- open one or two ∃ at its head. Terms and hypothesis names stay valid
 -- in every later context.
--- Statements name their variables; element-level proofs of lemmas take
--- one element per variable.  Everything is derived from
--- Proof.Syntax and Proof.Soundness.
+-- A statement is a function of terms in any context, so that the type of
+-- get L t … is L's statement at those terms, as written; write ∃ in a
+-- statement with ∃ˢ. fact and theorem take a proof of Natural (applying
+-- the statement is substituting in it), which is always refl.
+-- Element-level proofs of lemmas take one element per variable.
+-- Everything is derived from Proof.Syntax and Proof.Soundness.
 --
 -- Open this module or Categories.Internal.Do.*, not both: they share
 -- names (obtain, give, inl, inr, absurd, _>>=_).
@@ -32,17 +35,23 @@ module Categories.Internal.Proof.Rules
 
 open import Level using (Level; _⊔_)
 open import Data.Bool.Base using (true; if_then_else_)
-open import Data.List.Base using ([]; _∷_; length)
+open import Data.List.Base using (length)
+-- Re-exported so that hypothesis lists print as φ ∷ ψ ∷ [].
+open import Data.List.Base using ([]; _∷_) public
 open import Data.Nat.Base using (ℕ; zero; suc; pred; _≡ᵇ_)
 open import Data.Product.Base using (Σ-syntax; _,_)
 open import Data.Unit.Polymorphic.Base using (tt)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst; cong)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst; cong; cong-app)
 
 open import Categories.Internal.Logic regular extensive using (Cover; Locally; _▸_; _⊙_)
+open import Categories.Category.Complete.Finitely 𝒞 using (FinitelyComplete)
+open import Categories.Internal.Term
+  (FinitelyComplete.cartesian (Regular.finitely-complete regular)) using (‵_)
 open import Categories.Internal.Formula regular extensive
 open import Categories.Internal.Theory.Semantics.Core regular extensive using (⊨⇒entails)
 import Categories.Internal.Proof.Syntax regular extensive as Syntax
-open import Categories.Internal.Proof.Syntax regular extensive public hiding (cases)
+open import Categories.Internal.Proof.Syntax regular extensive public
+  hiding (cases; Lemma; lemma)
 open import Categories.Internal.Proof.Soundness regular extensive public
 
 open Category 𝒞
@@ -102,50 +111,6 @@ find₂ : ∀ {Γ X Y} {H : Hyps Γ} {φ : Fm (Γ ▹ X ▹ Y)} → Action H (�
         Action H (φ ∷ wkʰ (∃ᶠ Y φ ∷ wkʰ (∃ᶠ X (∃ᶠ Y φ) ∷ H))) (λ G → wkᶠ (wkᶠ G))
 find₂ a = action λ q → run a (obtain newest (obtain newest q))
 
--- One argument per variable of Θ: Tmᶠ Γ X₁ → … → R
-Curried : (Γ Θ : Ctx) → (Tms Γ Θ → Set (o ⊔ ℓ ⊔ e)) → Set (o ⊔ ℓ ⊔ e)
-Curried Γ ∙       K = K tt
-Curried Γ (Θ ▹ X) K = Curried Γ Θ (λ σ → (t : Tmᶠ Γ X) → K (σ , t))
-
-curried : ∀ Θ {K : Tms Γ Θ → Set (o ⊔ ℓ ⊔ e)} → ((σ : Tms Γ Θ) → K σ) → Curried Γ Θ K
-curried ∙       f = f tt
-curried (Θ ▹ X) f = curried Θ (λ σ t → f (σ , t))
-
-get : {H : Hyps Γ} (L : Lemma) →
-      Curried Γ (Lemma.ctx L) (λ σ → H ⊢ subᶠ ⌊ σ ⌋ (Lemma.ant L) →
-                                     Action H (subᶠ ⌊ σ ⌋ (Lemma.cons L) ∷ H) (λ G → G))
-get L = curried (Lemma.ctx L) (λ σ p → action (use L σ p))
-
-------------------------------------------------------------------------
--- Statements with named variables
-
-infix 1 _⟹_
-
-record Sequent (Θ : Ctx) : Set (o ⊔ ℓ ⊔ e) where
-  constructor _⟹_
-  field ante succ : Fm Θ
-
-open Sequent public
-
-Named : Ctx → Ctx → Set (o ⊔ ℓ ⊔ e) → Set (o ⊔ ℓ ⊔ e)
-Named Γ Θ R = Curried Γ Θ (λ _ → R)
-
-private
-  uncurried : ∀ Θ {R} → Named Γ Θ R → Tms Γ Θ → R
-  uncurried ∙       r _       = r
-  uncurried (Θ ▹ X) f (σ , t) = uncurried Θ {Tmᶠ _ X → _} f σ t
-
-  wkˢ : ∀ {X} Θ → Tms Γ Θ → Tms (Γ ▹ X) Θ
-  wkˢ ∙       _       = tt
-  wkˢ (Θ ▹ Y) (σ , t) = wkˢ Θ σ , wkᵗ t
-
-  variables : ∀ Θ → Tms Θ Θ
-  variables ∙       = tt
-  variables (Θ ▹ X) = wkˢ Θ (variables Θ) , v₀
-
-_at-variables : ∀ {Θ} → Named Θ Θ (Sequent Θ) → Sequent Θ
-_at-variables {Θ} s = uncurried Θ s (variables Θ)
-
 -- One element per variable: (x₁ : Δ ⇒ X₁) → … → K ρ
 levelᵉ : Ctx → Level → Level
 levelᵉ ∙       a = a
@@ -155,7 +120,83 @@ Elements : ∀ {Δ} (Θ : Ctx) → (Env Δ Θ → Set a) → Set (levelᵉ Θ a)
 Elements         ∙       K = K tt
 Elements {Δ = Δ} (Θ ▹ X) K = Elements Θ (λ ρ → (x : Δ ⇒ X) → K (ρ , x))
 
+------------------------------------------------------------------------
+-- Statements: functions of terms, in any context
+
+infix 1 _⟹_
+data Sequent (Γ : Ctx) : Set (o ⊔ ℓ ⊔ e) where
+  _⟹_ : Fm Γ → Fm Γ → Sequent Γ
+
+ante succ : Sequent Γ → Fm Γ
+ante (a ⟹ b) = a
+succ (a ⟹ b) = b
+
+-- Tmᶠ Γ X₁ → … → R
+Named : Ctx → Ctx → Set (o ⊔ ℓ ⊔ e) → Set (o ⊔ ℓ ⊔ e)
+Named Γ ∙       R = R
+Named Γ (Θ ▹ X) R = Named Γ Θ (Tmᶠ Γ X → R)
+
+Statement : Ctx → Set (o ⊔ ℓ ⊔ e)
+Statement Θ = ∀ {Γ} → Named Γ Θ (Sequent Γ)
+
+-- ∃ in a statement: the bound variable is a term of the larger context.
+infix 3 ∃ˢ
+∃ˢ : ∀ X → (Tmᶠ (Γ ▹ X) X → Fm (Γ ▹ X)) → Fm Γ
+∃ˢ X φ = ∃ᶠ X (φ v₀)
+syntax ∃ˢ X (λ x → φ) = ∃ˢ[ x ∶ X ] φ
+
 private
+  apply : ∀ Θ {R} → Named Γ Θ R → Tms Γ Θ → R
+  apply ∙       r _       = r
+  apply (Θ ▹ X) f (σ , t) = apply Θ f σ t
+
+  renamed : ∀ Θ → (∀ {Y} → Θ ∋ Y → Γ ∋ Y) → Tms Γ Θ
+  renamed ∙       r = tt
+  renamed (Θ ▹ X) r = renamed Θ (λ i → r (there i)) , ‵ r here
+
+  subˢ : ∀ {Θ} → Tms Γ Θ → Sequent Θ → Sequent Γ
+  subˢ σ (a ⟹ b) = subᶠ ⌊ σ ⌋ a ⟹ subᶠ ⌊ σ ⌋ b
+
+-- The statement at its variables
+sequent : ∀ Θ → Statement Θ → Sequent Θ
+sequent Θ s = apply Θ s (renamed Θ (λ i → i))
+
+-- Applying a statement to terms is substituting them for its variables.
+Natural : ∀ Θ → Statement Θ → Set (o ⊔ ℓ ⊔ e)
+Natural Θ s = _≡_ {A = ∀ Γ → Tms Γ Θ → Sequent Γ}
+  (λ Γ σ → subˢ σ (sequent Θ s)) (λ Γ σ → apply Θ s σ)
+
+------------------------------------------------------------------------
+-- Types computed from a statement. They pass the statement along and
+-- apply it, so that what is left is the formula as it was written.
+
+-- (t₁ : Tmᶠ Γ X₁) → … → K (s t₁ …)
+ForTerms : ∀ Θ {R} → Named Γ Θ R → (R → Set (o ⊔ ℓ ⊔ e)) → Set (o ⊔ ℓ ⊔ e)
+ForTerms         ∙       s K = K s
+ForTerms {Γ = Γ} (Θ ▹ X) s K = ForTerms Θ s (λ f → (t : Tmᶠ Γ X) → K (f t))
+
+-- K (s x₁ …), at the variables
+AtVariables : ∀ Θ {R} → (∀ {Y} → Θ ∋ Y → Γ ∋ Y) → Named Γ Θ R →
+              (R → Set (o ⊔ ℓ ⊔ e)) → Set (o ⊔ ℓ ⊔ e)
+AtVariables ∙       r s K = K s
+AtVariables (Θ ▹ X) r s K = AtVariables Θ (λ i → r (there i)) s (λ f → K (f (‵ r here)))
+
+Step : Hyps Γ → Sequent Γ → Set (o ⊔ ℓ ⊔ e)
+Step H (a ⟹ b) = H ⊢ a → Action H (b ∷ H) (λ G → G)
+
+Suppose : Sequent Γ → Set (o ⊔ ℓ ⊔ e)
+Suppose {Γ} (a ⟹ b) = Hyp 0 → Proof Γ (a ∷ []) b
+
+private
+  for-terms : ∀ Θ {R} (s : Named Γ Θ R) K → (∀ σ → K (apply Θ s σ)) → ForTerms Θ s K
+  for-terms ∙       s K f = f tt
+  for-terms (Θ ▹ X) s K f = for-terms Θ s _ (λ σ t → f (σ , t))
+
+  at-variables⁻ : ∀ Θ {R} (r : ∀ {Y} → Θ ∋ Y → Γ ∋ Y) (s : Named Γ Θ R) K →
+                  AtVariables Θ r s K → K (apply Θ s (renamed Θ r))
+  at-variables⁻ ∙       r s K p = p
+  at-variables⁻ (Θ ▹ X) r s K p = at-variables⁻ Θ (λ i → r (there i)) s _ p
+
   elements : ∀ {Δ} Θ {K : Env Δ Θ → Set a} → Elements Θ K → (ρ : Env Δ Θ) → K ρ
   elements ∙       f _       = f
   elements (Θ ▹ X) f (ρ , x) = elements Θ f ρ x
@@ -165,29 +206,50 @@ private
   tabulate ∙       f = f tt
   tabulate (Θ ▹ X) f = tabulate Θ (λ ρ x → f (ρ , x))
 
+------------------------------------------------------------------------
+-- Lemmas
+
+record Lemma : Set (o ⊔ ℓ ⊔ e) where
+  constructor mk
+  field
+    ctx       : Ctx
+    statement : Statement ctx
+    natural   : Natural ctx statement
+    valid     : Valid (ante (sequent ctx statement)) (succ (sequent ctx statement))
+
+get : {H : Hyps Γ} (L : Lemma) → ForTerms (Lemma.ctx L) (Lemma.statement L) (Step H)
+get {Γ = Γ} {H} (mk Θ s n v) = for-terms Θ s (Step H) λ σ →
+  subst (Step H) (cong-app (cong-app n Γ) σ) (step (sequent Θ s) v σ)
+  where
+  step : ∀ q → Valid (ante q) (succ q) → (σ : Tms Γ Θ) → Step H (subˢ σ q)
+  step (a ⟹ b) v σ p = action (use (Syntax.lemma Θ a b v) σ p)
+
 -- A lemma proved at elements.
-fact : ∀ Θ (s : Named Θ Θ (Sequent Θ)) →
-       let q = s at-variables in
-       (∀ {Δ} → Elements {Δ = Δ} Θ (λ ρ → ρ ⊨ ante q → ρ ⊨ succ q)) → Lemma
-fact Θ s h = lemma Θ (ante q) (succ q) (⊨⇒entails (ante q) (succ q) (elements Θ h))
-  where q = s at-variables
+fact : ∀ Θ (s : Statement Θ) → Natural Θ s →
+       (∀ {Δ} → Elements {Δ = Δ} Θ (λ ρ → ρ ⊨ ante (sequent Θ s) → ρ ⊨ succ (sequent Θ s))) →
+       Lemma
+fact Θ s n h = mk Θ s n
+  (⊨⇒entails (ante (sequent Θ s)) (succ (sequent Θ s)) (elements Θ h))
 
 -- A theorem: its conclusion, supposing its antecedent. A data type, so
 -- that the statement is inferred wherever the theorem is used.
-data Theorem (Θ : Ctx) (s : Named Θ Θ (Sequent Θ)) : Set (o ⊔ ℓ ⊔ e) where
-  suppose : (Hyp 0 → Proof Θ (ante (s at-variables) ∷ []) (succ (s at-variables))) → Theorem Θ s
+data Theorem (Θ : Ctx) (s : Statement Θ) : Set (o ⊔ ℓ ⊔ e) where
+  suppose : AtVariables Θ (λ i → i) s Suppose → Theorem Θ s
 
-derivation : ∀ {Θ s} → Theorem Θ s → Proof Θ (ante (s at-variables) ∷ []) (succ (s at-variables))
-derivation (suppose p) = p (hyp 0)
+derivation : ∀ {Θ} {s : Statement Θ} → Theorem Θ s →
+             Proof Θ (ante (sequent Θ s) ∷ []) (succ (sequent Θ s))
+derivation {Θ} {s} (suppose p) = go (sequent Θ s) (at-variables⁻ Θ (λ i → i) s Suppose p)
+  where
+  go : ∀ q → Suppose q → Proof Θ (ante q ∷ []) (succ q)
+  go (a ⟹ b) f = f (hyp 0)
 
-theorem : ∀ {Θ s} → Theorem Θ s → Lemma
-theorem {Θ} {s} t = lemma Θ (ante q) (succ q)
-  (⊨⇒entails (ante q) (succ q) (λ ρ h → soundness (derivation t) ρ (h , tt)))
-  where q = s at-variables
+theorem : ∀ {Θ} {s : Statement Θ} → Theorem Θ s → Natural Θ s → Lemma
+theorem {Θ} {s} t n = mk Θ s n (⊨⇒entails (ante (sequent Θ s)) (succ (sequent Θ s))
+  (λ ρ h → soundness (derivation t) ρ (h , tt)))
 
 -- A theorem read at elements, one per variable: what a module exports.
-at-elements : ∀ {Θ s} → Theorem Θ s → ∀ {Δ} → Elements {Δ = Δ} Θ (λ ρ →
-              ρ ⊨ ante (s at-variables) → ρ ⊨ succ (s at-variables))
+at-elements : ∀ {Θ} {s : Statement Θ} → Theorem Θ s → ∀ {Δ} → Elements {Δ = Δ} Θ (λ ρ →
+              ρ ⊨ ante (sequent Θ s) → ρ ⊨ succ (sequent Θ s))
 at-elements {Θ} t = tabulate Θ (λ ρ h → soundness (derivation t) ρ (h , tt))
 
 -- Two ∃s, read on one cover. Defined here rather than in Soundness:

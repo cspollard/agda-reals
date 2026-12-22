@@ -1871,10 +1871,11 @@ Question: can proofs about objects in a category read like ordinary Agda proofs?
 - *Findings:* proofs read step by step, but modules are not shorter (Density's logic: 171 lines
   against 95); contexts must never be computed from earlier conclusions (checking time grows
   exponentially); passing values as terms over the environment removes restriction equations
-  without a tactic; errors are reported at the right place but are hard to read.
+  without a tactic; errors are reported at the right place, and since 2026-12-22 show the formulas as written
+  (`LogicDSL.md` §13).
 - *Ruled out:* witnesses as values defined on their own covers (`GermCheck.agda`).
 *Status: **core promoted** (2026-12-22), with a shared ordered-field vocabulary
-(`OrderedField.Rules`) and one migrated proof (`OrderedField.MaxUpper`). Next, in order: readable errors; rules
+(`OrderedField.Rules`) and one migrated proof (`OrderedField.MaxUpper`). Next, in order: rules
 for induction, then ⇒ and ∀; a trial on `Reals/Properties/Sum` and `SumLaws`. Migrate further only
 if the total is no longer than today and within budget. Variables in proofs are still named by
 number.*
