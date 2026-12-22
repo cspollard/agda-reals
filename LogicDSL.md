@@ -16,8 +16,8 @@ cd _scratch/LogicDSL && agda +RTS -M2G -RTS -i . -i ../../src LogicDSL.agda
 **Where this stands (2026-12-22).** Both layers are in the library: the `do`-notation of §6
 (`Categories.Internal.Do`) and the proof language of §§7–11 (`Categories.Internal.Proof`, §12).
 `Proof.Rules` is the most readable design so far: proofs read step by step and it handles case
-splits. It is not shorter than the existing code, its error messages are poor, and no existing
-proof has been migrated to it.
+splits. It is not shorter than the existing code and its error messages are poor. One existing
+proof has been migrated to it (§12).
 
 §§1–5 are the audit of 2026-12-21, before anything was built; §§6–11 are in the order the work
 was done, so later sections revise earlier verdicts. The prototypes are checked with
@@ -480,3 +480,11 @@ names. Differences from the prototypes:
 
 The Density and `IsMax` ports check against it in 9.3 s (0.99 GB) and 5.7 s (0.67 GB).
 `sound∃₂` is defined in `Rules` for a reason: see Performance.md, "Proof language".
+
+**First use.** `Categories.Object.OrderedField.Rules` states 17 standard facts once, under the
+library's own names (open it qualified: `get O.<-cotrans x y z x<y`). There are none about ≤,
+which is a negation. `OrderedField.MaxUpper` proves the upper half of a maximum with them and
+replaces the hand-built disjunction in `OrderedField.Lattice`. The proof is 50 lines against 47
+(non-blank, non-comment); `Lattice` is 46 lines shorter, and `MaxUpper` is 76 with its header.
+The gain is that nothing in it is about covers or restriction. It uses two of the 17 facts, so
+it does not show whether sharing them pays.

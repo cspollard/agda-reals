@@ -49,7 +49,8 @@ open OF regular extensive using (cartesian)
 open import Categories.Object.OrderedField.Properties regular extensive
   using (≤-resp-≈; +-monoʳ-≤; +-mono-≤; neg-<; neg-<⁻; neg-≤; neg-≤⁻; neg-pos; pos-neg;
          add-sub; sub-add; 0<1′; <⇒0<-; 0<-⇒<; ≤⇒0≤-; 0≤-⇒≤; 0≤-·; 0≤-half; ·-monoʳ-≤; ·-cancelʳ-<; ≤-stable)
-open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; pullˡ; elimʳ)
+open import Categories.Morphism.Reasoning 𝒞 using (pullʳ; elimʳ)
+open import Categories.Object.OrderedField.MaxUpper regular extensive F using (<-max⇒; <-max⇐)
 import Data.Real.Algebra.Solver.Ring as RingSolver
 
 open Category 𝒞
@@ -129,74 +130,12 @@ min-unique {m} {m′} M M′ = begin
 
 ------------------------------------------------------------------------
 -- The upper half suffices: z < max x y ⇔ z < x ∨ z < y follows from
--- max-< by cotransitivity (z < x, or x < max; then z < y, or y < max,
--- and x, y < max forces max < max).
-
-private
-  -- a < b ∨ c < d as a subobject, at ⟨ ⟨ a , b ⟩ , ⟨ c , d ⟩ ⟩
-  Orₛ : Sub ((Carrier ×ᶜ Carrier) ×ᶜ (Carrier ×ᶜ Carrier))
-  Orₛ = π₁ ^* <ₛ ∨ₛ π₂ ^* <ₛ
-
-  pt : (a b c d : Γ ⇒ Carrier) → Γ ⇒ (Carrier ×ᶜ Carrier) ×ᶜ (Carrier ×ᶜ Carrier)
-  pt a b c d = ⟨ ⟨ a , b ⟩ , ⟨ c , d ⟩ ⟩
-
-  pt-∘ : ∀ {a b c d : Γ ⇒ Carrier} (h : Δ ⇒ Γ) → pt a b c d ∘ h ≈ pt (a ∘ h) (b ∘ h) (c ∘ h) (d ∘ h)
-  pt-∘ h = ⟨⟩∘ ○ ⟨⟩-cong₂ ⟨⟩∘ ⟨⟩∘
-
-  or₁ : ∀ {a b c d : Γ ⇒ Carrier} → a < b → pt a b c d ⊩ Orₛ
-  or₁ p = ⊩-∨₁ {φ = π₁ ^* <ₛ} {π₂ ^* <ₛ} (from (⊩-^* π₁ {<ₛ}) (⊩-resp-≈ {φ = <ₛ} (⟺ project₁) p))
-
-  or₂ : ∀ {a b c d : Γ ⇒ Carrier} → c < d → pt a b c d ⊩ Orₛ
-  or₂ p = ⊩-∨₂ {φ = π₁ ^* <ₛ} {π₂ ^* <ₛ} (from (⊩-^* π₂ {<ₛ}) (⊩-resp-≈ {φ = <ₛ} (⟺ project₂) p))
-
-  or-out : ∀ {a b c d : Γ ⇒ Carrier} → pt a b c d ⊩ Orₛ → a < b ∨ c < d
-  or-out {a = a} {b} {c} {d} m =
-    let (k , l , r) = to (⊩-∨ {a = pt a b c d} {π₁ ^* <ₛ} {π₂ ^* <ₛ}) m
-    in k , ⊩-resp-≈ {φ = <ₛ} (pullˡ project₁ ○ ⟨⟩∘) (to (⊩-^* π₁ {<ₛ}) l)
-         , ⊩-resp-≈ {φ = <ₛ} (pullˡ project₂ ○ ⟨⟩∘) (to (⊩-^* π₂ {<ₛ}) r)
-
-  glue-or : ∀ {a b c d : Γ ⇒ Carrier} (k : BinaryCover Γ) →
-            pt (a ∘ e₁ k) (b ∘ e₁ k) (c ∘ e₁ k) (d ∘ e₁ k) ⊩ Orₛ →
-            pt (a ∘ e₂ k) (b ∘ e₂ k) (c ∘ e₂ k) (d ∘ e₂ k) ⊩ Orₛ → pt a b c d ⊩ Orₛ
-  glue-or k p q = ⊩-glue {φ = Orₛ} k (⊩-resp-≈ {φ = Orₛ} (⟺ (pt-∘ (e₁ k))) p)
-                                     (⊩-resp-≈ {φ = Orₛ} (⟺ (pt-∘ (e₂ k))) q)
+-- max-< (Categories.Object.OrderedField.MaxUpper).
 
 module _ {m : Carrier ×ᶜ Carrier ⇒ Carrier}
          (max-<′ : ∀ {Γ} {x y z : Γ ⇒ Carrier} → m ∘ ⟨ x , y ⟩ < z ⇔ (x < z × y < z)) where
-  private
-    -- x, y ≤ m x y, at every stage h
-    eqm : ∀ {x y : Γ ⇒ Carrier} (h : Δ ⇒ Γ) {D} (g : D ⇒ Δ) →
-          ((m ∘ ⟨ x , y ⟩) ∘ h) ∘ g ≈ m ∘ ⟨ (x ∘ h) ∘ g , (y ∘ h) ∘ g ⟩
-    eqm h g = (pullʳ ⟨⟩∘ ⟩∘⟨refl) ○ pullʳ ⟨⟩∘
-
-    belowˡ : ∀ {x y : Γ ⇒ Carrier} (h : Δ ⇒ Γ) → x ∘ h ≤ (m ∘ ⟨ x , y ⟩) ∘ h
-    belowˡ h = mk≤ λ g p → <-irrefl (proj₁ (to max-<′ (<-resp-≈ (eqm h g) refl p)))
-
-    belowʳ : ∀ {x y : Γ ⇒ Carrier} (h : Δ ⇒ Γ) → y ∘ h ≤ (m ∘ ⟨ x , y ⟩) ∘ h
-    belowʳ h = mk≤ λ g p → <-irrefl (proj₂ (to max-<′ (<-resp-≈ (eqm h g) refl p)))
-
-    fwd : ∀ {Γ} {x y z : Γ ⇒ Carrier} → z < m ∘ ⟨ x , y ⟩ → z < x ∨ z < y
-    fwd {Γ} {x} {y} {z} p = or-out (go (<-cotrans p x))
-      where
-      M = m ∘ ⟨ x , y ⟩
-      go : Σ[ b ∈ BinaryCover Γ ] (z ∘ e₁ b < x ∘ e₁ b × x ∘ e₂ b < M ∘ e₂ b) → pt z x z y ⊩ Orₛ
-      go (b , l , r) = glue-or b (or₁ l) (go′ (<-cotrans (<-stable (e₂ b) p) (y ∘ e₂ b)))
-        where
-        B = e₂ b
-        go′ : Σ[ b′ ∈ BinaryCover _ ] ((z ∘ B) ∘ e₁ b′ < (y ∘ B) ∘ e₁ b′ × (y ∘ B) ∘ e₂ b′ < (M ∘ B) ∘ e₂ b′) →
-              pt (z ∘ B) (x ∘ B) (z ∘ B) (y ∘ B) ⊩ Orₛ
-        go′ (b′ , l′ , r′) = glue-or b′ (or₂ l′) (⊩-initial (<-irrefl (<-resp-≈ eqM refl
-          (from max-<′ (<-stable (e₂ b′) r , r′)))))
-          where
-          eqM : m ∘ ⟨ (x ∘ B) ∘ e₂ b′ , (y ∘ B) ∘ e₂ b′ ⟩ ≈ (M ∘ B) ∘ e₂ b′
-          eqM = ⟺ ((pullʳ ⟨⟩∘ ⟩∘⟨refl) ○ pullʳ ⟨⟩∘)
-
-    bwd : ∀ {Γ} {x y z : Γ ⇒ Carrier} → z < x ∨ z < y → z < m ∘ ⟨ x , y ⟩
-    bwd {x = x} {y} {z} (k , l , r) = glue⟨⟩ {φ = <ₛ} k
-      (<-≤-trans l (belowˡ (e₁ k))) (<-≤-trans r (belowʳ (e₂ k)))
-
   mkIsMax : IsMax m
-  mkIsMax = record { max-< = max-<′ ; <-max = mk⇔ fwd bwd }
+  mkIsMax = record { max-< = max-<′ ; <-max = mk⇔ (<-max⇒ max-<′) (<-max⇐ max-<′) }
 
 ------------------------------------------------------------------------
 -- The property at a single pair: m is a maximum of x and y. It is

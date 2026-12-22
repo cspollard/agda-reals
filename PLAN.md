@@ -238,6 +238,8 @@ src/
     OrderedField/{Properties,Naturals}.agda -- order arithmetic; n+1 > 0, positives invertible
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
     OrderedField/Do.agda               -- M23: <, ≤ and cotransitivity for the do-notation
+    OrderedField/Rules.agda            -- M23: < and the standard facts for the proof language
+    OrderedField/MaxUpper.agda         -- M23: the upper half of a maximum, in the proof language; used by Lattice
     OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
     Algebra/Pilot.agda                 -- M21: index of the theory-framework pilots (experimental; not used elsewhere)
     Algebra/Pilot/{Layered,LayeredIrrel,Theory,TheoryIrrel,Functorial,Examples,Wrappers}.agda -- M21: equational pilots
@@ -1871,8 +1873,8 @@ Question: can proofs about objects in a category read like ordinary Agda proofs?
   exponentially); passing values as terms over the environment removes restriction equations
   without a tactic; errors are reported at the right place but are hard to read.
 - *Ruled out:* witnesses as values defined on their own covers (`GermCheck.agda`).
-*Status: **core promoted** (2026-12-22); no existing proof migrated yet. Next, in order: a shared
-ordered-field vocabulary, so that each module does not restate its facts; readable errors; rules
+*Status: **core promoted** (2026-12-22), with a shared ordered-field vocabulary
+(`OrderedField.Rules`) and one migrated proof (`OrderedField.MaxUpper`). Next, in order: readable errors; rules
 for induction, then ⇒ and ∀; a trial on `Reals/Properties/Sum` and `SumLaws`. Migrate further only
 if the total is no longer than today and within budget. Variables in proofs are still named by
 number.*
