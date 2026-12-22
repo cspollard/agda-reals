@@ -109,6 +109,13 @@ cauchyReals          : CountableChoice → CauchyReals isRationals
 
 Requires Agda 2.7.0.1, `standard-library-2.3` and `agda-categories`.
 
+The internal logic is a separate library in [agda-internal-logic/](agda-internal-logic/), which
+this one depends on. Register it once, from the repository root:
+
+```bash
+echo "$PWD/agda-internal-logic/agda-internal-logic.agda-lib" >> ~/.agda/libraries
+```
+
 ```bash
 make progress   # check src/Everything/{Abstract,Categorical,Setoids}.agda; allows open holes
 make check      # every module, one process each, hole-free and --safe (about 19 minutes)

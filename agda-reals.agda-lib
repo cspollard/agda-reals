@@ -1,3 +1,3 @@
 name: agda-reals
-depend: standard-library-2.3 agda-categories
+depend: standard-library-2.3 agda-categories agda-internal-logic
 include: src

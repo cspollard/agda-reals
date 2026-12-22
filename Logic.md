@@ -1,6 +1,6 @@
 # The internal logic
 
-How the logical connectives (`src/Categories/Internal/`) work, how the rest of the library uses them,
+How the logical connectives (`agda-internal-logic/src/Categories/Internal/`) work, how the rest of the library uses them,
 and what it is like to prove things with them.
 
 New to this? Start with [Tutorial.md](Tutorial.md): two worked examples and a table of
@@ -475,7 +475,7 @@ and 6 open `Induction`. One `open import` gives you:
 | defined in `Logic` itself | equality (`⊩-Eq`), the clause for `¬`, `⊩-⁂` (reindexing along `k ⁂ id` at a pair) |
 
 (The authoritative list is the header comment of
-`src/Categories/Internal/Logic.agda`; this table is a summary of it.)
+`agda-internal-logic/src/Categories/Internal/Logic.agda`; this table is a summary of it.)
 
 Open the others only when you need them:
 
@@ -641,6 +641,8 @@ under the 1 min / 2 GB budget (in fact, every touched module checks faster than 
 No open gaps remain in this audit.
 
 ## 7. Where to look
+
+`Categories/Internal` paths are under `agda-internal-logic/src/`.
 
 | Module | Contents |
 |---|---|

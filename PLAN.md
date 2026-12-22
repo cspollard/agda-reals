@@ -187,14 +187,10 @@ Bundles and theorems:
 Existing modules; `(planned)` marks files not yet written.
 
 ```
-agda-reals.agda-lib          depend: standard-library-2.3 agda-categories
-src/
-  Everything.agda                      -- reaches every module via the three aggregates below; only for `make html RAMLIMIT=0` (> 2 GB in one process)
-  Everything/{Abstract,Categorical,Setoids}.agda -- M17: the roots of `make check` and `make progress` (Data.Real.*, Categories.*, Reals.*; ~1.0 / 1.4 / 1.8 GB)
-  Categories/Internal.agda, Categories/Object/{Numbers,Algebra}.agda,
-  Categories/Object/Reals/{Construction,Properties,Analysis}.agda, Reals/Instance/Setoids.agda
-                                       -- index modules: import every submodule (parameterised, so no re-export)
-  Categories/Internal/                 -- general infrastructure, could be upstreamed
+agda-reals.agda-lib          depend: standard-library-2.3 agda-categories agda-internal-logic
+agda-internal-logic/         -- M22: a second library (depend: standard-library-2.3 agda-categories)
+  src/Categories/Internal.agda         -- index of the logic
+  src/Categories/Internal/           -- general infrastructure, could be upstreamed
     Image.agda                         -- image factorisation, regular epis
     Subobject/Base.agda                -- Sub, forcing, covers, local character
     Subobject/Lattice.agda             -- ⊤ ⊥ ∧ ∨ ∃ and pullback, with forcing clauses
@@ -217,6 +213,12 @@ src/
       Embedding.agda                   -- coherent ⊂ Heyting: same models
       Negative.agda, Negative/Heyting.agda -- stage-wise Refute satisfaction; NModels ≃ Models in Heyting categories
       HeytingFunctor.agda, Functorial{,/Terms,/Forcing}.agda -- CoherentF, HeytingF; liftModels
+src/
+  Everything.agda                      -- reaches every module via the three aggregates below; only for `make html RAMLIMIT=0` (> 2 GB in one process)
+  Everything/{Abstract,Categorical,Setoids}.agda -- M17: the roots of `make check` and `make progress` (Data.Real.*, Categories.*, Reals.*; ~1.0 / 1.4 / 1.8 GB)
+  Categories/Object/{Numbers,Algebra}.agda,
+  Categories/Object/Reals/{Construction,Properties,Analysis}.agda, Reals/Instance/Setoids.agda
+                                       -- index modules: import every submodule (parameterised, so no re-export)
   Categories/Object/                   -- internal algebra
     Boolean.agda                       -- 𝟚 = 1 + 1, decidable predicates
     NumberObjects.agda, Numbers.agda   -- PNNO bundle, re-exports
@@ -1791,7 +1793,11 @@ Extract the general `Categories.Internal.*` infrastructure (and optionally the g
 repository. `NaturalNumbers.{Recursion,Arithmetic}` are now `Categories.Internal.NaturalNumbers.*`,
 and the generic M21 framework is `Categories.Internal.Theory.*` (`Examples` and the ordered-field
 wrappers stay in `Pilot/Heyting/`). `make layout` fails if `Categories.Internal` imports anything
-else from this library; `make layout` and `make check` pass. Not started: a separate `.agda-lib`.*
+else from this library; `make layout` and `make check` pass.*
+*Status: **phase 2 done** (2026-12-22): it is a separate library, `agda-internal-logic/`, in this
+repository (`depend:` from `agda-reals`). `make check` checks every module of it against its own
+`.agda-lib`, which is what keeps it self-contained; CI registers it in `pages.yml`. Not done, and
+not needed yet: a repository of its own (then `Tutorial.md` and `Logic.md` would move with it).*
 
 **M23 – Lighter proofs in the internal language** (2026-12-21/22; investigation, see `LogicDSL.md`).
 Question: can proofs about objects in a category read like ordinary Agda proofs?

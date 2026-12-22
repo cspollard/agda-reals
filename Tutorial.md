@@ -2,7 +2,7 @@
 
 Two worked examples, then a table of what each connective means constructively and
 classically. Every code block is quoted from
-[`src/Categories/Internal/Tutorial.agda`](src/Categories/Internal/Tutorial.agda), which is
+[`agda-internal-logic/src/Categories/Internal/Tutorial.agda`](agda-internal-logic/src/Categories/Internal/Tutorial.agda), which is
 typechecked (`--safe`) as part of `make check`, so the text cannot drift from working
 code. [Logic.md](Logic.md) is the reference; this file is the way in.
 

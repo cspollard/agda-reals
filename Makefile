@@ -7,7 +7,7 @@ else
 # -c (compacting GC) keeps each aggregate (src/Everything/*.agda) under the limit.
 AGDA_RTS ?= +RTS -M$(RAMLIMIT) -c -RTS
 endif
-AGDA_FILES := $(shell find src -name '*.agda')
+AGDA_FILES := $(shell find src agda-internal-logic/src -name '*.agda')
 
 .PHONY: check layout progress clean html htmlserve
 
@@ -43,14 +43,12 @@ clean:
 	find . -name '_build' -type d -prune -exec rm -rf {} +
 
 # Layout guard: the stdlib-only side must not import Categories.*, and the
-# internal logic (Categories.Internal) must not import the rest of this library.
+# internal logic (agda-internal-logic/) must not contain modules under other
+# namespaces.  That it does not import this library is enforced by the build:
+# its modules are checked against its own .agda-lib.
 layout:
-	@bad=0; for f in src/Categories/Internal.agda $$(find src/Categories/Internal -name '*.agda'); do \
-	  for m in $$(sed -nE 's/^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+([^[:space:];()]+).*/\2/p' $$f); do \
-	    p=src/$$(echo $$m | tr . /).agda; \
-	    case $$p in src/Categories/Internal/*) continue;; esac; \
-	    if [ -f $$p ]; then echo "layout: $$f must not import $$m"; bad=1; fi; \
-	  done; done; exit $$bad
+	@if find agda-internal-logic/src -name '*.agda' | grep -vE '^agda-internal-logic/src/Categories/Internal(\.agda$$|/)'; then \
+	  echo "layout: agda-internal-logic holds only Categories.Internal"; exit 1; fi
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Categories\.' src/Data/Real; then \
 	  echo "layout: src/Data/Real must not import Categories.*"; exit 1; fi
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+(Data\.Rational|Categories\.|Reals\.)' src/Data/Real/Abstract; then \

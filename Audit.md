@@ -36,9 +36,9 @@ remains is API consistency (§2) and missing convenience lemmas (§3).
 **Status (2026-12-05): done**, except making `⊨-∃-intro`'s formula implicit: `_⊨_` computes on the formula, so it cannot be inferred at the call sites (a comment says so). `pullback-cover` returns the record `PulledBack`; `initial-from-map` wraps `strict`; `⊥ₛ`'s mono proof is an opaque `¡-mono` (this cut `^*-¬` from 20 s to 0.4 s).
 
 - **Simplicity & Ergonomics**:
-  - Make `pullback` in [Cover.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Internal/Cover.agda#L100) `opaque` (matching `Subobject/Lattice.agda`) and wrap `pullback-cover`'s 3-tuple return type in a small record.
-  - Deduplicate `ImS`/`AllS`/`restrictₛ` in [Instance/Setoids.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Internal/Instance/Setoids.agda#L109-L249) into a shared `restrictSub`, and define `∈-⊥` via `initial⇒empty`.
-  - Define `Term.⟦_⟧` in terms of `⟦_⟧⟨_⟩` ([Term.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Internal/Term.agda#L59-L91)); share `eq′` in `Formula.sound` ([Formula.agda](file:///Users/cspollard/Math/agda-reals/src/Categories/Internal/Formula.agda#L383-L403)).
+  - Make `pullback` in [Cover.agda](file:///Users/cspollard/Math/agda-reals/agda-internal-logic/src/Categories/Internal/Cover.agda#L100) `opaque` (matching `Subobject/Lattice.agda`) and wrap `pullback-cover`'s 3-tuple return type in a small record.
+  - Deduplicate `ImS`/`AllS`/`restrictₛ` in [Instance/Setoids.agda](file:///Users/cspollard/Math/agda-reals/agda-internal-logic/src/Categories/Internal/Instance/Setoids.agda#L109-L249) into a shared `restrictSub`, and define `∈-⊥` via `initial⇒empty`.
+  - Define `Term.⟦_⟧` in terms of `⟦_⟧⟨_⟩` ([Term.agda](file:///Users/cspollard/Math/agda-reals/agda-internal-logic/src/Categories/Internal/Term.agda#L59-L91)); share `eq′` in `Formula.sound` ([Formula.agda](file:///Users/cspollard/Math/agda-reals/agda-internal-logic/src/Categories/Internal/Formula.agda#L383-L403)).
   - Make `Formula.⊨-∃-intro`'s formula argument implicit, and expose `env-∘`, `⟦⟧ᵉ-cong`, `wkᵗ`.
 - **Missing Lemmas**:
   - `Subobject/Base`: `≅ₛ-refl`/`sym`/`trans`/`isEquivalence`, `⊩-≅`, `⊩-witness-unique`.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Typecheck every module reachable from the aggregates in ROOTS, one Agda
-process per module, in dependency order.
+"""Typecheck every module reachable from the aggregates in ROOTS, and every
+module of agda-internal-logic, one Agda process per module, in dependency order.
 
 src/Everything.agda imports all three aggregates, but checking it in one
 process needs more than 2 GB, so it is not a root (it is only used for
@@ -16,12 +16,17 @@ Usage: check-each.py AGDA [AGDA_ARGS...]   (e.g. agda +RTS -M2G -RTS --safe)
 import re, subprocess, sys, time
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parent.parent / "src"
+TOP = Path(__file__).resolve().parent.parent
+SRC = TOP / "src"
+LOGIC = TOP / "agda-internal-logic" / "src"
 IMPORT = re.compile(r"^\s*(?:open\s+)?import\s+([^\s;()]+)", re.M)
 
 def path_of(mod):
-    p = SRC / (mod.replace(".", "/") + ".agda")
-    return p if p.exists() else None
+    for src in (SRC, LOGIC):
+        p = src / (mod.replace(".", "/") + ".agda")
+        if p.exists():
+            return p
+    return None
 
 order, seen = [], set()
 def visit(p):
@@ -39,11 +44,14 @@ ROOTS = ["Everything/Abstract.agda", "Everything/Categorical.agda",
          "Everything/Setoids.agda"]
 for root in ROOTS:
     visit(SRC / root)
+# Every module of the logic library, whether or not this library imports it.
+for p in sorted(LOGIC.rglob("*.agda")):
+    visit(p)
 cmd = sys.argv[1:]
 for p in order:
     t = time.time()
     r = subprocess.run(cmd + [str(p)], capture_output=True, text=True)
-    rel = p.relative_to(SRC)
+    rel = p.relative_to(TOP)
     if r.returncode != 0:
         sys.stdout.write(r.stdout + r.stderr)
         print(f"FAILED: {rel}")
