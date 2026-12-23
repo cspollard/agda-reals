@@ -55,9 +55,9 @@ open import Categories.Object.OrderedField.Bounds regular extensive Qf
 ------------------------------------------------------------------------
 -- At elements. The boxes are w and v, with ends as in ProductFacts.
 --
--- Each fact below is one opaque lemma applied to its variables: checking
--- a proof that uses a fact copies the fact's own proof, and with the
--- arithmetic visible 2 GB run out.
+-- Each fact below is one named lemma applied to its variables: a proof
+-- that uses a fact goes through whatever is written inside fact, and
+-- with the arithmetic there 2 GB run out (LogicDSL.md §17).
 
 private
   a₁ b₁ c₁ d₁ : ∀ {D} → D ⇒ Q⁴ → D ⇒ Qᶜ

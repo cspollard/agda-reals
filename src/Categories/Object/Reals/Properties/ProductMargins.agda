@@ -75,9 +75,9 @@ private
 -- The facts, at elements from OrderedField.Bounds and then in the
 -- language.
 --
--- Each is one opaque lemma applied to its variables: checking a proof
--- that uses a fact copies the fact's own proof, and with the arithmetic
--- visible that takes up to 2 GB.
+-- Each is one named lemma applied to its variables: a proof that uses a
+-- fact goes through whatever is written inside fact, and with the
+-- arithmetic there that takes up to 2 GB (LogicDSL.md §17).
 
 private
   opaque

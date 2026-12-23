@@ -425,7 +425,7 @@ src/
 Each milestone ends with everything type-checking under `--without-K --safe`
 and no holes.
 
-### 5.0 State on 2026-12-22
+### 5.0 State on 2026-12-23
 
 | Area | Milestones | State |
 |---|---|---|
@@ -434,14 +434,14 @@ and no holes.
 | Setoids model | M6, M24 | done: Bishop's reals are Cauchy and Dedekind reals |
 | Analysis over reals objects | M9, M10 | done; derivatives only on the abstract side (see Internal parity) |
 | Abstract stdlib layer | M13–M18 | done |
-| Hygiene, algebra pilot, logic library, proof notation | M19, M21–M23 | done or concluded; M21 is at its decision gate |
+| Hygiene, algebra pilot, logic library, proof notation | M19, M21–M23 | done or concluded, except that M21 is at its decision gate and M23 migrates further files only as they are altered |
 
 Open: internal parity (not scheduled), the M7 `Topos` stretch goal, and the items below.
 
 ### 5.0.0 Handoff (2026-12-23): start here
 
-Work in progress is M23, making proofs in the internal language easier to write and read
-(*Next, in order* under M23 below; design and findings in `LogicDSL.md`).
+Nothing is in progress. The last work was M23, making proofs in the internal language easier to
+write and read (details under M23 below; design and findings in `LogicDSL.md`).
 
 **Where things are**
 - Everything is on `main`. In the proof language `Categories.Internal.Proof.Named`, `get` takes one
@@ -466,8 +466,11 @@ Work in progress is M23, making proofs in the internal language easier to write 
 - No instance arguments, and no tactics for now. Statements and types are written before proofs.
 - `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
-**Next**: other files, when they are next altered (item 6). Proposed, not yet approved: move
-`_scratch/Numberless/Membership.agda` into the library when a proof there needs it.
+**Next**
+- Proposed, not yet approved: the study that opens M25, a model for the Dedekind construction
+  (§5.0.1, item 2). Ask the user before starting.
+- M23: migrate other files when they are next altered (item 6). Proposed, not yet approved: move
+  `_scratch/Numberless/Membership.agda` into the library when a proof there needs it.
 
 **Checking**
 - `make check` checks everything, one module at a time. `python3 scripts/check-dependents.py
@@ -477,7 +480,7 @@ Work in progress is M23, making proofs in the internal language easier to write 
   -l standard-library-2.3 -l agda-categories _scratch/DIR/FILE.agda`.
 - `_scratch/` is git-ignored. Files there that are tracked were added with `git add -f`.
 
-**Known traps** (`LogicDSL.md` §§15–16, `Performance.md`)
+**Known traps** (`LogicDSL.md` §§15–17, `Performance.md`)
 - Write `prove Θ statement (λ { x h → … }) qed` with the braces; without them 2 GB run out.
 - Give an arithmetic `fact` a lemma defined on its own, applied to its variables, as its proof. A
   theorem that uses the fact walks through whatever is written there: with the arithmetic inside `fact`,
@@ -1914,7 +1917,7 @@ registered. `make layout` fails if it imports anything from `src/`. (It was brie
 library, `8775bd2`.) Deferred until wanted: a separate library or repository (then `Tutorial.md`
 and `Logic.md` would move with it).*
 
-**M23 – Lighter proofs in the internal language** (2026-12-21/22; investigation, see `LogicDSL.md`).
+**M23 – Lighter proofs in the internal language** (2026-12-21/23; see `LogicDSL.md`).
 Question: can proofs about objects in a category read like ordinary Agda proofs?
 - *In `src`:* `do`-notation over `Formula`, one level per amount of structure
   (`Categories.Internal.Do.{Base,Regular,Coherent,Heyting,Induction}`), and its order lemmas
@@ -1932,9 +1935,11 @@ Question: can proofs about objects in a category read like ordinary Agda proofs?
   (`LogicDSL.md` §13).
 - *Ruled out:* witnesses as values defined on their own covers (`GermCheck.agda`).
 - *Named variables* (`Categories.Internal.Proof.Named`, `LogicDSL.md` §14): a front end with
-  ordinary binders. Four proofs in `Reals/Properties/Sum` and `SumLaws` use it.
+  ordinary binders. First used for four proofs in `Reals/Properties/Sum` and `SumLaws`.
 *Status: **core and named front end promoted** (2026-12-22). Migrate further where a proof becomes
-clearly more legible and stays within budget; length alone does not decide (the user, 2026-12-22).*
+clearly more legible and stays within budget; length alone does not decide (the user, 2026-12-22).
+Since 2026-12-23 a file is migrated when it is altered in a nontrivial way; `Sum`, `SumLaws`,
+`ProductCut`, `ProductDistrib` and `ProductLocated` are done.*
 
 *Improvements made before migrating more* (2026-12-23, `LogicDSL.md` §15), in `Proof.Named`,
 `OrderedField.Ring`, `Sum` and `SumLaws`:
@@ -1965,7 +1970,7 @@ per premise, separated by `_&_` in the statement, and binds its conclusion taken
    `Above-later` and `box-at`, unused since then, are deleted.
    *Automatic opaque marking:* tested on 2026-12-23, not possible with `Lemma` as it is, and not
    needed: a fact's proof has to be a named lemma, not an opaque one (`LogicDSL.md` §17).
-   *Still to do, if they read well and stay within budget:* the other `Product*` files, and
+   *When next altered, if they read well and stay within budget:* the other `Product*` files, and
    `OrderedField.Rules` and `MaxUpper` to `Proof.Named`, so that there is one style.
 7. Only when a proof needs them: ≤ and negation, rules for induction, ⇒ and ∀.
 

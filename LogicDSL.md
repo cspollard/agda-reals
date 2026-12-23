@@ -15,10 +15,11 @@ cd _scratch/LogicDSL && agda +RTS -M2G -RTS -i . -i ../../src LogicDSL.agda
 
 **Where this stands (2026-12-23).** Both layers are in the library: the `do`-notation of §6
 (`Categories.Internal.Do`) and the proof language of §§7–11 (`Categories.Internal.Proof`, §12).
-For new proofs open `Proof.Named` (§16; background in §§14–15), the most readable design so far: proofs read step by
+For new proofs open `Proof.Named` (§16; background in §§14–15, a trial without numbers in §17), the most readable design so far: proofs read step by
 step, with ordinary named variables. It is a front end to the proof language; `Proof.Rules`
 (§§10–13) numbers its variables. Neither makes files shorter. Migrated so far: one proof to
-`Proof.Rules` (§12) and four to `Proof.Named` (§16). The literature behind named variables is in
+`Proof.Rules` (§12), and to `Proof.Named` those of `Sum`, `SumLaws`, `ProductCut`, `ProductDistrib`
+and `ProductLocated` that gained by it (§16). The literature behind named variables is in
 `_scratch/LogicDSL/NAMED-BINDERS-PLAN.md`.
 
 §§1–5 are the audit of 2026-12-21, before anything was built; §§6–11 are in the order the work

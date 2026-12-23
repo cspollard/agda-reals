@@ -574,7 +574,7 @@ goal's formula and environment inferred:
 Give a type to anything a block binds that does not already have one. Where it helps and where
 it does not: [LogicDSL.md](LogicDSL.md) §6. `Categories.Internal.Proof.Named`, in
 which lemmas are applied to terms inside `do`-blocks, variables have names and no stages appear,
-is described in §§14–16 there.
+is described in §§14–17 there.
 
 ## 6. Audit: is the machinery used for ℚ and ℝ?
 
