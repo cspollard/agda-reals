@@ -28,19 +28,28 @@ module Categories.Object.Reals.Properties.SumLaws
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
+open import Relation.Binary.PropositionalEquality using () renaming (refl to ≡-refl)
 import Algebra.Properties.AbelianGroup as AGP
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 
 open import Categories.Internal.Logic regular extensive
+open import Categories.Internal.Formula regular extensive using (∙; _▹_)
+open import Categories.Internal.Proof.Named regular extensive
+  using ( Lemma; fact; Theorem; suppose; theorem; at-elements; get; find
+        ; _>>=_; done; give; _,,_; fstᵖ; sndᵖ; reflᵖ
+        ; _⟹_; _∧ⱽ_; ⊤ⱽ; _≐ⱽ_; ∃ⱽ)
+  renaming (eq to equation)
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.Reals.Specification regular extensive pnno as S
 import Categories.Object.Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
 open import Categories.Object.Reals.Properties.Locate regular extensive pnno isRationals using (Gap-elim; locate)
-open import Categories.Object.Reals.Properties.Sum regular extensive pnno isRationals using (Sumₛ; Sum-intro; Sum-intro′; Sum-elim; Sum-comm)
+open import Categories.Object.Reals.Properties.Sum regular extensive pnno isRationals using (Sumₛ; Sum-intro; Sum-intro′; Sum-elim; Sum-comm; split; join)
+open import Categories.Object.Reals.Properties.CutFacts regular extensive pnno isRationals
+  using (_[_,_]; module CutFacts)
 
 open Category 𝒞
 open HomReasoning
@@ -59,6 +68,9 @@ private
   Qᶜ = ℚ.Carrier
   Qf = Ordered.orderedField isRationals
 
+  open import Categories.Object.OrderedField.Named regular extensive Qf
+    using (<⇒0<-; add-diff)
+
   variable
     Γ Δ : Obj
 
@@ -68,10 +80,6 @@ private
   local : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} {g : Δ ⇒ Γ} {s : Δ ⇒ Qᶜ} (c : Cover Δ) →
           ⟨ g ∘ cover c , s ∘ cover c ⟩ ⊩ φ → ⟨ g , s ⟩ ⊩ φ
   local {φ = φ} {g} {s} c m = ⊩-local {a = ⟨ g , s ⟩} {φ = φ} c (⊩-resp-≈ {φ = φ} (⟺ ⟨⟩∘) m)
-
-  at : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} {g : Δ ⇒ Γ} {t : Δ ⇒ Qᶜ} → ⟨ g , t ⟩ ⊩ φ →
-       ∀ {E} (h : E ⇒ Δ) → ⟨ g ∘ h , t ∘ h ⟩ ⊩ φ
-  at {φ = φ} m h = ⊩-resp-≈ {φ = φ} ⟨⟩∘ (⊩-stable {φ = φ} h m)
 
   <-local : ∀ {a b : Δ ⇒ Qᶜ} (c : Cover Δ) → a ∘ cover c ℚo.< b ∘ cover c → a ℚo.< b
   <-local {a = a} {b} c p = ⊩-local {a = ⟨ a , b ⟩} {φ = ℚo.<ₛ} c (⊩-resp-≈ {φ = ℚo.<ₛ} (⟺ ⟨⟩∘) p)
@@ -90,16 +98,6 @@ private
 
   cancelʳ : ∀ {D} (y x : D ⇒ Qᶜ) → (y ℚ.- x) ℚ.+ x ≈ y
   cancelʳ = OFP.sub-add Qf
-
-  -- (r − a) + (S − r) ≈ S − a
-  telescope : ∀ {D} (r a S : D ⇒ Qᶜ) → (r ℚ.- a) ℚ.+ (S ℚ.- r) ≈ S ℚ.- a
-  telescope {D} r a S = QH.+-comm D (r ℚ.- a) (S ℚ.- r) ○ QH.+-assoc D S (ℚ.- r) (r ℚ.- a)
-    ○ QH.+-congˡ D (QH.sym D (QH.+-assoc D (ℚ.- r) r (ℚ.- a)) ○ QH.+-congʳ D (QH.-‿inverseˡ D r)
-                   ○ QH.+-identityˡ D (ℚ.- a))
-
-  -- (A + b) + (T − b) ≈ A + T
-  regroup : ∀ {D} (A b T : D ⇒ Qᶜ) → (A ℚ.+ b) ℚ.+ (T ℚ.- b) ≈ A ℚ.+ T
-  regroup {D} A b T = QH.+-assoc D A b (T ℚ.- b) ○ QH.+-congˡ D (shift b T)
 
   -- −(a − b) ≈ b − a
   negdiff : ∀ {D} (a b : D ⇒ Qᶜ) → ℚ.- (a ℚ.- b) ≈ b ℚ.- a
@@ -275,36 +273,68 @@ module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
   (e₁₂ : ∀ {Δ} (g : Δ ⇒ Γ) (t : Δ ⇒ Qᶜ) → ⟨ g , t ⟩ ⊩ φ₁₂ ⇔ ⟨ g , t ⟩ ⊩ Sumₛ φ₁ φ₂)
   (e₂₃ : ∀ {Δ} (g : Δ ⇒ Γ) (t : Δ ⇒ Qᶜ) → ⟨ g , t ⟩ ⊩ φ₂₃ ⇔ ⟨ g , t ⟩ ⊩ Sumₛ φ₂ φ₃) where
 
+  private
+    to₁₂ : Lemma
+    to₁₂ = fact (∙ ▹ Γ ▹ Qᶜ) (λ p t → φ₁₂ [ p , t ] ⟹ Sumₛ φ₁ φ₂ [ p , t ]) ≡-refl
+      λ p t → to (e₁₂ p t)
+
+    from₁₂ : Lemma
+    from₁₂ = fact (∙ ▹ Γ ▹ Qᶜ) (λ p t → Sumₛ φ₁ φ₂ [ p , t ] ⟹ φ₁₂ [ p , t ]) ≡-refl
+      λ p t → from (e₁₂ p t)
+
+    to₂₃ : Lemma
+    to₂₃ = fact (∙ ▹ Γ ▹ Qᶜ) (λ p t → φ₂₃ [ p , t ] ⟹ Sumₛ φ₂ φ₃ [ p , t ]) ≡-refl
+      λ p t → to (e₂₃ p t)
+
+    from₂₃ : Lemma
+    from₂₃ = fact (∙ ▹ Γ ▹ Qᶜ) (λ p t → Sumₛ φ₂ φ₃ [ p , t ] ⟹ φ₂₃ [ p , t ]) ≡-refl
+      λ p t → from (e₂₃ p t)
+
+    -- (r − a) + (s − r) ≈ s − a
+    telescope : Lemma
+    telescope = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+      (λ r a s → ⊤ⱽ ⟹ ((r ℚ.‵- a) ℚ.‵+ (s ℚ.‵- r)) ≐ⱽ (s ℚ.‵- a)) ≡-refl
+      λ r a s _ → QH.+-comm _ (r ℚ.- a) (s ℚ.- r) ○ QH.+-assoc _ s (ℚ.- r) (r ℚ.- a)
+        ○ QH.+-congˡ _ (QH.sym _ (QH.+-assoc _ (ℚ.- r) r (ℚ.- a)) ○ QH.+-congʳ _ (QH.-‿inverseˡ _ r)
+                       ○ QH.+-identityˡ _ (ℚ.- a))
+
+    -- (a + b) + ((s − a) − b) ≈ s
+    regroup : Lemma
+    regroup = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+      (λ a b s → ⊤ⱽ ⟹ ((a ℚ.‵+ b) ℚ.‵+ ((s ℚ.‵- a) ℚ.‵- b)) ≐ⱽ s) ≡-refl
+      λ a b s _ → QH.+-assoc _ a b ((s ℚ.- a) ℚ.- b)
+        ○ QH.+-congˡ _ (shift b (s ℚ.- a)) ○ shift a s
+
+    assoc⇒ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁₂ φ₃ [ p , s ] ⟹ Sumₛ φ₁ φ₂₃ [ p , s ])
+    assoc⇒ᵖ = suppose λ p s h → do
+      (r , m) ← find (get (split φ₁₂ φ₃) p s h)
+      m₁₂     ← get to₁₂ p r (fstᵖ m)
+      (a , n) ← find (get (split φ₁ φ₂) p r m₁₂)
+      sum₂₃   ← get (join φ₂ φ₃) p (r ℚ.‵- a) (s ℚ.‵- r) (s ℚ.‵- a)
+                    (sndᵖ n ,, (sndᵖ m ,, equation telescope r a s))
+      m₂₃     ← get from₂₃ p (s ℚ.‵- a) sum₂₃
+      sum     ← get (join φ₁ φ₂₃) p a (s ℚ.‵- a) s (fstᵖ n ,, (m₂₃ ,, equation add-diff a s))
+      done sum
+
+    assoc⇐ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁ φ₂₃ [ p , s ] ⟹ Sumₛ φ₁₂ φ₃ [ p , s ])
+    assoc⇐ᵖ = suppose λ p s h → do
+      (a , m) ← find (get (split φ₁ φ₂₃) p s h)
+      m₂₃     ← get to₂₃ p (s ℚ.‵- a) (sndᵖ m)
+      (b , n) ← find (get (split φ₂ φ₃) p (s ℚ.‵- a) m₂₃)
+      sum₁₂   ← get (join φ₁ φ₂) p a b (a ℚ.‵+ b) (fstᵖ m ,, (fstᵖ n ,, reflᵖ))
+      m₁₂     ← get from₁₂ p (a ℚ.‵+ b) sum₁₂
+      sum     ← get (join φ₁₂ φ₃) p (a ℚ.‵+ b) ((s ℚ.‵- a) ℚ.‵- b) s
+                    (m₁₂ ,, (sndᵖ n ,, equation regroup a b s))
+      done sum
+
+    assoc⇒ˡ : Lemma
+    assoc⇒ˡ = theorem assoc⇒ᵖ ≡-refl ≡-refl ≡-refl
+
+    assoc⇐ˡ : Lemma
+    assoc⇐ˡ = theorem assoc⇐ᵖ ≡-refl ≡-refl ≡-refl
+
   Sum-assoc : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃ ⇔ ⟨ g , s ⟩ ⊩ Sumₛ φ₁ φ₂₃
-  Sum-assoc {Δ} g s = mk⇔ (λ m → fwd (Sum-elim φ₁₂ φ₃ g s m)) (λ m → bwd (Sum-elim φ₁ φ₂₃ g s m))
-    where
-    fwd : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ φ₁₂ × ⟨ g ∘ k , s ∘ k ℚ.- r ⟩ ⊩ φ₃)) →
-          ⟨ g , s ⟩ ⊩ Sumₛ φ₁ φ₂₃
-    fwd (c ▸ (r , m₁₂ , m₃)) = local {φ = Sumₛ φ₁ φ₂₃} c
-      (go (Sum-elim φ₁ φ₂ (g ∘ cover c) r (to (e₁₂ (g ∘ cover c) r) m₁₂)))
-      where
-      go : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ cover c) ∘ k , a ⟩ ⊩ φ₁ × ⟨ (g ∘ cover c) ∘ k , r ∘ k ℚ.- a ⟩ ⊩ φ₂)) →
-           ⟨ g ∘ cover c , s ∘ cover c ⟩ ⊩ Sumₛ φ₁ φ₂₃
-      go (d ▸ (a , m₁ , m₂)) = local {φ = Sumₛ φ₁ φ₂₃} d
-        (Sum-intro φ₁ φ₂₃ ((g ∘ cover c) ∘ cover d) ((s ∘ cover c) ∘ cover d) a m₁
-          (from (e₂₃ ((g ∘ cover c) ∘ cover d) ((s ∘ cover c) ∘ cover d ℚ.- a))
-            (Sum-intro′ φ₂ φ₃ ((g ∘ cover c) ∘ cover d) m₂ (at {φ = φ₃} m₃ (cover d))
-              (QH.+-congˡ _ (ℚ.∘-− (s ∘ cover c) r (cover d)) ○ telescope (r ∘ cover d) a ((s ∘ cover c) ∘ cover d)))))
-    bwd : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ φ₁ × ⟨ g ∘ k , s ∘ k ℚ.- a ⟩ ⊩ φ₂₃)) →
-          ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃
-    bwd (c ▸ (a , m₁ , m₂₃)) = local {φ = Sumₛ φ₁₂ φ₃} c
-      (go (Sum-elim φ₂ φ₃ (g ∘ cover c) (s ∘ cover c ℚ.- a) (to (e₂₃ (g ∘ cover c) (s ∘ cover c ℚ.- a)) m₂₃)))
-      where
-      go : Locally (λ k → Σ[ b ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ cover c) ∘ k , b ⟩ ⊩ φ₂ ×
-              ⟨ (g ∘ cover c) ∘ k , (s ∘ cover c ℚ.- a) ∘ k ℚ.- b ⟩ ⊩ φ₃)) →
-           ⟨ g ∘ cover c , s ∘ cover c ⟩ ⊩ Sumₛ φ₁₂ φ₃
-      go (d ▸ (b , m₂ , m₃)) = local {φ = Sumₛ φ₁₂ φ₃} d
-        (Sum-intro′ φ₁₂ φ₃ ((g ∘ cover c) ∘ cover d)
-          (from (e₁₂ ((g ∘ cover c) ∘ cover d) (a ∘ cover d ℚ.+ b))
-            (Sum-intro′ φ₁ φ₂ ((g ∘ cover c) ∘ cover d) (at {φ = φ₁} m₁ (cover d)) m₂ (QH.refl _)))
-          m₃
-          (regroup (a ∘ cover d) b ((s ∘ cover c ℚ.- a) ∘ cover d)
-            ○ QH.+-congˡ _ (ℚ.∘-− (s ∘ cover c) a (cover d)) ○ shift (a ∘ cover d) ((s ∘ cover c) ∘ cover d)))
+  Sum-assoc g s = mk⇔ (at-elements assoc⇒ˡ g s) (at-elements assoc⇐ˡ g s)
 
 ------------------------------------------------------------------------
 -- Translation: a rational in U₁ ∩ φ₂ gives, locally, one in
@@ -313,23 +343,34 @@ module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
 module _ {Γ} {L₁ U₁ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
   (ic₁ : S.IsCut isRationals L₁ U₁) (ic₃ : S.IsCut isRationals L₃ U₃) {φ₂ : Sub (Γ ×ᶜ Qᶜ)} where
 
+  private
+    module C₁ = CutFacts ic₁
+    module C₃ = CutFacts ic₃
+
+    -- r + (a + (q − r)) ≈ q + a
+    swap : Lemma
+    swap = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+      (λ q r a → ⊤ⱽ ⟹ (r ℚ.‵+ (a ℚ.‵+ (q ℚ.‵- r))) ≐ⱽ (q ℚ.‵+ a)) ≡-refl
+      λ q r a _ → QH.+-congˡ _ (QH.+-comm _ a (q ℚ.- r))
+        ○ QH.sym _ (QH.+-assoc _ r (q ℚ.- r) a) ○ QH.+-congʳ _ (shift r q)
+
+    betweenᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p q → U₁ [ p , q ] ∧ⱽ φ₂ [ p , q ] ⟹
+                 ∃[ t ∶ Qᶜ ] (Sumₛ U₁ U₃ [ p , t ] ∧ⱽ Sumₛ φ₂ L₃ [ p , t ]))
+    betweenᵖ = suppose λ p q h → do
+      (r , low)  ← find (get C₁.roundU p q (fstᵖ h))
+      0<q-r      ← get <⇒0<- r q (fstᵖ low)
+      (a , near) ← find (get C₃.gap p (q ℚ.‵- r) 0<q-r)
+      u          ← get (join U₁ U₃) p r (a ℚ.‵+ (q ℚ.‵- r)) (q ℚ.‵+ a)
+                       (sndᵖ low ,, (sndᵖ near ,, equation swap q r a))
+      v          ← get (join φ₂ L₃) p q a (q ℚ.‵+ a) (sndᵖ h ,, (fstᵖ near ,, reflᵖ))
+      done (give (q ℚ.‵+ a) (u ,, v))
+
+    betweenˡ : Lemma
+    betweenˡ = theorem betweenᵖ ≡-refl ≡-refl ≡-refl
+
   Sum-between : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U₁ → ⟨ g , q ⟩ ⊩ φ₂ →
                 Locally (λ k → Locally (λ j → Σ[ p ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ φ₂ L₃)))
-  Sum-between {Δ} g q u m = go (to (roundedU ic₁ g q) u)
-    where
-    go : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ U₁)) →
-         Locally (λ k → Locally (λ j → Σ[ p ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ φ₂ L₃)))
-    go (c ▸ (r , r<q , u′)) =
-      go₂ (Gap-elim L₃ U₃ (g ∘ cover c) (q ∘ cover c ℚ.- r) (locate ic₃ (g ∘ cover c) (OFP.<⇒0<- Qf r<q)))
-      where
-      go₂ : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ cover c) ∘ k , a ⟩ ⊩ L₃ ×
-               ⟨ (g ∘ cover c) ∘ k , a ℚ.+ (q ∘ cover c ℚ.- r) ∘ k ⟩ ⊩ U₃)) →
-            Locally (λ k → Locally (λ j → Σ[ p ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ φ₂ L₃)))
-      go₂ (d ▸ (a , l₃ , u₃)) = c ▸ (d ▸ ((q ∘ cover c) ∘ cover d ℚ.+ a
-        , Sum-intro′ U₁ U₃ ((g ∘ cover c) ∘ cover d) (at {φ = U₁} u′ (cover d)) u₃
-            (QH.+-congˡ _ (QH.+-congˡ _ (ℚ.∘-− (q ∘ cover c) r (cover d))
-              ○ QH.+-comm _ a ((q ∘ cover c) ∘ cover d ℚ.- r ∘ cover d))
-            ○ QH.sym _ (QH.+-assoc _ (r ∘ cover d) ((q ∘ cover c) ∘ cover d ℚ.- r ∘ cover d) a)
-            ○ QH.+-congʳ _ (shift (r ∘ cover d) ((q ∘ cover c) ∘ cover d)))
-        , Sum-intro′ φ₂ L₃ ((g ∘ cover c) ∘ cover d) (at {φ = φ₂} (at {φ = φ₂} m (cover c)) (cover d)) l₃
-            (QH.refl _)))
+  Sum-between g q u m = mapᴸ
+    (λ k (r , a , b) → pureᴸ (r , ⊩-resp-≈ {φ = Sumₛ U₁ U₃} (⟨⟩-cong₂ (⟺ identityʳ) refl) a
+                                , ⊩-resp-≈ {φ = Sumₛ φ₂ L₃} (⟨⟩-cong₂ (⟺ identityʳ) refl) b))
+    (at-elements betweenˡ g q (u , m))

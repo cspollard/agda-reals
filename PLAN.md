@@ -211,7 +211,8 @@ agda-internal-logic/         -- M22: the logic in its own folder; may not import
     PowerObject.agda                   -- M7: power objects in Kripke–Joyal form (name, ∈, ext)
     NaturalNumbers/{Recursion,Arithmetic}.agda -- parametrised recursion; add, mul, pred, monus
     Do/{Base,Regular,Coherent,Heyting,Induction}.agda -- M23: do-notation over Internal.Formula
-    Proof/{Substitution,Syntax,Soundness,Rules}.agda -- M23: proof language for coherent logic; Rules is the one to open
+    Proof/{Substitution,Syntax,Soundness,Rules}.agda -- M23: proof language for coherent logic; Rules numbers its variables
+    Proof/Named{,/Core}.agda           -- M23: the same with named variables; Named is the one to open
     Theory/                            -- M21/M22: first-order theories compiled into Internal.Formula
       Syntax.agda                      -- signatures, HFm (coh | hey), HTheory, NTheory (negated hypotheses)
       Semantics/Core.agda, Semantics.agda -- Struct, fmᶠ, Model, Models T, _⇛_, forget
@@ -239,6 +240,7 @@ src/
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
     OrderedField/Do.agda               -- M23: <, ≤ and cotransitivity for the do-notation
     OrderedField/Rules.agda            -- M23: < and the standard facts for the proof language
+    OrderedField/Named.agda            -- M23: < and the facts in use, for Proof.Named
     OrderedField/MaxUpper.agda         -- M23: the upper half of a maximum, in the proof language; used by Lattice
     OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
     Algebra/Pilot.agda                 -- M21: index of the theory-framework pilots (experimental; not used elsewhere)
@@ -259,6 +261,7 @@ src/
     Properties/Transport.agda          -- approximability, Dedekind completeness along ordered-field isos
     Properties/CountableChoice.agda    -- M8: countable choice + rationally complete ⇒ Cauchy complete
     Properties/Cuts.agda               -- U upward closed, L downward closed, L < U
+    Properties/CutFacts.agda           -- M23: the properties of a cut as lemmas for Proof.Named
     Universal.agda                     -- M20: Arch-Fields, ℝℚ-Fields, RationallyCauchyRealsᵁ, CauchyRealsᵁ, DedekindRealsᵁ; existence-assisted converses
     Universal/FromConstruction.agda    -- M20: Route A existence-free converses (Construction.Cauchy, Construction.Dedekind)
     Universal/Subfield/Base.agda       -- M20: opaque subobject Approxₛ ⊆ I and choice-free field closure
@@ -1874,11 +1877,12 @@ Question: can proofs about objects in a category read like ordinary Agda proofs?
   without a tactic; errors are reported at the right place, and since 2026-12-22 show the formulas as written
   (`LogicDSL.md` §13).
 - *Ruled out:* witnesses as values defined on their own covers (`GermCheck.agda`).
-*Status: **core promoted** (2026-12-22), with a shared ordered-field vocabulary
-(`OrderedField.Rules`) and one migrated proof (`OrderedField.MaxUpper`). Next, in order: rules
-for induction, then ⇒ and ∀; a trial on `Reals/Properties/Sum` and `SumLaws`. Migrate further only
-if the total is no longer than today and within budget. Variables in proofs are still named by
-number.*
+- *Named variables* (`Categories.Internal.Proof.Named`, `LogicDSL.md` §14): a front end with
+  ordinary binders. Four proofs in `Reals/Properties/Sum` and `SumLaws` use it.
+*Status: **core and named front end promoted** (2026-12-22). Next: move `OrderedField.Rules` and
+`MaxUpper` to `Proof.Named`, so that there is one style; then rules for induction, then ⇒ and ∀.
+Migrate further where a proof becomes clearly more legible and stays within budget; length alone
+does not decide (the user, 2026-12-22).*
 
 **Possible improvement: a naturality tactic** (not scheduled; the user's decision of 2026-12-21 is
 to avoid it for now). It was not needed in the M23 prototypes, where restriction is definitional;

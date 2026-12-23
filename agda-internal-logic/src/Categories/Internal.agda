@@ -34,6 +34,8 @@ import Categories.Internal.Proof.Substitution
 import Categories.Internal.Proof.Syntax
 import Categories.Internal.Proof.Soundness
 import Categories.Internal.Proof.Rules
+import Categories.Internal.Proof.Named.Core
+import Categories.Internal.Proof.Named
 import Categories.Internal.PowerObject
 import Categories.Internal.Sequence
 import Categories.Internal.Tutorial

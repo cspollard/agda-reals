@@ -12,6 +12,7 @@ module Categories.Object.Reals.Properties where
 import Categories.Object.Reals.Properties.Category
 import Categories.Object.Reals.Properties.Cauchy
 import Categories.Object.Reals.Properties.CountableChoice
+import Categories.Object.Reals.Properties.CutFacts
 import Categories.Object.Reals.Properties.CutIncl
 import Categories.Object.Reals.Properties.CutValue
 import Categories.Object.Reals.Properties.Cuts

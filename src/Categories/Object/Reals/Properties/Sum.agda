@@ -30,6 +30,7 @@ open import Data.Product.Base using (Σ-syntax; _×_; _,_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Data.Unit.Polymorphic.Base using (tt)
 open import Algebra.Bundles using () renaming (CommutativeRing to CommutativeRingᴬ)
+open import Relation.Binary.PropositionalEquality using () renaming (refl to ≡-refl)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
@@ -39,11 +40,17 @@ open import Categories.Internal.Logic regular extensive
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField; ‵⟨_,_⟩)
 import Categories.Internal.Formula as Formula
 open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
+open import Categories.Internal.Proof.Named regular extensive
+  using ( Lemma; fact; Theorem; suppose; theorem; at-elements; get; find
+        ; _>>=_; done; cases; inl; inr; _,,_; fstᵖ; sndᵖ
+        ; _⟹_; _∧ⱽ_; _∨ⱽ_; ⊤ⱽ; ⊥ⱽ; _≐ⱽ_; ∃ⱽ)
+  renaming (eq to equation)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.Reals.Specification regular extensive pnno as S
 import Categories.Object.Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
-open import Categories.Object.Reals.Properties.Locate regular extensive pnno isRationals using (Gap-elim; locate)
+open import Categories.Object.Reals.Properties.CutFacts regular extensive pnno isRationals
+  using (_[_,_]; module CutFacts)
 
 open Category 𝒞
 open HomReasoning
@@ -51,7 +58,7 @@ open Equiv using (refl)
 open Equivalence using (to; from)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
+open Cover using (cover)
 open BinaryCover using (e₁; e₂)
 
 private
@@ -60,6 +67,9 @@ private
   module QH (Γ : Obj) = CommutativeRingᴬ (ℚ.homRing Γ)
   Qᶜ = ℚ.Carrier
   Qf = Ordered.orderedField isRationals
+
+  open import Categories.Object.OrderedField.Named regular extensive Qf
+    using (_<ⱽ_; <⇒0<-; dense; add-diff)
 
   variable
     Γ Δ : Obj
@@ -75,10 +85,6 @@ private
 
   cancelʳ : ∀ {D} (y x : D ⇒ Qᶜ) → (y ℚ.- x) ℚ.+ x ≈ y
   cancelʳ = OFP.sub-add Qf
-
-  -- a < b, c < d ⇒ a + c < b + d
-  +-mono₂ : ∀ {D} {a b c d : D ⇒ Qᶜ} → a ℚo.< b → c ℚo.< d → a ℚ.+ c ℚo.< b ℚ.+ d
-  +-mono₂ {b = b} {c = c} p q = ℚo.<-trans (ℚo.+-mono-< c p) (OFP.+-monoˡ-< Qf b q)
 
 ------------------------------------------------------------------------
 -- The formula "∃ r. r ∈ φ ∧ q − r ∈ ψ" in (γ, q).
@@ -111,6 +117,18 @@ module _ {Γ} (φ ψ : Sub (Γ ×ᶜ Qᶜ)) where
                ⟨ g , r ⟩ ⊩ φ → ⟨ g , s ⟩ ⊩ ψ → r ℚ.+ s ≈ q → ⟨ g , q ⟩ ⊩ Sumₛ
   Sum-intro′ g {q} {r} l m eq =
     Sum-intro g q r l (⊩-resp-≈ {φ = ψ} (⟨⟩-cong₂ refl (⟺ (diff eq))) m)
+
+  -- Sum-elim and Sum-intro′ for the proof language
+
+  split : Lemma
+  split = fact (∙ ▹ Γ ▹ Qᶜ)
+    (λ p q → Sumₛ [ p , q ] ⟹ ∃[ r ∶ Qᶜ ] (φ [ p , r ] ∧ⱽ ψ [ p , q ℚ.‵- r ])) ≡-refl
+    λ p q → Sum-elim p q
+
+  join : Lemma
+  join = fact (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+    (λ p r s q → φ [ p , r ] ∧ⱽ (ψ [ p , s ] ∧ⱽ (r ℚ.‵+ s) ≐ⱽ q) ⟹ Sumₛ [ p , q ]) ≡-refl
+    λ p r s q (l , m , r+s≈q) → Sum-intro′ p l m r+s≈q
 
 ------------------------------------------------------------------------
 -- Roundedness, for either direction R of the order: if ψ is closed
@@ -197,70 +215,68 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
   U₊ = Sumₛ U₁ U₂
 
   private
+    module C₁ = CutFacts ic₁
+    module C₂ = CutFacts ic₂
+
+    -- the two summands of q cannot both increase
+    halves : Lemma
+    halves = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+      (λ q r r′ → r <ⱽ r′ ∧ⱽ (q ℚ.‵- r) <ⱽ (q ℚ.‵- r′) ⟹ ⊥ⱽ) ≡-refl
+      λ q r r′ (r<r′ , s<s′) →
+        ℚo.<-irrefl (ℚo.<-resp-≈ (shift r q) (shift r′ q) (OFP.+-mono-<-< Qf r<r′ s<s′))
+
+    disjoint₊ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p q → L₊ [ p , q ] ∧ⱽ U₊ [ p , q ] ⟹ ⊥ⱽ)
+    disjoint₊ᵖ = suppose λ p q h → do
+      (r , l)  ← find (get (split L₁ L₂) p q (fstᵖ h))
+      (r′ , u) ← find (get (split U₁ U₂) p q (sndᵖ h))
+      r<r′     ← get C₁.L<U p r r′ (fstᵖ l ,, fstᵖ u)
+      s<s′     ← get C₂.L<U p (q ℚ.‵- r) (q ℚ.‵- r′) (sndᵖ l ,, sndᵖ u)
+      no       ← get halves q r r′ (r<r′ ,, s<s′)
+      done no
+
+    disjoint₊ˡ : Lemma
+    disjoint₊ˡ = theorem disjoint₊ᵖ ≡-refl ≡-refl ≡-refl
+
     disjoint₊ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L₊ → ⟨ g , q ⟩ ⊩ U₊ → IsInitial Δ
-    disjoint₊ {Δ} g q l u = go₁ (Sum-elim L₁ L₂ g q l)
-      where
-      go₁ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , r ⟩ ⊩ L₁ × ⟨ g ∘ k , q ∘ k ℚ.- r ⟩ ⊩ L₂)) → IsInitial Δ
-      go₁ (c ▸ (r , l₁ , l₂)) =
-        initial-local c (go₂ (Sum-elim U₁ U₂ (g ∘ C) (q ∘ C) (⊩-later {φ = U₊} C u)))
-        where
-        C = cover c
-        go₂ : Locally (λ k → Σ[ r′ ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ C) ∘ k , r′ ⟩ ⊩ U₁ × ⟨ (g ∘ C) ∘ k , (q ∘ C) ∘ k ℚ.- r′ ⟩ ⊩ U₂)) →
-              IsInitial (Γ′ c)
-        go₂ (d ▸ (r′ , u₁ , u₂)) = initial-local d (ℚo.<-irrefl (ℚo.<-resp-≈ eq₁ eq₂ (+-mono₂ lt₁ lt₂)))
-          where
-          D = cover d
-          lt₁ : r ∘ D ℚo.< r′
-          lt₁ = Cuts.L<U ic₁ ((g ∘ C) ∘ D) (⊩-later {φ = L₁} D l₁) u₁
-          lt₂ : (q ∘ C ℚ.- r) ∘ D ℚo.< (q ∘ C) ∘ D ℚ.- r′
-          lt₂ = Cuts.L<U ic₂ ((g ∘ C) ∘ D) (⊩-later {φ = L₂} D l₂) u₂
-          eq₁ : r ∘ D ℚ.+ (q ∘ C ℚ.- r) ∘ D ≈ (q ∘ C) ∘ D
-          eq₁ = QH.+-congˡ _ (ℚ.∘-− (q ∘ C) r D) ○ shift (r ∘ D) ((q ∘ C) ∘ D)
-          eq₂ : r′ ℚ.+ ((q ∘ C) ∘ D ℚ.- r′) ≈ (q ∘ C) ∘ D
-          eq₂ = shift r′ ((q ∘ C) ∘ D)
+    disjoint₊ g q l u = at-elements disjoint₊ˡ g q (l , u)
+
+    -- if ε < r − q then q − a < (r − ε) − a
+    room : Lemma
+    room = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+      (λ q r a ε → ε <ⱽ (r ℚ.‵- q) ⟹ (q ℚ.‵- a) <ⱽ ((r ℚ.‵- ε) ℚ.‵- a)) ≡-refl
+      λ q r a ε ε<r-q → ℚo.+-mono-< (ℚ.- a) (ℚo.<-resp-≈ (diff refl) refl
+        (ℚo.+-mono-< (ℚ.- ε) (ℚo.<-resp-≈ refl (cancelʳ r q) (ℚo.+-mono-< q ε<r-q))))
+
+    -- (a + ε) + ((r − ε) − a) ≈ r
+    rest : Lemma
+    rest = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
+      (λ r a ε → ⊤ⱽ ⟹ ((a ℚ.‵+ ε) ℚ.‵+ ((r ℚ.‵- ε) ℚ.‵- a)) ≐ⱽ r) ≡-refl
+      λ r a ε _ → QH.+-congˡ _ (QH.+-comm _ (r ℚ.- ε) (ℚ.- a))
+        ○ QH.sym _ (QH.+-assoc _ (a ℚ.+ ε) (ℚ.- a) (r ℚ.- ε))
+        ○ QH.+-congʳ _ (diff refl) ○ shift ε r
+
+    located₊ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ) (λ p q r → q <ⱽ r ⟹ L₊ [ p , q ] ∨ⱽ U₊ [ p , r ])
+    located₊ᵖ = suppose λ p q r q<r → do
+      0<r-q      ← get <⇒0<- q r q<r
+      (ε , mid)  ← find (get dense ℚ.‵0 (r ℚ.‵- q) 0<r-q)
+      (a , near) ← find (get C₁.gap p ε (fstᵖ mid))
+      lt         ← get room q r a ε (sndᵖ mid)
+      side       ← get C₂.located p (q ℚ.‵- a) ((r ℚ.‵- ε) ℚ.‵- a) lt
+      cases side
+        (λ low → do
+          sum ← get (join L₁ L₂) p a (q ℚ.‵- a) q (fstᵖ near ,, (low ,, equation add-diff a q))
+          done (inl sum))
+        (λ high → do
+          sum ← get (join U₁ U₂) p (a ℚ.‵+ ε) ((r ℚ.‵- ε) ℚ.‵- a) r
+                    (sndᵖ near ,, (high ,, equation rest r a ε))
+          done (inr sum))
+
+    located₊ˡ : Lemma
+    located₊ˡ = theorem located₊ᵖ ≡-refl ≡-refl ≡-refl
 
     located₊ : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q ℚo.< r →
                Σ[ b ∈ BinaryCover Δ ] (⟨ g ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ L₊ × ⟨ g ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U₊)
-    located₊ {Δ} g {q} {r} q<r = go₁ (OFP.dense Qf (OFP.<⇒0<- Qf q<r))
-      where
-      Res : Set (o ⊔ ℓ ⊔ e)
-      Res = Σ[ b ∈ BinaryCover Δ ] (⟨ g ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ L₊ × ⟨ g ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U₊)
-      go₁ : Σ[ ε ∈ Δ ⇒ Qᶜ ] (ℚ.0# ℚo.< ε × ε ℚo.< r ℚ.- q) → Res
-      go₁ (ε , 0<ε , ε<) = go₂ (Gap-elim L₁ U₁ g ε (locate ic₁ g 0<ε))
-        where
-        go₂ : Locally (λ k → Σ[ a ∈ _ ⇒ Qᶜ ] (⟨ g ∘ k , a ⟩ ⊩ L₁ × ⟨ g ∘ k , a ℚ.+ ε ∘ k ⟩ ⊩ U₁)) → Res
-        go₂ (c ▸ (a , l₁ , u₁)) = go₃ (IC₂.located (g ∘ C) lt)
-          where
-          C = cover c
-          x y ε′ : Γ′ c ⇒ Qᶜ
-          x = q ∘ C
-          y = r ∘ C
-          ε′ = ε ∘ C
-          -- x < y − ε, so x − a < (y − ε) − a
-          x<y-ε : x ℚo.< y ℚ.- ε′
-          x<y-ε = ℚo.<-resp-≈ (diff refl) refl (ℚo.+-mono-< (ℚ.- ε′)
-                    (ℚo.<-resp-≈ refl (cancelʳ y x) (ℚo.+-mono-< x
-                      (ℚo.<-resp-≈ refl (ℚ.∘-− r q C) (ℚo.<-stable C ε<)))))
-          lt : x ℚ.- a ℚo.< (y ℚ.- ε′) ℚ.- a
-          lt = ℚo.+-mono-< (ℚ.- a) x<y-ε
-          -- (a + ε) + ((y − ε) − a) ≈ y
-          split : (a ℚ.+ ε′) ℚ.+ ((y ℚ.- ε′) ℚ.- a) ≈ y
-          split = QH.+-congˡ _ (QH.+-comm _ (y ℚ.- ε′) (ℚ.- a))
-                ○ QH.sym _ (QH.+-assoc _ (a ℚ.+ ε′) (ℚ.- a) (y ℚ.- ε′))
-                ○ QH.+-congʳ _ (diff refl) ○ shift ε′ y
-          go₃ : Σ[ b ∈ BinaryCover (Γ′ c) ]
-                  (⟨ (g ∘ C) ∘ e₁ b , (x ℚ.- a) ∘ e₁ b ⟩ ⊩ L₂ ×
-                   ⟨ (g ∘ C) ∘ e₂ b , ((y ℚ.- ε′) ℚ.- a) ∘ e₂ b ⟩ ⊩ U₂) → Res
-          go₃ (b , l₂ , u₂) =
-              c ⊙ᵇ b
-            , ⊩-resp-≈ {φ = L₊} (⟨⟩-cong₂ assoc assoc)
-                (Sum-intro L₁ L₂ ((g ∘ C) ∘ e₁ b) (x ∘ e₁ b) (a ∘ e₁ b)
-                  (⊩-later {φ = L₁} (e₁ b) l₁)
-                  (⊩-resp-≈ {φ = L₂} (⟨⟩-cong₂ refl (ℚ.∘-− x a (e₁ b))) l₂))
-            , ⊩-resp-≈ {φ = U₊} (⟨⟩-cong₂ assoc assoc)
-                (Sum-intro′ U₁ U₂ ((g ∘ C) ∘ e₂ b)
-                  (⊩-later {φ = U₁} (e₂ b) u₁) u₂
-                  (⟺ (ℚ.∘-+ (a ℚ.+ ε′) ((y ℚ.- ε′) ℚ.- a) (e₂ b)) ○ (split ⟩∘⟨refl)))
+    located₊ g {q} {r} = at-elements located₊ˡ g q r
 
     _<′_ _>′_ : ∀ {D} → D ⇒ Qᶜ → D ⇒ Qᶜ → Set (ℓ ⊔ e)
     a <′ b = a ℚo.< b

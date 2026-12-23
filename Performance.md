@@ -301,6 +301,11 @@ fractions inside Setoid maps.
   re-exported name is slow, import it from where it is defined. Seen again (24 s) when a further
   module re-exported it from `Rules`: do not re-export `sound∃₂`.
 - `with` on such a result exhausted 2 GB; use `let`.
+- **A `refl` that runs a checker: compare data whose types need no computing.** In `Proof.Named`
+  the two sides were nested record pairs whose types were computed by running the translation
+  again; one proof took 27 s and 2.3 GB. Comparing two trees indexed by the translated proof
+  brought it to 6.4 s and 0.85 GB. Pairs as `data` instead of records also helped (records are
+  compared field by field). `opaque` on the soundness proof or the compiler did not.
 
 ## Splitting the aggregate check
 

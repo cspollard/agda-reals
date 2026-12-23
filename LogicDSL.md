@@ -15,10 +15,10 @@ cd _scratch/LogicDSL && agda +RTS -M2G -RTS -i . -i ../../src LogicDSL.agda
 
 **Where this stands (2026-12-22).** Both layers are in the library: the `do`-notation of §6
 (`Categories.Internal.Do`) and the proof language of §§7–11 (`Categories.Internal.Proof`, §12).
-`Proof.Rules` is the most readable design so far: proofs read step by step and it handles case
-splits. It is not shorter than the existing code. Error messages show the formulas as
-written (§13), with some rough edges. One existing
-proof has been migrated to it (§12).
+For new proofs open `Proof.Named` (§14), the most readable design so far: proofs read step by
+step, with ordinary named variables. It is a front end to the proof language; `Proof.Rules`
+(§§10–13) numbers its variables. Neither makes files shorter. Migrated so far: one proof to
+`Proof.Rules` (§12) and four to `Proof.Named` (§14).
 
 §§1–5 are the audit of 2026-12-21, before anything was built; §§6–11 are in the order the work
 was done, so later sections revise earlier verdicts. The prototypes are checked with
@@ -521,3 +521,48 @@ Cost: none measurable (single runs: Density 12.4 s before, 11.6 s after; `IsMax`
 
 Still rough: a theorem's own variables print as `‵ there here`, not `var 1`; the first line of an
 error can be an index mismatch (`here != there here`); every message lists all hypotheses.
+
+## 14. Named variables: `Categories.Internal.Proof.Named` (2026-12-22)
+
+In `Proof.Rules` a variable is a number (`let r = var 2`). In `Proof.Named` it is bound where it
+is found, and statements need no `wkᵗ`:
+
+```agda
+assoc⇒ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁₂ φ₃ [ p , s ] ⟹ Sumₛ φ₁ φ₂₃ [ p , s ])
+assoc⇒ᵖ = suppose λ p s h → do
+  (r , m) ← find (get (split φ₁₂ φ₃) p s h)
+  m₁₂     ← get to₁₂ p r (fstᵖ m)
+  (a , n) ← find (get (split φ₁ φ₂) p r m₁₂)
+  …
+```
+
+| to | write |
+|---|---|
+| state a lemma proved at elements | `fact Θ statement refl proof` |
+| use a lemma of `Proof.Rules` | `restate (core L) statement refl refl` |
+| turn a proof into a lemma | `theorem t refl refl refl` |
+| read a lemma at elements | `at-elements L x y p` |
+| use an equation fact `⊤ⱽ ⟹ s ≐ⱽ t` as evidence | `eq L x y` |
+
+**How it works.** A variable is a de Bruijn level with the type it claims to have, so formulas
+and evidence need no context while a proof is written. The proof is then translated to a
+`Proof.Syntax` derivation, and three `refl`s check that the statement's variables, then the
+proof's, have the types they claim, and that the evidence proves what each rule needs. Levels
+with a well-formedness proof are from Chlipala's *Certified Programming with Dependent Types*
+("Intensional Transformations"); converting every such term without a check would need
+parametricity (Atkey, Lindley and Yallop, *Unembedding Domain-Specific Languages*, 2009). We
+found no precedent for doing this to proofs whose hypotheses mention the bound variables.
+
+**Soundness.** Nothing new is trusted: the result is a typed `Proof`. The formula a hypothesis
+claims is not compared directly, only where it is used.
+
+**First use.** `disjoint₊` and `located₊` in `Reals.Properties.Sum`, `Sum-assoc` and
+`Sum-between` in `SumLaws`, with shared facts in `OrderedField.Named` and `Properties.CutFacts`.
+Covers and restriction no longer appear in them, apart from the export of `Sum-between`. The
+files are longer (336 to 352 lines, 335 to 376) and need more memory (1.32 to 1.51 GB, 0.92 to
+1.33 GB).
+
+**Still rough.** Ring steps are named facts whose arguments must be given in order. Each theorem
+needs a second definition for its `refl`s. There is no rule to rewrite inside a formula with an
+equation, other than `conv`. `Proof.Rules` and `OrderedField.Rules` remain, so there are two
+styles until their users move.
