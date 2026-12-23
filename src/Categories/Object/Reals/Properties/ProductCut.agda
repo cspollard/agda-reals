@@ -28,14 +28,14 @@ open import Function.Bundles using (_⇔_; mk⇔)
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
 open import Categories.Internal.Logic regular extensive
-  using (Sub; _⊩_; ⊩-resp-≈; ⊩-later; _▸_; Locally; Cover; module Cover; _⊙_)
+  using (Sub; _⊩_; ⊩-resp-≈; _▸_; Locally)
 open import Categories.Internal.Formula regular extensive using (∙; _▹_)
 open import Categories.Internal.Proof.Named regular extensive
 open OF regular extensive using (cartesian; module OrderedField)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.Reals.Specification regular extensive pnno as S
 open import Categories.Object.Reals.Properties.Product regular extensive pnno isRationals
-  using (Box; box; Below; Above; MulLₛ; MulUₛ; module Lower)
+  using (MulLₛ; MulUₛ)
 open import Categories.Object.Reals.Properties.CutFacts regular extensive pnno isRationals
   using (_[_,_]; module CutFacts)
 open import Categories.Object.Reals.Properties.ProductFacts regular extensive pnno isRationals
@@ -43,10 +43,8 @@ open import Categories.Object.Reals.Properties.ProductDisjoint regular extensive
   using (common; clash; disjoint-×)
 
 open Category 𝒞
-open Equiv using (refl)
 open BinaryProducts (Cartesian.products cartesian)
   using (⟨_,_⟩; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cover using (cover)
 
 private
   Qf = Ordered.orderedField isRationals
@@ -151,43 +149,3 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
                ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂ ⇔
                Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Q.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
   roundedU-× g q = mk⇔ (at-elements roundU⇒ g q) (at-elements roundU⇐ g q)
-
-  --------------------------------------------------------------------
-  -- Boxes and their corners at later stages
-
-  private
-    Bx : ∀ {D} → D ⇒ Γ → Set _
-    Bx = Box L₁ U₁ L₂ U₂
-
-  Box-later : ∀ {D E} {g : D ⇒ Γ} (k : E ⇒ D) → Bx g → Bx (g ∘ k)
-  Box-later k (box a b c d a∈ b∈ c∈ d∈) =
-    box (a ∘ k) (b ∘ k) (c ∘ k) (d ∘ k)
-      (⊩-later {φ = L₁} k a∈) (⊩-later {φ = U₁} k b∈)
-      (⊩-later {φ = L₂} k c∈) (⊩-later {φ = U₂} k d∈)
-
-  Box-resp : ∀ {D} {g g′ : D ⇒ Γ} → g ≈ g′ → Bx g → Bx g′
-  Box-resp eq (box a b c d a∈ b∈ c∈ d∈) =
-    box a b c d
-      (⊩-resp-≈ {φ = L₁} (⟨⟩-cong₂ eq refl) a∈) (⊩-resp-≈ {φ = U₁} (⟨⟩-cong₂ eq refl) b∈)
-      (⊩-resp-≈ {φ = L₂} (⟨⟩-cong₂ eq refl) c∈) (⊩-resp-≈ {φ = U₂} (⟨⟩-cong₂ eq refl) d∈)
-
-  private
-    st : ∀ {D E} (k : E ⇒ D) {x y z : D ⇒ Qᶜ} → x Q.< y Q.· z → x ∘ k Q.< (y ∘ k) Q.· (z ∘ k)
-    st k {x} {y} {z} p = Q.<-resp-≈ refl (Q.∘-· y z k) (Q.<-stable k p)
-    st′ : ∀ {D E} (k : E ⇒ D) {x y z : D ⇒ Qᶜ} → y Q.· z Q.< x → (y ∘ k) Q.· (z ∘ k) Q.< x ∘ k
-    st′ k {x} {y} {z} p = Q.<-resp-≈ (Q.∘-· y z k) refl (Q.<-stable k p)
-
-  Below-later : ∀ {D E} {g : D ⇒ Γ} (k : E ⇒ D) {q : D ⇒ Qᶜ} (B : Bx g) →
-                Below q B → Below (q ∘ k) (Box-later k B)
-  Below-later k B ((p₁ , p₂) , (p₃ , p₄)) = (st k p₁ , st k p₂) , (st k p₃ , st k p₄)
-
-  Above-later : ∀ {D E} {g : D ⇒ Γ} (k : E ⇒ D) {q : D ⇒ Qᶜ} (B : Bx g) →
-                Above q B → Above (q ∘ k) (Box-later k B)
-  Above-later k B ((p₁ , p₂) , (p₃ , p₄)) = (st′ k p₁ , st′ k p₂) , (st′ k p₃ , st′ k p₄)
-
-  -- some box, locally: a member of the product has one
-  box-at : ∀ {D} (g : D ⇒ Γ) → Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-  box-at g =
-    let c ▸ (q , q∈) = at-elements inhabitedLˡ g _
-        c′ , B , _   = Lower.Mul-elim L₁ U₁ L₂ U₂ (g ∘ cover c) q q∈
-    in c ⊙ c′ , Box-resp assoc B
