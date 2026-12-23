@@ -453,11 +453,13 @@ Work in progress is M23, making proofs in the internal language easier to write 
 **Decided by the user**
 - A proof is migrated when it becomes clearly more legible; length does not decide. More memory
   is acceptable if a readable proof really needs it; the limits of §1a hold otherwise.
+- When a file is altered in a nontrivial way, it is migrated to the proof language
+  `Categories.Internal.Proof.Named` as part of that change (2026-12-23).
 - No instance arguments, and no tactics for now. Statements and types are written before proofs.
 - `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
-**Next:** the small trial in a category with no numbers (M23, item 5), then the other `Product*`
-files (item 6).
+**Next:** `ProductDistrib`, then `ProductLocated` (M23, item 6; approved 2026-12-23). After them, the
+small trial in a category with no numbers (item 5). Other files when they are next altered.
 
 **Checking**
 - `make check` checks everything, one module at a time. `python3 scripts/check-dependents.py
