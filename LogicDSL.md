@@ -626,7 +626,7 @@ reported at their line in about ten lines. A false ring equation is reported at 
 != true`, then noise. A term that nothing determines is reported in four lines, with the place of
 its `get` and of the `qed` that waits for it.
 
-## 16. One argument per premise (2026-12-23, branch `m23-nary-get`)
+## 16. One argument per premise (2026-12-23)
 
 In §15 evidence had to be packed for `get` (`_,,_`) and its conclusion unpacked (`find`, `parts`).
 Now `get` takes the premises one by one and binds the conclusion already taken apart:
@@ -658,8 +658,8 @@ disjointˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → L [ p , q ] & U [ p , q ] �
   exists only on a cover.
 
 **Used in** `CutFacts`, `OrderedField.Named`, `Sum` and `SumLaws` (exported statements unchanged),
-and in a trial port of `Properties/ProductCut` in `_scratch/ProductCut/`, tracked in git on this
-branch. `ProductExportsCheck` there proves by `refl` that its exports have the library's types.
+and in a trial port of `Properties/ProductCut` in `_scratch/ProductCut/`, tracked in git.
+`ProductExportsCheck` there proves by `refl` that its exports have the library's types.
 
 **Cost** (`--safe`, 2 GB limit, one module at a time; before: §15's language)
 

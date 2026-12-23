@@ -440,25 +440,21 @@ Work in progress is M23, making proofs in the internal language easier to write 
 (*Next, in order* under M23 below; design and findings in `LogicDSL.md`).
 
 **Where things are**
-- `main`: the proof language `Categories.Internal.Proof.Named` as described in `LogicDSL.md` §15,
-  used by `Reals/Properties/Sum` and `SumLaws`.
-- This branch, `m23-nary-get`: the proposed next version, in which `get` takes one argument per
-  premise (`LogicDSL.md` §16). `Sum`, `SumLaws` and the facts they use are converted.
-  `_scratch/ProductCut/` holds `Properties/ProductCut` ported as a trial; the library's file is
+- Everything is on `main`. In the proof language `Categories.Internal.Proof.Named`, `get` takes one
+  argument per premise (`LogicDSL.md` §16). `Reals/Properties/Sum`, `SumLaws` and the facts they
+  use are written in it.
+- `_scratch/ProductCut/` holds `Properties/ProductCut` ported as a trial; the library's file is
   unchanged. Read `disjointˡ` in `ProductDisjoint.agda` first.
-- Checked on this branch (2026-12-23): all 299 modules with `--safe` and the 2 GB limit
+- Checked (2026-12-23): all 299 modules with `--safe` and the 2 GB limit
   (every module except `Everything.agda`, which needs more), `make layout`, and the trial files.
 
 **Decided by the user**
 - A proof is migrated when it becomes clearly more legible; length does not decide. More memory
   is acceptable if a readable proof really needs it; the limits of §1a hold otherwise.
 - No instance arguments, and no tactics for now. Statements and types are written before proofs.
-- What separates premises must look clearly different from `_⟹_`. `_&_` was picked for that on
-  `m23-nary-get`; the user has not confirmed the symbol.
+- `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
-**For the user to decide**
-- Whether to merge this branch into `main`. The user asked for the prototype but has not seen the result.
-- Whether to migrate `ProductCut`, and then the other files named in M23, item 6.
+**Next:** migrate `ProductCut` from the trial (M23, item 6).
 
 **Checking**
 - `make check` checks everything, one module at a time. `python3 scripts/check-dependents.py
@@ -1929,9 +1925,9 @@ clearly more legible and stays within budget; length alone does not decide (the 
    the ring solver (`ring 3 (λ r a s → … := …) solved`).
 4. *Conjunctions taken apart by matching:* `(r , r∈ , s-r∈) ← find …`; `parts` for other evidence.
 
-*On branch `m23-nary-get`, not merged* (2026-12-23, `LogicDSL.md` §16): `get` takes one argument
+*Adopted* (2026-12-23, `LogicDSL.md` §16): `get` takes one argument
 per premise, separated by `_&_` in the statement, and binds its conclusion taken apart. `find`,
-`parts` and `_,,_` are gone. Items 5 and 6 should use this form if the user adopts it.
+`parts` and `_,,_` are gone. Items 5 and 6 use this form.
 
 *Next, in order:*
 5. Two trials, since all evidence before them was from sums of cuts.
