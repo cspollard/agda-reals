@@ -74,15 +74,15 @@ module CutFacts {P} {L U : Sub (P ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) wh
     λ p q → to (IC.roundedU p q)
 
   downL : Lemma
-  downL = fact (∙ ▹ P ▹ Qᶜ ▹ Qᶜ) (λ p q r → L [ p , r ] ∧ⱽ q <ⱽ r ⟹ L [ p , q ]) refl
+  downL = fact (∙ ▹ P ▹ Qᶜ ▹ Qᶜ) (λ p q r → L [ p , r ] & q <ⱽ r ⟹ L [ p , q ]) refl
     λ p q r (l , q<r) → Cuts.L-down ic p l q<r
 
   upU : Lemma
-  upU = fact (∙ ▹ P ▹ Qᶜ ▹ Qᶜ) (λ p q r → U [ p , q ] ∧ⱽ q <ⱽ r ⟹ U [ p , r ]) refl
+  upU = fact (∙ ▹ P ▹ Qᶜ ▹ Qᶜ) (λ p q r → U [ p , q ] & q <ⱽ r ⟹ U [ p , r ]) refl
     λ p q r (u , q<r) → Cuts.U-up ic p u q<r
 
   L<U : Lemma
-  L<U = fact (∙ ▹ P ▹ Qᶜ ▹ Qᶜ) (λ p r q → L [ p , r ] ∧ⱽ U [ p , q ] ⟹ r <ⱽ q) refl
+  L<U = fact (∙ ▹ P ▹ Qᶜ ▹ Qᶜ) (λ p r q → L [ p , r ] & U [ p , q ] ⟹ r <ⱽ q) refl
     λ p r q (l , u) → Cuts.L<U ic p l u
 
   located : Lemma

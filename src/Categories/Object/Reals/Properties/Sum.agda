@@ -41,9 +41,9 @@ open OF regular extensive using (cartesian; module CommutativeRing; module IsOrd
 import Categories.Internal.Formula as Formula
 open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 open import Categories.Internal.Proof.Named regular extensive
-  using ( Lemma; fact; prove; qed; at-elements; get; find
-        ; _>>=_; done; cases; inl; inr; _,,_; conv; symᵖ; pairᵖ
-        ; _⟹_; _∧ⱽ_; _∨ⱽ_; ⊥ⱽ; _≐ⱽ_; ∃ⱽ)
+  using ( Lemma; fact; prove; qed; at-elements; get
+        ; _>>=_; done; cases; inl; inr; conv; symᵖ; pairᵖ
+        ; _⟹_; _&_; _∧ⱽ_; _∨ⱽ_; ⊥ⱽ; _≐ⱽ_; ∃ⱽ)
   renaming (eq to equation)
 open import Categories.Object.OrderedField.Ring regular extensive ℚ
   using (ring; solved; _:+_; _:-_; _:=_)
@@ -129,7 +129,7 @@ module _ {Γ} (φ ψ : Sub (Γ ×ᶜ Qᶜ)) where
 
   join : Lemma
   join = fact (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
-    (λ p r s q → φ [ p , r ] ∧ⱽ (ψ [ p , s ] ∧ⱽ (r ℚ.‵+ s) ≐ⱽ q) ⟹ Sumₛ [ p , q ]) ≡-refl
+    (λ p r s q → φ [ p , r ] & ψ [ p , s ] & (r ℚ.‵+ s) ≐ⱽ q ⟹ Sumₛ [ p , q ]) ≡-refl
     λ p r s q (l , m , r+s≈q) → Sum-intro′ p l m r+s≈q
 
 ------------------------------------------------------------------------
@@ -222,21 +222,21 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
 
     -- the two summands of q cannot both increase
     halves : Lemma
-    halves = prove (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ) (λ q r r′ → r <ⱽ r′ ∧ⱽ (q ℚ.‵- r) <ⱽ (q ℚ.‵- r′) ⟹ ⊥ⱽ)
-      (λ { q r r′ (r<r′ , s<s′) → do
-        lt ← get +-mono-<-< (r<r′ ,, s<s′)
+    halves = prove (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ) (λ q r r′ → r <ⱽ r′ & (q ℚ.‵- r) <ⱽ (q ℚ.‵- r′) ⟹ ⊥ⱽ)
+      (λ { q r r′ r<r′ s<s′ → do
+        lt ← get +-mono-<-< r<r′ s<s′
         no ← get <-irrefl (conv (pairᵖ (symᵖ (equation add-diff)) (symᵖ (equation add-diff))) lt)
         done no })
       qed
 
     disjoint₊ˡ : Lemma
-    disjoint₊ˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → L₊ [ p , q ] ∧ⱽ U₊ [ p , q ] ⟹ ⊥ⱽ)
-      (λ { p q (low , high) → do
-        (r , r∈ , q-r∈)    ← find (get (split L₁ L₂) low)
-        (r′ , r′∈ , q-r′∈) ← find (get (split U₁ U₂) high)
-        r<r′               ← get C₁.L<U (r∈ ,, r′∈)
-        s<s′               ← get C₂.L<U (q-r∈ ,, q-r′∈)
-        no                 ← get halves (r<r′ ,, s<s′)
+    disjoint₊ˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → L₊ [ p , q ] & U₊ [ p , q ] ⟹ ⊥ⱽ)
+      (λ { p q q∈L q∈U → do
+        (r , r∈L₁ , q-r∈L₂)    ← get (split L₁ L₂) q∈L
+        (r′ , r′∈U₁ , q-r′∈U₂) ← get (split U₁ U₂) q∈U
+        r<r′                   ← get C₁.L<U r∈L₁ r′∈U₁
+        q-r<q-r′               ← get C₂.L<U q-r∈L₂ q-r′∈U₂
+        no                     ← get halves r<r′ q-r<q-r′
         done no })
       qed
 
@@ -258,18 +258,18 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
     located₊ˡ : Lemma
     located₊ˡ = prove (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ) (λ p q r → q <ⱽ r ⟹ L₊ [ p , q ] ∨ⱽ U₊ [ p , r ])
       (λ { p q r q<r → do
-        0<r-q             ← get <⇒0<- q<r
-        (ε , 0<ε , ε<r-q) ← find (get dense 0<r-q)
-        (a , a∈ , a+ε∈)   ← find (get C₁.gap 0<ε)
-        lt                ← get room ε<r-q
-        side              ← get C₂.located lt
+        0<r-q               ← get <⇒0<- q<r
+        (ε , 0<ε , ε<r-q)   ← get dense 0<r-q
+        (a , a∈L₁ , a+ε∈U₁) ← get C₁.gap 0<ε
+        q-a<r-ε-a           ← get room ε<r-q
+        side                ← get C₂.located q-a<r-ε-a
         cases side
-          (λ low → do
-            sum ← get (join L₁ L₂) (a∈ ,, (low ,, equation add-diff))
-            done (inl sum))
-          (λ high → do
-            sum ← get (join U₁ U₂) (a+ε∈ ,, (high ,, equation rest))
-            done (inr sum)) })
+          (λ q-a∈L₂ → do
+            q∈L ← get (join L₁ L₂) a∈L₁ q-a∈L₂ (equation add-diff)
+            done (inl q∈L))
+          (λ r-ε-a∈U₂ → do
+            r∈U ← get (join U₁ U₂) a+ε∈U₁ r-ε-a∈U₂ (equation rest)
+            done (inr r∈U)) })
       qed
 
     located₊ : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q ℚo.< r →

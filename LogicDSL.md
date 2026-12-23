@@ -15,10 +15,10 @@ cd _scratch/LogicDSL && agda +RTS -M2G -RTS -i . -i ../../src LogicDSL.agda
 
 **Where this stands (2026-12-23).** Both layers are in the library: the `do`-notation of §6
 (`Categories.Internal.Do`) and the proof language of §§7–11 (`Categories.Internal.Proof`, §12).
-For new proofs open `Proof.Named` (§15; background in §14), the most readable design so far: proofs read step by
+For new proofs open `Proof.Named` (§16; background in §§14–15), the most readable design so far: proofs read step by
 step, with ordinary named variables. It is a front end to the proof language; `Proof.Rules`
 (§§10–13) numbers its variables. Neither makes files shorter. Migrated so far: one proof to
-`Proof.Rules` (§12) and four to `Proof.Named` (§15). The literature behind named variables is in
+`Proof.Rules` (§12) and four to `Proof.Named` (§16). The literature behind named variables is in
 `_scratch/LogicDSL/NAMED-BINDERS-PLAN.md`.
 
 §§1–5 are the audit of 2026-12-21, before anything was built; §§6–11 are in the order the work
@@ -571,6 +571,8 @@ styles until their users move.
 
 ## 15. Four improvements, in the library (2026-12-23)
 
+*`find`, `parts` and `_,,_`, used here, are replaced in §16.*
+
 The main clutter left in §14's proofs was explicit terms and projections. `Proof.Named` now has
 one form of proof, below, which replaces `suppose` and `theorem`. The proofs of §14 use it:
 
@@ -623,3 +625,65 @@ Two changes to what `qed` checks then made it cheaper:
 reported at their line in about ten lines. A false ring equation is reported at `solved`: `false
 != true`, then noise. A term that nothing determines is reported in four lines, with the place of
 its `get` and of the `qed` that waits for it.
+
+## 16. One argument per premise (2026-12-23, branch `m23-nary-get`)
+
+In §15 evidence had to be packed for `get` (`_,,_`) and its conclusion unpacked (`find`, `parts`).
+Now `get` takes the premises one by one and binds the conclusion already taken apart:
+
+```agda
+disjointˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → L [ p , q ] & U [ p , q ] ⟹ ⊥ⱽ)
+  (λ { p q q∈L q∈U → do
+    (w , (ab , cd) , below)     ← get (splitL L₁ U₁ L₂ U₂) q∈L
+    (v , (a′b′ , c′d′) , above) ← get (splitU L₁ U₁ L₂ U₂) q∈U
+    (s , s∈ab , s∈a′b′)         ← get (common ic₁) ab a′b′
+    (t , t∈cd , t∈c′d′)         ← get (common ic₂) cd c′d′
+    q<st                        ← get interior-loⱽ s∈ab t∈cd below
+    st<q                        ← get interior-hiⱽ s∈a′b′ t∈c′d′ above
+    no                          ← get <-asym q<st st<q
+    done no })
+  qed
+```
+
+- **`_&_` separates premises**, `_⟹_` comes before the conclusion. `φ ∧ⱽ ψ` is one premise, for
+  what belongs together (a box, the bounds on a point). The separator is needed because a
+  conjunction does not say how many arguments it is. To the core language both are `_∧ᶠ_`, so
+  derivations, soundness and the types at elements do not change.
+- **`Ev φ` is the type of evidence for `φ`**: a pair for `∧ⱽ` and `&`, a pair of a witness and
+  its property for `∃ⱽ`, `⊢ⱽ φ` for the rest. It is used in the same way for the arguments and
+  the conclusion of `get`, the hypotheses of a theorem, `done`, `cases`, `inl` and `inr`.
+- **Gone** from proofs: `find`, `parts`, `_,,_`, `fstᵖ`, `sndᵖ`, `give`, `triv`. A premise `⊤ⱽ` takes no
+  argument.
+- `get` remains: a lemma is a statement about the category, not an Agda function, and a witness
+  exists only on a cover.
+
+**Used in** `CutFacts`, `OrderedField.Named`, `Sum` and `SumLaws` (exported statements unchanged),
+and in a trial port of `Properties/ProductCut` in `_scratch/ProductCut/`, tracked in git on this
+branch. `ProductExportsCheck` there proves by `refl` that its exports have the library's types.
+
+**Cost** (`--safe`, 2 GB limit, one module at a time; before: §15's language)
+
+| Module | Before | Now |
+|---|---|---|
+| `Sum` | 10.3 s, 1.33 GB | 10.0 s, 1.32 GB |
+| `SumLaws` | 8.9 s, 1.14 GB | 8.7 s, 1.30 GB |
+| trial: `ProductFacts` | 8.0 s, 1.26 GB | 9.0 s, 1.42 GB |
+| trial: `ProductSplit` | 8.9 s, 1.29 GB | 9.3 s, 1.37 GB |
+| trial: `ProductCutNamed` | 8.7 s, 1.29 GB | 11.0 s, 1.39 GB |
+| trial: `ProductDisjoint` | 8.5 s, 1.53 GB | 9.4 s, 1.69 GB |
+
+`ProductFacts` and `ProductCutNamed` also took over work from a module that is gone (7.7 s, 1.12 GB), so
+their rows do not compare the language alone.
+
+The cause of the higher memory was not looked for. The trial is longer than the library's file
+(340 lines), mostly because each module repeats its imports and restates facts as lemmas.
+
+**Mistakes.** Wrong evidence is reported at the argument. With one argument too few, the message
+names the missing premise. With one too many it is obscure: `Pf _G !=< (_A → Pf G) → Pf G`. A
+hole shows its goal, now as `Ev (r <ⱽ q)`.
+
+**Still clumsy**
+- Terms that no premise determines are given by position: `get lb₄ {a} {b} {c} {d}`,
+  `get lower₂ {m} {n}`, `get C₁.inhabitedL {p}`. Not tried: which of them can be dropped.
+- `roundL⇐` and `roundU⇐` use `<-trans` four times each. A fact that moves `Belowⱽ` and `Aboveⱽ`
+  along an inequality would shorten both.

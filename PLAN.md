@@ -442,9 +442,12 @@ Work in progress is M23, making proofs in the internal language easier to write 
 **Where things are**
 - `main`: the proof language `Categories.Internal.Proof.Named` as described in `LogicDSL.md` §15,
   used by `Reals/Properties/Sum` and `SumLaws`.
-- Branch `m23-nary-get`: the proposed next version of the language, in which `get` takes one
-  argument per premise, with those proofs converted and `ProductCut` ported as a trial. Its own
-  copy of this section, and `LogicDSL.md` §16 there, say what was checked.
+- This branch, `m23-nary-get`: the proposed next version, in which `get` takes one argument per
+  premise (`LogicDSL.md` §16). `Sum`, `SumLaws` and the facts they use are converted.
+  `_scratch/ProductCut/` holds `Properties/ProductCut` ported as a trial; the library's file is
+  unchanged. Read `disjointˡ` in `ProductDisjoint.agda` first.
+- Checked on this branch (2026-12-23): all 299 modules with `--safe` and the 2 GB limit
+  (every module except `Everything.agda`, which needs more), `make layout`, and the trial files.
 
 **Decided by the user**
 - A proof is migrated when it becomes clearly more legible; length does not decide. More memory
@@ -454,7 +457,7 @@ Work in progress is M23, making proofs in the internal language easier to write 
   `m23-nary-get`; the user has not confirmed the symbol.
 
 **For the user to decide**
-- Whether to merge `m23-nary-get`. The user asked for the prototype but has not seen the result.
+- Whether to merge this branch into `main`. The user asked for the prototype but has not seen the result.
 - Whether to migrate `ProductCut`, and then the other files named in M23, item 6.
 
 **Checking**
@@ -465,7 +468,7 @@ Work in progress is M23, making proofs in the internal language easier to write 
   -l standard-library-2.3 -l agda-categories _scratch/DIR/FILE.agda`.
 - `_scratch/` is git-ignored. Files there that are tracked were added with `git add -f`.
 
-**Known traps** (`LogicDSL.md` §15, `Performance.md`)
+**Known traps** (`LogicDSL.md` §§15–16, `Performance.md`)
 - Write `prove Θ statement (λ { x h → … }) qed` with the braces; without them 2 GB run out.
 - `qed` is reported as an unsolved constraint while the proof has holes or undetermined terms.
 
@@ -1926,13 +1929,16 @@ clearly more legible and stays within budget; length alone does not decide (the 
    the ring solver (`ring 3 (λ r a s → … := …) solved`).
 4. *Conjunctions taken apart by matching:* `(r , r∈ , s-r∈) ← find …`; `parts` for other evidence.
 
+*On branch `m23-nary-get`, not merged* (2026-12-23, `LogicDSL.md` §16): `get` takes one argument
+per premise, separated by `_&_` in the statement, and binds its conclusion taken apart. `find`,
+`parts` and `_,,_` are gone. Items 5 and 6 should use this form if the user adopts it.
+
 *Next, in order:*
 5. Two trials, since all evidence before them was from sums of cuts.
-   *`Properties/ProductCut`:* done in `_scratch/LogicDSL/Product*.agda` (2026-12-23), not migrated.
-   Inhabited, rounded and disjoint are proved in the language, each module in at most 9 s and
-   1.6 GB; the library's file takes 11 s and 1.33 GB. Disjointness needed the cheaper `qed` of
-   `LogicDSL.md` §15. Upper roundedness still goes through a fact proved at elements; the lower
-   half shows it can be done without.
+   *`Properties/ProductCut`:* done in `_scratch/ProductCut/` (2026-12-23), not migrated.
+   Inhabited, rounded and disjoint are proved in the language, each module within 11.0 s and 1.7 GB;
+   the library's file takes 11 s and 1.33 GB. Disjointness needed the cheaper `qed` of
+   `LogicDSL.md` §15.
    *A small one in a category with no numbers:* to do.
 6. If both read well and stay within budget: `ProductCut` and the other `Product*` files, and `OrderedField.Rules`
    and `MaxUpper` to `Proof.Named`, so that there is one style.

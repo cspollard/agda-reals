@@ -37,9 +37,9 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open import Categories.Internal.Logic regular extensive
 open import Categories.Internal.Formula regular extensive using (∙; _▹_)
 open import Categories.Internal.Proof.Named regular extensive
-  using ( Lemma; fact; prove; qed; at-elements; get; find
-        ; _>>=_; done; give; _,,_; reflᵖ
-        ; _⟹_; _∧ⱽ_; ∃ⱽ)
+  using ( Lemma; fact; prove; qed; at-elements; get
+        ; _>>=_; done; reflᵖ
+        ; _⟹_; _&_; _∧ⱽ_; ∃ⱽ)
   renaming (eq to equation)
 open import Categories.Object.OrderedField.Ring regular extensive ℚ
   using (ring; solved; _:+_; _:-_; _:=_)
@@ -302,26 +302,26 @@ module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
 
     assoc⇒ˡ : Lemma
     assoc⇒ˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁₂ φ₃ [ p , s ] ⟹ Sumₛ φ₁ φ₂₃ [ p , s ])
-      (λ { p s h → do
-        (r , r∈ , s-r∈) ← find (get (split φ₁₂ φ₃) h)
-        m₁₂             ← get to₁₂ r∈
-        (a , a∈ , r-a∈) ← find (get (split φ₁ φ₂) m₁₂)
-        sum₂₃           ← get (join φ₂ φ₃) (r-a∈ ,, (s-r∈ ,, equation telescope))
-        m₂₃             ← get from₂₃ sum₂₃
-        sum             ← get (join φ₁ φ₂₃) (a∈ ,, (m₂₃ ,, equation add-diff))
-        done sum })
+      (λ { p s s∈ → do
+        (r , r∈φ₁₂ , s-r∈φ₃) ← get (split φ₁₂ φ₃) s∈
+        r∈φ₁+φ₂              ← get to₁₂ r∈φ₁₂
+        (a , a∈φ₁ , r-a∈φ₂)  ← get (split φ₁ φ₂) r∈φ₁+φ₂
+        s-a∈φ₂+φ₃            ← get (join φ₂ φ₃) r-a∈φ₂ s-r∈φ₃ (equation telescope)
+        s-a∈φ₂₃              ← get from₂₃ s-a∈φ₂+φ₃
+        s∈sum                ← get (join φ₁ φ₂₃) a∈φ₁ s-a∈φ₂₃ (equation add-diff)
+        done s∈sum })
       qed
 
     assoc⇐ˡ : Lemma
     assoc⇐ˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁ φ₂₃ [ p , s ] ⟹ Sumₛ φ₁₂ φ₃ [ p , s ])
-      (λ { p s h → do
-        (a , a∈ , s-a∈)   ← find (get (split φ₁ φ₂₃) h)
-        m₂₃               ← get to₂₃ s-a∈
-        (b , b∈ , s-a-b∈) ← find (get (split φ₂ φ₃) m₂₃)
-        sum₁₂             ← get (join φ₁ φ₂) (a∈ ,, (b∈ ,, reflᵖ))
-        m₁₂               ← get from₁₂ sum₁₂
-        sum               ← get (join φ₁₂ φ₃) (m₁₂ ,, (s-a-b∈ ,, equation regroup))
-        done sum })
+      (λ { p s s∈ → do
+        (a , a∈φ₁ , s-a∈φ₂₃)  ← get (split φ₁ φ₂₃) s∈
+        s-a∈φ₂+φ₃             ← get to₂₃ s-a∈φ₂₃
+        (b , b∈φ₂ , s-a-b∈φ₃) ← get (split φ₂ φ₃) s-a∈φ₂+φ₃
+        a+b∈φ₁+φ₂             ← get (join φ₁ φ₂) a∈φ₁ b∈φ₂ reflᵖ
+        a+b∈φ₁₂               ← get from₁₂ a+b∈φ₁+φ₂
+        s∈sum                 ← get (join φ₁₂ φ₃) a+b∈φ₁₂ s-a-b∈φ₃ (equation regroup)
+        done s∈sum })
       qed
 
   Sum-assoc : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃ ⇔ ⟨ g , s ⟩ ⊩ Sumₛ φ₁ φ₂₃
@@ -343,15 +343,15 @@ module _ {Γ} {L₁ U₁ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
     swap = ring 3 (λ q r a → r :+ (a :+ (q :- r)) := q :+ a) solved
 
     betweenˡ : Lemma
-    betweenˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → U₁ [ p , q ] ∧ⱽ φ₂ [ p , q ] ⟹
+    betweenˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → U₁ [ p , q ] & φ₂ [ p , q ] ⟹
                  ∃[ t ∶ Qᶜ ] (Sumₛ U₁ U₃ [ p , t ] ∧ⱽ Sumₛ φ₂ L₃ [ p , t ]))
-      (λ { p q (q∈U₁ , q∈φ₂) → do
-        (r , r<q , r∈)    ← find (get C₁.roundU q∈U₁)
-        0<q-r             ← get <⇒0<- r<q
-        (a , a∈ , a+q-r∈) ← find (get C₃.gap 0<q-r)
-        u                 ← get (join U₁ U₃) (r∈ ,, (a+q-r∈ ,, equation swap))
-        v                 ← get (join φ₂ L₃) (q∈φ₂ ,, (a∈ ,, reflᵖ))
-        done (give (q ℚ.‵+ a) (u ,, v)) })
+      (λ { p q q∈U₁ q∈φ₂ → do
+        (r , r<q , r∈U₁)      ← get C₁.roundU q∈U₁
+        0<q-r                 ← get <⇒0<- r<q
+        (a , a∈L₃ , a+q-r∈U₃) ← get C₃.gap 0<q-r
+        q+a∈U                 ← get (join U₁ U₃) r∈U₁ a+q-r∈U₃ (equation swap)
+        q+a∈φ₂+L₃             ← get (join φ₂ L₃) q∈φ₂ a∈L₃ reflᵖ
+        done (q ℚ.‵+ a , q+a∈U , q+a∈φ₂+L₃) })
       qed
 
   Sum-between : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U₁ → ⟨ g , q ⟩ ⊩ φ₂ →

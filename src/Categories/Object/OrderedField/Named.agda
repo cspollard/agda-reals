@@ -3,7 +3,7 @@
 ------------------------------------------------------------------------
 -- The vocabulary of an ordered field for the proof language with named
 -- binders (Categories.Internal.Proof.Named): the order as a formula,
--- and facts as lemmas for get, find and eq. Only the facts in use; the
+-- and facts as lemmas for get and eq. Only the facts in use; the
 -- rest are in Categories.Object.OrderedField.Rules and come in by
 -- restate (core …).
 --
@@ -45,7 +45,7 @@ s <ⱽ t = ‵⟨ s , t ⟩ ∈ⱽ F.<ₛ
 
 +-mono-<-< : Lemma
 +-mono-<-< = restate (core O.+-mono-<-<)
-  (λ x x′ y y′ → x <ⱽ x′ ∧ⱽ y <ⱽ y′ ⟹ (x F.‵+ y) <ⱽ (x′ F.‵+ y′)) refl refl
+  (λ x x′ y y′ → x <ⱽ x′ & y <ⱽ y′ ⟹ (x F.‵+ y) <ⱽ (x′ F.‵+ y′)) refl refl
 
 dense : Lemma
 dense = restate (core O.dense)

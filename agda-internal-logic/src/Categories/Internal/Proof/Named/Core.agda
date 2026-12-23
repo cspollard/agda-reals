@@ -63,18 +63,18 @@ private
   -- each; at a data type it evaluates each side once and compares the
   -- constructor's arguments.
   data _⊗_ {a b} (A : Set a) (B : Set b) : Set (a ⊔ b) where
-    _&_ : A → B → A ⊗ B
+    _⊛_ : A → B → A ⊗ B
 
-  infixr 4 _&_
+  infixr 4 _⊛_
 
   data One {c} : Set c where
     one : One
 
   left : ∀ {a b} {A : Set a} {B : Set b} → A ⊗ B → A
-  left (x & _) = x
+  left (x ⊛ _) = x
 
   right : ∀ {a b} {A : Set a} {B : Set b} → A ⊗ B → B
-  right (_ & y) = y
+  right (_ ⊛ y) = y
 
   record Chk (c : Level) {a} (A : Set a) : Set (suc c ⊔ a) where
     field
@@ -98,16 +98,16 @@ private
   -- products, so proofs passed down a traversal would double at each
   -- node, and checking would be exponential in the length of a proof.
   πˡ : {A : Set a} {B : Set b} (x : Chk c A) (y : Chk c B) →
-       _≡_ {A = Cs x ⊗ Cs y} (lhs x & lhs y) (rhs x & rhs y) → lhs x ≡ rhs x
+       _≡_ {A = Cs x ⊗ Cs y} (lhs x ⊛ lhs y) (rhs x ⊛ rhs y) → lhs x ≡ rhs x
   πˡ x y p = cong left p
 
   πʳ : {A : Set a} {B : Set b} (x : Chk c A) (y : Chk c B) →
-       _≡_ {A = Cs x ⊗ Cs y} (lhs x & lhs y) (rhs x & rhs y) → lhs y ≡ rhs y
+       _≡_ {A = Cs x ⊗ Cs y} (lhs x ⊛ lhs y) (rhs x ⊛ rhs y) → lhs y ≡ rhs y
   πʳ x y p = cong right p
 
   zipC : ∀ {d} {A : Set a} {B : Set b} {D : Set d} → (A → B → D) → Chk c A → Chk c B → Chk c D
   zipC f x y = record
-    { Cs = Cs x ⊗ Cs y ; lhs = lhs x & lhs y ; rhs = rhs x & rhs y
+    { Cs = Cs x ⊗ Cs y ; lhs = lhs x ⊛ lhs y ; rhs = rhs x ⊛ rhs y
     ; out = λ p → f (out x (πˡ x y p)) (out y (πʳ x y p)) ; whole = whole x ∧ whole y }
 
   ask : {A : Set c} (x y : A) → Chk c (x ≡ y)
@@ -127,6 +127,7 @@ Tmⱽ = Term V
 infix  5 _∈ⱽ_ _≐ⱽ_
 infixr 4.5 _∧ⱽ_
 infixr 4 _∨ⱽ_
+infixr 2 _&_
 
 -- No context: the body of ∃ is a function of a term, so that a witness
 -- can be put in by application.
@@ -136,6 +137,9 @@ data Fmⱽ : Set (o ⊔ ℓ ⊔ e) where
   ⊤ⱽ ⊥ⱽ     : Fmⱽ
   _∧ⱽ_ _∨ⱽ_ : Fmⱽ → Fmⱽ → Fmⱽ
   ∃ⱽ        : (X : Obj) → (Tmⱽ X → Fmⱽ) → Fmⱽ
+  -- between the premises of a statement: read as ∧ⱽ, but get takes,
+  -- and a theorem receives, one argument for each side
+  _&_       : Fmⱽ → Fmⱽ → Fmⱽ
 
 infix 3 ∃ⱽ
 syntax ∃ⱽ X (λ x → φ) = ∃[ x ∶ X ] φ
@@ -171,6 +175,7 @@ private
   readF (φ ∧ⱽ ψ)  Γ = zipC _∧ᶠ_ (readF φ Γ) (readF ψ Γ)
   readF (φ ∨ⱽ ψ)  Γ = zipC _∨ᶠ_ (readF φ Γ) (readF ψ Γ)
   readF (∃ⱽ X φ)  Γ = mapC (∃ᶠ X) (readF (φ (fresh Γ)) (Γ ▹ X))
+  readF (φ & ψ)   Γ = zipC _∧ᶠ_ (readF φ Γ) (readF ψ Γ)
 
 -- Reading a formula in a context. Claims φ Γ is a nested product with
 -- one Obj for each occurrence of a variable: claimed lists the types the
@@ -289,8 +294,11 @@ data ⊢ⱽ_ where
   _,,_  : ∀ {φ ψ} → ⊢ⱽ φ → ⊢ⱽ ψ → ⊢ⱽ φ ∧ⱽ ψ
   fstᵖ  : ∀ {φ ψ} → ⊢ⱽ φ ∧ⱽ ψ → ⊢ⱽ φ
   sndᵖ  : ∀ {φ ψ} → ⊢ⱽ φ ∧ⱽ ψ → ⊢ⱽ ψ
-  inl   : ∀ {φ ψ} → ⊢ⱽ φ → ⊢ⱽ φ ∨ⱽ ψ
-  inr   : ∀ {φ ψ} → ⊢ⱽ ψ → ⊢ⱽ φ ∨ⱽ ψ
+  both  : ∀ {φ ψ} → ⊢ⱽ φ → ⊢ⱽ ψ → ⊢ⱽ φ & ψ
+  both₁ᵖ : ∀ {φ ψ} → ⊢ⱽ φ & ψ → ⊢ⱽ φ
+  both₂ᵖ : ∀ {φ ψ} → ⊢ⱽ φ & ψ → ⊢ⱽ ψ
+  left∨  : ∀ {φ ψ} → ⊢ⱽ φ → ⊢ⱽ φ ∨ⱽ ψ
+  right∨ : ∀ {φ ψ} → ⊢ⱽ ψ → ⊢ⱽ φ ∨ⱽ ψ
   give  : ∀ {φ : Tmⱽ X → Fmⱽ} (t : Tmⱽ X) → ⊢ⱽ φ t → ⊢ⱽ ∃ⱽ X φ
   reflᵖ : {t : Tmⱽ X} → ⊢ⱽ t ≐ⱽ t
   symᵖ  : {s t : Tmⱽ X} → ⊢ⱽ s ≐ⱽ t → ⊢ⱽ t ≐ⱽ s
@@ -303,8 +311,8 @@ data ⊢ⱽ_ where
           ⊢ⱽ s ≐ⱽ s′ → ⊢ⱽ t ≐ⱽ t′ → ⊢ⱽ ‵⟨ s , t ⟩ ≐ⱽ ‵⟨ s′ , t′ ⟩
 
 data Pf (G : Fmⱽ) : Set (o ⊔ ℓ ⊔ e) where
-  done   : ⊢ⱽ G → Pf G
-  cases  : ∀ {φ ψ} → ⊢ⱽ φ ∨ⱽ ψ → (⊢ⱽ φ → Pf G) → (⊢ⱽ ψ → Pf G) → Pf G
+  finish : ⊢ⱽ G → Pf G
+  split∨ : ∀ {φ ψ} → ⊢ⱽ φ ∨ⱽ ψ → (⊢ⱽ φ → Pf G) → (⊢ⱽ ψ → Pf G) → Pf G
   obtain : ∀ {φ : Tmⱽ X → Fmⱽ} → ⊢ⱽ ∃ⱽ X φ → ((x : Tmⱽ X) → ⊢ⱽ φ x → Pf G) → Pf G
   absurd : ⊢ⱽ ⊥ⱽ → Pf G
   -- user-facing form: get
@@ -319,8 +327,68 @@ infixl 1 _>>=_
 _>>=_ : ∀ {A G} → Line A → (A → Pf G) → Pf G
 a >>= k = a k
 
+-- Evidence for φ as the user sees it: ∧ⱽ and & are pairs, ∃ a witness
+-- with the evidence for its property. The patterns are stdlib pairs.
+Ev : Fmⱽ → Set (o ⊔ ℓ ⊔ e)
+Ev (φ ∧ⱽ ψ)  = Ev φ × Ev ψ
+Ev (φ & ψ)   = Ev φ × Ev ψ
+Ev (∃ⱽ X φ)  = Σ[ x ∈ Tmⱽ X ] Ev (φ x)
+Ev (t ∈ⱽ A)  = ⊢ⱽ t ∈ⱽ A
+Ev (s ≐ⱽ t)  = ⊢ⱽ s ≐ⱽ t
+Ev ⊤ⱽ        = ⊢ⱽ ⊤ⱽ
+Ev ⊥ⱽ        = ⊢ⱽ ⊥ⱽ
+Ev (φ ∨ⱽ ψ)  = ⊢ⱽ φ ∨ⱽ ψ
+
+-- A function of the evidence for φ, with one argument for each premise
+-- (the sides of &) and none for ⊤ⱽ.
+Args : Fmⱽ → Set (o ⊔ ℓ ⊔ e) → Set (o ⊔ ℓ ⊔ e)
+Args (φ & ψ)  R = Ev φ → Args ψ R
+Args ⊤ⱽ       R = R
+Args (φ ∧ⱽ ψ) R = Ev (φ ∧ⱽ ψ) → R
+Args (∃ⱽ X φ) R = Ev (∃ⱽ X φ) → R
+Args (t ∈ⱽ A) R = Ev (t ∈ⱽ A) → R
+Args (s ≐ⱽ t) R = Ev (s ≐ⱽ t) → R
+Args ⊥ⱽ       R = Ev ⊥ⱽ → R
+Args (φ ∨ⱽ ψ) R = Ev (φ ∨ⱽ ψ) → R
+
+private
+  -- evidence taken apart: pairs by projections, ∃ by obtain
+  opened : ∀ φ → ⊢ⱽ φ → Line (Ev φ)
+  opened (φ ∧ⱽ ψ) d k = opened φ (fstᵖ d) (λ a → opened ψ (sndᵖ d) (λ b → k (a , b)))
+  opened (φ & ψ)  d k = opened φ (both₁ᵖ d) (λ a → opened ψ (both₂ᵖ d) (λ b → k (a , b)))
+  opened (∃ⱽ X φ) d k = obtain d (λ x p → opened (φ x) p (λ a → k (x , a)))
+  opened (t ∈ⱽ A) d k = k d
+  opened (s ≐ⱽ t) d k = k d
+  opened ⊤ⱽ       d k = k d
+  opened ⊥ⱽ       d k = k d
+  opened (φ ∨ⱽ ψ) d k = k d
+
+  -- and put together again
+  closed : ∀ φ → Ev φ → ⊢ⱽ φ
+  closed (φ ∧ⱽ ψ) (a , b) = closed φ a ,, closed ψ b
+  closed (φ & ψ)  (a , b) = both (closed φ a) (closed ψ b)
+  closed (∃ⱽ X φ) (x , a) = give {φ = φ} x (closed (φ x) a)
+  closed (t ∈ⱽ A) d       = d
+  closed (s ≐ⱽ t) d       = d
+  closed ⊤ⱽ       d       = d
+  closed ⊥ⱽ       d       = d
+  closed (φ ∨ⱽ ψ) d       = d
+
+done : ∀ {G} → Ev G → Pf G
+done {G} a = finish (closed G a)
+
+cases : ∀ {φ ψ G} → ⊢ⱽ φ ∨ⱽ ψ → (Ev φ → Pf G) → (Ev ψ → Pf G) → Pf G
+cases {φ} {ψ} d l r = split∨ d (λ a → opened φ a l) (λ b → opened ψ b r)
+
+inl : ∀ {φ ψ} → Ev φ → ⊢ⱽ φ ∨ⱽ ψ
+inl {φ} a = left∨ (closed φ a)
+
+inr : ∀ {φ ψ} → Ev ψ → ⊢ⱽ φ ∨ⱽ ψ
+inr {ψ = ψ} b = right∨ (closed ψ b)
+
+-- one argument for each premise; the conclusion is bound taken apart
 Step : Sequentⱽ → Set (o ⊔ ℓ ⊔ e)
-Step (φ ⟹ ψ) = ⊢ⱽ φ → Line (⊢ⱽ ψ)
+Step (φ ⟹ ψ) = Args φ (Line (Ev ψ))
 
 private
   for-termsⁱ : ∀ Θ {R} (s : Named Θ R) K → (∀ ts → K (atᴳ Θ s ts)) → ForTermsⁱᴳ Θ s K
@@ -331,8 +399,30 @@ private
   for-terms⁻ ∙       s K f _        = f
   for-terms⁻ (Θ ▹ X) s K f (ts , t) = for-terms⁻ Θ s _ f ts t
 
+  -- collect the premises' arguments into evidence for the antecedent
+  collect : ∀ φ {R} → (⊢ⱽ φ → R) → Args φ R
+  collect (φ & ψ)  f = λ a → collect ψ (λ d → f (both (closed φ a) d))
+  collect ⊤ⱽ       f = f triv
+  collect (φ ∧ⱽ ψ) f = λ a → f (closed (φ ∧ⱽ ψ) a)
+  collect (∃ⱽ X φ) f = λ a → f (closed (∃ⱽ X φ) a)
+  collect (t ∈ⱽ A) f = f
+  collect (s ≐ⱽ t) f = f
+  collect ⊥ⱽ       f = f
+  collect (φ ∨ⱽ ψ) f = f
+
+  -- hand a theorem its hypotheses, one argument for each premise
+  feed : ∀ φ {G} → Args φ (Pf G) → ⊢ⱽ φ → Pf G
+  feed (φ & ψ)  g d = opened φ (both₁ᵖ d) (λ a → feed ψ (g a) (both₂ᵖ d))
+  feed ⊤ⱽ       g d = g
+  feed (φ ∧ⱽ ψ) g d = opened (φ ∧ⱽ ψ) d g
+  feed (∃ⱽ X φ) g d = opened (∃ⱽ X φ) d g
+  feed (t ∈ⱽ A) g d = g d
+  feed (s ≐ⱽ t) g d = g d
+  feed ⊥ⱽ       g d = g d
+  feed (φ ∨ⱽ ψ) g d = g d
+
   step : ∀ q → (∀ {G} → ⊢ⱽ anteⱽ q → (⊢ⱽ succⱽ q → Pf G) → Pf G) → Step q
-  step (φ ⟹ ψ) f = λ h k → f h k
+  step (φ ⟹ ψ) f = collect φ {R = Line (Ev ψ)} (λ h k → f h (λ c → opened ψ c k))
 
 get : (L : Lemma) → ForTermsⁱ (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Step
 get L = for-termsⁱ (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Step
@@ -352,48 +442,20 @@ private
   equation ((_ ∧ⱽ _) ⟹ ψ) f = one
   equation ((_ ∨ⱽ _) ⟹ ψ) f = one
   equation (∃ⱽ _ _   ⟹ ψ) f = one
+  equation ((_ & _)  ⟹ ψ) f = one
 
 eq : (L : Lemma) → ForTermsⁱ (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Equation
 eq L = for-termsⁱ (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Equation
   (λ ts → equation (inst L ts) (by L ts))
 
--- The evidence for φ, with every ∧ at its head a pair, to be taken
--- apart by pattern matching. Rebuild a conjunction with _,,_.
-Parts : Fmⱽ → Set (o ⊔ ℓ ⊔ e)
-Parts (φ ∧ⱽ ψ)  = Parts φ × Parts ψ
-Parts (t ∈ⱽ A)  = ⊢ⱽ t ∈ⱽ A
-Parts (s ≐ⱽ t)  = ⊢ⱽ s ≐ⱽ t
-Parts ⊤ⱽ        = ⊢ⱽ ⊤ⱽ
-Parts ⊥ⱽ        = ⊢ⱽ ⊥ⱽ
-Parts (φ ∨ⱽ ψ)  = ⊢ⱽ φ ∨ⱽ ψ
-Parts (∃ⱽ X φ)  = ⊢ⱽ ∃ⱽ X φ
-
-private
-  apart : ∀ φ → ⊢ⱽ φ → Parts φ
-  apart (φ ∧ⱽ ψ)  d = apart φ (fstᵖ d) , apart ψ (sndᵖ d)
-  apart (t ∈ⱽ A)  d = d
-  apart (s ≐ⱽ t)  d = d
-  apart ⊤ⱽ        d = d
-  apart ⊥ⱽ        d = d
-  apart (φ ∨ⱽ ψ)  d = d
-  apart (∃ⱽ X φ)  d = d
-
--- for evidence from get or a branch of cases
-parts : ∀ {φ} → ⊢ⱽ φ → Line (Parts φ)
-parts {φ} d k = k (apart φ d)
-
--- a witness, with its property in parts
-find : ∀ {φ : Tmⱽ X → Fmⱽ} → Line (⊢ⱽ ∃ⱽ X φ) → Line (Σ[ x ∈ Tmⱽ X ] Parts (φ x))
-find {φ = φ} a k = a (λ h → obtain h (λ x p → k (x , apart (φ x) p)))
-
 ------------------------------------------------------------------------
 -- 4. Theorems
 
--- the premise arrives in parts
+-- the premises arrive as get takes them, taken apart
 Suppose : Sequentⱽ → Set (o ⊔ ℓ ⊔ e)
-Suppose (φ ⟹ ψ) = Parts φ → Pf ψ
+Suppose (φ ⟹ ψ) = Args φ (Pf ψ)
 
--- (x₁ : Tmⱽ X₁) … → Parts antecedent → Pf conclusion
+-- (x₁ : Tmⱽ X₁) … → Ev premise₁ → … → Pf conclusion
 data Theorem (Θ : Ctx) (s : Statement Θ) : Set (o ⊔ ℓ ⊔ e) where
   suppose : ForTerms Θ s Suppose → Theorem Θ s
 
@@ -438,8 +500,11 @@ private
   evid (d ,, d′)   Γ = zipC pairᵉ (evid d Γ) (evid d′ Γ)
   evid (fstᵖ d)    Γ = mapC fstᵉ (evid d Γ)
   evid (sndᵖ d)    Γ = mapC sndᵉ (evid d Γ)
-  evid (inl {ψ = ψ} d) Γ = zipC inlᵉ (readF ψ Γ) (evid d Γ)
-  evid (inr {φ = φ} d) Γ = zipC inrᵉ (readF φ Γ) (evid d Γ)
+  evid (both d d′) Γ = zipC pairᵉ (evid d Γ) (evid d′ Γ)
+  evid (both₁ᵖ d)  Γ = mapC fstᵉ (evid d Γ)
+  evid (both₂ᵖ d)  Γ = mapC sndᵉ (evid d Γ)
+  evid (left∨ {ψ = ψ} d)  Γ = zipC inlᵉ (readF ψ Γ) (evid d Γ)
+  evid (right∨ {φ = φ} d) Γ = zipC inrᵉ (readF φ Γ) (evid d Γ)
   evid (give {X = X} {φ} t d) Γ =
     zipC (λ (t′ , Φ) → giveᵉ t′ Φ) (zipC _,_ (readᵗ Γ t) (readF (φ (fresh Γ)) (Γ ▹ X))) (evid d Γ)
   evid (reflᵖ {t = t}) Γ = mapC reflᵉ (readᵗ Γ t)
@@ -463,8 +528,8 @@ private
 
   -- h is the number of hypotheses, so the number of the next one
   proof : ∀ {G} → Pf G → ∀ Γ → ℕ → Chk o (Raw Γ)
-  proof (done d) Γ h = mapC doneᵖ (evid d Γ)
-  proof (cases {φ} {ψ} d l r) Γ h =
+  proof (finish d) Γ h = mapC doneᵖ (evid d Γ)
+  proof (split∨ {φ} {ψ} d l r) Γ h =
     zipC (λ ((α , β) , x) (y , z) → casesᵖ α β x y z)
       (zipC _,_ (zipC _,_ (readF φ Γ) (readF ψ Γ)) (evid d Γ))
       (zipC _,_ (proof (l (hyp h)) Γ (sucⁿ h)) (proof (r (hyp h)) Γ (sucⁿ h)))
@@ -671,7 +736,7 @@ private
   body Θ s (suppose f) = go (atVars Θ s) (for-terms⁻ Θ s Suppose f (vars Θ))
     where
     go : ∀ q → Suppose q → Pf (succⱽ q)
-    go (φ ⟹ ψ) g = g (apart φ (hyp 0))
+    go (φ ⟹ ψ) g = feed φ g (hyp 0)
 
   translate : ∀ {Θ s} → Theorem Θ s → Chk o (Raw Θ)
   translate {Θ} {s} t = proof (body Θ s t) Θ 1
