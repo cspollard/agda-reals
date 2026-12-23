@@ -445,10 +445,9 @@ Work in progress is M23, making proofs in the internal language easier to write 
 - Everything is on `main`. In the proof language `Categories.Internal.Proof.Named`, `get` takes one
   argument per premise (`LogicDSL.md` §16). `Reals/Properties/Sum`, `SumLaws` and the facts they
   use are written in it.
-- `Reals/Properties/ProductCut` is migrated too, with `ProductFacts` and `ProductDisjoint`, on the
-  branch `claude/m23-productcut-1c56e3`, not merged: the user reviews first. Read `disjointˡ` in
-  `ProductDisjoint` first. The trial in `_scratch/ProductCut/` is deleted.
-- Checked on that branch (2026-12-23): all 301 modules with `--safe` and the 2 GB limit
+- `Reals/Properties/ProductCut` is migrated too, with `ProductFacts` and `ProductDisjoint`.
+  Read `disjointˡ` in `ProductDisjoint` first. The trial in `_scratch/ProductCut/` is deleted.
+- Checked (2026-12-23): all 301 modules with `--safe` and the 2 GB limit
   (every module except `Everything.agda`, which needs more), and `make layout`.
 
 **Decided by the user**
