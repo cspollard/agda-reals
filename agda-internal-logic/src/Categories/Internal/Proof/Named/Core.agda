@@ -3,8 +3,8 @@
 ------------------------------------------------------------------------
 -- The implementation of the proof language with named binders. Users
 -- import Categories.Internal.Proof.Named, which re-exports this module
--- without the constructors that only the translation and the lines
--- below need. See there for the description.
+-- without what only the translation, the lines of a do-block and prove
+-- need. See there for the description.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -270,6 +270,15 @@ private
 ForTerms : ∀ Θ → Statement Θ → (Sequentⱽ → Set (o ⊔ ℓ ⊔ e)) → Set (o ⊔ ℓ ⊔ e)
 ForTerms Θ s K = ForTermsᴳ Θ s K
 
+private
+  ForTermsⁱᴳ : ∀ Θ {R : Set (o ⊔ ℓ ⊔ e)} → Named Θ R → (R → Set (o ⊔ ℓ ⊔ e)) → Set (o ⊔ ℓ ⊔ e)
+  ForTermsⁱᴳ ∙       s K = K s
+  ForTermsⁱᴳ (Θ ▹ X) s K = ForTermsⁱᴳ Θ s (λ f → {t : Tmⱽ X} → K (f t))
+
+-- {t₁ : Tmⱽ X₁} → … → K (s t₁ …)
+ForTermsⁱ : ∀ Θ → Statement Θ → (Sequentⱽ → Set (o ⊔ ℓ ⊔ e)) → Set (o ⊔ ℓ ⊔ e)
+ForTermsⁱ Θ s K = ForTermsⁱᴳ Θ s K
+
 data ⊢ⱽ_ where
   -- used by compile only: hypothesis number n
   hyp   : ℕ → ∀ {φ} → ⊢ⱽ φ
@@ -286,6 +295,9 @@ data ⊢ⱽ_ where
   by    : (L : Lemma) (ts : Tmsⱽ (S.Lemma.ctx (Lemma.old L))) → ⊢ⱽ anteⱽ (inst L ts) →
           ⊢ⱽ succⱽ (inst L ts)
   conv  : {s t : Tmⱽ X} {A : Sub X} → ⊢ⱽ s ≐ⱽ t → ⊢ⱽ t ∈ⱽ A → ⊢ⱽ s ∈ⱽ A
+  congᵖ : {s t : Tmⱽ X} (f : X ⇒ Y) → ⊢ⱽ s ≐ⱽ t → ⊢ⱽ (f ⊚ s) ≐ⱽ (f ⊚ t)
+  pairᵖ : {s s′ : Tmⱽ X} {t t′ : Tmⱽ Y} →
+          ⊢ⱽ s ≐ⱽ s′ → ⊢ⱽ t ≐ⱽ t′ → ⊢ⱽ ‵⟨ s , t ⟩ ≐ⱽ ‵⟨ s′ , t′ ⟩
 
 data Pf (G : Fmⱽ) : Set (o ⊔ ℓ ⊔ e) where
   done   : ⊢ⱽ G → Pf G
@@ -308,9 +320,9 @@ Step : Sequentⱽ → Set (o ⊔ ℓ ⊔ e)
 Step (φ ⟹ ψ) = ⊢ⱽ φ → Line (⊢ⱽ ψ)
 
 private
-  for-terms : ∀ Θ {R} (s : Named Θ R) K → (∀ ts → K (atᴳ Θ s ts)) → ForTermsᴳ Θ s K
-  for-terms ∙       s K f = f tt
-  for-terms (Θ ▹ X) s K f = for-terms Θ s _ (λ ts t → f (ts , t))
+  for-termsⁱ : ∀ Θ {R} (s : Named Θ R) K → (∀ ts → K (atᴳ Θ s ts)) → ForTermsⁱᴳ Θ s K
+  for-termsⁱ ∙       s K f = f tt
+  for-termsⁱ (Θ ▹ X) s K f = for-termsⁱ Θ s _ (λ ts {t} → f (ts , t))
 
   for-terms⁻ : ∀ Θ {R} (s : Named Θ R) K → ForTermsᴳ Θ s K → ∀ ts → K (atᴳ Θ s ts)
   for-terms⁻ ∙       s K f _        = f
@@ -319,11 +331,11 @@ private
   step : ∀ q → (∀ {G} → ⊢ⱽ anteⱽ q → (⊢ⱽ succⱽ q → Pf G) → Pf G) → Step q
   step (φ ⟹ ψ) f = λ h k → f h k
 
-get : (L : Lemma) → ForTerms (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Step
-get L = for-terms (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Step
+get : (L : Lemma) → ForTermsⁱ (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Step
+get L = for-termsⁱ (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Step
   (λ ts → step (inst L ts) (use L ts))
 
--- An equation fact (antecedent ⊤ⱽ) as evidence, its terms given one by one.
+-- An equation fact (antecedent ⊤ⱽ) as evidence.
 Equation : Sequentⱽ → Set (o ⊔ ℓ ⊔ e)
 Equation (⊤ⱽ ⟹ ψ) = ⊢ⱽ ψ
 Equation (_  ⟹ _) = One
@@ -338,20 +350,47 @@ private
   equation ((_ ∨ⱽ _) ⟹ ψ) f = one
   equation (∃ⱽ _ _   ⟹ ψ) f = one
 
-eq : (L : Lemma) → ForTerms (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Equation
-eq L = for-terms (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Equation
+eq : (L : Lemma) → ForTermsⁱ (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Equation
+eq L = for-termsⁱ (S.Lemma.ctx (Lemma.old L)) (Lemma.stmt L) Equation
   (λ ts → equation (inst L ts) (by L ts))
 
-find : ∀ {φ : Tmⱽ X → Fmⱽ} → Line (⊢ⱽ ∃ⱽ X φ) → Line (Σ[ x ∈ Tmⱽ X ] ⊢ⱽ φ x)
-find a k = a (λ h → obtain h (λ x p → k (x , p)))
+-- The evidence for φ, with every ∧ at its head a pair, to be taken
+-- apart by pattern matching. Rebuild a conjunction with _,,_.
+Parts : Fmⱽ → Set (o ⊔ ℓ ⊔ e)
+Parts (φ ∧ⱽ ψ)  = Parts φ × Parts ψ
+Parts (t ∈ⱽ A)  = ⊢ⱽ t ∈ⱽ A
+Parts (s ≐ⱽ t)  = ⊢ⱽ s ≐ⱽ t
+Parts ⊤ⱽ        = ⊢ⱽ ⊤ⱽ
+Parts ⊥ⱽ        = ⊢ⱽ ⊥ⱽ
+Parts (φ ∨ⱽ ψ)  = ⊢ⱽ φ ∨ⱽ ψ
+Parts (∃ⱽ X φ)  = ⊢ⱽ ∃ⱽ X φ
+
+private
+  apart : ∀ φ → ⊢ⱽ φ → Parts φ
+  apart (φ ∧ⱽ ψ)  d = apart φ (fstᵖ d) , apart ψ (sndᵖ d)
+  apart (t ∈ⱽ A)  d = d
+  apart (s ≐ⱽ t)  d = d
+  apart ⊤ⱽ        d = d
+  apart ⊥ⱽ        d = d
+  apart (φ ∨ⱽ ψ)  d = d
+  apart (∃ⱽ X φ)  d = d
+
+-- for evidence from get or a branch of cases
+parts : ∀ {φ} → ⊢ⱽ φ → Line (Parts φ)
+parts {φ} d k = k (apart φ d)
+
+-- a witness, with its property in parts
+find : ∀ {φ : Tmⱽ X → Fmⱽ} → Line (⊢ⱽ ∃ⱽ X φ) → Line (Σ[ x ∈ Tmⱽ X ] Parts (φ x))
+find {φ = φ} a k = a (λ h → obtain h (λ x p → k (x , apart (φ x) p)))
 
 ------------------------------------------------------------------------
 -- 4. Theorems
 
+-- the premise arrives in parts
 Suppose : Sequentⱽ → Set (o ⊔ ℓ ⊔ e)
-Suppose (φ ⟹ ψ) = ⊢ⱽ φ → Pf ψ
+Suppose (φ ⟹ ψ) = Parts φ → Pf ψ
 
--- (x₁ : Tmⱽ X₁) … → ⊢ antecedent → Pf conclusion
+-- (x₁ : Tmⱽ X₁) … → Parts antecedent → Pf conclusion
 data Theorem (Θ : Ctx) (s : Statement Θ) : Set (o ⊔ ℓ ⊔ e) where
   suppose : ForTerms Θ s Suppose → Theorem Θ s
 
@@ -376,6 +415,9 @@ private
     transᵉ : ∀ {X} → Tmᶠ Γ X → Tmᶠ Γ X → Tmᶠ Γ X → Evid Γ → Evid Γ → Evid Γ
     byᵉ    : (L : S.Lemma) → S.Tms Γ (S.Lemma.ctx L) → Evid Γ → Evid Γ
     convᵉ  : ∀ {X} → Tmᶠ Γ X → Tmᶠ Γ X → Sub X → Evid Γ → Evid Γ → Evid Γ
+    congᵉ  : ∀ {X Y} → X ⇒ Y → Tmᶠ Γ X → Tmᶠ Γ X → Evid Γ → Evid Γ
+    -- equality of pairs (pairᵉ is the evidence of a conjunction)
+    eqpairᵉ : ∀ {X Y} → Tmᶠ Γ X → Tmᶠ Γ X → Tmᶠ Γ Y → Tmᶠ Γ Y → Evid Γ → Evid Γ → Evid Γ
 
   data Raw (Γ : Ctx) : Set c₂ where
     doneᵖ   : Evid Γ → Raw Γ
@@ -409,6 +451,12 @@ private
   evid (conv {s = s} {t} {A} d d′) Γ =
     zipC (λ (s′ , t′) (x , y) → convᵉ s′ t′ A x y)
       (zipC _,_ (readᵗ Γ s) (readᵗ Γ t)) (zipC _,_ (evid d Γ) (evid d′ Γ))
+  evid (congᵖ {s = s} {t} f d) Γ =
+    zipC (λ (s′ , t′) → congᵉ f s′ t′) (zipC _,_ (readᵗ Γ s) (readᵗ Γ t)) (evid d Γ)
+  evid (pairᵖ {s = s} {s′} {t} {t′} d d′) Γ =
+    zipC (λ ((u , u′) , (w , w′)) (x , y) → eqpairᵉ u u′ w w′ x y)
+      (zipC _,_ (zipC _,_ (readᵗ Γ s) (readᵗ Γ s′)) (zipC _,_ (readᵗ Γ t) (readᵗ Γ t′)))
+      (zipC _,_ (evid d Γ) (evid d′ Γ))
 
   -- h is the number of hypotheses, so the number of the next one
   proof : ∀ {G} → Pf G → ∀ Γ → ℕ → Chk o (Raw Γ)
@@ -474,6 +522,8 @@ private
   fm H (transᵉ s t u x y) = s ≐ u
   fm H (byᵉ L σ x)     = subᶠ ⌊ σ ⌋ (S.Lemma.cons L)
   fm H (convᵉ s t A x y) = s ∈ᶠ A
+  fm H (congᵉ f s t x)    = (f ⊚ s) ≐ (f ⊚ t)
+  fm H (eqpairᵉ s s′ t t′ x y) = ‵⟨ s , t ⟩ ≐ ‵⟨ s′ , t′ ⟩
 
   -- What phase 2 compares: at every place where a rule needs a formula,
   -- the formula the evidence proves (side true) and the one needed (side
@@ -497,6 +547,9 @@ private
     byᶜ    : ∀ {L σ x} → Fm Γ → Cmpᵉ x → Cmpᵉ (byᵉ L σ x)
     convᶜ  : ∀ {X} {s t : Tmᶠ Γ X} {A x y} → Fm Γ → Fm Γ → Cmpᵉ x → Cmpᵉ y →
              Cmpᵉ (convᵉ s t A x y)
+    congᶜ  : ∀ {X Y} {f : X ⇒ Y} {s t x} → Fm Γ → Cmpᵉ x → Cmpᵉ (congᵉ f s t x)
+    eqpairᶜ : ∀ {X Y} {s s′ : Tmᶠ Γ X} {t t′ : Tmᶠ Γ Y} {x y} → Fm Γ → Fm Γ → Cmpᵉ x → Cmpᵉ y →
+             Cmpᵉ (eqpairᵉ s s′ t t′ x y)
 
   data Cmpᵖ : (Γ : Ctx) → Raw Γ → Set c₂ where
     doneᶜ   : ∀ {Γ x} → Fm Γ → Cmpᵉ x → Cmpᵖ Γ (doneᵖ x)
@@ -526,6 +579,9 @@ private
   cmpᵉ b H (byᵉ L σ x)   = byᶜ (side b (fm H x) (subᶠ ⌊ σ ⌋ (S.Lemma.ant L))) (cmpᵉ b H x)
   cmpᵉ b H (convᵉ s t A x y) =
     convᶜ (side b (fm H x) (s ≐ t)) (side b (fm H y) (t ∈ᶠ A)) (cmpᵉ b H x) (cmpᵉ b H y)
+  cmpᵉ b H (congᵉ f s t x)    = congᶜ (side b (fm H x) (s ≐ t)) (cmpᵉ b H x)
+  cmpᵉ b H (eqpairᵉ s s′ t t′ x y) =
+    eqpairᶜ (side b (fm H x) (s ≐ s′)) (side b (fm H y) (t ≐ t′)) (cmpᵉ b H x) (cmpᵉ b H y)
 
   cmpᵖ : ∀ {Γ} → Bool → Hyps Γ → Fm Γ → (r : Raw Γ) → Cmpᵖ Γ r
   cmpᵖ b H χ (doneᵖ x)          = doneᶜ (side b (fm H x) χ) (cmpᵉ b H x)
@@ -583,6 +639,20 @@ private
   conv₁ (convᶜ _ _ c _) = c
   conv₂ : ∀ {Γ X} {s t : Tmᶠ Γ X} {A x y} → Cmpᵉ (convᵉ s t A x y) → Cmpᵉ y
   conv₂ (convᶜ _ _ _ c) = c
+  cong₀ : ∀ {Γ X Y} {f : X ⇒ Y} {s t x} → Cmpᵉ {Γ} (congᵉ f s t x) → Fm Γ
+  cong₀ (congᶜ φ _) = φ
+  cong₁ : ∀ {Γ X Y} {f : X ⇒ Y} {s t x} → Cmpᵉ {Γ} (congᵉ f s t x) → Cmpᵉ x
+  cong₁ (congᶜ _ c) = c
+  eqpair₀ eqpair₀′ : ∀ {Γ X Y} {s s′ : Tmᶠ Γ X} {t t′ : Tmᶠ Γ Y} {x y} →
+                     Cmpᵉ (eqpairᵉ s s′ t t′ x y) → Fm Γ
+  eqpair₀  (eqpairᶜ φ _ _ _) = φ
+  eqpair₀′ (eqpairᶜ _ φ _ _) = φ
+  eqpair₁ : ∀ {Γ X Y} {s s′ : Tmᶠ Γ X} {t t′ : Tmᶠ Γ Y} {x y} →
+            Cmpᵉ (eqpairᵉ s s′ t t′ x y) → Cmpᵉ x
+  eqpair₁ (eqpairᶜ _ _ c _) = c
+  eqpair₂ : ∀ {Γ X Y} {s s′ : Tmᶠ Γ X} {t t′ : Tmᶠ Γ Y} {x y} →
+            Cmpᵉ (eqpairᵉ s s′ t t′ x y) → Cmpᵉ y
+  eqpair₂ (eqpairᶜ _ _ _ c) = c
 
   -- evidence of α is evidence of χ, if they are equal
   as : ∀ {Γ} {H : Hyps Γ} {α χ : Fm Γ} → H ⊢ α → α ≡ χ → H ⊢ χ
@@ -607,6 +677,10 @@ private
   check H (convᵉ s t A x y) p =
     S.conv (as (check H x (cong conv₁ p)) (cong conv₀ p))
            (as (check H y (cong conv₂ p)) (cong conv₀′ p))
+  check H (congᵉ f s t x) p = S.congᵖ f (as (check H x (cong cong₁ p)) (cong cong₀ p))
+  check H (eqpairᵉ s s′ t t′ x y) p =
+    S.pairᵖ (as (check H x (cong eqpair₁ p)) (cong eqpair₀ p))
+            (as (check H y (cong eqpair₂ p)) (cong eqpair₀′ p))
 
   done₀ : ∀ {Γ x} → Cmpᵖ Γ (doneᵖ x) → Fm Γ
   done₀ (doneᶜ φ _) = φ
@@ -654,7 +728,7 @@ private
   body Θ s (suppose f) = go (atVars Θ s) (for-terms⁻ Θ s Suppose f (vars Θ))
     where
     go : ∀ q → Suppose q → Pf (succⱽ q)
-    go (φ ⟹ ψ) g = g (hyp 0)
+    go (φ ⟹ ψ) g = g (apart φ (hyp 0))
 
   translate : ∀ {Θ s} → Theorem Θ s → Chk o (Raw Θ)
   translate {Θ} {s} t = proof (body Θ s t) Θ 1
@@ -714,3 +788,22 @@ fact Θ s st h = restate
 at-elements : (L : Lemma) → ∀ {Δ} → R.Elements {Δ = Δ} (S.Lemma.ctx (Lemma.old L))
   (λ ρ → ρ ⊨ S.Lemma.ant (Lemma.old L) → ρ ⊨ S.Lemma.cons (Lemma.old L))
 at-elements (restate (S.lemma Θ a b v) _ _ _) = tabulate Θ (entails⇒⊨ a b v)
+
+------------------------------------------------------------------------
+-- One definition per theorem
+
+-- The three checks of theorem, together.
+record Checks Θ (s : Statement Θ) (t : ForTerms Θ s Suppose) : Set (o ⊔ ℓ ⊔ e) where
+  constructor checks
+  field
+    typed     : TypedS Θ s
+    wellTyped : WellTyped (suppose {Θ} {s} t)
+    wellUsed  : WellUsed (suppose {Θ} {s} t) typed wellTyped
+
+pattern qed = checks refl refl refl
+
+-- The theorem as a lemma, from its statement, proof and checks. The
+-- proof should be an extended lambda: see
+-- Categories.Internal.Proof.Named.
+prove : ∀ Θ (s : Statement Θ) (t : ForTerms Θ s Suppose) → Checks Θ s t → Lemma
+prove Θ s t c = theorem (suppose t) (Checks.typed c) (Checks.wellTyped c) (Checks.wellUsed c)

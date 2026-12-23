@@ -17,4 +17,5 @@ import Categories.Object.OrderedField.Naturals
 import Categories.Object.OrderedField.Do
 import Categories.Object.OrderedField.Rules
 import Categories.Object.OrderedField.MaxUpper
+import Categories.Object.OrderedField.Ring
 import Categories.Object.OrderedField.Named

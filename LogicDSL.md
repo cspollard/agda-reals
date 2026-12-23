@@ -524,6 +524,8 @@ error can be an index mismatch (`here != there here`); every message lists all h
 
 ## 14. Named variables: `Categories.Internal.Proof.Named` (2026-12-22)
 
+*The form of proofs shown here has changed: see §15.*
+
 In `Proof.Rules` a variable is a number (`let r = var 2`). In `Proof.Named` it is bound where it
 is found, and statements need no `wkᵗ`:
 
@@ -562,7 +564,57 @@ Covers and restriction no longer appear in them, apart from the export of `Sum-b
 files are longer (336 to 352 lines, 335 to 376) and need more memory (1.32 to 1.51 GB, 0.92 to
 1.33 GB).
 
-**Still rough.** Ring steps are named facts whose arguments must be given in order. Each theorem
-needs a second definition for its `refl`s. There is no rule to rewrite inside a formula with an
-equation, other than `conv`. `Proof.Rules` and `OrderedField.Rules` remain, so there are two
+**Still rough.** There is no rule to rewrite inside a formula with an equation, other than
+`conv`. (Explicit terms and the second definition are gone: §15.) `Proof.Rules` and `OrderedField.Rules` remain, so there are two
 styles until their users move.
+
+## 15. Four improvements, in the library (2026-12-23)
+
+The main clutter left in §14's proofs was explicit terms and projections. `Proof.Named` now has
+one form of proof, below, which replaces `suppose` and `theorem`. The proofs of §14 use it:
+
+```agda
+assoc⇒ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁₂ φ₃ [ p , s ] ⟹ Sumₛ φ₁ φ₂₃ [ p , s ])
+  (λ { p s h → do
+    (r , r∈ , s-r∈) ← find (get (split φ₁₂ φ₃) h)
+    m₁₂             ← get to₁₂ r∈
+    (a , a∈ , r-a∈) ← find (get (split φ₁ φ₂) m₁₂)
+    sum₂₃           ← get (join φ₂ φ₃) (r-a∈ ,, (s-r∈ ,, eq telescope))
+    m₂₃             ← get from₂₃ sum₂₃
+    sum             ← get (join φ₁ φ₂₃) (a∈ ,, (m₂₃ ,, eq add-diff))
+    done sum })
+  qed
+```
+
+1. **Terms left out.** `get` and `eq` take a lemma's terms implicitly. `Fmⱽ` and `Tmⱽ` are data,
+   so unification reads the terms off the evidence. In these proofs every term is found, also
+   those that only the conclusion mentions, which later lines fix. A term can be given by
+   position, `get L {p} h`, but not by name, so variables the premise does not determine should
+   come first.
+2. **One definition per theorem.** `prove` takes the statement, the proof and `qed`, one pattern
+   synonym for the three `refl`s. **The braces matter:** with a plain `λ p s h → …` both proofs
+   measured run out of 2 GB; with `λ { … }` they cost the same as two definitions. Probably
+   because an extended lambda is a definition of its own, which the types of the checks mention
+   by name.
+3. **Equations.** `congᵖ` and `pairᵖ` are in the front end; with `pairᵖ` and `conv`, `halves` is
+   proved in the language. `ring 3 (λ r a s → (r :- a) :+ (s :- r) := s :- a) solved` states a
+   ring equation once and proves it with `Data.Real.Abstract.Solver.Ring`
+   (`Categories.Object.OrderedField.Ring`). The five ring facts of
+   these proofs are done so; `room`, an inequality, is still proved at elements.
+4. **Conjunctions taken apart by matching.** The witness of `find` comes with the parts of its
+   property, and a theorem's premise arrives in parts: `λ { p q (low , high) → … }`. `parts`
+   does it for other evidence, `_,,_` puts a conjunction together. No rule was added: a part is
+   `fstᵖ` or `sndᵖ` of the evidence. An eight-fold conjunction matched in one pattern checked
+   in 6.1 s and 0.92 GB.
+
+**Cost.** `Sum` 12.0 s and 1.52 GB (1.51 before), `SumLaws` 9.8 s and 1.32 GB (1.33 before). The
+files are 350 and 362 lines (352 and 376 before). Exported statements are unchanged.
+
+**While writing a proof, leave a hole for `qed` too.** With a hole in the body and in place of
+`qed`, an interactive load of `Sum` takes 12 s and shows the goal as `Pf` of a formula. With `qed`
+in place it ran out of 2 GB after 44 s.
+
+**Mistakes.** Swapped evidence, a wrong hypothesis and the wrong side of a disjunction are
+reported at their line in about ten lines. A false ring equation is reported at `solved`: `false
+!= true`, then noise. *Worst case:* a term that nothing determines gives 188 lines, with the line
+of the `get` only at the end.

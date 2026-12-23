@@ -37,10 +37,12 @@ open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts
 open import Categories.Internal.Logic regular extensive
 open import Categories.Internal.Formula regular extensive using (∙; _▹_)
 open import Categories.Internal.Proof.Named regular extensive
-  using ( Lemma; fact; Theorem; suppose; theorem; at-elements; get; find
-        ; _>>=_; done; give; _,,_; fstᵖ; sndᵖ; reflᵖ
-        ; _⟹_; _∧ⱽ_; ⊤ⱽ; _≐ⱽ_; ∃ⱽ)
+  using ( Lemma; fact; prove; qed; at-elements; get; find
+        ; _>>=_; done; give; _,,_; reflᵖ
+        ; _⟹_; _∧ⱽ_; ∃ⱽ)
   renaming (eq to equation)
+open import Categories.Object.OrderedField.Ring regular extensive ℚ
+  using (ring; solved; _:+_; _:-_; _:=_)
 open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
@@ -292,46 +294,35 @@ module _ {Γ} {φ₁ φ₂ φ₃ φ₁₂ φ₂₃ : Sub (Γ ×ᶜ Qᶜ)}
 
     -- (r − a) + (s − r) ≈ s − a
     telescope : Lemma
-    telescope = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
-      (λ r a s → ⊤ⱽ ⟹ ((r ℚ.‵- a) ℚ.‵+ (s ℚ.‵- r)) ≐ⱽ (s ℚ.‵- a)) ≡-refl
-      λ r a s _ → QH.+-comm _ (r ℚ.- a) (s ℚ.- r) ○ QH.+-assoc _ s (ℚ.- r) (r ℚ.- a)
-        ○ QH.+-congˡ _ (QH.sym _ (QH.+-assoc _ (ℚ.- r) r (ℚ.- a)) ○ QH.+-congʳ _ (QH.-‿inverseˡ _ r)
-                       ○ QH.+-identityˡ _ (ℚ.- a))
+    telescope = ring 3 (λ r a s → (r :- a) :+ (s :- r) := s :- a) solved
 
     -- (a + b) + ((s − a) − b) ≈ s
     regroup : Lemma
-    regroup = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
-      (λ a b s → ⊤ⱽ ⟹ ((a ℚ.‵+ b) ℚ.‵+ ((s ℚ.‵- a) ℚ.‵- b)) ≐ⱽ s) ≡-refl
-      λ a b s _ → QH.+-assoc _ a b ((s ℚ.- a) ℚ.- b)
-        ○ QH.+-congˡ _ (shift b (s ℚ.- a)) ○ shift a s
-
-    assoc⇒ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁₂ φ₃ [ p , s ] ⟹ Sumₛ φ₁ φ₂₃ [ p , s ])
-    assoc⇒ᵖ = suppose λ p s h → do
-      (r , m) ← find (get (split φ₁₂ φ₃) p s h)
-      m₁₂     ← get to₁₂ p r (fstᵖ m)
-      (a , n) ← find (get (split φ₁ φ₂) p r m₁₂)
-      sum₂₃   ← get (join φ₂ φ₃) p (r ℚ.‵- a) (s ℚ.‵- r) (s ℚ.‵- a)
-                    (sndᵖ n ,, (sndᵖ m ,, equation telescope r a s))
-      m₂₃     ← get from₂₃ p (s ℚ.‵- a) sum₂₃
-      sum     ← get (join φ₁ φ₂₃) p a (s ℚ.‵- a) s (fstᵖ n ,, (m₂₃ ,, equation add-diff a s))
-      done sum
-
-    assoc⇐ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁ φ₂₃ [ p , s ] ⟹ Sumₛ φ₁₂ φ₃ [ p , s ])
-    assoc⇐ᵖ = suppose λ p s h → do
-      (a , m) ← find (get (split φ₁ φ₂₃) p s h)
-      m₂₃     ← get to₂₃ p (s ℚ.‵- a) (sndᵖ m)
-      (b , n) ← find (get (split φ₂ φ₃) p (s ℚ.‵- a) m₂₃)
-      sum₁₂   ← get (join φ₁ φ₂) p a b (a ℚ.‵+ b) (fstᵖ m ,, (fstᵖ n ,, reflᵖ))
-      m₁₂     ← get from₁₂ p (a ℚ.‵+ b) sum₁₂
-      sum     ← get (join φ₁₂ φ₃) p (a ℚ.‵+ b) ((s ℚ.‵- a) ℚ.‵- b) s
-                    (m₁₂ ,, (sndᵖ n ,, equation regroup a b s))
-      done sum
+    regroup = ring 3 (λ a b s → (a :+ b) :+ ((s :- a) :- b) := s) solved
 
     assoc⇒ˡ : Lemma
-    assoc⇒ˡ = theorem assoc⇒ᵖ ≡-refl ≡-refl ≡-refl
+    assoc⇒ˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁₂ φ₃ [ p , s ] ⟹ Sumₛ φ₁ φ₂₃ [ p , s ])
+      (λ { p s h → do
+        (r , r∈ , s-r∈) ← find (get (split φ₁₂ φ₃) h)
+        m₁₂             ← get to₁₂ r∈
+        (a , a∈ , r-a∈) ← find (get (split φ₁ φ₂) m₁₂)
+        sum₂₃           ← get (join φ₂ φ₃) (r-a∈ ,, (s-r∈ ,, equation telescope))
+        m₂₃             ← get from₂₃ sum₂₃
+        sum             ← get (join φ₁ φ₂₃) (a∈ ,, (m₂₃ ,, equation add-diff))
+        done sum })
+      qed
 
     assoc⇐ˡ : Lemma
-    assoc⇐ˡ = theorem assoc⇐ᵖ ≡-refl ≡-refl ≡-refl
+    assoc⇐ˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁ φ₂₃ [ p , s ] ⟹ Sumₛ φ₁₂ φ₃ [ p , s ])
+      (λ { p s h → do
+        (a , a∈ , s-a∈)   ← find (get (split φ₁ φ₂₃) h)
+        m₂₃               ← get to₂₃ s-a∈
+        (b , b∈ , s-a-b∈) ← find (get (split φ₂ φ₃) m₂₃)
+        sum₁₂             ← get (join φ₁ φ₂) (a∈ ,, (b∈ ,, reflᵖ))
+        m₁₂               ← get from₁₂ sum₁₂
+        sum               ← get (join φ₁₂ φ₃) (m₁₂ ,, (s-a-b∈ ,, equation regroup))
+        done sum })
+      qed
 
   Sum-assoc : ∀ {Δ} (g : Δ ⇒ Γ) (s : Δ ⇒ Qᶜ) → ⟨ g , s ⟩ ⊩ Sumₛ φ₁₂ φ₃ ⇔ ⟨ g , s ⟩ ⊩ Sumₛ φ₁ φ₂₃
   Sum-assoc g s = mk⇔ (at-elements assoc⇒ˡ g s) (at-elements assoc⇐ˡ g s)
@@ -349,24 +340,19 @@ module _ {Γ} {L₁ U₁ L₃ U₃ : Sub (Γ ×ᶜ Qᶜ)}
 
     -- r + (a + (q − r)) ≈ q + a
     swap : Lemma
-    swap = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
-      (λ q r a → ⊤ⱽ ⟹ (r ℚ.‵+ (a ℚ.‵+ (q ℚ.‵- r))) ≐ⱽ (q ℚ.‵+ a)) ≡-refl
-      λ q r a _ → QH.+-congˡ _ (QH.+-comm _ a (q ℚ.- r))
-        ○ QH.sym _ (QH.+-assoc _ r (q ℚ.- r) a) ○ QH.+-congʳ _ (shift r q)
-
-    betweenᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p q → U₁ [ p , q ] ∧ⱽ φ₂ [ p , q ] ⟹
-                 ∃[ t ∶ Qᶜ ] (Sumₛ U₁ U₃ [ p , t ] ∧ⱽ Sumₛ φ₂ L₃ [ p , t ]))
-    betweenᵖ = suppose λ p q h → do
-      (r , low)  ← find (get C₁.roundU p q (fstᵖ h))
-      0<q-r      ← get <⇒0<- r q (fstᵖ low)
-      (a , near) ← find (get C₃.gap p (q ℚ.‵- r) 0<q-r)
-      u          ← get (join U₁ U₃) p r (a ℚ.‵+ (q ℚ.‵- r)) (q ℚ.‵+ a)
-                       (sndᵖ low ,, (sndᵖ near ,, equation swap q r a))
-      v          ← get (join φ₂ L₃) p q a (q ℚ.‵+ a) (sndᵖ h ,, (fstᵖ near ,, reflᵖ))
-      done (give (q ℚ.‵+ a) (u ,, v))
+    swap = ring 3 (λ q r a → r :+ (a :+ (q :- r)) := q :+ a) solved
 
     betweenˡ : Lemma
-    betweenˡ = theorem betweenᵖ ≡-refl ≡-refl ≡-refl
+    betweenˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → U₁ [ p , q ] ∧ⱽ φ₂ [ p , q ] ⟹
+                 ∃[ t ∶ Qᶜ ] (Sumₛ U₁ U₃ [ p , t ] ∧ⱽ Sumₛ φ₂ L₃ [ p , t ]))
+      (λ { p q (q∈U₁ , q∈φ₂) → do
+        (r , r<q , r∈)    ← find (get C₁.roundU q∈U₁)
+        0<q-r             ← get <⇒0<- r<q
+        (a , a∈ , a+q-r∈) ← find (get C₃.gap 0<q-r)
+        u                 ← get (join U₁ U₃) (r∈ ,, (a+q-r∈ ,, equation swap))
+        v                 ← get (join φ₂ L₃) (q∈φ₂ ,, (a∈ ,, reflᵖ))
+        done (give (q ℚ.‵+ a) (u ,, v)) })
+      qed
 
   Sum-between : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ U₁ → ⟨ g , q ⟩ ⊩ φ₂ →
                 Locally (λ k → Locally (λ j → Σ[ p ∈ _ ⇒ Qᶜ ] (⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ U₁ U₃ × ⟨ (g ∘ k) ∘ j , p ⟩ ⊩ Sumₛ φ₂ L₃)))

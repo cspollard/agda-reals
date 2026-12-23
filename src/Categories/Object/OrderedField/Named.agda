@@ -22,12 +22,12 @@ module Categories.Object.OrderedField.Named
 
 open import Relation.Binary.PropositionalEquality using (refl)
 
-open import Categories.Internal.Formula regular extensive using (∙; _▹_)
 open import Categories.Internal.Proof.Named regular extensive
 open OF regular extensive using (cartesian)
 open import Categories.Internal.Term cartesian using (‵⟨_,_⟩)
-import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.OrderedField.Rules regular extensive F as O
+open import Categories.Object.OrderedField.Ring regular extensive (OF.OrderedField.commutativeRing F)
+  using (ring; solved; _:+_; _:-_; _:=_)
 
 private
   module F = OF.OrderedField F
@@ -52,5 +52,4 @@ dense = restate (core O.dense)
   (λ x y → x <ⱽ y ⟹ ∃[ m ∶ C ] (x <ⱽ m ∧ⱽ m <ⱽ y)) refl refl
 
 add-diff : Lemma
-add-diff = fact (∙ ▹ C ▹ C) (λ a q → ⊤ⱽ ⟹ (a F.‵+ (q F.‵- a)) ≐ⱽ q) refl
-  λ a q _ → OFP.add-diff F a q
+add-diff = ring 2 (λ a q → a :+ (q :- a) := q) solved

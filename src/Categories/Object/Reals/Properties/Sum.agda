@@ -41,10 +41,12 @@ open OF regular extensive using (cartesian; module CommutativeRing; module IsOrd
 import Categories.Internal.Formula as Formula
 open Formula regular extensive using (∙; _▹_; Fm; Var; var; ∃ⁿ; _∧ᶠ_; _∈ᶠ_; ⟦_⟧ᶠ; sound)
 open import Categories.Internal.Proof.Named regular extensive
-  using ( Lemma; fact; Theorem; suppose; theorem; at-elements; get; find
-        ; _>>=_; done; cases; inl; inr; _,,_; fstᵖ; sndᵖ
-        ; _⟹_; _∧ⱽ_; _∨ⱽ_; ⊤ⱽ; ⊥ⱽ; _≐ⱽ_; ∃ⱽ)
+  using ( Lemma; fact; prove; qed; at-elements; get; find
+        ; _>>=_; done; cases; inl; inr; _,,_; conv; symᵖ; pairᵖ
+        ; _⟹_; _∧ⱽ_; _∨ⱽ_; ⊥ⱽ; _≐ⱽ_; ∃ⱽ)
   renaming (eq to equation)
+open import Categories.Object.OrderedField.Ring regular extensive ℚ
+  using (ring; solved; _:+_; _:-_; _:=_)
 import Categories.Object.OrderedField.Properties regular extensive as OFP
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.Reals.Specification regular extensive pnno as S
@@ -69,7 +71,7 @@ private
   Qf = Ordered.orderedField isRationals
 
   open import Categories.Object.OrderedField.Named regular extensive Qf
-    using (_<ⱽ_; <⇒0<-; dense; add-diff)
+    using (_<ⱽ_; <-irrefl; <⇒0<-; dense; +-mono-<-<; add-diff)
 
   variable
     Γ Δ : Obj
@@ -220,59 +222,55 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
 
     -- the two summands of q cannot both increase
     halves : Lemma
-    halves = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
-      (λ q r r′ → r <ⱽ r′ ∧ⱽ (q ℚ.‵- r) <ⱽ (q ℚ.‵- r′) ⟹ ⊥ⱽ) ≡-refl
-      λ q r r′ (r<r′ , s<s′) →
-        ℚo.<-irrefl (ℚo.<-resp-≈ (shift r q) (shift r′ q) (OFP.+-mono-<-< Qf r<r′ s<s′))
-
-    disjoint₊ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ) (λ p q → L₊ [ p , q ] ∧ⱽ U₊ [ p , q ] ⟹ ⊥ⱽ)
-    disjoint₊ᵖ = suppose λ p q h → do
-      (r , l)  ← find (get (split L₁ L₂) p q (fstᵖ h))
-      (r′ , u) ← find (get (split U₁ U₂) p q (sndᵖ h))
-      r<r′     ← get C₁.L<U p r r′ (fstᵖ l ,, fstᵖ u)
-      s<s′     ← get C₂.L<U p (q ℚ.‵- r) (q ℚ.‵- r′) (sndᵖ l ,, sndᵖ u)
-      no       ← get halves q r r′ (r<r′ ,, s<s′)
-      done no
+    halves = prove (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ) (λ q r r′ → r <ⱽ r′ ∧ⱽ (q ℚ.‵- r) <ⱽ (q ℚ.‵- r′) ⟹ ⊥ⱽ)
+      (λ { q r r′ (r<r′ , s<s′) → do
+        lt ← get +-mono-<-< (r<r′ ,, s<s′)
+        no ← get <-irrefl (conv (pairᵖ (symᵖ (equation add-diff)) (symᵖ (equation add-diff))) lt)
+        done no })
+      qed
 
     disjoint₊ˡ : Lemma
-    disjoint₊ˡ = theorem disjoint₊ᵖ ≡-refl ≡-refl ≡-refl
+    disjoint₊ˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → L₊ [ p , q ] ∧ⱽ U₊ [ p , q ] ⟹ ⊥ⱽ)
+      (λ { p q (low , high) → do
+        (r , r∈ , q-r∈)    ← find (get (split L₁ L₂) low)
+        (r′ , r′∈ , q-r′∈) ← find (get (split U₁ U₂) high)
+        r<r′               ← get C₁.L<U (r∈ ,, r′∈)
+        s<s′               ← get C₂.L<U (q-r∈ ,, q-r′∈)
+        no                 ← get halves (r<r′ ,, s<s′)
+        done no })
+      qed
 
     disjoint₊ : ∀ {Δ} (g : Δ ⇒ Γ) (q : Δ ⇒ Qᶜ) → ⟨ g , q ⟩ ⊩ L₊ → ⟨ g , q ⟩ ⊩ U₊ → IsInitial Δ
     disjoint₊ g q l u = at-elements disjoint₊ˡ g q (l , u)
 
-    -- if ε < r − q then q − a < (r − ε) − a
+    -- if ε < r − q then q − a < (r − ε) − a. The premise does not
+    -- determine a: it comes first, so that get room {a} h can give it.
     room : Lemma
     room = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
-      (λ q r a ε → ε <ⱽ (r ℚ.‵- q) ⟹ (q ℚ.‵- a) <ⱽ ((r ℚ.‵- ε) ℚ.‵- a)) ≡-refl
-      λ q r a ε ε<r-q → ℚo.+-mono-< (ℚ.- a) (ℚo.<-resp-≈ (diff refl) refl
+      (λ a q r ε → ε <ⱽ (r ℚ.‵- q) ⟹ (q ℚ.‵- a) <ⱽ ((r ℚ.‵- ε) ℚ.‵- a)) ≡-refl
+      λ a q r ε ε<r-q → ℚo.+-mono-< (ℚ.- a) (ℚo.<-resp-≈ (diff refl) refl
         (ℚo.+-mono-< (ℚ.- ε) (ℚo.<-resp-≈ refl (cancelʳ r q) (ℚo.+-mono-< q ε<r-q))))
 
     -- (a + ε) + ((r − ε) − a) ≈ r
     rest : Lemma
-    rest = fact (∙ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
-      (λ r a ε → ⊤ⱽ ⟹ ((a ℚ.‵+ ε) ℚ.‵+ ((r ℚ.‵- ε) ℚ.‵- a)) ≐ⱽ r) ≡-refl
-      λ r a ε _ → QH.+-congˡ _ (QH.+-comm _ (r ℚ.- ε) (ℚ.- a))
-        ○ QH.sym _ (QH.+-assoc _ (a ℚ.+ ε) (ℚ.- a) (r ℚ.- ε))
-        ○ QH.+-congʳ _ (diff refl) ○ shift ε r
-
-    located₊ᵖ : Theorem (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ) (λ p q r → q <ⱽ r ⟹ L₊ [ p , q ] ∨ⱽ U₊ [ p , r ])
-    located₊ᵖ = suppose λ p q r q<r → do
-      0<r-q      ← get <⇒0<- q r q<r
-      (ε , mid)  ← find (get dense ℚ.‵0 (r ℚ.‵- q) 0<r-q)
-      (a , near) ← find (get C₁.gap p ε (fstᵖ mid))
-      lt         ← get room q r a ε (sndᵖ mid)
-      side       ← get C₂.located p (q ℚ.‵- a) ((r ℚ.‵- ε) ℚ.‵- a) lt
-      cases side
-        (λ low → do
-          sum ← get (join L₁ L₂) p a (q ℚ.‵- a) q (fstᵖ near ,, (low ,, equation add-diff a q))
-          done (inl sum))
-        (λ high → do
-          sum ← get (join U₁ U₂) p (a ℚ.‵+ ε) ((r ℚ.‵- ε) ℚ.‵- a) r
-                    (sndᵖ near ,, (high ,, equation rest r a ε))
-          done (inr sum))
+    rest = ring 3 (λ r a ε → (a :+ ε) :+ ((r :- ε) :- a) := r) solved
 
     located₊ˡ : Lemma
-    located₊ˡ = theorem located₊ᵖ ≡-refl ≡-refl ≡-refl
+    located₊ˡ = prove (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ) (λ p q r → q <ⱽ r ⟹ L₊ [ p , q ] ∨ⱽ U₊ [ p , r ])
+      (λ { p q r q<r → do
+        0<r-q             ← get <⇒0<- q<r
+        (ε , 0<ε , ε<r-q) ← find (get dense 0<r-q)
+        (a , a∈ , a+ε∈)   ← find (get C₁.gap 0<ε)
+        lt                ← get room ε<r-q
+        side              ← get C₂.located lt
+        cases side
+          (λ low → do
+            sum ← get (join L₁ L₂) (a∈ ,, (low ,, equation add-diff))
+            done (inl sum))
+          (λ high → do
+            sum ← get (join U₁ U₂) (a+ε∈ ,, (high ,, equation rest))
+            done (inr sum)) })
+      qed
 
     located₊ : ∀ {Δ} (g : Δ ⇒ Γ) {q r : Δ ⇒ Qᶜ} → q ℚo.< r →
                Σ[ b ∈ BinaryCover Δ ] (⟨ g ∘ e₁ b , q ∘ e₁ b ⟩ ⊩ L₊ × ⟨ g ∘ e₂ b , r ∘ e₂ b ⟩ ⊩ U₊)

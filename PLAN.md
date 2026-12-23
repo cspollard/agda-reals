@@ -240,6 +240,7 @@ src/
     OrderedField/Bounds.agda           -- common bounds without min/max; bilinear interpolation
     OrderedField/Do.agda               -- M23: <, ≤ and cotransitivity for the do-notation
     OrderedField/Rules.agda            -- M23: < and the standard facts for the proof language
+    OrderedField/Ring.agda             -- M23: ring equations for Proof.Named, by the ring solver
     OrderedField/Named.agda            -- M23: < and the facts in use, for Proof.Named
     OrderedField/MaxUpper.agda         -- M23: the upper half of a maximum, in the proof language; used by Lattice
     OrderedField/Lattice.agda          -- M9: max by universal property; min, |x|, distance
@@ -1879,10 +1880,23 @@ Question: can proofs about objects in a category read like ordinary Agda proofs?
 - *Ruled out:* witnesses as values defined on their own covers (`GermCheck.agda`).
 - *Named variables* (`Categories.Internal.Proof.Named`, `LogicDSL.md` §14): a front end with
   ordinary binders. Four proofs in `Reals/Properties/Sum` and `SumLaws` use it.
-*Status: **core and named front end promoted** (2026-12-22). Next: move `OrderedField.Rules` and
-`MaxUpper` to `Proof.Named`, so that there is one style; then rules for induction, then ⇒ and ∀.
-Migrate further where a proof becomes clearly more legible and stays within budget; length alone
-does not decide (the user, 2026-12-22).*
+*Status: **core and named front end promoted** (2026-12-22). Migrate further where a proof becomes
+clearly more legible and stays within budget; length alone does not decide (the user, 2026-12-22).*
+
+*Improvements made before migrating more* (2026-12-23, `LogicDSL.md` §15), in `Proof.Named`,
+`OrderedField.Ring`, `Sum` and `SumLaws`:
+1. *Terms found by unification:* `get L h` and `eq L`, not `get L p r s q h`.
+2. *One definition per theorem:* `prove Θ statement (λ { … → do … }) qed`.
+3. *Easier equations:* `congᵖ` and `pairᵖ` as evidence; ring equations stated once and proved by
+   the ring solver (`ring 3 (λ r a s → … := …) solved`).
+4. *Conjunctions taken apart by matching:* `(r , r∈ , s-r∈) ← find …`; `parts` for other evidence.
+
+*Next, in order:*
+5. One hard trial, `Properties/ProductCut` (the most cover bookkeeping under `Reals`), and a small
+   one in a category with no numbers, since all evidence so far is from sums of cuts.
+6. If both read well and stay within budget: the other `Product*` files, and `OrderedField.Rules`
+   and `MaxUpper` to `Proof.Named`, so that there is one style.
+7. Only when a proof needs them: ≤ and negation, rules for induction, ⇒ and ∀.
 
 **Possible improvement: a naturality tactic** (not scheduled; the user's decision of 2026-12-21 is
 to avoid it for now). It was not needed in the M23 prototypes, where restriction is definitional;
