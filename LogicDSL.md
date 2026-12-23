@@ -705,13 +705,12 @@ block of about 20 lines, with a lemma `narrow` used once for each factor. `distL
 lines each, after 26 for each joined box (`coreL`, `coreU`); they are now six steps each and share the
 lemma `joined`.
 
-**Arithmetic must be opaque.** The first versions of both files ran out of 2 GB, and splitting the
-proofs did not help: three steps were enough. Replacing the proof of one arithmetic `fact` by a
-postulate halved the live data. So checking a theorem copies the proofs of the facts it uses, and
-these held ring-solver terms, or an opaque lemma applied four times to large implicit arguments.
-A fact whose whole proof is one `opaque` lemma applied to its variables avoids this
+**A fact's proof must be a named lemma** (corrected in §17; this said "opaque"). The first versions of
+both files ran out of 2 GB, and splitting the proofs did not help: three steps were enough. A fact
+whose whole proof is one lemma, defined on its own and applied to its variables, avoids this
 (`fact Θ statement refl add-belowᵉ`): `ProductDistrib` went from over 2 GB to 0.8 GB of live data, and
-`ProductLocated` from 1.7 to 0.7 GB, part of it from `narrow`. Where the copy is made was not traced.
+`ProductLocated` from 1.7 to 0.7 GB, part of it from `narrow`. The lemmas in `ProductRows` and
+`ProductMargins` are also `opaque`, which is harmless but not what helps.
 
 **Mistakes.** Wrong evidence is reported at the argument. With one argument too few, the message
 names the missing premise. With one too many it is obscure: `Pf _G !=< (_A → Pf G) → Pf G`. A
@@ -727,3 +726,125 @@ all four corner inequalities along an inequality.
 - The box of a member is one witness `w : Q⁴` with its ends read off by projections, so `splitL` and
   `splitU` each repackage the box that `Mul-elim` gives. Not tried: four separate witnesses.
 - Each lower fact has an upper twin with the same proof (`below-down`, `above-up`; `roundL⇐`, `roundU⇐`).
+
+## 17. A category with no numbers, and what a fact's proof costs (2026-12-23)
+
+### The trial
+
+`_scratch/Numberless/`, over a regular extensive category and nothing else; nothing from `src/` is
+imported. `Relations.agda` proves in the language:
+1. composition of relations distributes over union, `R ⨾ (S ∨ₛ T) ≅ₛ (R ⨾ S) ∨ₛ (R ⨾ T)`, which needs ∃
+   and a case split;
+2. Frobenius reciprocity, `∃ₛ f (S ∧ₛ f ^* T) ≅ₛ ∃ₛ f S ∧ₛ T`;
+3. `φ ∧ₛ (ψ ∨ₛ χ) ≅ₛ (φ ∧ₛ ψ) ∨ₛ (φ ∧ₛ χ)`.
+
+The proofs of 2 and 3 at elements are in `Subobject.Lattice` (`∃-Frobenius`, `∧-distribˡ-∨`). There was none
+of 1, so `RelationsElements.agda` was written for the comparison. One direction of 1, before:
+
+```agda
+λ x z h →
+  let c ▸ (y , xy , yz) = to (⊩-⨾ R (S ∨ₛ T)) h
+      (b , yz₁ , yz₂)   = to (⊩-∨ {φ = S} {T}) yz
+  in ⊩-local⟨⟩ {φ = (R ⨾ S) ∨ₛ (R ⨾ T)} c (from (⊩-∨ {φ = R ⨾ S} {R ⨾ T})
+       ( b
+       , ⊩-resp-≈ {φ = R ⨾ S} (⟺ ⟨⟩∘) (from (⊩-⨾ R S) (pureᴸ
+           ( (y ∘ e₁ b) ∘ id
+           , ⊩-later {φ = R} id (⊩-later {φ = R} (e₁ b) xy)
+           , ⊩-later {φ = S} id (⊩-resp-≈ {φ = S} ⟨⟩∘ yz₁))))
+       , …))                                        -- the same again for T
+```
+
+and after:
+
+```agda
+λ { x z xz → do
+  (y , xy , yz) ← get ⨾-split xz
+  side          ← get (∈-∨⁻ S T) yz
+  cases side
+    (λ yz∈S → do
+      xz∈S ← get ⨾-join xy yz∈S
+      xz∈  ← get (∈-∨⁺ (R ⨾ S) (R ⨾ T)) (inl xz∈S)
+      done xz∈)
+    (λ yz∈T → …) }
+```
+
+**It works with no numbers.** `Proof.Named` needed no change and nothing from `OrderedField`. All three
+theorems checked at the first attempt.
+
+**Legibility.** It pays where there are covers and restrictions to hide. 1 is clearly better: the
+steps are the argument, and `⊩-later`, `⟨⟩∘` and both covers are gone. 2 is somewhat better: one named
+step per line instead of nested `from`s, at about the same length. 3 is not better: its proof at elements
+hardly restricts anything, and in the language it is twice as long. There is no reason to migrate
+`Subobject.Lattice`, and it could not be: the language is built on it.
+
+**Missing or clumsy**
+- *Membership in a built subobject.* The language knows `x ∈ⱽ S` for a given `S`, but has no lemmas for
+  `S ∧ₛ T`, `S ∨ₛ T`, `f ^* T` and `∃ₛ f S`. `Membership.agda` states them, eight facts in about 20 lines,
+  each a forcing clause of `Internal.Logic`. They belong in the library if such proofs are written there.
+  With them, each use is a `get` of its own, which is most of the steps of 2 and 3.
+- *Their subobjects must be given:* `get (∈-∨⁻ S T) yz`. Left implicit, `∧ₛ` and `f ^*` unfold to pullbacks
+  and their arguments are not found. `_⨾_` is `opaque`, and `get ⨾-split xz` finds `R` and `S`.
+- *Rewriting along an equation* is `conv (symᵖ fx≐y) fx∈`, with the direction to work out by hand.
+- *From elements to `≅ₛ`* at a product needs a small lemma (`≤-pairs`), as at elements.
+
+**Cost** (`--safe`, 2 GB limit, compacting GC, imports already checked)
+
+| Module | Lines | Time | Resident | Live data |
+|---|---|---|---|---|
+| `Compose` (shared definitions) | 62 | 4.0 s | 0.42 GB | 227 MB |
+| `Membership` | 49 | 4.5 s | 0.43 GB | 230 MB |
+| `RelationsElements` (1, at elements) | 55 | 4.7 s | 0.46 GB | 225 MB |
+| `Relations` (1, 2 and 3, in the language) | 166 | 6.6 s | 0.61 GB | 283 MB |
+
+Most of each time is loading imports.
+
+### Can `fact` keep its proof opaque by itself?
+
+**No, not with `Lemma` as it is. But the proof need not be opaque: it is enough that it is a name.**
+
+*The cost reproduced.* `_scratch/FactCost/`: the facts of `ProductRows` as named lemmas without `opaque`
+(`RowsN`), with the arithmetic written inside `fact` (`RowsI`), and a theorem of one step that uses one
+of them (`UseN`, `UseI`). The last three rows use copies of `ProductDistrib`.
+Most were run once, up to four at a time. Live data (maximum residency) varies by up to about 20% from run
+to run (`UseI`: 1465 to 1729 MB), so only the large differences mean anything.
+
+| Fact's proof | Theorem | Time | Live data |
+|---|---|---|---|
+| a named lemma | one step | 8.4 s (0.9 s the theorem) | 578 MB |
+| written inside `fact` | one step | 17.2 s (9.4 s the theorem) | 1465 MB |
+| an `opaque` named lemma | `ProductDistrib` | 14.1 s | 777 MB |
+| a named lemma, not `opaque` | `ProductDistrib` | 14.0 s | 775 MB |
+| written inside `fact` | `ProductDistrib` | – | over 2 GB |
+
+`ProductLocated` with the `opaque` taken out of `ProductMargins`: 745 MB against 712 MB, no real difference.
+
+*Where the proof is visited.* Importing the fact costs nothing (536 MB either way), and its interface is
+no larger. The time is all in checking the theorem, with only some 2000 comparisons. It goes to Agda's
+syntactic equality test, a shortcut that compares two terms node by node before evaluating them. `get L`
+reads the statement of `L` by unfolding `L`, and `L` unfolds to a term that contains its proof, so the
+terms compared contain the proof too. That last step is inferred; what is measured is that limiting the test
+(`--syntactic-equality=1`) takes the one-step theorem from 1465 to 478 MB. A name stays one node,
+because nothing evaluates it: that is why naming the proof is enough.
+
+*Tried*
+- **`opaque` inside `fact`** (`RowsW`, `UseW`: the soundness proof under an opaque function): 1357 MB, no real
+  difference from `UseI`. As suspected, the function does not unfold, but its argument is still part of the term.
+- **A limit on the test**, `{-# OPTIONS --syntactic-equality=N #-}` in the file with the theorem.
+  `ProductDistrib` with the arithmetic written inside `fact`:
+
+  | N | 1–4 | 5 | 7 | 10 | 14, 20, 100, none |
+  |---|---|---|---|---|---|
+  | | stopped after 50–75 s | 581 MB, 13.2 s | 646 MB, 13.6 s | 574 MB, 14.3 s | over 2 GB |
+
+  With N = 7 the present `Sum`, `SumLaws`, `ProductFacts`, `ProductCut`, `ProductDisjoint`, `ProductLocated`
+  and `ProductDistrib` all pass, at about the same speed and with the same or less live data. Not adopted:
+  it is a setting of each file or of the build, not of the language; the range that works is narrow, and
+  was found by trial for one theorem; and the unit is an internal detail of Agda. It is a good test of
+  whether a slow theorem suffers from this, and a way out for one file. Put it in the file's pragma: on
+  the command line it applies to stdlib and agda-categories too, and rechecks them.
+
+*Why not in `fact`.* `add-below = fact Θ s refl h` has to unfold for its statement to be read, and it then
+contains `h`, whatever `fact` does with it. A function cannot give its argument a name.
+**What might work, not tried:** put the statement in the type, `add-below : Lemma Θ s`, so that `get` reads
+it without unfolding the lemma. That changes the type of every lemma and the API, so it is a redesign.
+It is not worth it for this alone, as naming the proof costs the author one line.

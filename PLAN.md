@@ -451,6 +451,10 @@ Work in progress is M23, making proofs in the internal language easier to write 
   Read `disjointˡ` in `ProductDisjoint` first. The trial in `_scratch/ProductCut/` is deleted.
 - `ProductDistrib` and `ProductLocated` are migrated too. Their arithmetic is in
   `ProductRows` and `ProductMargins`; `above₂` and its dual `below₂` are in `CutFacts`.
+- `ProductCut` no longer has `Box-later`, `Box-resp`, `Below-later`, `Above-later` and `box-at`, which
+  nothing used.
+- The trial in a category with no numbers is in `_scratch/Numberless/`, and the test of what a fact's
+  proof costs in `_scratch/FactCost/`; results in `LogicDSL.md` §17.
 - Checked (2026-12-23): all 303 modules with `--safe` and the 2 GB limit
   (every module except `Everything.agda`, which needs more), and `make layout`.
 
@@ -462,10 +466,8 @@ Work in progress is M23, making proofs in the internal language easier to write 
 - No instance arguments, and no tactics for now. Statements and types are written before proofs.
 - `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
-**Next** (approved 2026-12-23): delete `Box-later`, `Box-resp`, `Below-later`, `Above-later` and
-`box-at` from `ProductCut`; the small trial in a category with no numbers (item 5), with a test of
-whether `fact` can keep its proof opaque by itself. Other files when they are next
-altered.
+**Next**: other files, when they are next altered (item 6). Proposed, not yet approved: move
+`_scratch/Numberless/Membership.agda` into the library when a proof there needs it.
 
 **Checking**
 - `make check` checks everything, one module at a time. `python3 scripts/check-dependents.py
@@ -477,9 +479,12 @@ altered.
 
 **Known traps** (`LogicDSL.md` §§15–16, `Performance.md`)
 - Write `prove Θ statement (λ { x h → … }) qed` with the braces; without them 2 GB run out.
-- Give an arithmetic `fact` one `opaque` lemma, applied to its variables, as its proof. Checking a
-  theorem copies the proofs of the facts it uses: with the arithmetic visible, three-step proofs ran
-  out of 2 GB (`LogicDSL.md` §16).
+- Give an arithmetic `fact` a lemma defined on its own, applied to its variables, as its proof. A
+  theorem that uses the fact walks through whatever is written there: with the arithmetic inside `fact`,
+  three-step proofs ran out of 2 GB. The lemma need not be `opaque`, and `fact` cannot do this for the
+  author (`LogicDSL.md` §17).
+- Agda options for an experiment go in the file's pragma, not on the command line, where they apply to
+  stdlib and agda-categories as well and rewrite their shared interfaces.
 - `qed` is reported as an unsolved constraint while the proof has holes or undetermined terms.
 
 ### 5.0.1 Proposed next (2026-12-22, from `Audit.md`; **not yet approved**)
@@ -1946,16 +1951,20 @@ per premise, separated by `_&_` in the statement, and binds its conclusion taken
 *Next, in order:*
 5. Two trials, since all evidence before them was from sums of cuts.
    *`Properties/ProductCut`:* done, then migrated (item 6).
-   *A small one in a category with no numbers:* to do.
+   *A small one in a category with no numbers:* done on 2026-12-23 (`_scratch/Numberless/`,
+   `LogicDSL.md` §17). Relations, images and a case split; `Proof.Named` worked unchanged. Clearly
+   more legible where covers and restrictions disappear, not for a plain lattice law. Missing:
+   lemmas for membership in `∧ₛ`, `∨ₛ`, `f ^*` and `∃ₛ f`.
 6. *`Properties/ProductCut`:* migrated on 2026-12-23. Inhabited, rounded, disjoint and the common
    point of two intervals are proved in the language; every exported name and type is unchanged
    (compared with the old file by `refl`), and its importers did not change. Times in
-   `LogicDSL.md` §16. Not migrated: `Box-later`, `Box-resp`, `Below-later` and `Above-later`,
-   which moved boxes along maps for `ProductDistrib` and state nothing in the language.
+   `LogicDSL.md` §16.
    *`Properties/ProductDistrib` and `ProductLocated`:* migrated on 2026-12-23.
    Every exported name and type is unchanged (compared by `refl`), and `ProductPoints`, which uses
-   `Inner.aboveL`, did not change. Both check faster than before. Since then nothing outside
-   `ProductCut` uses `Box-later`, `Box-resp`, `Below-later`, `Above-later` or `box-at`.
+   `Inner.aboveL`, did not change. Both check faster than before. `Box-later`, `Box-resp`, `Below-later`,
+   `Above-later` and `box-at`, unused since then, are deleted.
+   *Automatic opaque marking:* tested on 2026-12-23, not possible with `Lemma` as it is, and not
+   needed: a fact's proof has to be a named lemma, not an opaque one (`LogicDSL.md` §17).
    *Still to do, if they read well and stay within budget:* the other `Product*` files, and
    `OrderedField.Rules` and `MaxUpper` to `Proof.Named`, so that there is one style.
 7. Only when a proof needs them: ≤ and negation, rules for induction, ⇒ and ∀.
