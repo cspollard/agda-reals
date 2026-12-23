@@ -450,7 +450,8 @@ Work in progress is M23, making proofs in the internal language easier to write 
 - A proof is migrated when it becomes clearly more legible; length does not decide. More memory
   is acceptable if a readable proof really needs it; the limits of §1a hold otherwise.
 - No instance arguments, and no tactics for now. Statements and types are written before proofs.
-- `_&_` separates premises, `_⟹_` comes before the conclusion.
+- What separates premises must look clearly different from `_⟹_`. `_&_` was picked for that on
+  `m23-nary-get`; the user has not confirmed the symbol.
 
 **For the user to decide**
 - Whether to merge `m23-nary-get`. The user asked for the prototype but has not seen the result.
