@@ -34,6 +34,7 @@ import Categories.Object.Reals.Properties.ProductFacts
 import Categories.Object.Reals.Properties.ProductLaws
 import Categories.Object.Reals.Properties.ProductLocated
 import Categories.Object.Reals.Properties.ProductPoints
+import Categories.Object.Reals.Properties.ProductRows
 import Categories.Object.Reals.Properties.ProductShift
 import Categories.Object.Reals.Properties.RealCuts
 import Categories.Object.Reals.Properties.Sum

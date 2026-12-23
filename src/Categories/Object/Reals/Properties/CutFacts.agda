@@ -47,7 +47,8 @@ private
   module Q = OrderedField Qf
   Qᶜ = Q.Carrier
 
-open import Categories.Object.OrderedField.Named regular extensive Qf using (_<ⱽ_)
+open import Categories.Object.OrderedField.Named regular extensive Qf
+  using (_<ⱽ_; <-trans; <-cotrans)
 
 infix 5.5 _[_,_]
 _[_,_] : ∀ {P} → Sub (P ×ᶜ Qᶜ) → Tmⱽ P → Tmⱽ Qᶜ → Fmⱽ
@@ -93,3 +94,31 @@ module CutFacts {P} {L U : Sub (P ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) wh
   gap = fact (∙ ▹ P ▹ Qᶜ)
     (λ p ε → Q.‵0 <ⱽ ε ⟹ ∃[ a ∶ Qᶜ ] (L [ p , a ] ∧ⱽ U [ p , a Q.‵+ ε ])) refl
     λ p ε 0<ε → Gap-elim L U p ε (locate ic p 0<ε)
+
+  -- L has a member above any two: round a up to r and a′ up to r′, and
+  -- take r′ if a < a′, else r. Dually, U has one below any two.
+  above₂ below₂ : Lemma
+  above₂ = prove (∙ ▹ P ▹ Qᶜ ▹ Qᶜ)
+    (λ p a a′ → L [ p , a ] & L [ p , a′ ] ⟹ ∃[ s ∶ Qᶜ ] ((a <ⱽ s ∧ⱽ a′ <ⱽ s) ∧ⱽ L [ p , s ]))
+    (λ { p a a′ a∈ a′∈ → do
+      (r , a<r , r∈)     ← get roundL a∈
+      (r′ , a′<r′ , r′∈) ← get roundL a′∈
+      side               ← get <-cotrans a<r
+      cases side
+        (λ a<a′ → do
+          a<r′ ← get <-trans a<a′ a′<r′
+          done (r′ , (a<r′ , a′<r′) , r′∈))
+        (λ a′<r → done (r , (a<r , a′<r) , r∈)) })
+    qed
+  below₂ = prove (∙ ▹ P ▹ Qᶜ ▹ Qᶜ)
+    (λ p b b′ → U [ p , b ] & U [ p , b′ ] ⟹ ∃[ s ∶ Qᶜ ] ((s <ⱽ b ∧ⱽ s <ⱽ b′) ∧ⱽ U [ p , s ]))
+    (λ { p b b′ b∈ b′∈ → do
+      (r , r<b , r∈)     ← get roundU b∈
+      (r′ , r′<b′ , r′∈) ← get roundU b′∈
+      side               ← get <-cotrans r<b
+      cases side
+        (λ r<b′ → done (r , (r<b , r<b′) , r∈))
+        (λ b′<b → do
+          r′<b ← get <-trans r′<b′ b′<b
+          done (r′ , (r′<b , r′<b′) , r′∈)) })
+    qed

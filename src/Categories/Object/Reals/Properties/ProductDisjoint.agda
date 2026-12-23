@@ -50,7 +50,7 @@ private
   Qᶜ = Q.Carrier
 
 open import Categories.Object.OrderedField.Named regular extensive Qf
-  using (_<ⱽ_; <-asym; <-trans; <-cotrans)
+  using (_<ⱽ_; <-asym)
 
 ------------------------------------------------------------------------
 -- A common point strictly inside two intervals with ends in a cut
@@ -59,29 +59,13 @@ module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
   private
     module C = CutFacts ic
 
-  -- L has a member above any two: round a up to r and a′ up to r′, and
-  -- take r′ if a < a′, else r
-  above₂ : Lemma
-  above₂ = prove (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ)
-    (λ p a a′ → L [ p , a ] & L [ p , a′ ] ⟹ ∃[ s ∶ Qᶜ ] ((a <ⱽ s ∧ⱽ a′ <ⱽ s) ∧ⱽ L [ p , s ]))
-    (λ { p a a′ a∈ a′∈ → do
-      (r , a<r , r∈)     ← get C.roundL a∈
-      (r′ , a′<r′ , r′∈) ← get C.roundL a′∈
-      side               ← get <-cotrans a<r
-      cases side
-        (λ a<a′ → do
-          a<r′ ← get <-trans a<a′ a′<r′
-          done (r′ , (a<r′ , a′<r′) , r′∈))
-        (λ a′<r → done (r , (a<r , a′<r) , r∈)) })
-    qed
-
-  -- such a member is also below b and b′
+  -- a member of L above a and a′ is also below b and b′
   commonˡ : Lemma
   commonˡ = prove (∙ ▹ Γ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ ▹ Qᶜ)
     (λ p a b a′ b′ → L [ p , a ] ∧ⱽ U [ p , b ] & L [ p , a′ ] ∧ⱽ U [ p , b′ ] ⟹
       ∃[ s ∶ Qᶜ ] ((a <ⱽ s ∧ⱽ s <ⱽ b) ∧ⱽ (a′ <ⱽ s ∧ⱽ s <ⱽ b′)))
     (λ { p a b a′ b′ (a∈ , b∈) (a′∈ , b′∈) → do
-      (s , (a<s , a′<s) , s∈) ← get above₂ a∈ a′∈
+      (s , (a<s , a′<s) , s∈) ← get C.above₂ a∈ a′∈
       s<b                     ← get C.L<U s∈ b∈
       s<b′                    ← get C.L<U s∈ b′∈
       done (s , (a<s , s<b) , (a′<s , s<b′)) })
