@@ -5,20 +5,21 @@ proofs; can a DSL with `do`-notation fix that for users in an arbitrary regular 
 category? **Largely yes for the logic, not by itself for the term equations.** A prototype
 typechecks (`_scratch/LogicDSL/LogicDSL.agda`, `--safe`, under 4 s, no instance arguments).
 
-The prototypes are tracked in git under `_scratch/LogicDSL/`, outside both libraries, so
-`make check` does not cover them. All of them typechecked on 2026-12-22, after the split into
+The prototypes of §§1–14 are tracked in git under `_scratch/LogicDSL/`, outside both libraries, so
+`make check` does not cover them. Later ones are not tracked unless a section says so. All of them typechecked on 2026-12-22, after the split into
 `agda-internal-logic/`.
 
 ```bash
 cd _scratch/LogicDSL && agda +RTS -M2G -RTS -i . -i ../../src LogicDSL.agda
 ```
 
-**Where this stands (2026-12-22).** Both layers are in the library: the `do`-notation of §6
+**Where this stands (2026-12-23).** Both layers are in the library: the `do`-notation of §6
 (`Categories.Internal.Do`) and the proof language of §§7–11 (`Categories.Internal.Proof`, §12).
-For new proofs open `Proof.Named` (§14), the most readable design so far: proofs read step by
+For new proofs open `Proof.Named` (§15; background in §14), the most readable design so far: proofs read step by
 step, with ordinary named variables. It is a front end to the proof language; `Proof.Rules`
 (§§10–13) numbers its variables. Neither makes files shorter. Migrated so far: one proof to
-`Proof.Rules` (§12) and four to `Proof.Named` (§14).
+`Proof.Rules` (§12) and four to `Proof.Named` (§15). The literature behind named variables is in
+`_scratch/LogicDSL/NAMED-BINDERS-PLAN.md`.
 
 §§1–5 are the audit of 2026-12-21, before anything was built; §§6–11 are in the order the work
 was done, so later sections revise earlier verdicts. The prototypes are checked with

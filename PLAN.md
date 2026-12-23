@@ -1,6 +1,6 @@
 # agda-reals: constructive real numbers objects in a category
 
-Plan, started 2026-12-04, last revised 2026-12-22. Targets Agda 2.7.0.1, `standard-library-2.3`, `agda-categories` 0.3.0
+Plan, started 2026-12-04, last revised 2026-12-23. Targets Agda 2.7.0.1, `standard-library-2.3`, `agda-categories` 0.3.0
 (the library versions the project is developed against).
 
 ## 1. Goal
@@ -433,6 +433,40 @@ and no holes.
 | Hygiene, algebra pilot, logic library, proof notation | M19, M21–M23 | done or concluded; M21 is at its decision gate |
 
 Open: internal parity (not scheduled), the M7 `Topos` stretch goal, and the items below.
+
+### 5.0.0 Handoff (2026-12-23): start here
+
+Work in progress is M23, making proofs in the internal language easier to write and read
+(*Next, in order* under M23 below; design and findings in `LogicDSL.md`).
+
+**Where things are**
+- `main`: the proof language `Categories.Internal.Proof.Named` as described in `LogicDSL.md` §15,
+  used by `Reals/Properties/Sum` and `SumLaws`.
+- Branch `m23-nary-get`: the proposed next version of the language, in which `get` takes one
+  argument per premise, with those proofs converted and `ProductCut` ported as a trial. Its own
+  copy of this section, and `LogicDSL.md` §16 there, say what was checked.
+
+**Decided by the user**
+- A proof is migrated when it becomes clearly more legible; length does not decide. More memory
+  is acceptable if a readable proof really needs it; the limits of §1a hold otherwise.
+- No instance arguments, and no tactics for now. Statements and types are written before proofs.
+- `_&_` separates premises, `_⟹_` comes before the conclusion.
+
+**For the user to decide**
+- Whether to merge `m23-nary-get`. The user asked for the prototype but has not seen the result.
+- Whether to migrate `ProductCut`, and then the other files named in M23, item 6.
+
+**Checking**
+- `make check` checks everything, one module at a time. `python3 scripts/check-dependents.py
+  MODULE` checks a module and what imports it, four at a time; with `--all`, every module.
+- A file in `_scratch/DIR` is checked from the repository root with
+  `agda --safe +RTS -M2G -RTS -i src -i agda-internal-logic/src -i _scratch/DIR
+  -l standard-library-2.3 -l agda-categories _scratch/DIR/FILE.agda`.
+- `_scratch/` is git-ignored. Files there that are tracked were added with `git add -f`.
+
+**Known traps** (`LogicDSL.md` §15, `Performance.md`)
+- Write `prove Θ statement (λ { x h → … }) qed` with the braces; without them 2 GB run out.
+- `qed` is reported as an unsolved constraint while the proof has holes or undetermined terms.
 
 ### 5.0.1 Proposed next (2026-12-22, from `Audit.md`; **not yet approved**)
 
