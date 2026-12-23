@@ -1,8 +1,10 @@
 {-# OPTIONS --without-K --safe #-}
 
 ------------------------------------------------------------------------
--- The product of two cuts is inhabited, rounded and disjoint.
--- Locatedness, and the assembled IsCut, are in Properties.ProductLocated.
+-- The product of two cuts is inhabited, rounded and disjoint, proved in
+-- Categories.Internal.Proof.Named and stated at elements; disjointness
+-- is in Properties.ProductDisjoint. Locatedness, and the assembled
+-- IsCut, are in Properties.ProductLocated.
 ------------------------------------------------------------------------
 
 open import Categories.Category.Core using (Category)
@@ -21,112 +23,142 @@ module Categories.Object.Reals.Properties.ProductCut
   where
 
 open import Data.Product.Base using (Σ-syntax; _×_; _,_)
-open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
+open import Function.Bundles using (_⇔_; mk⇔)
 
 open import Categories.Category.Cartesian 𝒞 using (Cartesian)
 open import Categories.Category.BinaryProducts 𝒞 using (module BinaryProducts)
-open import Categories.Object.Initial 𝒞 using (IsInitial)
-
 open import Categories.Internal.Logic regular extensive
-open OF regular extensive using (cartesian; module CommutativeRing; module IsOrderedField)
+  using (Sub; _⊩_; ⊩-resp-≈; ⊩-later; _▸_; Locally; Cover; module Cover; _⊙_)
+open import Categories.Internal.Formula regular extensive using (∙; _▹_)
+open import Categories.Internal.Proof.Named regular extensive
+open OF regular extensive using (cartesian; module OrderedField)
 import Categories.Object.Rationals.Ordered regular extensive pnno as Ordered
 import Categories.Object.Reals.Specification regular extensive pnno as S
-import Categories.Object.Reals.Properties.Cuts regular extensive pnno isRationals as Cuts
 open import Categories.Object.Reals.Properties.Product regular extensive pnno isRationals
-  using (Box; box; Below; Above; MulLₛ; MulUₛ; module Lower; module Upper)
+  using (Box; box; Below; Above; MulLₛ; MulUₛ; module Lower)
+open import Categories.Object.Reals.Properties.CutFacts regular extensive pnno isRationals
+  using (_[_,_]; module CutFacts)
+open import Categories.Object.Reals.Properties.ProductFacts regular extensive pnno isRationals
+open import Categories.Object.Reals.Properties.ProductDisjoint regular extensive pnno isRationals public
+  using (common; clash; disjoint-×)
 
 open Category 𝒞
-open HomReasoning
 open Equiv using (refl)
-open Equivalence using (to)
 open BinaryProducts (Cartesian.products cartesian)
-  using (⟨_,_⟩; ⟨⟩∘; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
-open Cover using (Γ′; cover)
-open BinaryCover using (e₁; e₂)
-open S.IsCut
+  using (⟨_,_⟩; ⟨⟩-cong₂) renaming (_×_ to _×ᶜ_)
+open Cover using (cover)
 
 private
-  module ℚ = CommutativeRing ℚ
-  module ℚo = IsOrderedField (Ordered.isOrderedField isRationals)
   Qf = Ordered.orderedField isRationals
-  Qᶜ = ℚ.Carrier
+  module Q = OrderedField Qf
+  Qᶜ = Q.Carrier
 
-open import Categories.Object.OrderedField.Bounds regular extensive Qf
-  using (lb₂; ub₂; below₄; above₄; interior-lo; interior-hi)
-
-private
-  variable
-    Δ : Obj
+open import Categories.Object.OrderedField.Named regular extensive Qf using (_<ⱽ_)
 
 ------------------------------------------------------------------------
--- A common point strictly inside two intervals with ends in a cut
-
-module _ {Γ} {L U : Sub (Γ ×ᶜ Qᶜ)} (ic : S.IsCut isRationals L U) where
-
-  common : ∀ {D} (h : D ⇒ Γ) {a b a′ b′ : D ⇒ Qᶜ} →
-           ⟨ h , a ⟩ ⊩ L → ⟨ h , b ⟩ ⊩ U → ⟨ h , a′ ⟩ ⊩ L → ⟨ h , b′ ⟩ ⊩ U →
-           (∀ {E} (k : E ⇒ D) (s : E ⇒ Qᶜ) →
-              a ∘ k ℚo.< s → s ℚo.< b ∘ k → a′ ∘ k ℚo.< s → s ℚo.< b′ ∘ k → IsInitial E) →
-           IsInitial D
-  common {D} h {a} {b} {a′} {b′} la ub la′ ub′ κ = go₁ (to (roundedL ic h a) la)
-    where
-    go₁ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (a ∘ k ℚo.< r × ⟨ h ∘ k , r ⟩ ⊩ L)) → IsInitial D
-    go₁ (c₁ ▸ (r , a<r , lr)) =
-      initial-local c₁ (go₂ (to (roundedL ic (h ∘ C₁) (a′ ∘ C₁)) (⊩-later {φ = L} C₁ la′)))
-      where
-      C₁ : Γ′ c₁ ⇒ D
-      C₁ = cover c₁
-      go₂ : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] ((a′ ∘ C₁) ∘ k ℚo.< r × ⟨ (h ∘ C₁) ∘ k , r ⟩ ⊩ L)) → IsInitial (Γ′ c₁)
-      go₂ (c₂ ▸ (r′ , a′<r′ , lr′)) =
-        initial-local c₂ (go₃ (ℚo.<-cotrans (ℚo.<-stable C₂ a<r) ((a′ ∘ C₁) ∘ C₂)))
-        where
-        C₂ : Γ′ c₂ ⇒ Γ′ c₁
-        C₂ = cover c₂
-        E₂ = Γ′ c₂
-        α : ∀ {X Y} (x : D ⇒ Y) (e : X ⇒ E₂) → ((x ∘ C₁) ∘ C₂) ∘ e ≈ x ∘ (C₁ ∘ (C₂ ∘ e))
-        α x e = assoc ○ assoc
-        atU : ∀ {X} (e : X ⇒ E₂) {y : D ⇒ Qᶜ} → ⟨ h , y ⟩ ⊩ U →
-              ⟨ ((h ∘ C₁) ∘ C₂) ∘ e , y ∘ (C₁ ∘ (C₂ ∘ e)) ⟩ ⊩ U
-        atU e u = ⊩-resp-≈ {φ = U} (⟨⟩-cong₂ (⟺ (α h e)) refl) (⊩-later {φ = U} (C₁ ∘ (C₂ ∘ e)) u)
-        rs : ∀ {X} (e : X ⇒ E₂) {x : D ⇒ Qᶜ} {y} → ((x ∘ C₁) ∘ C₂) ∘ e ℚo.< y → x ∘ (C₁ ∘ (C₂ ∘ e)) ℚo.< y
-        rs e {x} = ℚo.<-resp-≈ (α x e) refl
-        go₃ : Σ[ bc ∈ BinaryCover E₂ ]
-                (((a ∘ C₁) ∘ C₂) ∘ e₁ bc ℚo.< ((a′ ∘ C₁) ∘ C₂) ∘ e₁ bc ×
-                 ((a′ ∘ C₁) ∘ C₂) ∘ e₂ bc ℚo.< (r ∘ C₂) ∘ e₂ bc) → IsInitial E₂
-        go₃ (bc , aa′ , a′r) = initial-glue bc
-          (κ (C₁ ∘ (C₂ ∘ E₁)) (r′ ∘ E₁)
-             (rs E₁ (ℚo.<-trans aa′ (ℚo.<-stable E₁ a′<r′)))
-             (Cuts.L<U ic _ lr′₁ (atU E₁ ub))
-             (rs E₁ (ℚo.<-stable E₁ a′<r′))
-             (Cuts.L<U ic _ lr′₁ (atU E₁ ub′)))
-          (κ (C₁ ∘ (C₂ ∘ E₂′)) ((r ∘ C₂) ∘ E₂′)
-             (rs E₂′ (ℚo.<-stable E₂′ (ℚo.<-stable C₂ a<r)))
-             (Cuts.L<U ic _ lr₂ (atU E₂′ ub))
-             (rs E₂′ a′r)
-             (Cuts.L<U ic _ lr₂ (atU E₂′ ub′)))
-          where
-          E₁ : BinaryCover.Γ₁ bc ⇒ E₂
-          E₁ = e₁ bc
-          E₂′ : BinaryCover.Γ₂ bc ⇒ E₂
-          E₂′ = e₂ bc
-          lr′₁ : ⟨ ((h ∘ C₁) ∘ C₂) ∘ E₁ , r′ ∘ E₁ ⟩ ⊩ L
-          lr′₁ = ⊩-later {φ = L} E₁ lr′
-          lr₂ : ⟨ ((h ∘ C₁) ∘ C₂) ∘ E₂′ , (r ∘ C₂) ∘ E₂′ ⟩ ⊩ L
-          lr₂ = ⊩-later {φ = L} E₂′ (⊩-later {φ = L} C₂ lr)
-
-------------------------------------------------------------------------
--- Inhabited, rounded, disjoint
+-- The product
 
 module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
   (ic₁ : S.IsCut isRationals L₁ U₁) (ic₂ : S.IsCut isRationals L₂ U₂) where
+  private
+    L U : Sub (Γ ×ᶜ Qᶜ)
+    L = MulLₛ L₁ U₁ L₂ U₂
+    U = MulUₛ L₁ U₁ L₂ U₂
+    module P = ProductFacts L₁ U₁ L₂ U₂
+    module C₁ = CutFacts ic₁
+    module C₂ = CutFacts ic₂
+
+  --------------------------------------------------------------------
+  -- Inhabited: take the ends of any box
+
+  inhabitedLˡ inhabitedUˡ : Lemma
+  inhabitedLˡ = prove (∙ ▹ Γ) (λ p → ⊤ⱽ ⟹ ∃[ q ∶ Qᶜ ] L [ p , q ])
+    (λ { p → do
+      (a , a∈)    ← get C₁.inhabitedL
+      (b , b∈)    ← get C₁.inhabitedU
+      (c , c∈)    ← get C₂.inhabitedL
+      (d , d∈)    ← get C₂.inhabitedU
+      (q , below) ← get below-all
+      q∈          ← get P.joinL ((a∈ , b∈) , (c∈ , d∈)) below
+      done (q , q∈) })
+    qed
+  inhabitedUˡ = prove (∙ ▹ Γ) (λ p → ⊤ⱽ ⟹ ∃[ q ∶ Qᶜ ] U [ p , q ])
+    (λ { p → do
+      (a , a∈)    ← get C₁.inhabitedL
+      (b , b∈)    ← get C₁.inhabitedU
+      (c , c∈)    ← get C₂.inhabitedL
+      (d , d∈)    ← get C₂.inhabitedU
+      (q , above) ← get above-all
+      q∈          ← get P.joinU ((a∈ , b∈) , (c∈ , d∈)) above
+      done (q , q∈) })
+    qed
+
+  --------------------------------------------------------------------
+  -- Rounded: the same box serves a slightly larger (smaller) rational
+
+  roundL⇒ roundL⇐ roundU⇒ roundU⇐ : Lemma
+  roundL⇒ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → L [ p , q ] ⟹ ∃[ r ∶ Qᶜ ] (q <ⱽ r ∧ⱽ L [ p , r ]))
+    (λ { p q q∈ → do
+      (w , ends , below)  ← get P.splitL q∈
+      (r , q<r , r-below) ← get below₄ below
+      r∈                  ← get P.joinL ends r-below
+      done (r , q<r , r∈) })
+    qed
+  roundL⇐ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → ∃[ r ∶ Qᶜ ] (q <ⱽ r ∧ⱽ L [ p , r ]) ⟹ L [ p , q ])
+    (λ { p q (r , q<r , r∈) → do
+      (w , ends , r-below) ← get P.splitL r∈
+      q-below              ← get below-down q<r r-below
+      q∈                   ← get P.joinL ends q-below
+      done q∈ })
+    qed
+  roundU⇒ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → U [ p , q ] ⟹ ∃[ r ∶ Qᶜ ] (r <ⱽ q ∧ⱽ U [ p , r ]))
+    (λ { p q q∈ → do
+      (w , ends , above)  ← get P.splitU q∈
+      (r , r-above , r<q) ← get above₄ above
+      r∈                  ← get P.joinU ends r-above
+      done (r , r<q , r∈) })
+    qed
+  roundU⇐ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → ∃[ r ∶ Qᶜ ] (r <ⱽ q ∧ⱽ U [ p , r ]) ⟹ U [ p , q ])
+    (λ { p q (r , r<q , r∈) → do
+      (w , ends , r-above) ← get P.splitU r∈
+      q-above              ← get above-up r<q r-above
+      q∈                   ← get P.joinU ends q-above
+      done q∈ })
+    qed
+
+  --------------------------------------------------------------------
+  -- At elements
 
   private
-    module Lo = Lower L₁ U₁ L₂ U₂
-    module Up = Upper L₁ U₁ L₂ U₂
+    -- the parameter at which a theorem in the context Γ is read is id
+    unit : ∀ {φ : Sub (Γ ×ᶜ Qᶜ)} →
+           Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ id ∘ k , q ⟩ ⊩ φ) →
+           Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ φ)
+    unit {φ} (c ▸ (q , q∈)) = c ▸ (q , ⊩-resp-≈ {φ = φ} (⟨⟩-cong₂ identityˡ Equiv.refl) q∈)
+
+  inhabited-× : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
+  inhabited-× = unit {φ = L} (at-elements inhabitedLˡ id _)
+
+  inhabited-×U : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
+  inhabited-×U = unit {φ = U} (at-elements inhabitedUˡ id _)
+
+  roundedL-× : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) →
+               ⟨ g , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂ ⇔
+               Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k Q.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂))
+  roundedL-× g q = mk⇔ (at-elements roundL⇒ g q) (at-elements roundL⇐ g q)
+
+  roundedU-× : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) →
+               ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂ ⇔
+               Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r Q.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
+  roundedU-× g q = mk⇔ (at-elements roundU⇒ g q) (at-elements roundU⇐ g q)
+
+  --------------------------------------------------------------------
+  -- Boxes and their corners at later stages
+
+  private
     Bx : ∀ {D} → D ⇒ Γ → Set _
     Bx = Box L₁ U₁ L₂ U₂
 
-  -- Boxes and their corners at later stages
   Box-later : ∀ {D E} {g : D ⇒ Γ} (k : E ⇒ D) → Bx g → Bx (g ∘ k)
   Box-later k (box a b c d a∈ b∈ c∈ d∈) =
     box (a ∘ k) (b ∘ k) (c ∘ k) (d ∘ k)
@@ -140,10 +172,10 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
       (⊩-resp-≈ {φ = L₂} (⟨⟩-cong₂ eq refl) c∈) (⊩-resp-≈ {φ = U₂} (⟨⟩-cong₂ eq refl) d∈)
 
   private
-    st : ∀ {D E} (k : E ⇒ D) {x y z : D ⇒ Qᶜ} → x ℚo.< y ℚ.· z → x ∘ k ℚo.< (y ∘ k) ℚ.· (z ∘ k)
-    st k {x} {y} {z} p = ℚo.<-resp-≈ refl (ℚ.∘-· y z k) (ℚo.<-stable k p)
-    st′ : ∀ {D E} (k : E ⇒ D) {x y z : D ⇒ Qᶜ} → y ℚ.· z ℚo.< x → (y ∘ k) ℚ.· (z ∘ k) ℚo.< x ∘ k
-    st′ k {x} {y} {z} p = ℚo.<-resp-≈ (ℚ.∘-· y z k) refl (ℚo.<-stable k p)
+    st : ∀ {D E} (k : E ⇒ D) {x y z : D ⇒ Qᶜ} → x Q.< y Q.· z → x ∘ k Q.< (y ∘ k) Q.· (z ∘ k)
+    st k {x} {y} {z} p = Q.<-resp-≈ refl (Q.∘-· y z k) (Q.<-stable k p)
+    st′ : ∀ {D E} (k : E ⇒ D) {x y z : D ⇒ Qᶜ} → y Q.· z Q.< x → (y ∘ k) Q.· (z ∘ k) Q.< x ∘ k
+    st′ k {x} {y} {z} p = Q.<-resp-≈ (Q.∘-· y z k) refl (Q.<-stable k p)
 
   Below-later : ∀ {D E} {g : D ⇒ Γ} (k : E ⇒ D) {q : D ⇒ Qᶜ} (B : Bx g) →
                 Below q B → Below (q ∘ k) (Box-later k B)
@@ -153,188 +185,9 @@ module _ {Γ} {L₁ U₁ L₂ U₂ : Sub (Γ ×ᶜ Qᶜ)}
                 Above q B → Above (q ∘ k) (Box-later k B)
   Above-later k B ((p₁ , p₂) , (p₃ , p₄)) = (st′ k p₁ , st′ k p₂) , (st′ k p₃ , st′ k p₄)
 
-  -- Some box, locally
+  -- some box, locally: a member of the product has one
   box-at : ∀ {D} (g : D ⇒ Γ) → Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-  box-at {D} g = go₁ (Cuts.inhabited-at (inhabitedL ic₁) g)
-    where
-    go₁ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ g ∘ k , q ⟩ ⊩ L₁) → Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-    go₁ (d₁ ▸ (a , a∈)) = go₂ (Cuts.inhabited-at (inhabitedU ic₁) (g ∘ C₁))
-      where
-      C₁ = cover d₁
-      go₂ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ (g ∘ C₁) ∘ k , q ⟩ ⊩ U₁) →
-            Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-      go₂ (d₂ ▸ (b , b∈)) = go₃ (Cuts.inhabited-at (inhabitedL ic₂) ((g ∘ C₁) ∘ C₂))
-        where
-        C₂ = cover d₂
-        go₃ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ ((g ∘ C₁) ∘ C₂) ∘ k , q ⟩ ⊩ L₂) →
-              Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-        go₃ (d₃ ▸ (c , c∈)) = go₄ (Cuts.inhabited-at (inhabitedU ic₂) (((g ∘ C₁) ∘ C₂) ∘ C₃))
-          where
-          C₃ = cover d₃
-          go₄ : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ (((g ∘ C₁) ∘ C₂) ∘ C₃) ∘ k , q ⟩ ⊩ U₂) →
-                Σ[ c ∈ Cover D ] Bx (g ∘ cover c)
-          go₄ (d₄ ▸ (dd , d∈)) =
-              d₁ ⊙ (d₂ ⊙ (d₃ ⊙ d₄))
-            , Box-resp (assoc ○ assoc ○ assoc)
-                (box (((a ∘ C₂) ∘ C₃) ∘ C₄) ((b ∘ C₃) ∘ C₄) (c ∘ C₄) dd
-                  (⊩-later {φ = L₁} C₄ (⊩-later {φ = L₁} C₃ (⊩-later {φ = L₁} C₂ a∈)))
-                  (⊩-later {φ = U₁} C₄ (⊩-later {φ = U₁} C₃ b∈))
-                  (⊩-later {φ = L₂} C₄ c∈)
-                  d∈)
-            where
-            C₄ = cover d₄
-
-  -- Four lower (upper) bounds
-  private
-    lb₄ : ∀ {D} (p₁ p₂ p₃ p₄ : D ⇒ Qᶜ) →
-          Σ[ q ∈ D ⇒ Qᶜ ] ((q ℚo.< p₁ × q ℚo.< p₂) × (q ℚo.< p₃ × q ℚo.< p₄))
-    lb₄ {D} p₁ p₂ p₃ p₄ = go (lb₂ p₁ p₂) (lb₂ p₃ p₄)
-      where
-      go : Σ[ m ∈ D ⇒ Qᶜ ] (m ℚo.< p₁ × m ℚo.< p₂) → Σ[ m ∈ D ⇒ Qᶜ ] (m ℚo.< p₃ × m ℚo.< p₄) →
-           Σ[ q ∈ D ⇒ Qᶜ ] ((q ℚo.< p₁ × q ℚo.< p₂) × (q ℚo.< p₃ × q ℚo.< p₄))
-      go (m , m₁ , m₂) (n , n₃ , n₄) = go′ (lb₂ m n)
-        where
-        go′ : Σ[ q ∈ D ⇒ Qᶜ ] (q ℚo.< m × q ℚo.< n) →
-              Σ[ q ∈ D ⇒ Qᶜ ] ((q ℚo.< p₁ × q ℚo.< p₂) × (q ℚo.< p₃ × q ℚo.< p₄))
-        go′ (q , qm , qn) = q , (ℚo.<-trans qm m₁ , ℚo.<-trans qm m₂) , (ℚo.<-trans qn n₃ , ℚo.<-trans qn n₄)
-
-    ub₄ : ∀ {D} (p₁ p₂ p₃ p₄ : D ⇒ Qᶜ) →
-          Σ[ q ∈ D ⇒ Qᶜ ] ((p₁ ℚo.< q × p₂ ℚo.< q) × (p₃ ℚo.< q × p₄ ℚo.< q))
-    ub₄ {D} p₁ p₂ p₃ p₄ = go (ub₂ p₁ p₂) (ub₂ p₃ p₄)
-      where
-      go : Σ[ m ∈ D ⇒ Qᶜ ] (p₁ ℚo.< m × p₂ ℚo.< m) → Σ[ m ∈ D ⇒ Qᶜ ] (p₃ ℚo.< m × p₄ ℚo.< m) →
-           Σ[ q ∈ D ⇒ Qᶜ ] ((p₁ ℚo.< q × p₂ ℚo.< q) × (p₃ ℚo.< q × p₄ ℚo.< q))
-      go (m , m₁ , m₂) (n , n₃ , n₄) = go′ (ub₂ m n)
-        where
-        go′ : Σ[ q ∈ D ⇒ Qᶜ ] (m ℚo.< q × n ℚo.< q) →
-              Σ[ q ∈ D ⇒ Qᶜ ] ((p₁ ℚo.< q × p₂ ℚo.< q) × (p₃ ℚo.< q × p₄ ℚo.< q))
-        go′ (q , mq , nq) = q , (ℚo.<-trans m₁ mq , ℚo.<-trans m₂ mq) , (ℚo.<-trans n₃ nq , ℚo.<-trans n₄ nq)
-
-  inhabited-× : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
-  inhabited-× = go (box-at id)
-    where
-    go : Σ[ c ∈ Cover Γ ] Bx (id ∘ cover c) →
-         Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
-    go (c , B@(box a b cc d _ _ _ _)) = go′ (lb₄ (a ℚ.· cc) (a ℚ.· d) (b ℚ.· cc) (b ℚ.· d))
-      where
-      go′ : Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ((q ℚo.< a ℚ.· cc × q ℚo.< a ℚ.· d) × (q ℚo.< b ℚ.· cc × q ℚo.< b ℚ.· d)) →
-            Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)
-      go′ (q , cs) = c ▸ (q , ⊩-resp-≈ {φ = MulLₛ L₁ U₁ L₂ U₂} (⟨⟩-cong₂ identityˡ refl)
-                               (Lo.Mul-intro (id ∘ cover c) q B cs))
-
-  inhabited-×U : Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
-  inhabited-×U = go (box-at id)
-    where
-    go : Σ[ c ∈ Cover Γ ] Bx (id ∘ cover c) →
-         Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
-    go (c , B@(box a b cc d _ _ _ _)) = go′ (ub₄ (a ℚ.· cc) (a ℚ.· d) (b ℚ.· cc) (b ℚ.· d))
-      where
-      go′ : Σ[ q ∈ Γ′ c ⇒ Qᶜ ] ((a ℚ.· cc ℚo.< q × a ℚ.· d ℚo.< q) × (b ℚ.· cc ℚo.< q × b ℚ.· d ℚo.< q)) →
-            Locally (λ k → Σ[ q ∈ _ ⇒ Qᶜ ] ⟨ k , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)
-      go′ (q , cs) = c ▸ (q , ⊩-resp-≈ {φ = MulUₛ L₁ U₁ L₂ U₂} (⟨⟩-cong₂ identityˡ refl)
-                               (Up.Mul-intro (id ∘ cover c) q B cs))
-
-  -- Rounded
-  private
-    re : ∀ {D} {g : D ⇒ Γ} {q : D ⇒ Qᶜ} (c : Cover D) (c′ : Cover (Γ′ c)) →
-         ⟨ (g ∘ cover c) ∘ cover c′ , (q ∘ cover c) ∘ cover c′ ⟩ ≈ ⟨ g , q ⟩ ∘ cover (c ⊙ c′)
-    re c c′ = ⟨⟩-cong₂ assoc assoc ○ ⟺ ⟨⟩∘
-
-  roundedL-× : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) →
-               ⟨ g , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂ ⇔
-               Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂))
-  roundedL-× {D} g q = mk⇔ (λ m → there (Lo.Mul-elim g q m)) back
-    where
-    there : Σ[ c ∈ Cover D ] Σ[ B ∈ Bx (g ∘ cover c) ] Below (q ∘ cover c) B →
-            Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂))
-    there (c , B , ((p₁ , p₂) , (p₃ , p₄))) = go (below₄ p₁ p₂ p₃ p₄)
-      where
-      go : Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (q ∘ cover c ℚo.< r × Below r B) →
-           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂))
-      go (r , qr , cs) = c ▸ (r , qr , Lo.Mul-intro (g ∘ cover c) r B cs)
-    back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (q ∘ k ℚo.< r × ⟨ g ∘ k , r ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂)) →
-           ⟨ g , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂
-    back (c ▸ (r , qr , m)) = go (Lo.Mul-elim (g ∘ cover c) r m)
-      where
-      go : Σ[ c′ ∈ Cover (Γ′ c) ] Σ[ B ∈ Bx ((g ∘ cover c) ∘ cover c′) ] Below (r ∘ cover c′) B →
-           ⟨ g , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂
-      go (c′ , B , ((p₁ , p₂) , (p₃ , p₄))) =
-        ⊩-local {a = ⟨ g , q ⟩} {φ = MulLₛ L₁ U₁ L₂ U₂} (c ⊙ c′)
-          (⊩-resp-≈ {φ = MulLₛ L₁ U₁ L₂ U₂} (re c c′)
-            (Lo.Mul-intro ((g ∘ cover c) ∘ cover c′) ((q ∘ cover c) ∘ cover c′) B
-              ((t p₁ , t p₂) , (t p₃ , t p₄))))
-        where
-        t : ∀ {y} → r ∘ cover c′ ℚo.< y → (q ∘ cover c) ∘ cover c′ ℚo.< y
-        t = ℚo.<-trans (ℚo.<-stable (cover c′) qr)
-
-  roundedU-× : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) →
-               ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂ ⇔
-               Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
-  roundedU-× {D} g q = mk⇔ (λ m → there (Up.Mul-elim g q m)) back
-    where
-    there : Σ[ c ∈ Cover D ] Σ[ B ∈ Bx (g ∘ cover c) ] Above (q ∘ cover c) B →
-            Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
-    there (c , B , ((p₁ , p₂) , (p₃ , p₄))) = go (above₄ p₁ p₂ p₃ p₄)
-      where
-      go : Σ[ r ∈ Γ′ c ⇒ Qᶜ ] (Above r B × r ℚo.< q ∘ cover c) →
-           Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂))
-      go (r , cs , rq) = c ▸ (r , rq , Up.Mul-intro (g ∘ cover c) r B cs)
-    back : Locally (λ k → Σ[ r ∈ _ ⇒ Qᶜ ] (r ℚo.< q ∘ k × ⟨ g ∘ k , r ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂)) →
-           ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂
-    back (c ▸ (r , rq , m)) = go (Up.Mul-elim (g ∘ cover c) r m)
-      where
-      go : Σ[ c′ ∈ Cover (Γ′ c) ] Σ[ B ∈ Bx ((g ∘ cover c) ∘ cover c′) ] Above (r ∘ cover c′) B →
-           ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂
-      go (c′ , B , ((p₁ , p₂) , (p₃ , p₄))) =
-        ⊩-local {a = ⟨ g , q ⟩} {φ = MulUₛ L₁ U₁ L₂ U₂} (c ⊙ c′)
-          (⊩-resp-≈ {φ = MulUₛ L₁ U₁ L₂ U₂} (re c c′)
-            (Up.Mul-intro ((g ∘ cover c) ∘ cover c′) ((q ∘ cover c) ∘ cover c′) B
-              ((t p₁ , t p₂) , (t p₃ , t p₄))))
-        where
-        t : ∀ {y} → y ℚo.< r ∘ cover c′ → y ℚo.< (q ∘ cover c) ∘ cover c′
-        t p = ℚo.<-trans p (ℚo.<-stable (cover c′) rq)
-
-  -- Disjoint: two boxes, one with q below its corners and one with q
-  -- above, share an interior point (s , t), where q < st < q.
-  clash : ∀ {D} {h : D ⇒ Γ} {q : D ⇒ Qᶜ} (B B′ : Bx h) → Below q B → Above q B′ → IsInitial D
-  clash {D} {h} {q} B@(box a b c d a∈ b∈ c∈ d∈) B′@(box a′ b′ c′ d′ a′∈ b′∈ c′∈ d′∈) lo hi =
-    common ic₁ h a∈ b∈ a′∈ b′∈ κ₁
-    where
-    κ₁ : ∀ {E} (k : E ⇒ D) (s : E ⇒ Qᶜ) →
-         a ∘ k ℚo.< s → s ℚo.< b ∘ k → a′ ∘ k ℚo.< s → s ℚo.< b′ ∘ k → IsInitial E
-    κ₁ k s as sb a′s sb′ =
-      common ic₂ (h ∘ k) (⊩-later {φ = L₂} k c∈) (⊩-later {φ = U₂} k d∈)
-                         (⊩-later {φ = L₂} k c′∈) (⊩-later {φ = U₂} k d′∈) κ₂
-      where
-      κ₂ : ∀ {F} (k′ : F ⇒ _) (t : F ⇒ Qᶜ) →
-           (c ∘ k) ∘ k′ ℚo.< t → t ℚo.< (d ∘ k) ∘ k′ → (c′ ∘ k) ∘ k′ ℚo.< t → t ℚo.< (d′ ∘ k) ∘ k′ →
-           IsInitial F
-      κ₂ k′ t ct td c′t td′ = ℚo.<-asym
-        (interior-lo (S as) (S sb) ct td p₁ p₂ p₃ p₄)
-        (interior-hi (S a′s) (S sb′) c′t td′ p′₁ p′₂ p′₃ p′₄)
-        where
-        S : ∀ {x y} → x ℚo.< y → x ∘ k′ ℚo.< y ∘ k′
-        S = ℚo.<-stable k′
-        lo₂ = Below-later k′ (Box-later k B) (Below-later k B lo)
-        hi₂ = Above-later k′ (Box-later k B′) (Above-later k B′ hi)
-        p₁ = lo₂ .Data.Product.Base.proj₁ .Data.Product.Base.proj₁
-        p₂ = lo₂ .Data.Product.Base.proj₁ .Data.Product.Base.proj₂
-        p₃ = lo₂ .Data.Product.Base.proj₂ .Data.Product.Base.proj₁
-        p₄ = lo₂ .Data.Product.Base.proj₂ .Data.Product.Base.proj₂
-        p′₁ = hi₂ .Data.Product.Base.proj₁ .Data.Product.Base.proj₁
-        p′₂ = hi₂ .Data.Product.Base.proj₁ .Data.Product.Base.proj₂
-        p′₃ = hi₂ .Data.Product.Base.proj₂ .Data.Product.Base.proj₁
-        p′₄ = hi₂ .Data.Product.Base.proj₂ .Data.Product.Base.proj₂
-
-  disjoint-× : ∀ {D} (g : D ⇒ Γ) (q : D ⇒ Qᶜ) →
-               ⟨ g , q ⟩ ⊩ MulLₛ L₁ U₁ L₂ U₂ → ⟨ g , q ⟩ ⊩ MulUₛ L₁ U₁ L₂ U₂ → IsInitial D
-  disjoint-× {D} g q l u = go (Lo.Mul-elim g q l)
-    where
-    go : Σ[ c ∈ Cover D ] Σ[ B ∈ Bx (g ∘ cover c) ] Below (q ∘ cover c) B → IsInitial D
-    go (c , B , lo) = initial-local c (go′ (Up.Mul-elim (g ∘ cover c) (q ∘ cover c)
-                        (⊩-later {φ = MulUₛ L₁ U₁ L₂ U₂} (cover c) u)))
-      where
-      go′ : Σ[ c′ ∈ Cover (Γ′ c) ] Σ[ B′ ∈ Bx ((g ∘ cover c) ∘ cover c′) ] Above ((q ∘ cover c) ∘ cover c′) B′ →
-            IsInitial (Γ′ c)
-      go′ (c′ , B′ , hi) = initial-local c′
-        (clash (Box-later (cover c′) B) B′ (Below-later (cover c′) B lo) hi)
+  box-at g =
+    let c ▸ (q , q∈) = at-elements inhabitedLˡ g _
+        c′ , B , _   = Lower.Mul-elim L₁ U₁ L₂ U₂ (g ∘ cover c) q q∈
+    in c ⊙ c′ , Box-resp assoc B

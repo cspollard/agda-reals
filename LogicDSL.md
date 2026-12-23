@@ -658,8 +658,9 @@ disjointˡ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p q → L [ p , q ] & U [ p , q ] �
   exists only on a cover.
 
 **Used in** `CutFacts`, `OrderedField.Named`, `Sum` and `SumLaws` (exported statements unchanged),
-and in a trial port of `Properties/ProductCut` in `_scratch/ProductCut/`, tracked in git.
-`ProductExportsCheck` there proves by `refl` that its exports have the library's types.
+and in `Properties/ProductCut`, migrated from a trial port on 2026-12-23. Its lemmas about corners and
+boxes are in `ProductFacts`, disjointness is in `ProductDisjoint`. All twelve exports have the types
+they had, checked by `refl` against the old file.
 
 **Cost** (`--safe`, 2 GB limit, one module at a time; before: §15's language)
 
@@ -667,23 +668,33 @@ and in a trial port of `Properties/ProductCut` in `_scratch/ProductCut/`, tracke
 |---|---|---|
 | `Sum` | 10.3 s, 1.33 GB | 10.0 s, 1.32 GB |
 | `SumLaws` | 8.9 s, 1.14 GB | 8.7 s, 1.30 GB |
-| trial: `ProductFacts` | 8.0 s, 1.26 GB | 9.0 s, 1.42 GB |
-| trial: `ProductSplit` | 8.9 s, 1.29 GB | 9.3 s, 1.37 GB |
-| trial: `ProductCutNamed` | 8.7 s, 1.29 GB | 11.0 s, 1.39 GB |
-| trial: `ProductDisjoint` | 8.5 s, 1.53 GB | 9.4 s, 1.69 GB |
 
-`ProductFacts` and `ProductCutNamed` also took over work from a module that is gone (7.7 s, 1.12 GB), so
-their rows do not compare the language alone.
+`ProductCut` before and after (`scripts/time-modules.py`: `--safe`, 2 GB limit, compacting GC):
 
-The cause of the higher memory was not looked for. The trial is longer than the library's file
-(340 lines), mostly because each module repeats its imports and restates facts as lemmas.
+| Module | Lines | Time | Memory |
+|---|---|---|---|
+| before: `ProductCut` | 340 | 12.3 s | 1.15 GB |
+| `ProductFacts` | 218 | 15.1 s | 1.42 GB |
+| `ProductDisjoint` | 133 | 10.4 s | 1.31 GB |
+| `ProductCut` | 193 | 10.8 s | 1.38 GB |
+| `OrderedField.Named` (three facts added) | 64 | 5.2 s | 0.70 GB |
+
+The migrated files are longer in total and take about three times as long, because each module
+repeats its imports and `ProductFacts` states the facts about corners and boxes as lemmas. The
+common point of two intervals took about 50 lines, mostly covers and restriction, and takes under 40
+with its statement at elements.
 
 **Mistakes.** Wrong evidence is reported at the argument. With one argument too few, the message
 names the missing premise. With one too many it is obscure: `Pf _G !=< (_A → Pf G) → Pf G`. A
 hole shows its goal, now as `Ev (r <ⱽ q)`.
 
+**Terms by position are gone** from `ProductCut`. All that the trial gave (`get lb₄ {a} {b} {c} {d}`,
+`get lower₂ {m} {n}`, `get C₁.inhabitedL {p}`, `get <-cotrans {a′} a<r`) can be dropped: later lines
+of the proof determine them. So leave terms out first, and give one only when `qed` waits for it.
+`roundL⇐` and `roundU⇐` no longer use `<-trans` four times: `below-down` and `above-up` move
+all four corner inequalities along an inequality.
+
 **Still clumsy**
-- Terms that no premise determines are given by position: `get lb₄ {a} {b} {c} {d}`,
-  `get lower₂ {m} {n}`, `get C₁.inhabitedL {p}`. Not tried: which of them can be dropped.
-- `roundL⇐` and `roundU⇐` use `<-trans` four times each. A fact that moves `Belowⱽ` and `Aboveⱽ`
-  along an inequality would shorten both.
+- The box of a member is one witness `w : Q⁴` with its ends read off by projections, so `splitL` and
+  `splitU` each repackage the box that `Mul-elim` gives. Not tried: four separate witnesses.
+- Each lower fact has an upper twin with the same proof (`below-down`, `above-up`; `roundL⇐`, `roundU⇐`).

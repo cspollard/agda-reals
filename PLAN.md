@@ -278,6 +278,8 @@ src/
     Properties/SumLaws.agda            -- identity, inverse, associativity of cut sums
     Construction/Dedekind/Group.agda   -- M7: additive group laws of ℝᴰ; + preserves <
     Properties/Product.agda            -- the product formula (boxes and their four corners)
+    Properties/ProductFacts.agda       -- M23: corners and boxes of the product as lemmas for Proof.Named
+    Properties/ProductDisjoint.agda    -- the product is disjoint (re-exported by ProductCut)
     Properties/ProductCut.agda         -- the product is inhabited, rounded, disjoint
     Properties/ProductLocated.agda     -- ... and located (IsCut-·)
     Properties/ProductShift.agda       -- the product along maps, congruence, commutativity
@@ -443,10 +445,11 @@ Work in progress is M23, making proofs in the internal language easier to write 
 - Everything is on `main`. In the proof language `Categories.Internal.Proof.Named`, `get` takes one
   argument per premise (`LogicDSL.md` §16). `Reals/Properties/Sum`, `SumLaws` and the facts they
   use are written in it.
-- `_scratch/ProductCut/` holds `Properties/ProductCut` ported as a trial; the library's file is
-  unchanged. Read `disjointˡ` in `ProductDisjoint.agda` first.
-- Checked (2026-12-23): all 299 modules with `--safe` and the 2 GB limit
-  (every module except `Everything.agda`, which needs more), `make layout`, and the trial files.
+- `Reals/Properties/ProductCut` is migrated too, with `ProductFacts` and `ProductDisjoint`, on the
+  branch `claude/m23-productcut-1c56e3`, not merged: the user reviews first. Read `disjointˡ` in
+  `ProductDisjoint` first. The trial in `_scratch/ProductCut/` is deleted.
+- Checked on that branch (2026-12-23): all 301 modules with `--safe` and the 2 GB limit
+  (every module except `Everything.agda`, which needs more), and `make layout`.
 
 **Decided by the user**
 - A proof is migrated when it becomes clearly more legible; length does not decide. More memory
@@ -454,7 +457,8 @@ Work in progress is M23, making proofs in the internal language easier to write 
 - No instance arguments, and no tactics for now. Statements and types are written before proofs.
 - `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
-**Next:** migrate `ProductCut` from the trial (M23, item 6).
+**Next:** the small trial in a category with no numbers (M23, item 5), then the other `Product*`
+files (item 6).
 
 **Checking**
 - `make check` checks everything, one module at a time. `python3 scripts/check-dependents.py
@@ -1931,13 +1935,15 @@ per premise, separated by `_&_` in the statement, and binds its conclusion taken
 
 *Next, in order:*
 5. Two trials, since all evidence before them was from sums of cuts.
-   *`Properties/ProductCut`:* done in `_scratch/ProductCut/` (2026-12-23), not migrated.
-   Inhabited, rounded and disjoint are proved in the language, each module within 11.0 s and 1.7 GB;
-   the library's file takes 11 s and 1.33 GB. Disjointness needed the cheaper `qed` of
-   `LogicDSL.md` §15.
+   *`Properties/ProductCut`:* done, then migrated (item 6).
    *A small one in a category with no numbers:* to do.
-6. If both read well and stay within budget: `ProductCut` and the other `Product*` files, and `OrderedField.Rules`
-   and `MaxUpper` to `Proof.Named`, so that there is one style.
+6. *`Properties/ProductCut`:* migrated on 2026-12-23. Inhabited, rounded, disjoint and the common
+   point of two intervals are proved in the language; every exported name and type is unchanged
+   (compared with the old file by `refl`), and its importers did not change. Times in
+   `LogicDSL.md` §16. Not migrated: `Box-later`, `Box-resp`, `Below-later` and `Above-later`,
+   which move boxes along maps for `ProductDistrib` and state nothing in the language.
+   *Still to do, if they read well and stay within budget:* the other `Product*` files, and
+   `OrderedField.Rules` and `MaxUpper` to `Proof.Named`, so that there is one style.
 7. Only when a proof needs them: ≤ and negation, rules for induction, ⇒ and ∀.
 
 **Possible improvement: a naturality tactic** (not scheduled; the user's decision of 2026-12-21 is

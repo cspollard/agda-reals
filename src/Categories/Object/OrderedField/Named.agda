@@ -40,6 +40,15 @@ s <ⱽ t = ‵⟨ s , t ⟩ ∈ⱽ F.<ₛ
 <-irrefl : Lemma
 <-irrefl = restate (core O.<-irrefl) (λ x → x <ⱽ x ⟹ ⊥ⱽ) refl refl
 
+<-asym : Lemma
+<-asym = restate (core O.<-asym) (λ x y → x <ⱽ y & y <ⱽ x ⟹ ⊥ⱽ) refl refl
+
+<-trans : Lemma
+<-trans = restate (core O.<-trans) (λ x y z → x <ⱽ y & y <ⱽ z ⟹ x <ⱽ z) refl refl
+
+<-cotrans : Lemma
+<-cotrans = restate (core O.<-cotrans) (λ x y z → x <ⱽ y ⟹ x <ⱽ z ∨ⱽ z <ⱽ y) refl refl
+
 <⇒0<- : Lemma
 <⇒0<- = restate (core O.<⇒0<-) (λ x y → x <ⱽ y ⟹ F.‵0 <ⱽ (y F.‵- x)) refl refl
 

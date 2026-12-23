@@ -28,7 +28,9 @@ import Categories.Object.Reals.Properties.Negation
 import Categories.Object.Reals.Properties.Product
 import Categories.Object.Reals.Properties.ProductAssoc
 import Categories.Object.Reals.Properties.ProductCut
+import Categories.Object.Reals.Properties.ProductDisjoint
 import Categories.Object.Reals.Properties.ProductDistrib
+import Categories.Object.Reals.Properties.ProductFacts
 import Categories.Object.Reals.Properties.ProductLaws
 import Categories.Object.Reals.Properties.ProductLocated
 import Categories.Object.Reals.Properties.ProductPoints
