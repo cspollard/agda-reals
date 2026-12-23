@@ -33,6 +33,7 @@ import Categories.Object.Reals.Properties.ProductDistrib
 import Categories.Object.Reals.Properties.ProductFacts
 import Categories.Object.Reals.Properties.ProductLaws
 import Categories.Object.Reals.Properties.ProductLocated
+import Categories.Object.Reals.Properties.ProductMargins
 import Categories.Object.Reals.Properties.ProductPoints
 import Categories.Object.Reals.Properties.ProductRows
 import Categories.Object.Reals.Properties.ProductShift
