@@ -281,11 +281,13 @@ src/
     Properties/ProductFacts.agda       -- M23: corners and boxes of the product as lemmas for Proof.Named
     Properties/ProductDisjoint.agda    -- the product is disjoint (re-exported by ProductCut)
     Properties/ProductCut.agda         -- the product is inhabited, rounded, disjoint
+    Properties/ProductMargins.agda     -- M23: the arithmetic of locating a product, as lemmas for Proof.Named
     Properties/ProductLocated.agda     -- ... and located (IsCut-·)
     Properties/ProductShift.agda       -- the product along maps, congruence, commutativity
     Construction/Dedekind/Multiplication.agda -- M7: _·ᴰ_, mulᴰ; naturality, congruence, commutativity
     Properties/CutIncl.agda            -- cuts are equal once L ⊆ L′ and U ⊆ U′
     Properties/ProductLaws.agda        -- 1 · x ⊆ x (lower and upper parts)
+    Properties/ProductRows.agda        -- M23: the arithmetic of distributivity, as lemmas for Proof.Named
     Properties/ProductDistrib.agda     -- x·y + x·z ⊆ x·(y + z) (lower and upper parts)
     Properties/ProductPoints.agda      -- witnesses s, t, u for a point below (x·y)·z
     Properties/ProductAssoc.agda       -- lower (x·y)·z and upper x·(y·z) are disjoint
@@ -447,7 +449,10 @@ Work in progress is M23, making proofs in the internal language easier to write 
   use are written in it.
 - `Reals/Properties/ProductCut` is migrated too, with `ProductFacts` and `ProductDisjoint`.
   Read `disjointˡ` in `ProductDisjoint` first. The trial in `_scratch/ProductCut/` is deleted.
-- Checked (2026-12-23): all 301 modules with `--safe` and the 2 GB limit
+- `ProductDistrib` and `ProductLocated` are migrated on the branch
+  `claude/m23-product-distrib-located-30522a`, awaiting the user's review. Their arithmetic is in
+  `ProductRows` and `ProductMargins`; `above₂` and its dual `below₂` are in `CutFacts`.
+- Checked (2026-12-23, on that branch): all 303 modules with `--safe` and the 2 GB limit
   (every module except `Everything.agda`, which needs more), and `make layout`.
 
 **Decided by the user**
@@ -458,8 +463,8 @@ Work in progress is M23, making proofs in the internal language easier to write 
 - No instance arguments, and no tactics for now. Statements and types are written before proofs.
 - `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
-**Next:** `ProductDistrib`, then `ProductLocated` (M23, item 6; approved 2026-12-23). After them, the
-small trial in a category with no numbers (item 5). Other files when they are next altered.
+**Next:** the small trial in a category with no numbers (item 5). Other files when they are next
+altered.
 
 **Checking**
 - `make check` checks everything, one module at a time. `python3 scripts/check-dependents.py
@@ -471,6 +476,9 @@ small trial in a category with no numbers (item 5). Other files when they are ne
 
 **Known traps** (`LogicDSL.md` §§15–16, `Performance.md`)
 - Write `prove Θ statement (λ { x h → … }) qed` with the braces; without them 2 GB run out.
+- Give an arithmetic `fact` one `opaque` lemma, applied to its variables, as its proof. Checking a
+  theorem copies the proofs of the facts it uses: with the arithmetic visible, three-step proofs ran
+  out of 2 GB (`LogicDSL.md` §16).
 - `qed` is reported as an unsolved constraint while the proof has holes or undetermined terms.
 
 ### 5.0.1 Proposed next (2026-12-22, from `Audit.md`; **not yet approved**)
@@ -1942,7 +1950,11 @@ per premise, separated by `_&_` in the statement, and binds its conclusion taken
    point of two intervals are proved in the language; every exported name and type is unchanged
    (compared with the old file by `refl`), and its importers did not change. Times in
    `LogicDSL.md` §16. Not migrated: `Box-later`, `Box-resp`, `Below-later` and `Above-later`,
-   which move boxes along maps for `ProductDistrib` and state nothing in the language.
+   which moved boxes along maps for `ProductDistrib` and state nothing in the language.
+   *`Properties/ProductDistrib` and `ProductLocated`:* migrated on 2026-12-23, on a branch for review.
+   Every exported name and type is unchanged (compared by `refl`), and `ProductPoints`, which uses
+   `Inner.aboveL`, did not change. Both check faster than before. Since then nothing outside
+   `ProductCut` uses `Box-later`, `Box-resp`, `Below-later`, `Above-later` or `box-at`.
    *Still to do, if they read well and stay within budget:* the other `Product*` files, and
    `OrderedField.Rules` and `MaxUpper` to `Proof.Named`, so that there is one style.
 7. Only when a proof needs them: ≤ and negation, rules for induction, ⇒ and ∀.

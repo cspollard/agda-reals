@@ -684,6 +684,35 @@ repeats its imports and `ProductFacts` states the facts about corners and boxes 
 common point of two intervals took about 50 lines, mostly covers and restriction, and takes under 40
 with its statement at elements.
 
+`ProductDistrib` and `ProductLocated`, migrated on 2026-12-23. Old and new files were timed one after
+the other, as above:
+
+| Module | Lines | Time | Memory |
+|---|---|---|---|
+| before: `ProductDistrib` | 332 | 24.8 s | 1.57 GB |
+| `ProductRows` (arithmetic) | 133 | 8.1 s | 0.93 GB |
+| `ProductDistrib` | 156 | 14.4 s | 1.58 GB |
+| before: `ProductLocated` | 221 | 20.8 s | 1.38 GB |
+| `ProductMargins` (arithmetic) | 175 | 8.9 s | 1.02 GB |
+| `ProductLocated` | 136 | 11.9 s | 1.48 GB |
+| `CutFacts`, before | 95 | 7.5 s | 0.89 GB |
+| `CutFacts` (`above₂`, `below₂` added) | 124 | 7.8 s | 0.88 GB |
+| `ProductDisjoint`, before | 133 | 11.4 s | 1.34 GB |
+| `ProductDisjoint` (`above₂` moved out) | 117 | 11.5 s | 1.34 GB |
+
+`located-×` was seven nested steps in 76 lines, after a last step (`finish`) of 40. It is now one `do`
+block of about 20 lines, with a lemma `narrow` used once for each factor. `distL` and `distU` were 47
+lines each, after 26 for each joined box (`coreL`, `coreU`); they are now six steps each and share the
+lemma `joined`.
+
+**Arithmetic must be opaque.** The first versions of both files ran out of 2 GB, and splitting the
+proofs did not help: three steps were enough. Replacing the proof of one arithmetic `fact` by a
+postulate halved the live data. So checking a theorem copies the proofs of the facts it uses, and
+these held ring-solver terms, or an opaque lemma applied four times to large implicit arguments.
+A fact whose whole proof is one `opaque` lemma applied to its variables avoids this
+(`fact Θ statement refl add-belowᵉ`): `ProductDistrib` went from over 2 GB to 0.8 GB of live data, and
+`ProductLocated` from 1.7 to 0.7 GB, part of it from `narrow`. Where the copy is made was not traced.
+
 **Mistakes.** Wrong evidence is reported at the argument. With one argument too few, the message
 names the missing premise. With one too many it is obscure: `Pf _G !=< (_A → Pf G) → Pf G`. A
 hole shows its goal, now as `Ev (r <ⱽ q)`.
