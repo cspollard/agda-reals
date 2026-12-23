@@ -449,10 +449,9 @@ Work in progress is M23, making proofs in the internal language easier to write 
   use are written in it.
 - `Reals/Properties/ProductCut` is migrated too, with `ProductFacts` and `ProductDisjoint`.
   Read `disjointˡ` in `ProductDisjoint` first. The trial in `_scratch/ProductCut/` is deleted.
-- `ProductDistrib` and `ProductLocated` are migrated on the branch
-  `claude/m23-product-distrib-located-30522a`, awaiting the user's review. Their arithmetic is in
+- `ProductDistrib` and `ProductLocated` are migrated too. Their arithmetic is in
   `ProductRows` and `ProductMargins`; `above₂` and its dual `below₂` are in `CutFacts`.
-- Checked (2026-12-23, on that branch): all 303 modules with `--safe` and the 2 GB limit
+- Checked (2026-12-23): all 303 modules with `--safe` and the 2 GB limit
   (every module except `Everything.agda`, which needs more), and `make layout`.
 
 **Decided by the user**
@@ -463,7 +462,9 @@ Work in progress is M23, making proofs in the internal language easier to write 
 - No instance arguments, and no tactics for now. Statements and types are written before proofs.
 - `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
-**Next:** the small trial in a category with no numbers (item 5). Other files when they are next
+**Next** (approved 2026-12-23): delete `Box-later`, `Box-resp`, `Below-later`, `Above-later` and
+`box-at` from `ProductCut`; the small trial in a category with no numbers (item 5), with a test of
+whether `fact` can keep its proof opaque by itself. Other files when they are next
 altered.
 
 **Checking**
@@ -1951,7 +1952,7 @@ per premise, separated by `_&_` in the statement, and binds its conclusion taken
    (compared with the old file by `refl`), and its importers did not change. Times in
    `LogicDSL.md` §16. Not migrated: `Box-later`, `Box-resp`, `Below-later` and `Above-later`,
    which moved boxes along maps for `ProductDistrib` and state nothing in the language.
-   *`Properties/ProductDistrib` and `ProductLocated`:* migrated on 2026-12-23, on a branch for review.
+   *`Properties/ProductDistrib` and `ProductLocated`:* migrated on 2026-12-23.
    Every exported name and type is unchanged (compared by `refl`), and `ProductPoints`, which uses
    `Inner.aboveL`, did not change. Both check faster than before. Since then nothing outside
    `ProductCut` uses `Box-later`, `Box-resp`, `Below-later`, `Above-later` or `box-at`.
