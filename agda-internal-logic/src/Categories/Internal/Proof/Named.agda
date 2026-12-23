@@ -25,9 +25,9 @@
 -- by name. With a plain lambda the whole proof is substituted into
 -- them, and a proof of this library's size runs out of 2 GB.
 --
--- While a proof has holes, write a hole for qed as well. The goals are
--- then readable (Pf and the formula to prove). With qed in place its
--- checks run on the unfinished proof, which can also run out of 2 GB.
+-- While a proof has holes, or a term that nothing determines, qed waits:
+-- it is reported as an unsolved constraint next to the goals (Pf and
+-- the formula to prove) or the get whose term is missing.
 --
 -- get adds no name of its own: the line binds the lemma's conclusion.
 -- A term the premise does not determine may be left to the conclusion's
@@ -71,5 +71,6 @@ module Categories.Internal.Proof.Named
 
 open import Categories.Internal.Proof.Named.Core regular extensive public
   hiding ( hyp; level; use; obtain; module ⊢ⱽ_; module Pf
-         ; Theorem; suppose; module Theorem; theorem; compile; WellTyped; WellUsed
+         ; Theorem; suppose; module Theorem; sound-theorem; compile; WellTyped; WellUsed
+         ; When; Unfinished; module Unfinished; Checked; checked; module Checked; isWhole
          ; Checks; checks; module Checks; ForTerms; Suppose )

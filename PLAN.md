@@ -1892,9 +1892,14 @@ clearly more legible and stays within budget; length alone does not decide (the 
 4. *Conjunctions taken apart by matching:* `(r , r∈ , s-r∈) ← find …`; `parts` for other evidence.
 
 *Next, in order:*
-5. One hard trial, `Properties/ProductCut` (the most cover bookkeeping under `Reals`), and a small
-   one in a category with no numbers, since all evidence so far is from sums of cuts.
-6. If both read well and stay within budget: the other `Product*` files, and `OrderedField.Rules`
+5. Two trials, since all evidence before them was from sums of cuts.
+   *`Properties/ProductCut`:* done in `_scratch/LogicDSL/Product*.agda` (2026-12-23), not migrated.
+   Inhabited, rounded and disjoint are proved in the language, each module in at most 9 s and
+   1.6 GB; the library's file takes 11 s and 1.33 GB. Disjointness needed the cheaper `qed` of
+   `LogicDSL.md` §15. Upper roundedness still goes through a fact proved at elements; the lower
+   half shows it can be done without.
+   *A small one in a category with no numbers:* to do.
+6. If both read well and stay within budget: `ProductCut` and the other `Product*` files, and `OrderedField.Rules`
    and `MaxUpper` to `Proof.Named`, so that there is one style.
 7. Only when a proof needs them: ≤ and negation, rules for induction, ⇒ and ∀.
 

@@ -304,7 +304,11 @@ fractions inside Setoid maps.
 - **A `refl` that runs a checker: compare data whose types need no computing.** In `Proof.Named`
   the two sides were nested record pairs whose types were computed by running the translation
   again; one proof took 27 s and 2.3 GB. Comparing two trees indexed by the translated proof
-  brought it to 6.4 s and 0.85 GB. Pairs as `data` instead of records also helped (records are
+  brought it to 6.4 s and 0.85 GB. Removing that index again, once the types were cheap without it,
+  helped as much on a larger proof (7.4 s to 0.9 s): an index is a hidden argument of every
+  constructor, so a tree indexed by the proof is compared together with the proof at every level.
+  A check of something unfinished should have a type that is stuck until it is finished, or Agda
+  compares partial results. Pairs as `data` instead of records also helped (records are
   compared field by field). `opaque` on the soundness proof or the compiler did not.
 
 ## Splitting the aggregate check

@@ -607,14 +607,18 @@ assoc⇒ = prove (∙ ▹ Γ ▹ Qᶜ) (λ p s → Sumₛ φ₁₂ φ₃ [ p , s
    `fstᵖ` or `sndᵖ` of the evidence. An eight-fold conjunction matched in one pattern checked
    in 6.1 s and 0.92 GB.
 
-**Cost.** `Sum` 12.0 s and 1.52 GB (1.51 before), `SumLaws` 9.8 s and 1.32 GB (1.33 before). The
-files are 350 and 362 lines (352 and 376 before). Exported statements are unchanged.
-
-**While writing a proof, leave a hole for `qed` too.** With a hole in the body and in place of
-`qed`, an interactive load of `Sum` takes 12 s and shows the goal as `Pf` of a formula. With `qed`
-in place it ran out of 2 GB after 44 s.
+**Cost.** The files are 350 and 362 lines (352 and 376 before); exported statements are unchanged.
+Two changes to what `qed` checks then made it cheaper:
+- *Trees of formulas only.* The two trees compared were indexed by the evidence, so each node held
+  all the evidence below it as a hidden argument, and it was compared again at each level. Without
+  the index, that check takes 0.9 s instead of 7.4 s for the disjointness of a product, and the
+  module 8 s and 1.3 GB instead of 14 s and 3.0 GB. `Sum` went from 12.0 s and 1.52 GB to 10.3 s and
+  1.33 GB, `SumLaws` from 9.8 s and 1.32 GB to 8.9 s and 1.14 GB.
+- *Wait for the whole proof.* The type of the checks is stuck until the translation meets no hole
+  and no undetermined term. An interactive load of `Sum` with a hole in a proof takes 10 s and shows
+  the goal, `Pf` of a formula; before, it ran out of 2 GB after 44 s.
 
 **Mistakes.** Swapped evidence, a wrong hypothesis and the wrong side of a disjunction are
 reported at their line in about ten lines. A false ring equation is reported at `solved`: `false
-!= true`, then noise. *Worst case:* a term that nothing determines gives 188 lines, with the line
-of the `get` only at the end.
+!= true`, then noise. A term that nothing determines is reported in four lines, with the place of
+its `get` and of the `qed` that waits for it.
