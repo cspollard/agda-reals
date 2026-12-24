@@ -1,4 +1,130 @@
-# LogiSplit: extracting the internal logic into a separate library
+# LogiSplit: the internal logic as its own repository, `agda-logic`
+
+**Plan, 2026-12-24; not started.** Move `agda-internal-logic/` to a repository `agda-logic`, and use it here
+as a git submodule at a pinned commit. The proposal of 2026-12-21 and what became of it are kept
+[below](#record-the-proposal-of-2026-12-21).
+
+## Why now, after merging it back on 2026-12-22
+
+The planned chain of libraries is `agda-logic` < `agda-reals` < `qbs` < `agda-nn` < `agda-mlir`
+(`OtherLibrariesPlan.md` in `qbs`). That document puts this split last, "when a second library wants it".
+None does yet, so the gain today is a separate identity, history and documentation, not a shared dependency.
+It is still reasonable to do it now:
+
+- **The first split failed on registration** (`Audit.md`, item 6): the library had to be registered by hand.
+  With a submodule whose `src` is on our include path, nothing is registered.
+- **The boundary is clean.** The logic imports only stdlib and agda-categories.
+- **The logic is quiet.** Four of the six M23 commits to it also changed `src/`, and each would have
+  needed two commits and a new pin. M23 is now concluded except for migrating files as they are altered.
+
+The cost is that two-step commit whenever the proof language changes together with a proof here. If that
+becomes frequent, it is the sign that the split was too early.
+
+## Decisions
+
+| Question | Decision |
+|---|---|
+| Repository | `github.com/cspollard/agda-logic`, public, MIT, like this one |
+| Library name; modules | `agda-logic`; still `Categories.Internal.*`, so no import changes |
+| Where it is mounted | `lib/agda-logic`, as `agda-mlir` mounts `lib/agda-reals` |
+| How it is found | `include: src lib/agda-logic/src`, **not** `depend: agda-logic` |
+| Submodule URL | https, so that CI and other people need no ssh key |
+| History | kept, with `git filter-repo` |
+| Documents | `Tutorial.md`, `Logic.md`, `LogicDSL.md` move; `Logic.md` §6 (the audit of ℚ and ℝ) stays here |
+| Scratch | `_scratch/Numberless/` moves to `examples/`, since it needs only the logic; `_scratch/LogicDSL/` and `_scratch/FactCost/` stay |
+
+## What the rehearsal showed (2026-12-24, in a throwaway clone)
+
+- History extraction gives 64 commits and a `src/` identical to ours; `git log --follow` works across the renames.
+- All the logic's modules check on their own from cold, with `--safe` and 2 GB, in about 2 minutes. So do
+  the four `Numberless` files. Here, `NaturalNumbers.Order` and `OrderedField.Named` check against the
+  submodule. **Not run:** the full `make check` with the submodule.
+- Without the submodule, a library that depends on `agda-reals` can still use `Data.Real.Abstract` (tested
+  on `Archimedean`). Categorical modules fail with "failed to find `Categories.Internal.Logic`".
+- **The split does not enforce the boundary by itself.** Run from this repository's root, Agda accepts a logic
+  module that imports from `src/`. Run from `lib/agda-logic`, it rejects it. So the logic must be
+  checked from its own folder, and `make layout` keeps its guard.
+- Two copies of the logic in one project fail with "Ambiguous module name". Registering the copy
+  inside `agda-reals` works.
+- A new git worktree has an empty submodule until `git submodule update --init`, and
+  `git worktree remove` then needs `--force`.
+
+## Steps
+
+Stop after any step that fails; until step 4 is pushed, `main` here is unaffected.
+
+**1. Extract**, in a fresh clone outside this repository (`filter-repo` rewrites history):
+
+```bash
+git clone --no-local --single-branch -b main ~/Math/agda-reals ~/Math/agda-logic
+```
+
+then in `~/Math/agda-logic`, in zsh:
+
+```zsh
+H=src/Categories/Object/Algebra/Pilot/Heyting; N=src/Categories/Object/NaturalNumbers
+A=(); for f in Syntax Semantics Semantics/Core Embedding Negative Negative/Heyting \
+  HeytingFunctor Functorial Functorial/Terms Functorial/Forcing; do A+=(--path $H/$f.agda); done
+git filter-repo --path agda-internal-logic/ --path src/Categories/Internal.agda \
+  --path src/Categories/Internal/ --path $N/Recursion.agda --path $N/Arithmetic.agda $A \
+  --path _scratch/Numberless/ --path Tutorial.md --path Logic.md --path LogicDSL.md --path LICENSE \
+  --path-rename agda-internal-logic/: --path-rename _scratch/Numberless/:examples/
+```
+
+*Check:* `diff -r src ~/Math/agda-reals/agda-internal-logic/src` prints nothing.
+
+**2. Make it a library**, in one commit there:
+- `agda-logic.agda-lib`: `depend: standard-library-2.3 agda-categories`, `include: src`.
+- `.gitignore`; a `Makefile` with `check` (one process per module, `--safe`, 2 GB, `examples/` included, with
+  `-i examples`)
+  and a `layout` that allows only `Categories.Internal`; CI running `make check` on pushes and pull
+  requests, with agda-categories at v0.3.0 (`02be9337`).
+- `README.md`: no longer "not yet a library"; how to use it as a submodule; the namespace.
+- Documents: `agda-internal-logic/src/` becomes `src/`, `_scratch/Numberless/` becomes `examples/`; links to
+  files that stay here (`PLAN.md`, `Performance.md`, `src/Categories/Object/…`) become URLs; remove
+  `Logic.md` §6 and the rows of §7 about ℚ and ℝ.
+
+*Check:* `make check` there.
+
+**3. Publish**: create the GitHub repository and push. *Check:* CI is green. This is the one step that is public, so
+it needs the user's go-ahead.
+
+**4. Switch over**, in one commit here, on a branch:
+- `git rm -r` `agda-internal-logic/`, `_scratch/Numberless/` and the three documents. Put `Logic.md` §6 and the
+  removed rows of §7 in `LogicUse.md`.
+- `git submodule add https://github.com/cspollard/agda-logic.git lib/agda-logic`.
+- `agda-reals.agda-lib`: `include: src lib/agda-logic/src`.
+- `Makefile` (`AGDA_FILES`, `layout`), `scripts/check-each.py` (`LOGIC`), `scripts/check-dependents.py` (`R`):
+  the new path. Both scripts must run the logic's modules from `lib/agda-logic`. Both, and `layout`, should say
+  "run `git submodule update --init`" when the folder is empty; `layout` would otherwise pass on nothing.
+- `.github/workflows/pages.yml`: submodules are already checked out; move agda-categories from `c2e7c13` to
+  v0.3.0, so that both repositories test the same version (part of M27).
+- `README.md` (building, further reading), `PLAN.md` (§4, §5.0.0, M22), `Audit.md` items 5 and 6, and links to
+  the moved documents.
+
+*Check:* `git grep agda-internal-logic` finds only history; `make layout` and the full `make check` pass; so does
+`make layout` in a fresh `git clone --recurse-submodules`. Then merge and push.
+
+**5. Tell the consumers.** `agda-mlir` pins an older `agda-reals`, so nothing breaks until it updates. It then needs
+`git submodule update --init --recursive` only if it uses the categorical modules. Update step 6 of
+`OtherLibrariesPlan.md` in `qbs`.
+
+**To undo** step 4, revert its commit; `agda-logic` can stay.
+
+## Afterwards: changing the logic and moving the pin
+
+1. In `lib/agda-logic`, make a branch (a submodule starts on a detached commit), change, `make check` there.
+2. Check here with the changed submodule: `python3 scripts/check-dependents.py MODULE`.
+3. Push `agda-logic` **first**, then commit the new pin here with the changes that need it. A pin to an
+   unpushed commit breaks every other clone; `git config push.recurseSubmodules check` refuses such a push.
+
+**When a second library uses the logic**, a project must see one copy: register
+`agda-reals/lib/agda-logic/agda-logic.agda-lib`, or change this repository to `depend: agda-logic` and let
+the last library in the chain choose the commit.
+
+---
+
+# Record: the proposal of 2026-12-21
 
 Proposal (2026-12-21) for splitting the general categorical internal logic (and optionally the generic first-order theory framework from M21) out of `agda-reals` into a standalone `--without-K --safe` Agda library.
 

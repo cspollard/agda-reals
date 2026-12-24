@@ -467,6 +467,8 @@ write and read (details under M23 below; design and findings in `LogicDSL.md`).
 - `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
 **Next**
+- M22 phase 3: split off `agda-logic` as a submodule, following `LogiSplit.md`. Creating the public
+  repository (step 3) needs the user's go-ahead.
 - Proposed, not yet approved: the study that opens M25, a model for the Dedekind construction
   (§5.0.1, item 2). Ask the user before starting.
 - M23: migrate other files when they are next altered (item 6). Proposed, not yet approved: move
@@ -1914,8 +1916,10 @@ else from this library; `make layout` and `make check` pass.*
 *Status: **phase 2 revised** (2026-12-22): the logic keeps its own folder,
 `agda-internal-logic/`, but is part of the `agda-reals` library, so nothing extra has to be
 registered. `make layout` fails if it imports anything from `src/`. (It was briefly a separate
-library, `8775bd2`.) Deferred until wanted: a separate library or repository (then `Tutorial.md`
-and `Logic.md` would move with it).*
+library, `8775bd2`.)*
+*Status: **phase 3 planned** (2026-12-24), not started: a repository `agda-logic`, used here as a submodule at
+`lib/agda-logic` with a pinned commit. The steps, and what a rehearsal showed, are at the top of
+`LogiSplit.md`. `Tutorial.md`, `Logic.md` and `LogicDSL.md` move with it.*
 
 **M23 – Lighter proofs in the internal language** (2026-12-21/23; see `LogicDSL.md`).
 Question: can proofs about objects in a category read like ordinary Agda proofs?
