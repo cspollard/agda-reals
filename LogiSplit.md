@@ -1,7 +1,8 @@
 # LogiSplit: the internal logic as its own repository, `agda-logic`
 
-**Plan, 2026-12-24.** Steps 1 and 2 are done: `~/Math/agda-logic` (`9b4f95f`) exists locally and its
-`make check` passes from cold (42 modules). It is not published, and nothing has changed here yet; next is step 3.
+**Done, 2026-12-24.** [agda-logic](https://github.com/cspollard/agda-logic) is published, and `agda-reals` uses it as
+the submodule `lib/agda-logic`. Left over: step 5. To change the logic or move the pinned commit, see
+[Afterwards](#afterwards-changing-the-logic-and-moving-the-pin). The rest is the plan as carried out.
 
 Move `agda-internal-logic/` to a repository `agda-logic`, and use it here
 as a git submodule at a pinned commit. The proposal of 2026-12-21 and what became of it are kept

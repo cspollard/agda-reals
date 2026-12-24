@@ -47,15 +47,15 @@ In rough order of importance.
    far as running anything goes.
 4. **The budgets are not enforced.** `check-each.py` does not fail on a slow module. CI runs
    with `RAMLIMIT=0`, only on pushes to `main`, never on pull requests.
-5. **CI and local versions differ.** CI pins agda-categories at `c2e7c13` (June 2025), an
-   ancestor of the 0.3.0 release used locally. A comment in `pages.yml` mentions
-   `.gitmodules` and submodules, which the repository does not have.
+5. **CI and local versions differed.** Fixed on 2026-12-24: CI uses agda-categories 0.3.0, as
+   locally.
 6. **The two-library split cost more than it gave** (`8775bd2`). The new library had to be
    registered by hand, so an existing checkout stopped building, and it did not stop the logic
-   importing `agda-reals` when Agda ran from the repository root. Since the audit it is one
-   library again, with that rule checked by `make layout`.
+   importing `agda-reals` when Agda ran from the repository root. It was merged back,
+   and on 2026-12-24 became the submodule `lib/agda-logic`, which needs no registration and is
+   checked from its own folder ([LogiSplit.md](LogiSplit.md)).
 7. **Material the docs cite sits outside the build.** The proof prototypes behind
-   [LogicDSL.md](LogicDSL.md) are tracked under `_scratch/LogicDSL/` but not covered by
+   [LogicDSL.md](https://github.com/cspollard/agda-logic/blob/main/LogicDSL.md) are tracked under `_scratch/LogicDSL/` but not covered by
    `make check`. The benchmark script behind Performance.md's irrelevance table
    (`_scratch/IrrelExp/gen.py`) is untracked.
 8. **Experiments left in the main tree.** `Algebra/Pilot/` is about 3,000 lines. The

@@ -19,9 +19,6 @@ jobs:
     # setup-agda ships a prebuilt Agda 2.7.0.1 binary for 22.04 only (not 24.04 / ubuntu-latest).
     runs-on: ubuntu-22.04
     steps:
-      # .gitmodules uses an ssh URL; CI has no ssh key.
-      - run: git config --global url."https://github.com/".insteadOf "git@github.com:"
-
       - uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -32,11 +29,12 @@ jobs:
           agda-stdlib-version: none
 
       # setup-agda only knows stdlib <= 2.1.1, so fetch the pinned libraries ourselves.
+      # 02be9337 is agda-categories v0.3.0, as in agda-logic's CI.
       - name: Install libraries
         run: |
           git clone --depth 1 --branch v2.3 https://github.com/agda/agda-stdlib.git ~/agda-stdlib
           git clone https://github.com/agda/agda-categories.git ~/agda-categories
-          git -C ~/agda-categories checkout c2e7c13edfeb3536244777f760265f4cfe960960
+          git -C ~/agda-categories checkout 02be9337ad5bf0dedae84cefd58b11f25b18855a
           sed -i 's/^depend: standard-library.*/depend: standard-library-2.3/' ~/agda-categories/agda-categories.agda-lib
           mkdir -p ~/.agda
           printf 'standard-library-2.3\nagda-categories\n' > ~/.agda/defaults

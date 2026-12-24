@@ -7,7 +7,7 @@ else
 # -c (compacting GC) keeps each aggregate (src/Everything/*.agda) under the limit.
 AGDA_RTS ?= +RTS -M$(RAMLIMIT) -c -RTS
 endif
-AGDA_FILES := $(shell find src agda-internal-logic/src -name '*.agda')
+AGDA_FILES := $(shell find src lib/agda-logic/src -name '*.agda')
 
 .PHONY: check layout progress clean html htmlserve
 
@@ -43,17 +43,16 @@ clean:
 	find . -name '_build' -type d -prune -exec rm -rf {} +
 
 # Layout guard: the stdlib-only side must not import Categories.*; the internal
-# logic (agda-internal-logic/) must not contain modules under other namespaces,
-# and must not import any module that lives in src/ (it may become a library of
-# its own, and Agda does not stop such an import).
+# logic (the submodule lib/agda-logic) must not import any module that lives in
+# src/ (Agda accepts such an import when it runs from this folder).
 layout:
-	@bad=0; for m in $$(find agda-internal-logic/src -name '*.agda' -exec sed 's/--.*//' {} + \
+	@if [ ! -e lib/agda-logic/src/Categories/Internal.agda ]; then \
+	  echo "lib/agda-logic is empty: run 'git submodule update --init'"; exit 1; fi
+	@bad=0; for m in $$(find lib/agda-logic/src -name '*.agda' -exec sed 's/--.*//' {} + \
 	    | grep -oE '(^|[[:space:]])import[[:space:]]+[^[:space:];()]+' | awk '{print $$NF}' | sort -u); do \
 	  if [ -e "src/$$(printf '%s' "$$m" | tr . /).agda" ]; then \
-	    grep -rnF "import $$m" agda-internal-logic/src; bad=1; fi; done; \
-	if [ $$bad = 1 ]; then echo "layout: agda-internal-logic must not import from src/"; exit 1; fi
-	@if find agda-internal-logic/src -name '*.agda' | grep -vE '^agda-internal-logic/src/Categories/Internal(\.agda$$|/)'; then \
-	  echo "layout: agda-internal-logic holds only Categories.Internal"; exit 1; fi
+	    grep -rnF "import $$m" lib/agda-logic/src; bad=1; fi; done; \
+	if [ $$bad = 1 ]; then echo "layout: agda-logic must not import from src/"; exit 1; fi
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+Categories\.' src/Data/Real; then \
 	  echo "layout: src/Data/Real must not import Categories.*"; exit 1; fi
 	@if grep -rnE '^[[:space:]]*(open[[:space:]]+)?import[[:space:]]+(Data\.Rational|Categories\.|Reals\.)' src/Data/Real/Abstract; then \

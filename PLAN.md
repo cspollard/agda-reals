@@ -191,8 +191,8 @@ Bundles and theorems:
 Existing modules; `(planned)` marks files not yet written.
 
 ```
-agda-reals.agda-lib          depend: standard-library-2.3 agda-categories; include: src, agda-internal-logic/src
-agda-internal-logic/         -- M22: the logic in its own folder; may not import from src/
+agda-reals.agda-lib          depend: standard-library-2.3 agda-categories; include: src, lib/agda-logic/src
+lib/agda-logic/              -- M22: the logic, a git submodule (github.com/cspollard/agda-logic); may not import from src/
   src/Categories/Internal.agda         -- index of the logic
   src/Categories/Internal/           -- general infrastructure, could be upstreamed
     Image.agda                         -- image factorisation, regular epis
@@ -444,6 +444,9 @@ Nothing is in progress. The last work was M23, making proofs in the internal lan
 write and read (details under M23 below; design and findings in `LogicDSL.md`).
 
 **Where things are**
+- The internal logic is the submodule `lib/agda-logic` (M22). `Tutorial.md`, `Logic.md` and `LogicDSL.md`,
+  cited throughout this file, are there; what was `Logic.md` §6 is `LogicUse.md` here. To change the logic, see
+  "Afterwards" in `LogiSplit.md`.
 - Everything is on `main`. In the proof language `Categories.Internal.Proof.Named`, `get` takes one
   argument per premise (`LogicDSL.md` §16). `Reals/Properties/Sum`, `SumLaws` and the facts they
   use are written in it.
@@ -453,7 +456,7 @@ write and read (details under M23 below; design and findings in `LogicDSL.md`).
   `ProductRows` and `ProductMargins`; `above₂` and its dual `below₂` are in `CutFacts`.
 - `ProductCut` no longer has `Box-later`, `Box-resp`, `Below-later`, `Above-later` and `box-at`, which
   nothing used.
-- The trial in a category with no numbers is in `_scratch/Numberless/`, and the test of what a fact's
+- The trial in a category with no numbers is in agda-logic's `examples/`, and the test of what a fact's
   proof costs in `_scratch/FactCost/`; results in `LogicDSL.md` §17.
 - Checked (2026-12-23): all 303 modules with `--safe` and the 2 GB limit
   (every module except `Everything.agda`, which needs more), and `make layout`.
@@ -467,18 +470,16 @@ write and read (details under M23 below; design and findings in `LogicDSL.md`).
 - `_&_` separates premises, and `get` with one argument per premise is adopted (2026-12-23).
 
 **Next**
-- M22 phase 3: split off `agda-logic` as a submodule, following `LogiSplit.md`. Steps 1 and 2 are
-  done (`~/Math/agda-logic`, local only). Creating the public repository (step 3) needs the user's go-ahead.
 - Proposed, not yet approved: the study that opens M25, a model for the Dedekind construction
   (§5.0.1, item 2). Ask the user before starting.
 - M23: migrate other files when they are next altered (item 6). Proposed, not yet approved: move
-  `_scratch/Numberless/Membership.agda` into the library when a proof there needs it.
+  agda-logic's `examples/Membership.agda` into its `src/` when a proof there needs it.
 
 **Checking**
 - `make check` checks everything, one module at a time. `python3 scripts/check-dependents.py
   MODULE` checks a module and what imports it, four at a time; with `--all`, every module.
 - A file in `_scratch/DIR` is checked from the repository root with
-  `agda --safe +RTS -M2G -RTS -i src -i agda-internal-logic/src -i _scratch/DIR
+  `agda --safe +RTS -M2G -RTS -i src -i lib/agda-logic/src -i _scratch/DIR
   -l standard-library-2.3 -l agda-categories _scratch/DIR/FILE.agda`.
 - `_scratch/` is git-ignored. Files there that are tracked were added with `git add -f`.
 
@@ -1917,9 +1918,9 @@ else from this library; `make layout` and `make check` pass.*
 `agda-internal-logic/`, but is part of the `agda-reals` library, so nothing extra has to be
 registered. `make layout` fails if it imports anything from `src/`. (It was briefly a separate
 library, `8775bd2`.)*
-*Status: **phase 3 begun** (2026-12-24), steps 1 and 2 of 5 done: a repository `agda-logic`, used here as a submodule at
-`lib/agda-logic` with a pinned commit. The steps, and what a rehearsal showed, are at the top of
-`LogiSplit.md`. `Tutorial.md`, `Logic.md` and `LogicDSL.md` move with it.*
+*Status: **phase 3 done** (2026-12-24): the repository `agda-logic`, used here as the submodule
+`lib/agda-logic` at a pinned commit; see `LogiSplit.md`. `Tutorial.md`, `Logic.md` and `LogicDSL.md` moved
+with it, except `Logic.md` §6, now `LogicUse.md`.*
 
 **M23 – Lighter proofs in the internal language** (2026-12-21/23; see `LogicDSL.md`).
 Question: can proofs about objects in a category read like ordinary Agda proofs?
@@ -1960,7 +1961,7 @@ per premise, separated by `_&_` in the statement, and binds its conclusion taken
 *Next, in order:*
 5. Two trials, since all evidence before them was from sums of cuts.
    *`Properties/ProductCut`:* done, then migrated (item 6).
-   *A small one in a category with no numbers:* done on 2026-12-23 (`_scratch/Numberless/`,
+   *A small one in a category with no numbers:* done on 2026-12-23 (now agda-logic's `examples/`,
    `LogicDSL.md` §17). Relations, images and a case split; `Proof.Named` worked unchanged. Clearly
    more legible where covers and restrictions disappear, not for a plain lattice law. Missing:
    lemmas for membership in `∧ₛ`, `∨ₛ`, `f ^*` and `∃ₛ f`.

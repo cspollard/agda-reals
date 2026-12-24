@@ -74,7 +74,7 @@ construction (it needs a power object).
 
 | Where | What |
 |---|---|
-| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, parametrised natural numbers and induction over a PNNO, `do`-notation for these (`Internal.Do.*`), a proof language for coherent logic with one soundness theorem (`Internal.Proof.*`; both in [LogicDSL.md](LogicDSL.md)), checked tutorial examples. Self-contained (imports only itself, agda-categories and stdlib; guarded by `make layout`). See [Tutorial.md](Tutorial.md) and [Logic.md](Logic.md). |
+| `Categories.Internal` | The internal logic: subobjects, covers, ∃ ∨ ∀ ⇒ with forcing clauses, the "locally" modality `Locally`, formulas and soundness, parametrised natural numbers and induction over a PNNO, `do`-notation for these (`Internal.Do.*`), a proof language for coherent logic with one soundness theorem (`Internal.Proof.*`; both in [LogicDSL.md](https://github.com/cspollard/agda-logic/blob/main/LogicDSL.md)), checked tutorial examples. A library of its own, [agda-logic](https://github.com/cspollard/agda-logic), used as a submodule. See its [Tutorial.md](https://github.com/cspollard/agda-logic/blob/main/Tutorial.md) and [Logic.md](https://github.com/cspollard/agda-logic/blob/main/Logic.md). |
 | `Categories.Internal.Theory.*` | First-order theories over a signature (coherent, Heyting, and coherent with negated hypotheses), compiled into `Internal.Formula`; categories of models, semantic theory morphisms, lifting models along coherent/Heyting functors. |
 | `Categories.Object.{NumberObjects,OrderedField,Rationals.*}` | Ring and ordered-field objects; ℕ, ℤ and ℚ objects with their universal properties and arithmetic. |
 | `Categories.Object.Reals.Specification` | `IsArchimedean`, `IsCauchyComplete`, `IsDedekindComplete`, rational approximation, and the bundles `CauchyReals` and `DedekindReals`. |
@@ -113,9 +113,16 @@ cauchyReals          : CountableChoice → CauchyReals isRationals
 
 Requires Agda 2.7.0.1, `standard-library-2.3` and `agda-categories`.
 
-The internal logic lives in its own folder, [agda-internal-logic/](agda-internal-logic/), which
-`agda-reals.agda-lib` includes, so there is nothing else to register. It may not import from
-`src/`, so that it can become a library of its own later; `make layout` checks this.
+The internal logic is a library of its own, [agda-logic](https://github.com/cspollard/agda-logic), included as a git submodule at
+`lib/agda-logic`. Clone with `--recurse-submodules`, or run this in an existing checkout (and in each new
+git worktree):
+
+```bash
+git submodule update --init
+```
+
+`agda-reals.agda-lib` includes `lib/agda-logic/src`, so there is nothing else to register. `Data.Real.*` does
+not need the submodule. How to change the logic and move the pinned commit is in [LogiSplit.md](LogiSplit.md).
 
 ```bash
 make progress   # check src/Everything/{Abstract,Categorical,Setoids}.agda; allows open holes
@@ -130,10 +137,11 @@ minute.
 ## Further reading
 
 - [PLAN.md](PLAN.md): design decisions, references and the module layout.
-- [Tutorial.md](Tutorial.md): a gentle introduction to the internal logic with checked examples.
-- [Logic.md](Logic.md): how the internal logic works (forcing, covers, connectives).
+- [Tutorial.md](https://github.com/cspollard/agda-logic/blob/main/Tutorial.md) (agda-logic): a gentle introduction to the internal logic with checked examples.
+- [Logic.md](https://github.com/cspollard/agda-logic/blob/main/Logic.md) (agda-logic): how the internal logic works (forcing, covers, connectives).
+- [LogicUse.md](LogicUse.md): where ℚ and ℝ use the internal logic.
 - [Performance.md](Performance.md): notes on keeping typechecking fast.
-- [LogicDSL.md](LogicDSL.md): a study of lighter proof notation for the internal logic.
+- [LogicDSL.md](https://github.com/cspollard/agda-logic/blob/main/LogicDSL.md) (agda-logic): a study of lighter proof notation for the internal logic.
 - [Audit.md](Audit.md): the latest audit of the repository, with open problems.
 
 Conventions: universal properties first, reuse agda-categories and stdlib, no instance

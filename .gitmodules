@@ -1,0 +1,3 @@
+[submodule "lib/agda-logic"]
+	path = lib/agda-logic
+	url = https://github.com/cspollard/agda-logic.git
