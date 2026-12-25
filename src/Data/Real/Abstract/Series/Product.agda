@@ -50,7 +50,7 @@ import Relation.Binary.PropositionalEquality.Core as ≡
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 open IsOrderedHeytingField F
-open import Data.Real.Abstract.Field.Properties F
+open import Data.Real.Abstract.Field.Properties F hiding (x-y≤x)
 open import Data.Real.Abstract.Archimedean F using (fromℕ; fromℕ-zero; fromℕ-+; IsArchimedean)
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse)
 open import Data.Real.Abstract.Field.Abs F L

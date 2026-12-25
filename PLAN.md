@@ -366,6 +366,7 @@ src/
     Abstract/Solver/Ring.agda          -- M14b: the complete ring solver (moved from Algebra/Solver; Algebra/Solver/Ring re-exports it)
     Abstract/Derivative.agda, Derivative/{Base,Small,Rules,Exp}.agda -- M14b: uniform derivatives, o(y - x) calculus, sum/product/quotient/chain rules, exp′ = exp
     Abstract/Continuity.agda           -- M15a: IsUniformlyContinuous (modulus form), lip⇒uc
+    Abstract/Continuity/{Box,Additive}.agda -- M29: uniform continuity on boxes (equal to Continuity at d = 1); Cauchy's functional equation on a box
     Abstract/Inverse/Approx.agda       -- M15a: approximate IVT by bisection with cotransitivity (approx-ivt)
     Abstract/Inverse.agda              -- M15a: IsStrictlyIncreasing, exact IVT, the total inverse f⁻¹ (clamped) and its laws
     Abstract/Root.agda, Root/{Structures,Power,Properties,Existence}.agda -- M15b: IsSqrt, IsRoot; powers and their moduli; √ laws; √ and n-th roots from exact-ivt
@@ -380,6 +381,7 @@ src/
     Abstract/Derivative/{Theorems,BoundFree,Inverse,Increasing}.agda -- M16: derivative⇒uc′/bounded/uc, bound-free product/quotient/chain rules, inverse rule, f′ ≥ c ⇒ strictly increasing
     Abstract/Derivative/Elementary.agda, Elementary/{Log,Root,Power}.agda -- M16: log′, (t ^ n)′, √′, n-th root′, ∂ₓ and ∂ᵧ of x ^ʳ y
     Abstract/Series.agda, Series/{Base,Convergence,Ratio,Standard,Product}.agda -- M17a: partial sums Σ[< n ] f, Converges and IsAbsSummable with tail bounds, ratio and comparison tests, C * r ^ n and expTerm majorants, Cauchy product (and M18d weight/scaling helpers)
+    Abstract/Approximation.agda, Approximation/{Family,Grid,Bernstein}.agda, Approximation/Bernstein/Coefficients.agda -- M29: vertex sums and interpolation on a grid, Bernstein's theorem on boxes, monomial coefficients, Weierstrass on [0, 1]
     Abstract/Trig.agda, Trig/{Structures,Properties,Lipschitz,Series}.agda, Trig/Series/{Terms,Binomial}.agda -- M17b: IsTrig and mkIsTrig, parity/double angle/bounds, 1-Lipschitz and uniform continuity, the power series model
     Abstract/Derivative/Trig.agda      -- M17c: sin′ = cos and cos′ = - sin for any IsTrig
     Abstract/Trig/Pi/Interval.agda, Trig/Pi.agda, Trig/Series/{Bounds,Pi}.agda -- M17d: cos 2 < 0 in the model, sin ≥ 1/4 on [1, 2], - cos strictly increasing there, π/2 by exact-ivt, π and its laws, cos-pos, cos-ge
@@ -433,7 +435,7 @@ and no holes.
 | Constructions: Dedekind (M7), Cauchy (M8) | M7, M8 | done. Cauchy has a model (Setoids); the Dedekind construction has none. |
 | Setoids model | M6, M24 | done: Bishop's reals are Cauchy and Dedekind reals |
 | Analysis over reals objects | M9, M10 | done; derivatives only on the abstract side (see Internal parity) |
-| Abstract stdlib layer | M13–M18 | done |
+| Abstract stdlib layer | M13–M18, M29 | done |
 | Hygiene, algebra pilot, logic library, proof notation | M19, M21–M23 | done or concluded, except that M21 is at its decision gate and M23 migrates further files only as they are altered |
 
 Open: internal parity (not scheduled), the M7 `Topos` stretch goal, and the items below.
@@ -1993,6 +1995,19 @@ it would still help element-level code and `do`-notation proofs that restrict co
   much harder than planned is recorded as deferred, not weakened.
 Performance: internal proofs check far more slowly than their abstract counterparts (seconds
 against tens of seconds; see Performance.md), so plan for several modules per item.
+
+**M29 – Approximation and Cauchy's functional equation** (2026-12-25, a request from `qbs`; the
+first part moved from `agda-nn`, where it was proved).
+- Lemmas staged there went into `Field/{Properties,Lattice,Abs}`, `Lattice/Properties`,
+  `Order/Properties` and `Series/Base` under their names. To make room, `Series/{Convergence,Ratio}`
+  hide the new `Series.Base.δ` and `Series/Product` hides `Field.Properties.x-y≤x`.
+- `Continuity/Box`: `IsUniformlyContinuousᴮ`, and `uc⇒ucᴮ`, `ucᴮ⇒uc` for d = 1.
+- `Approximation/Bernstein`: `bernstein` on [0, 1]ᵈ and `bernstein-box` (Bernstein 1912);
+  `Bernstein/Coefficients`: `coeff`, `S-coeff`, `polynomial-approximation`.
+- `Continuity/Additive`: `additive⇒linear₁`, `additive⇒linear` (Cauchy's equation on a box).
+- `qbs` relies on three properties of `Data.Real.Abstract`, to be kept, and announced before
+  one changes: a carrier at any universe level with a setoid equality; imports of the standard
+  library only (neither `agda-categories` nor `agda-logic`); no particular type of rationals.
 
 ## 6. Risks and open questions
 

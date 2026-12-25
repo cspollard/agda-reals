@@ -63,7 +63,9 @@ construction (it needs a power object).
   derivatives and rules, uniform continuity, exact inverses, square and `n`-th roots,
   logarithms and real powers, series and Cauchy products, trigonometry (`sin`, `cos`, `π`,
   `tan`, `arctan`, `arcsin`, `arccos` and their derivatives), entire power series, the
-  power-series exponential (`Exp.Series`), and the error function (`Erf`, `Erf.Series`).
+  power-series exponential (`Exp.Series`), the error function (`Erf`, `Erf.Series`),
+  uniform continuity on boxes and Cauchy's functional equation there (`Continuity.Box`,
+  `Continuity.Additive`), and Bernstein's approximation theorem (`Approximation`).
 - **A concrete model.** In Setoids, Bishop's regular-sequence reals over stdlib's ℚ form
   a `CauchyReals` object. They are also usable on their own as a setoid-level real-number
   library, with instances of the abstract layer in `Data.Real.Bishop.Instances` (including

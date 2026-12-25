@@ -11,7 +11,10 @@
 -- and sine and cosine (IsTrig, its properties, the power series model, π),
 -- entire power series (total sums Σ∞, termwise derivatives and
 -- antiderivatives), the power-series exponential (Exp.Series), and the
--- error function (Erf, Erf.Series).
+-- error function (Erf, Erf.Series), uniform continuity on boxes and
+-- Cauchy's functional equation there (Continuity.Box,
+-- Continuity.Additive), and Bernstein's approximation theorem
+-- (Approximation).
 -- Imports only the standard library.
 ------------------------------------------------------------------------
 
@@ -41,6 +44,8 @@ import Data.Real.Abstract.Complete.Bundles
 import Data.Real.Abstract.Derivative
 import Data.Real.Abstract.Continuity
 import Data.Real.Abstract.Continuity.Bounded
+import Data.Real.Abstract.Continuity.Box
+import Data.Real.Abstract.Continuity.Additive
 import Data.Real.Abstract.Inverse.Approx
 import Data.Real.Abstract.Inverse
 import Data.Real.Abstract.Root
@@ -49,6 +54,7 @@ import Data.Real.Abstract.Exp.Log.Bundles
 import Data.Real.Abstract.Exp.Power
 import Data.Real.Abstract.Exp.Power.Sqrt
 import Data.Real.Abstract.Series
+import Data.Real.Abstract.Approximation
 import Data.Real.Abstract.PowerSeries.Sum
 import Data.Real.Abstract.PowerSeries.Shift
 import Data.Real.Abstract.PowerSeries.Powers

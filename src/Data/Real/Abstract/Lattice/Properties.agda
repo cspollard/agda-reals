@@ -5,6 +5,13 @@
 -- and greatest lower bounds for _≤_, the semilattice laws, absorption
 -- and distributivity (Bridges–Vîță, §2.1), so that every pseudo-ordered
 -- lattice is a stdlib distributive lattice for _≈_.
+--
+--   x≤y⇒x⊔y≈y, y≤x⇒x⊔y≈x, x≤y⇒x⊓y≈x, y≤x⇒x⊓y≈y
+--             a join (meet) of comparable elements is the larger
+--             (smaller) one
+--   ⊔-mono-≤, ⊓-mono-≤   monotone in both arguments
+--   ⊔-unique  an upper bound of x and y below every strict upper bound
+--             of both is x ⊔ y (joins are unique)
 ------------------------------------------------------------------------
 
 open import Algebra.Core using (Op₂)
@@ -188,3 +195,29 @@ isDistributiveLattice = record
   ; ∨-distrib-∧ = ⊔-distribˡ-⊓ , ⊔-distribʳ-⊓
   ; ∧-distrib-∨ = ⊓-distribˡ-⊔ , ⊓-distribʳ-⊔
   }
+
+------------------------------------------------------------------------
+-- Comparable elements, monotonicity and uniqueness
+
+x≤y⇒x⊔y≈y : ∀ {x y} → x ≤ y → (x ⊔ y) ≈ y
+x≤y⇒x⊔y≈y {x} {y} x≤y = ≤-antisym′ (⊔-lub x≤y ≤-refl) (y≤x⊔y x y)
+
+y≤x⇒x⊔y≈x : ∀ {x y} → y ≤ x → (x ⊔ y) ≈ x
+y≤x⇒x⊔y≈x {x} {y} y≤x = ≤-antisym′ (⊔-lub ≤-refl y≤x) (x≤x⊔y x y)
+
+x≤y⇒x⊓y≈x : ∀ {x y} → x ≤ y → (x ⊓ y) ≈ x
+x≤y⇒x⊓y≈x {x} {y} x≤y = ≤-antisym′ (x⊓y≤x x y) (⊓-glb ≤-refl x≤y)
+
+y≤x⇒x⊓y≈y : ∀ {x y} → y ≤ x → (x ⊓ y) ≈ y
+y≤x⇒x⊓y≈y {x} {y} y≤x = ≤-antisym′ (x⊓y≤y x y) (⊓-glb y≤x ≤-refl)
+
+⊔-unique : ∀ {x y m} → x ≤ m → y ≤ m → (∀ {z} → x < z → y < z → m < z) → m ≈ (x ⊔ y)
+⊔-unique {x} {y} {m} x≤m y≤m least = ≤-antisym′
+  (λ j<m → irrefl Eq.refl (least (≤-<-trans (x≤x⊔y x y) j<m) (≤-<-trans (y≤x⊔y x y) j<m)))
+  (⊔-lub x≤m y≤m)
+
+⊔-mono-≤ : ∀ {x y u v} → x ≤ y → u ≤ v → (x ⊔ u) ≤ (y ⊔ v)
+⊔-mono-≤ {x} {y} {u} {v} x≤y u≤v = ⊔-lub (≤-trans x≤y (x≤x⊔y y v)) (≤-trans u≤v (y≤x⊔y y v))
+
+⊓-mono-≤ : ∀ {x y u v} → x ≤ y → u ≤ v → (x ⊓ u) ≤ (y ⊓ v)
+⊓-mono-≤ {x} {y} {u} {v} x≤y u≤v = ⊓-glb (≤-trans (x⊓y≤x x u) x≤y) (≤-trans (x⊓y≤y x u) u≤v)

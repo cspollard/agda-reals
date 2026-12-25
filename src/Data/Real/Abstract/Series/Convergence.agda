@@ -51,7 +51,7 @@ open import Data.Real.Abstract.Complete F
   using (1/[1+_]; IsCauchyComplete; IsRegular; IsLimit; Within; mkWithin; Within-resp-≈; small-modulus)
 open import Data.Real.Abstract.Field.Abs F L
 open import Data.Real.Abstract.Field.Modulus F
-open import Data.Real.Abstract.Series.Base F L
+open import Data.Real.Abstract.Series.Base F L hiding (δ)
 
 private
   CR : CommutativeRing a ℓ

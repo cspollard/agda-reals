@@ -47,7 +47,7 @@ open import Data.Real.Abstract.Archimedean F
 open import Data.Real.Abstract.Complete F using (1/[1+_]; 1/[1+]-inverse; 0<1/[1+])
 open import Data.Real.Abstract.Field.Abs F L
 open import Data.Real.Abstract.Field.Modulus F
-open import Data.Real.Abstract.Series.Base F L
+open import Data.Real.Abstract.Series.Base F L hiding (δ)
 open import Data.Real.Abstract.Series.Convergence F L
 
 private
