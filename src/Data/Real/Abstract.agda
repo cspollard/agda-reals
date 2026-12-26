@@ -36,6 +36,7 @@ import Data.Real.Abstract.Field.Modulus
 import Data.Real.Abstract.Solver.Ring
 import Data.Real.Abstract.Exp.Structures
 import Data.Real.Abstract.Exp.Natural
+import Data.Real.Abstract.Exp.Cosh
 import Data.Real.Abstract.Exp.Bundles
 import Data.Real.Abstract.Exp.Properties
 import Data.Real.Abstract.Archimedean

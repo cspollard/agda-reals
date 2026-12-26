@@ -362,6 +362,7 @@ src/
     Abstract/Field/{Structures,Bundles,Properties,Lattice}.agda -- M13b: ordered Heyting fields, division
     Abstract/Exp/{Structures,Bundles,Properties}.agda     -- M13c: exp, log over an ordered Heyting field
     Abstract/Exp/Natural.agda          -- M14a: IsNaturalExp (1 + x ≤ exp x), mkIsNaturalExp, exp x * (1 - x) ≤ 1, exp ≤ 1/(1 - x)
+    Abstract/Exp/Cosh.agda             -- cosh² x ≤ exp (x²) for a natural exponential, Archimedean (asked for by qbs, plans/ExpFam.md item 86)
     Abstract/Field/{Abs,Modulus}.agda  -- M14b: ∣ x ∣ = x ⊔ - x with its estimates; calculus of 1/[1+ n ] (⊗, scaling, halving)
     Abstract/Solver/Ring.agda          -- M14b: the complete ring solver (moved from Algebra/Solver; Algebra/Solver/Ring re-exports it)
     Abstract/Derivative.agda, Derivative/{Base,Small,Rules,Exp}.agda -- M14b: uniform derivatives, o(y - x) calculus, sum/product/quotient/chain rules, exp′ = exp
