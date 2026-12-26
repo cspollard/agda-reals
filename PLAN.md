@@ -2006,6 +2006,10 @@ first part moved from `agda-nn`, where it was proved).
 - `Approximation/Bernstein`: `bernstein` on [0, 1]ᵈ and `bernstein-box` (Bernstein 1912);
   `Bernstein/Coefficients`: `coeff`, `S-coeff`, `polynomial-approximation`.
 - `Continuity/Additive`: `additive⇒linear₁`, `additive⇒linear` (Cauchy's equation on a box).
+- Added on 2026-12-26, a second request from `qbs` (its plan 07, item 86): `Exp/Cosh`, `cosh-square`,
+  cosh² x ≤ exp (x²) for a natural exponential on an Archimedean field. Its order lemmas `≤-diff`,
+  `0≤*`, `≤-*ˡ` and `≤-*` belong in `Field/Properties`; they wait for the next change there, which
+  rechecks most of the library.
 - `qbs` relies on three properties of `Data.Real.Abstract`, to be kept, and announced before
   one changes: a carrier at any universe level with a setoid equality; imports of the standard
   library only (neither `agda-categories` nor `agda-logic`); no particular type of rationals.
